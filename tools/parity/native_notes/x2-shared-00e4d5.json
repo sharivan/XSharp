@@ -1,0 +1,237 @@
+{
+  "id": "x2-shared-00e4d5",
+  "title": "Playback equipment header and two bank-relative clears",
+  "game": "X2",
+  "summary": "Entry `$00:E4D5` at file offset `$0064D5` in the unheadered image. The shared playback dispatcher selects DBR=$7F before $00:E394 calls this short initializer in M8/X8. It scatters 32 bytes from $7F:8410..842F into explicit bank-zero addresses. Four reserve bytes, capacity and armor precede four noncontiguous destinations. A final descending loop copies 22 inventory bytes. Both following STZ instructions are absolute, so their targets remain $7F:1FAE and $7F:1FB1. The corresponding low WRAM variant and status bytes survive. The helper does not use D or Y. It returns X=$FF, A from $7F:8416, N set and Z clear from DEX, with C and V unchanged.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-06.md",
+    "docs/parity/native-code/x2/x2-shared-008fdb.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "BizHawkStart reads X2 armor at $1FD0 and capacity at $1FD1 directly from a low RAM snapshot. Here the header order is capacity then armor. X1 and X3 use different equipment offsets in the importer. X2StageOpening.ReadRemaining tests the variant byte at low $1FAE. Treating both final STZ instructions as low WRAM clears would change that input.",
+    "Seed every source byte distinctly, preserve guard values in both banks and check all 34 writes in order. A second regression enters $E28B, confirms the resulting stage, checkpoint, equipment and RNG snapshot, then advances a synthetic first pair. On the first call the unpacked held word is overwritten by the raw first byte shifted left eight, which is also copied to previous and edges.",
+    "This is an initialization contract for the already selected header. The input source and actual values for a given run must be verified separately. The state-two and state-four consumers are covered by x2-shared-008fdb."
+  ],
+  "blocks": [
+    {
+      "at": "00E389",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "State zero context. DBR=$7F and D=0 from the playback dispatcher.",
+      "notes": {
+        "00E38B": "Clear the low WRAM control byte using long addressing.",
+        "00E391": "Select state two before copying the equipment.",
+        "00E394": "Read the 32-byte header payload under DBR=$7F. Return with byte registers.",
+        "00E39A": "Restore the clock separately.",
+        "00E3A1": "Restore the stage using the low WRAM mirror.",
+        "00E3A8": "Restore the checkpoint without reloading the low variant byte.",
+        "00E3B1": "Set the six-bit duration from the second byte of the first pair.",
+        "00E3C4": "Write the provisional unpacked high byte.",
+        "00E3D6": "Write the provisional unpacked low byte.",
+        "00E3E0": "Save the current RNG word for termination.",
+        "00E3E3": "Reset the stream cursor as a word.",
+        "00E3E6": "The high byte of this unaligned word is the first byte at $8440.",
+        "00E3EC": "Replace the provisional held word with that byte shifted left eight.",
+        "00E3F0": "Use the identical value as previous.",
+        "00E3F4": "Initialize edges with the same value instead of computing a difference.",
+        "00E3F8": "Return M16/X8 to the dispatcher PLP."
+      }
+    },
+    {
+      "at": "00E4D5",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "All ten fixed stores and 22 loop stores are long. The two final clears inherit the data bank.",
+      "notes": {
+        "00E4D5": "Read $7F:8410 through DBR, independent of D.",
+        "00E4D8": "Write the first of four consecutive reserve bytes to bank zero.",
+        "00E4ED": "The fourth ends at $1FB9.",
+        "00E4F4": "Write capacity before armor despite the reversed destination order.",
+        "00E4FB": "Install armor and the remaining bit flags without filtering.",
+        "00E502": "The byte at $842C goes to $1FD3, leaving $1FD2 untouched.",
+        "00E509": "The last three source bytes start a separate destination run.",
+        "00E517": "The last destination of that run is $1FD8.",
+        "00E51B": "Countdown from offset 21 through zero inclusive.",
+        "00E51D": "Read the inventory section from $842B back to $8416.",
+        "00E520": "Populate $1FCF down to $1FBA using long,X.",
+        "00E525": "The final underflow leaves X=$FF.",
+        "00E527": "STZ uses DBR. Clear $7F:1FAE, leaving $00:1FAE untouched.",
+        "00E52A": "Likewise clear $7F:1FB1.",
+        "00E52D": "A contains the last copied byte. The two STZ instructions leave N and Z unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7F",
+      "offset": "$8410",
+      "size": 4,
+      "meaning": "Four reserve bytes to low $1FB6..1FB9.",
+      "refs": [
+        "00E4D5",
+        "00E4D8",
+        "00E4DC",
+        "00E4DF",
+        "00E4E3",
+        "00E4E6",
+        "00E4EA",
+        "00E4ED"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8414",
+      "size": 1,
+      "meaning": "Health capacity to low $1FD1.",
+      "refs": [
+        "00E4F1",
+        "00E4F4"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8415",
+      "size": 1,
+      "meaning": "Equipment mask to low $1FD0.",
+      "refs": [
+        "00E4F8",
+        "00E4FB"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8416",
+      "size": 22,
+      "meaning": "Inventory bytes to low $1FBA..1FCF in descending order.",
+      "refs": [
+        "00E51D",
+        "00E520"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$842C",
+      "size": 1,
+      "meaning": "Copied unmodified to low $1FD3.",
+      "refs": [
+        "00E4FF",
+        "00E502"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$842D",
+      "size": 3,
+      "meaning": "Copied unmodified to low $1FD6..1FD8.",
+      "refs": [
+        "00E506",
+        "00E509",
+        "00E50D",
+        "00E510",
+        "00E514",
+        "00E517"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Bank-relative clear. No low RAM alias.",
+      "refs": [
+        "00E527"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$1FB1",
+      "size": 1,
+      "meaning": "Second bank-relative clear.",
+      "refs": [
+        "00E52A"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8400",
+      "size": 2,
+      "meaning": "State and duration.",
+      "refs": [
+        "00E391",
+        "00E3B1"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8402",
+      "size": 2,
+      "meaning": "RNG snapshot.",
+      "refs": [
+        "00E3E0"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8408",
+      "size": 2,
+      "meaning": "Word cursor initialized to zero.",
+      "refs": [
+        "00E3E3"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$840A",
+      "size": 3,
+      "meaning": "Clock, stage and checkpoint.",
+      "refs": [
+        "00E397",
+        "00E39E",
+        "00E3A5"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8440",
+      "size": 2,
+      "meaning": "First packed input pair, with byte zero also used by the word load from $843F.",
+      "refs": [
+        "00E3AC",
+        "00E3B4",
+        "00E3BB",
+        "00E3C8",
+        "00E3CF",
+        "00E3E6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0E",
+      "size": 6,
+      "meaning": "Three controller words initially receive the same final value.",
+      "refs": [
+        "00E3C4",
+        "00E3D6",
+        "00E3EC",
+        "00E3F0",
+        "00E3F4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00E395",
+      "width": 2,
+      "bank": "00",
+      "target": "00E4D5",
+      "use": "00E394",
+      "meaning": "Read the 32-byte header payload under DBR=$7F. Return with byte registers."
+    }
+  ]
+}

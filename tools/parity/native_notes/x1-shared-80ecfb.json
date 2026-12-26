@@ -1,0 +1,600 @@
+{
+  "id": "x1-shared-80ecfb",
+  "game": "X1",
+  "title": "Options binding masks, six inline rows and two hexadecimal counters",
+  "summary": "X1 USA v1.0, $80:ECFB at headerless file offset $006CFB. Options initialization and the six binding editors call this same sequence. It appends six separate 16-byte packets. Each mask selects one of nine six-byte records by counting leading zeros, with record eight for an unbound action. The two following writers use the same cursor to display the hexadecimal digits of independent counters. Their callers expose the counter ranges, command order and cooldown.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "docs/parity/native-code/x1/x1-shared-808bcb.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x1/x1-service-828011.md",
+    "docs/parity/native-code/x1/x1-service-8088cd.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp/Engine/GamepadSettings.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/NativeSettingsPresentation.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "80934F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Bank $80 caller, M8/X8, DBR $86 and binary arithmetic.",
+      "notes": {
+        "80934F": "Enter options with a short return frame.",
+        "809352": "Clear five caller-local bytes on return."
+      }
+    },
+    {
+      "at": "80EA1D",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization. The first two helpers and their order are reviewed in x1-shared-808bcb.",
+      "notes": {
+        "80EA20": "Save the caller's direct page after saving P.",
+        "80EA24": "Use D zero through the options loop.",
+        "80EA2F": "Zero both counter values.",
+        "80EA37": "Clear the repeat phase, timer and cooldown.",
+        "80EA43": "Reset display state.",
+        "80EA48": "Append initial stream $1C.",
+        "80EA4E": "Request one normal label per row, from nine down through zero.",
+        "80EA54": "Restore loop index after the stream writer.",
+        "80EA5A": "Set request bits zero through two before yielding.",
+        "80EA60": "All six binding values are drawn together.",
+        "80EA65": "Append stream $20.",
+        "80EA6A": "Submit staged list $4E, then yield.",
+        "80EA72": "Submit staged list $50, then yield.",
+        "80EA7D": "Palette selector $0132 requires Y16.",
+        "80EA83": "Draw the first counter.",
+        "80EA86": "Draw the second counter.",
+        "80EA90": "Use stream $40 for state $F7. All other states select $42."
+      }
+    },
+    {
+      "at": "80EA98",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the row-six label and transition.",
+      "notes": {
+        "80EA9A": "Publish the normal label.",
+        "80EA9D": "Run the presentation transition before initializing the cursor."
+      }
+    },
+    {
+      "at": "80EBE0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Other caller. Binding editor tail in x1-service-80e596.",
+      "notes": {
+        "80EBE2": "Commit the chosen mask on the editing path.",
+        "80EBE6": "The no-change path joins here and also writes all six rows.",
+        "80EBE9": "Yield after the final cursor publication."
+      }
+    },
+    {
+      "at": "80ECFB",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Six unrolled rows. Enter and return M8/X8, D zero and DBR $86. No register argument.",
+      "notes": {
+        "80ECFD": "First destination word $0953.",
+        "80ED00": "Use the same scratch word for every call.",
+        "80ED04": "Shot.",
+        "80ED14": "Jump.",
+        "80ED24": "Dash.",
+        "80ED34": "Previous weapon.",
+        "80ED44": "Next weapon.",
+        "80ED54": "Menu action.",
+        "80ED5B": "On return B = $09, A is the final cursor, X the last packet start and Y the final record offset."
+      }
+    },
+    {
+      "at": "80ED5C",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "One binding packet. A is the mask and $10 is a word destination.",
+      "notes": {
+        "80ED5E": "ASL exposes the next bit through carry.",
+        "80ED5F": "First one wins even for a multi-bit mask.",
+        "80ED62": "Eight misses select the extra record.",
+        "80ED67": "Save leading zero count k.",
+        "80ED6B": "A = 3k.",
+        "80ED6E": "Y = 6k, from zero through 48.",
+        "80ED73": "Mode $80.",
+        "80ED78": "Destination, low byte first.",
+        "80ED82": "Twelve bytes follow.",
+        "80ED85": "First of six adjacent source bytes selected by the same Y.",
+        "80EDA3": "Last source byte at $86:BD1A for k = 8.",
+        "80EDAB": "Set the high byte of each output word to $20.",
+        "80EDBD": "Read the cursor again.",
+        "80EDC0": "A and N/Z/C/V follow byte addition of 16. No check for wrap.",
+        "80EDC2": "Publish each row separately. The six-row caller advances by 96 modulo 256."
+      }
+    },
+    {
+      "at": "80EDC5",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "First counter packet.",
+      "notes": {
+        "80EDC5": "X = previous inline cursor.",
+        "80EDC9": "Mode $80.",
+        "80EDCE": "Four payload bytes.",
+        "80EDD3": "Destination word $0AD3.",
+        "80EDE4": "High nibble selects one of 16 entries in DBR $86.",
+        "80EDF1": "Low nibble selects the next displayed value. $80:EE10 itself is code.",
+        "80EE04": "Publish eight bytes. A and N/Z/C/V reflect byte addition of eight. Y is the low nibble."
+      }
+    },
+    {
+      "at": "80EE07",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Second counter packet.",
+      "notes": {
+        "80EE07": "X = previous inline cursor.",
+        "80EE0B": "Mode $80.",
+        "80EE10": "Four payload bytes.",
+        "80EE15": "Destination word $0AF3.",
+        "80EE26": "High nibble selects one of 16 entries in DBR $86.",
+        "80EE33": "Low nibble selects the next displayed value. $80:EE10 itself is code.",
+        "80EE46": "Publish eight bytes. A and N/Z/C/V reflect byte addition of eight. Y is the low nibble."
+      }
+    },
+    {
+      "at": "80EB3F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch from an unchanged cursor. Slots zero through five are in x1-service-80e596.",
+      "notes": {
+        "80EB43": "Double the normalized cursor.",
+        "80EB45": "Index ten program-bank words."
+      }
+    },
+    {
+      "at": "80EC37",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Slot seven, range $00..20. Horizontal presses adjust the selector before the command test.",
+      "notes": {
+        "80EC3B": "No horizontal press preserves the value.",
+        "80EC3F": "Left wins if both are set.",
+        "80EC46": "Wrap a negative result to $20."
+      }
+    },
+    {
+      "at": "80EC4C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Right increment and first counter commit.",
+      "notes": {
+        "80EC53": "Reset to zero at $21.",
+        "80EC5D": "Raw $4000 or $0080 press requests submission.",
+        "80EC6C": "Pass the selector plus $10.",
+        "80EC6E": "Command service boundary. No content is analyzed.",
+        "80EC72": "Always refresh this counter before yielding."
+      }
+    },
+    {
+      "at": "80EC7B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Slot eight, range $00..A2. Left still wins.",
+      "notes": {
+        "80EC8A": "Test equality to $FF after decrement. Values $80..A2 are valid."
+      }
+    },
+    {
+      "at": "80EC92",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Second counter commit and command gate.",
+      "notes": {
+        "80EC99": "Increment wraps at $A3.",
+        "80ECA5": "Cooldown blocks submission but permits edits and display.",
+        "80ECAB": "Either of the same two raw action edges qualifies.",
+        "80ECB5": "Submit the leading command before yielding.",
+        "80ECBB": "Re-read the selector after resumption.",
+        "80ECC5": "Selectors zero and $17 map to one only for submission.",
+        "80ECC7": "Enqueue the command with a zero second byte.",
+        "80ECCD": "Reload the separate cooldown with 60.",
+        "80ECD1": "Display the actual selector, including zero and $17."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Destination word from $0953 to $09F3 in steps of 32.",
+      "refs": [
+        "80ED00",
+        "80ED50",
+        "80ED76",
+        "80ED7B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Count of leading zero bits.",
+      "refs": [
+        "80ED67",
+        "80ED6B"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FFC0",
+      "size": 6,
+      "meaning": "Six binding bytes. Gameplay requires every bit in a nonzero mask, whereas this display identifies only the highest one.",
+      "refs": [
+        "80EBE2",
+        "80ED04",
+        "80ED14",
+        "80ED24",
+        "80ED34",
+        "80ED44",
+        "80ED54"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FFC8",
+      "size": 2,
+      "meaning": "Two selectors mapped through the hexadecimal digit table.",
+      "refs": [
+        "80EA2F",
+        "80EA33",
+        "80EC57",
+        "80EC9D",
+        "80EDDB",
+        "80EE1D"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FF86",
+      "size": 1,
+      "meaning": "Second-selector command cooldown. Decremented in the navigation loop before action dispatch.",
+      "refs": [
+        "80EA3F",
+        "80ECA1",
+        "80ECCD"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$BCE5",
+      "size": 54,
+      "meaning": "Nine records of six low bytes. Six separate byte loads use the same Y, each at stride six across records.",
+      "refs": [
+        "80ED85",
+        "80ED8B",
+        "80ED91",
+        "80ED97",
+        "80ED9D",
+        "80EDA3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Inline cursor, 16 bytes per binding and eight per counter.",
+      "refs": [
+        "80ED6F",
+        "80EDC2",
+        "80EDC5",
+        "80EE04",
+        "80EE07",
+        "80EE46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0600",
+      "size": 16,
+      "meaning": "At X, mode, destination, byte count and six words. The counter writers use only two words.",
+      "refs": [
+        "80ED73",
+        "80ED78",
+        "80ED82",
+        "80ED88",
+        "80EDBA",
+        "80EDC9",
+        "80EE0B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AB",
+      "size": 2,
+      "meaning": "Raw press edges. Left or right select direction. Either action mask $4000 or $0080 requests submission.",
+      "refs": [
+        "80EC37",
+        "80EC5B",
+        "80EC61",
+        "80EC7B",
+        "80ECA7",
+        "80ECAD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "809350",
+      "width": 2,
+      "bank": "80",
+      "target": "80EA1D",
+      "use": "80934F",
+      "meaning": "Options."
+    },
+    {
+      "at": "80EA49",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80EA48",
+      "meaning": "Inline stream."
+    },
+    {
+      "at": "80EA61",
+      "width": 2,
+      "bank": "80",
+      "target": "80ECFB",
+      "use": "80EA60",
+      "meaning": "Initial binding rows."
+    },
+    {
+      "at": "80EBE7",
+      "width": 2,
+      "bank": "80",
+      "target": "80ECFB",
+      "use": "80EBE6",
+      "meaning": "Editor refresh."
+    },
+    {
+      "at": "80EA6B",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80EA6A",
+      "meaning": "First staged list."
+    },
+    {
+      "at": "80EA73",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80EA72",
+      "meaning": "Second staged list."
+    },
+    {
+      "at": "80EA7E",
+      "width": 3,
+      "target": "828011",
+      "use": "80EA7D",
+      "meaning": "Palette."
+    },
+    {
+      "at": "80EA84",
+      "width": 2,
+      "bank": "80",
+      "target": "80EDC5",
+      "use": "80EA83",
+      "meaning": "First counter."
+    },
+    {
+      "at": "80EA87",
+      "width": 2,
+      "bank": "80",
+      "target": "80EE07",
+      "use": "80EA86",
+      "meaning": "Second counter."
+    },
+    {
+      "at": "80EC6F",
+      "width": 3,
+      "target": "8087A2",
+      "use": "80EC6E",
+      "meaning": "First submission boundary."
+    },
+    {
+      "at": "80EC73",
+      "width": 2,
+      "bank": "80",
+      "target": "80EDC5",
+      "use": "80EC72",
+      "meaning": "First refresh."
+    },
+    {
+      "at": "80ECB6",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "80ECB5",
+      "meaning": "CPU queue producer."
+    },
+    {
+      "at": "80ECC8",
+      "width": 3,
+      "target": "8088CD",
+      "use": "80ECC7",
+      "meaning": "CPU queue producer with zero auxiliary."
+    },
+    {
+      "at": "80ECD2",
+      "width": 2,
+      "bank": "80",
+      "target": "80EE07",
+      "use": "80ECD1",
+      "meaning": "Second refresh."
+    },
+    {
+      "at": "80ED09",
+      "width": 2,
+      "bank": "80",
+      "target": "80ED5C",
+      "use": "80ED08",
+      "meaning": "Binding row 0."
+    },
+    {
+      "at": "80ED86",
+      "width": 2,
+      "bank": "86",
+      "target": "86BCE5",
+      "use": "80ED85",
+      "meaning": "Column 0 of a six-byte record."
+    },
+    {
+      "at": "80ED19",
+      "width": 2,
+      "bank": "80",
+      "target": "80ED5C",
+      "use": "80ED18",
+      "meaning": "Binding row 1."
+    },
+    {
+      "at": "80ED8C",
+      "width": 2,
+      "bank": "86",
+      "target": "86BCE6",
+      "use": "80ED8B",
+      "meaning": "Column 1 of a six-byte record."
+    },
+    {
+      "at": "80ED29",
+      "width": 2,
+      "bank": "80",
+      "target": "80ED5C",
+      "use": "80ED28",
+      "meaning": "Binding row 2."
+    },
+    {
+      "at": "80ED92",
+      "width": 2,
+      "bank": "86",
+      "target": "86BCE7",
+      "use": "80ED91",
+      "meaning": "Column 2 of a six-byte record."
+    },
+    {
+      "at": "80ED39",
+      "width": 2,
+      "bank": "80",
+      "target": "80ED5C",
+      "use": "80ED38",
+      "meaning": "Binding row 3."
+    },
+    {
+      "at": "80ED98",
+      "width": 2,
+      "bank": "86",
+      "target": "86BCE8",
+      "use": "80ED97",
+      "meaning": "Column 3 of a six-byte record."
+    },
+    {
+      "at": "80ED49",
+      "width": 2,
+      "bank": "80",
+      "target": "80ED5C",
+      "use": "80ED48",
+      "meaning": "Binding row 4."
+    },
+    {
+      "at": "80ED9E",
+      "width": 2,
+      "bank": "86",
+      "target": "86BCE9",
+      "use": "80ED9D",
+      "meaning": "Column 4 of a six-byte record."
+    },
+    {
+      "at": "80ED59",
+      "width": 2,
+      "bank": "80",
+      "target": "80ED5C",
+      "use": "80ED58",
+      "meaning": "Binding row 5."
+    },
+    {
+      "at": "80EDA4",
+      "width": 2,
+      "bank": "86",
+      "target": "86BCEA",
+      "use": "80EDA3",
+      "meaning": "Column 5 of a six-byte record."
+    },
+    {
+      "at": "80EB56",
+      "width": 2,
+      "bank": "80",
+      "target": "80EC37",
+      "use": "80EB45",
+      "meaning": "Slot seven."
+    },
+    {
+      "at": "80EB58",
+      "width": 2,
+      "bank": "80",
+      "target": "80EC7B",
+      "use": "80EB45",
+      "meaning": "Slot eight."
+    }
+  ],
+  "gaps": [
+    "Regression case. Compare all 256 masks with the leading-zero count, then a mixed six-row update from cursor $10. Check each publication, both digit orders and the second counter's zero and $17 submission aliases. An intentionally full cursor demonstrates wrap without claiming the normal callers supply one.",
+    "GamepadSettings.GamepadButton queries host bindings and PauseSettings builds controller labels through CurrentGamepadLayout.ButtonLabel. NativeSettingsPresentation.DrawNativeSettingsText uses text and a selected glyph set. These host settings do not expose the six packet commits or the rule for malformed multi-bit masks. Validate any title-options implementation separately from pause settings.",
+    "At X2 $00:EC69 and X3 $00:EBE0, the same six inputs use first destination $0933, cursor $A5, header $90 and high byte $34. The probes use DBR $06 and distinct low-byte tables. The X1 packet assumptions cannot be carried across unchanged.",
+    "Pending measurements include queue occupancy between cooperative waits and actual display timing. The tests intercept the first external command service, exercise the second CPU queue and make no claim about downstream playback."
+  ],
+  "dataReads": [
+    {
+      "at": "86BCE5",
+      "uses": [
+        "80ED85",
+        "80ED8B",
+        "80ED91",
+        "80ED97",
+        "80ED9D",
+        "80EDA3"
+      ],
+      "count": 9,
+      "stride": 6,
+      "meaning": "Each binding draws six adjacent low bytes at Y = 6 times the leading-zero count. The ninth record is used for mask zero."
+    },
+    {
+      "at": "86BCDB",
+      "use": "80EA4E",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Normal label selectors used for all ten rows."
+    },
+    {
+      "at": "86EE10",
+      "use": "80EDE4",
+      "count": 16,
+      "stride": 1,
+      "meaning": "One byte per hexadecimal digit, also read at $80:EDF1, $80:EE26 and $80:EE33."
+    }
+  ]
+}

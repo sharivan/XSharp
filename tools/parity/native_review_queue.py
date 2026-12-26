@@ -287,6 +287,9 @@ def coverage(games):
         "(parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) "
         "to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) "
         "for the structural data included here and the map positions that differ from the export. "
+        "The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor "
+        "handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates "
+        "frame pointers from shared records and excludes the unresolved bank tails. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "

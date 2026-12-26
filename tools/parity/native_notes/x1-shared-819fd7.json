@@ -1,0 +1,331 @@
+{
+  "id": "x1-shared-819fd7",
+  "game": "X1",
+  "title": "Fire Wave hold timer, synthetic Shot presses and an aliased decrement",
+  "summary": "X1 USA v1.0, $81:9FD7 at headerless file offset $009FD7. Player initialization seeds four. Each eligible Fire Wave visit subtracts one and emits a Shot edge at zero, then reloads two. Releasing Shot, changing selector, nonzero charged ownership or level one suspends this local clock. Admission is separate. A temporary weapon path at $84:9DE0 can decrement the same byte for actor column eight. That column and equipped offset eight are different domains.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-shared-819ffa.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0a.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-13.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-05.md",
+    "docs/parity/native-code/x1/x1-actor-gulpfer.md",
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "tools/parity/native_notes/x2-pool-f90d-08.json",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs",
+    "XSharpShared/Engine/Players/X1/X1BusterChargeControl.cs",
+    "XSharp/Engine/Players/X2BubbleProgram.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "81812E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Player entry.",
+      "notes": {
+        "818130": "Normalize widths.",
+        "818135": "Install D = $0BA8. DBR $86 maps the same low RAM for absolute access."
+      }
+    },
+    {
+      "at": "819B6E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Immediately preceding helper return.",
+      "notes": {
+        "819B6E": "Restore byte indexes and accumulator."
+      }
+    },
+    {
+      "at": "81814E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The repeat helper sees the mapped input before the following two changes to held bits.",
+      "notes": {
+        "818151": "No register arguments. The caller replaces A immediately afterward.",
+        "81815A": "Action $40 can clear the held high byte after the repeat decision.",
+        "81815E": "Merge additional held bits without changing the press latch.",
+        "818162": "Select initialization or the running player controller."
+      }
+    },
+    {
+      "at": "81819E",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization through offset zero. The call at $8151 precedes this setup on a first dispatch.",
+      "notes": {
+        "8181B7": "Initial delay four.",
+        "8181B9": "Write player +$78, absolute $0C20.",
+        "8181C5": "Select the running controller at offset two."
+      }
+    },
+    {
+      "at": "819FD7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat test under D = $0BA8 and M8/X8.",
+      "notes": {
+        "819FD9": "Equipped byte offset $08 is menu position four, Fire Wave.",
+        "819FDF": "Memory BIT tests the $40 Shot mask through Z. N/V reflect the held high byte.",
+        "819FE3": "Any charged owner suspends the timer.",
+        "819FE9": "Only level one blocks it. Other nonzero levels can count.",
+        "819FED": "Predecrement modulo 256. Zero at entry becomes $FF.",
+        "819FEF": "A nonzero result leaves the press word untouched.",
+        "819FF3": "Reload two independently of the later allocation result.",
+        "819FF7": "OR in Shot while preserving every other edge. TSB sets Z exactly when Shot was previously clear.",
+        "819FF9": "On expiry A = $40, N clear, V set from the successful BIT and C from the level compare. No B, index, width, direct-page or bank changes."
+      }
+    },
+    {
+      "at": "818327",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "One grounded consumer after action dispatch. A pending release request also reaches the same call.",
+      "notes": {
+        "818329": "Skip the edge check if a request is pending.",
+        "81832D": "Read the augmented Shot edge.",
+        "818336": "Submit through the pose-specific admission path."
+      }
+    },
+    {
+      "at": "81943D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Local gates in x1-pool-f6a5-0a.",
+      "notes": {
+        "819441": "The active count must be below the local cap.",
+        "819446": "An existing one-based marker blocks a second submission.",
+        "81944E": "Fire Wave rechecks charged ownership at admission."
+      }
+    },
+    {
+      "at": "819452",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a weapon allocation.",
+      "notes": {
+        "819452": "First vacant word in the separate eight-slot weapon pool."
+      }
+    },
+    {
+      "at": "819456",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Post-allocation path, M8/X16.",
+      "notes": {
+        "819458": "The mapper can spend energy before local activation.",
+        "81945E": "Publish the one-based marker. Ordinary Fire Wave is $0B.",
+        "819461": "Command selection in x1-shared-819ffa.",
+        "819474": "A nonzero +$3D can prevent activation even after charge and publication.",
+        "819476": "Increment ownership only if locally activated."
+      }
+    },
+    {
+      "at": "849DC8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "A different writer to the timer address in x1-pool-f6a5-05, using a receiver direct page.",
+      "notes": {
+        "849DCD": "Reserve a temporary candidate.",
+        "849DD3": "Only the valid nonzero marker path is used in the tests.",
+        "849DD7": "BMI targets itself. Do not enter with a negative post-decrement byte.",
+        "849DDC": "Compare the actor column, derived as marker minus one.",
+        "849DE0": "Absolute $0C20 aliases the timer even with D on another object. There is no local reload here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0BA8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Equipped offset. $08 is distinct from the uncharged actor ID $0A.",
+      "refs": [
+        "819FD7",
+        "819448"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held high byte before the caller's later changes.",
+      "refs": [
+        "819FDF",
+        "81815A",
+        "81815E"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Press high byte. Set bit six on expiry.",
+      "refs": [
+        "819FF7",
+        "81832B"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$78",
+      "size": 1,
+      "meaning": "Repeat countdown shared with the absolute byte at $0C20.",
+      "refs": [
+        "8181B9",
+        "819FED",
+        "819FF3",
+        "849DE0"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Charged ownership.",
+      "refs": [
+        "819FE3",
+        "81944E"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Charge level sampled before the running player controller.",
+      "refs": [
+        "819FE7"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active count.",
+      "refs": [
+        "81943D",
+        "819476"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Local active limit.",
+      "refs": [
+        "81943F"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Local activation gate.",
+      "refs": [
+        "819472"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "One-based marker for this update. $09 maps to temporary column eight, $0B to ordinary Fire Wave.",
+      "refs": [
+        "819443",
+        "81945E",
+        "849DD3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81819A",
+      "width": 2,
+      "bank": "81",
+      "target": "81819E",
+      "use": "818162",
+      "meaning": "Offset $00. Initialization."
+    },
+    {
+      "at": "81819C",
+      "width": 2,
+      "bank": "81",
+      "target": "818258",
+      "use": "818162",
+      "meaning": "Offset $02. Running path."
+    },
+    {
+      "at": "81814F",
+      "width": 2,
+      "bank": "81",
+      "target": "819B23",
+      "use": "81814E",
+      "meaning": "Preceding helper."
+    },
+    {
+      "at": "818152",
+      "width": 2,
+      "bank": "81",
+      "target": "819FD7",
+      "use": "818151",
+      "meaning": "Repeat."
+    },
+    {
+      "at": "818337",
+      "width": 2,
+      "bank": "81",
+      "target": "81942B",
+      "use": "818336",
+      "meaning": "Grounded attempt."
+    },
+    {
+      "at": "819453",
+      "width": 3,
+      "target": "82833E",
+      "use": "819452",
+      "meaning": "Find a weapon slot."
+    },
+    {
+      "at": "819459",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "819458",
+      "meaning": "Map request."
+    },
+    {
+      "at": "819462",
+      "width": 2,
+      "bank": "81",
+      "target": "819FFA",
+      "use": "819461",
+      "meaning": "Command."
+    },
+    {
+      "at": "849DCE",
+      "width": 3,
+      "target": "82833E",
+      "use": "849DCD",
+      "meaning": "Temporary slot search."
+    }
+  ],
+  "gaps": [
+    "Regression case. Press then hold for six eligible visits with the initial count four. The repeat helper injects on visits four and six. Verify a release freezes the remaining count, an already-set edge survives, and a denied shot still consumes the repeat. Separately, marker nine with countdown one in the temporary receiver path produces zero and the next eligible repeat wraps to 255.",
+    "PlayerSpecialWeaponCharge passes PressedShot directly to X1BusterChargeControl.StepSpecial on the X1 branch. Its X2 Bubble Splash branch separately synthesizes repeated input. The X1 call site does not supply this Fire Wave countdown or the temporary-hit decrement. Correlate higher-level forced input and weapon availability before claiming a gameplay mismatch.",
+    "X2 $08:C452 tests equipped offset four and otherwise shares these local repeat gates. The X2BubbleProgram managed helper initializes zero to four, while the native decrement wraps a literal zero. Do not apply that host initialization rule to a restored X1 counter without checking its origin.",
+    "The absolute alias and the synthetic edge are verified independently. Whether a live column-eight temporary hit precedes Fire Wave selection with no timer initialization in between requires an input trace. The press alone does not imply a shot."
+  ]
+}

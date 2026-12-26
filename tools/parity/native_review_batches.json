@@ -304,5 +304,63 @@
       "X3 03:9288": "x3-shared-039005",
       "X3 03:92AA": "x3-shared-039005"
     }
+  },
+  {
+    "title": "X2 menu and HUD, player state and display actors",
+    "tests": "test_x2_bank00_high",
+    "targets": {
+      "X2 00:C46E": "x2-shared-00c46e",
+      "X2 00:C838": "x2-shared-00c838",
+      "X2 00:C8C8": "x2-shared-00c8c8",
+      "X2 00:C8E7": "x2-shared-00c8c8",
+      "X2 00:C9C0": "x2-shared-00c9c0",
+      "X2 00:CB05": "x2-shared-00cb05",
+      "X2 00:D7E6": "x2-shared-00d7e6",
+      "X2 00:E4D5": "x2-shared-00e4d5",
+      "X2 00:E56B": "x2-shared-00e56b",
+      "X2 00:F013": "x2-shared-00f013",
+      "X2 00:F418": "x2-shared-00f418",
+      "X2 00:F4A4": "x2-shared-00f4a4",
+      "X2 00:F4DA": "x2-shared-00f4a4",
+      "X2 2A:D883": "x2-shared-2add04",
+      "X2 2A:D899": "x2-shared-2add04",
+      "X2 2A:E666": "x2-shared-2ae6ba",
+      "X2 2A:E671": "x2-shared-2ae6ba",
+      "X2 2A:E675": "x2-shared-2ae6ba"
+    }
+  },
+  {
+    "title": "Assembly selectors and processor-side sprite output",
+    "tests": "test_native_assembly_cpu",
+    "targets": {
+      "X1 80:D6BD": "x1-service-8280b4",
+      "X1 80:D71A": "x1-service-8280b4",
+      "X1 80:D77B": "x1-service-8280b4",
+      "X1 80:D780": "x1-service-8280b4",
+      "X1 80:D6F8": "x1-service-819588",
+      "X2 00:D42A": "x2-service-00d25a",
+      "X2 00:D46B": "x2-service-00d25a",
+      "X3 03:8F70": "x3-shared-00dd55",
+      "X3 03:8FB1": "x3-shared-00dd55"
+    }
+  },
+  {
+    "title": "X1 effects, pickups and boss control",
+    "tests": "test_x1_control_transfers",
+    "targets": {
+      "X1 80:E9D8": "x1-shared-80e9d8",
+      "X1 80:ECFB": "x1-shared-80ecfb",
+      "X1 80:EE49": "x1-shared-80ee49",
+      "X1 81:9C85": "x1-shared-819c85",
+      "X1 81:9E0E": "x1-shared-819e0e",
+      "X1 81:9FD7": "x1-shared-819fd7",
+      "X1 82:8538": "x1-shared-828538",
+      "X1 82:BCA9": "x1-shared-82bca9",
+      "X1 82:BCCD": "x1-shared-82bca9",
+      "X1 82:C4E5": "x1-shared-82c4e5",
+      "X1 82:C533": "x1-shared-82c533",
+      "X1 82:DE86": "x1-shared-82de86",
+      "X1 82:DFC0": "x1-shared-82dfc0"
+    }
   }
 ]

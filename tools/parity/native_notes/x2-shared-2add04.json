@@ -15,12 +15,15 @@
     "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
     "XSharp.Bosses.X2/Module.cs",
     "XSharp.Enemies.X2/Enemies/Functional/ChopRegister.cs",
-    "tools/parity/test_x2_shared_services.py"
+    "tools/parity/test_x2_shared_services.py",
+    "tools/parity/test_x2_bank00_high.py",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md"
   ],
   "gaps": [
     "The tests start at camera $FFF0, wrap the actor position through zero and check each boundary on each axis, including latch $80. Compare $00BD..C1 before and after a rejected frame. With latch zero and $089D=$089E=1, +$3D=$20 and idle phase counters, mode two publishes $20 in both rows while mode four publishes $21. The rows are still counted with BG3 hidden.",
     "Mode two restores the latch on the 63rd countdown visit. Mode four restores it on the 60th. Both copy only low integer bytes. Tests seed different high bytes in the player and actor and observe that the latter survive. The alternative random pair and the precise scheduler intervals between visits require a live trace.",
-    "SigmaVirus.cs is an empty subclass. XSharp.Bosses.X2 does not register this controller. ChopRegister.Sync uses a nonzero scale for visibility, which alone would miss both the latch and the camera condition here. The related $04:CBE8 computes the same acceptance window but writes different shadows. Compare TM and both scroll ports at NMI, including any later writer in the same frame, before inferring final visibility."
+    "SigmaVirus.cs is an empty subclass. XSharp.Bosses.X2 does not register this controller. ChopRegister.Sync uses a nonzero scale for visibility, which alone would miss both the latch and the camera condition here. The related $04:CBE8 computes the same acceptance window but writes different shadows. Compare TM and both scroll ports at NMI, including any later writer in the same frame, before inferring final visibility.",
+    "The terminal continuation at $2A:D883 (file $155883) sets the two low position bytes to $80 while retaining both high bytes. Command $7C is intercepted on the CPU side. In the regression the $08A4 increment changes zero to one, suppressing publication on that visit and during all 240 countdown calls. Seeding $FF instead proves a byte wrap reopens publication immediately. This artificial initial value is not established in normal play."
   ],
   "blocks": [
     {
@@ -189,6 +192,34 @@
       }
     },
     {
+      "at": "2AD883",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal repositioning on the same visit. D remains on the actor and M8/X8 are unchanged.",
+      "notes": {
+        "2AD885": "Replace only X low. The page byte survives.",
+        "2AD889": "Likewise set only Y low to $80.",
+        "2AD88B": "Increment the byte next to the bypass, including wrap from $FF to zero.",
+        "2AD890": "Submit command $7C after the position writes.",
+        "2AD894": "Advance the offset twice from $18 to $1A.",
+        "2AD898": "The nonterminal branch at $D875 reaches this return directly. The caller tests $08A4 after both routes."
+      }
+    },
+    {
+      "at": "2AD899",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The next offset runs on later dispatches, with a 240-visit delay.",
+      "notes": {
+        "2AD899": "Predecrement the byte loaded at $D881.",
+        "2AD89B": "Any nonzero value holds this action.",
+        "2AD89D": "Advance by two only at zero. The following offset reaches $D8A2, covered in x2-shared-02e7b4.",
+        "2AD8A1": "Return to the common gate without writing $08A4."
+      }
+    },
+    {
       "at": "2AD943",
       "count": 7,
       "m": 8,
@@ -308,7 +339,11 @@
         "2AD1C5",
         "2AD302",
         "2AD679",
-        "2AD7BB"
+        "2AD7BB",
+        "2AD894",
+        "2AD896",
+        "2AD89D",
+        "2AD89F"
       ]
     },
     {
@@ -320,7 +355,8 @@
         "2985FA",
         "2AD348",
         "2AD35C",
-        "2AD7CC"
+        "2AD7CC",
+        "2AD885"
       ]
     },
     {
@@ -332,19 +368,22 @@
         "29860C",
         "2AD34D",
         "2AD361",
-        "2AD7D1"
+        "2AD7D1",
+        "2AD889"
       ]
     },
     {
       "base": "Sigma Virus D",
       "offset": "+$39",
       "size": 1,
-      "meaning": "Countdown initialized to 63 or 60 on the two hidden paths.",
+      "meaning": "Countdown initialized to 63 or 60 on the two hidden paths. The terminal path separately loads 240 and advances when it decrements to zero.",
       "refs": [
         "2AD32F",
         "2AD339",
         "2AD7B9",
-        "2AD7C5"
+        "2AD7C5",
+        "2AD881",
+        "2AD899"
       ]
     },
     {
@@ -476,6 +515,15 @@
       "refs": [
         "2AD9A7",
         "2AD9AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A5",
+      "size": 1,
+      "meaning": "Incremented on terminal repositioning. Its later consumer is outside this path.",
+      "refs": [
+        "2AD88B"
       ]
     }
   ],
@@ -676,6 +724,29 @@
       "target": "2985F1",
       "use": "2985ED",
       "meaning": "The existing helper returns near."
+    },
+    {
+      "at": "2AD6C2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD899",
+      "use": "2AD67B",
+      "meaning": "Offset $1A. Wait for the 240-count delay."
+    },
+    {
+      "at": "2AD6C4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD8A2",
+      "use": "2AD67B",
+      "meaning": "Offset $1C. The next handler submits a separate request."
+    },
+    {
+      "at": "2AD891",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AD890",
+      "meaning": "Submit command $7C after the position writes."
     }
   ]
 }

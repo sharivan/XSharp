@@ -1,0 +1,369 @@
+{
+  "id": "x2-shared-00c46e",
+  "title": "Pause close restores the window, reloads the foreground and waits on three bytes",
+  "game": "X2",
+  "summary": "Entry `$00:C46E` at file offset `$00446E` in the unheadered image. The ordinary close path calls this routine before publishing the pending return marker at $1F37. It saves DBR, D and P, selects D=0 and forces blank. The VRAM restore and foreground rebuild precede three independent byte checks at $F5, $40 and $50. Each check has an unconditional yield before its first read. The two task posts point to $00:AD38 and $00:B101. The 512-byte palette copy and three final resource calls follow the last observed completion. The normal caller supplies DBR=$06, D=$1ED8 and M8/X8 with decimal clear. The return restores D, DBR and the original widths, C and V. PLB sets N and Z from the restored bank.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-shared-00c4ec.md",
+    "docs/parity/native-code/x2/x2-shared-00b347.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/native-pause-menus.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuClock.cs",
+    "XSharp.Tests/X2PauseMenuTests.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "EnsureNativePauseClock selects resource-specific restore timing using the stage, ObjectTile and BackgroundTile plus the package revision. These host measurements account for workloads at a higher level. The CPU waits here observe individual status bytes and can repeat until each becomes zero. No fixed per-call delay follows from the loop bodies.",
+    "The integrated regression calls from $C38F and uses a blank synthetic layout. It executes the real foreground builder and task posts, replacing $815F with controlled queue draining and low-byte completion on each second check. It observes seven internal row waits, a further wait with 320 bytes still pending, the three gate loops and the ascending palette copy. The high bytes remain nonzero at all three exits.",
+    "A separate argument test intercepts the two resource services and task posts. Validate natural completion order, $F5 ownership, resource-trigger workload and the first resumed input against live timing. No asynchronous resource task or DMA completion is simulated."
+  ],
+  "blocks": [
+    {
+      "at": "00C38F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary close call after the HUD and display submission.",
+      "notes": {
+        "00C38F": "Resume at the marker publication only after all restore steps."
+      }
+    },
+    {
+      "at": "00C46E",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary system page and ordered restore work.",
+      "notes": {
+        "00C46E": "Push the caller data bank, direct page and status.",
+        "00C476": "Switch to D=0 without altering DBR.",
+        "00C47B": "Force blank directly at INIDISP.",
+        "00C47E": "Restore $1000 bytes from $7F:A400 to the VRAM window via channel zero.",
+        "00C481": "Set the brightness shadow to zero.",
+        "00C484": "Always suspend once before foreground generation.",
+        "00C487": "Build sixteen foreground rows, including seven internal waits.",
+        "00C48A": "Wait after the last foreground pair even if $F5 is already zero.",
+        "00C48D": "Read only the low byte of $F5. A nonzero $F6 cannot prolong this loop.",
+        "00C493": "Append the transfer request selected by Y=0.",
+        "00C496": "Yield before reading the current stage.",
+        "00C49C": "Double the stage as a byte. CLC discards any outgoing bit.",
+        "00C4A1": "Use Y=$60 + twice the stage, modulo 256.",
+        "00C4A5": "Register the first reload task in slot one.",
+        "00C4A8": "Wait once before every check of $40.",
+        "00C4AB": "Observe status only, ignoring the delay at $41.",
+        "00C4B0": "Register the second reload task only after the first has cleared its status.",
+        "00C4B3": "Wait once before every check of $50.",
+        "00C4B6": "Only the second task status byte must clear.",
+        "00C4BD": "Save DBR across the long move.",
+        "00C4C7": "Copy 512 bytes from $7F:BC00 to $00:0300, with DBR becoming zero.",
+        "00C4CA": "Restore DBR before the remaining calls.",
+        "00C4D6": "First palette service receives X=$10 and Y=weapon offset+$40.",
+        "00C4DE": "Second call receives X=$20 and Y=$1C.",
+        "00C4E4": "Request the final resource with Y=$A0.",
+        "00C4E8": "Restore the original status, including register widths."
+      }
+    },
+    {
+      "at": "00C4E9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the pause context.",
+      "notes": {
+        "00C4E9": "Restore D=$1ED8 for the ordinary caller.",
+        "00C4EA": "PLB restores $06 and clears N and Z.",
+        "00C4EB": "Return to the caller at $C392."
+      }
+    },
+    {
+      "at": "00AD1C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Register the first task. The task body runs separately.",
+      "notes": {
+        "00AD1C": "Save both indexes at their incoming widths, P and D.",
+        "00AD27": "Select the system page.",
+        "00AD28": "Load local task address $AD38.",
+        "00AD2B": "The slot displacement is $10.",
+        "00AD2D": "Write a provisional status before the registration helper replaces both bytes.",
+        "00AD30": "Register the local address and status-delay word $0101.",
+        "00AD34": "Restore status before pulling the indexes."
+      }
+    },
+    {
+      "at": "00AD35",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete registration and return.",
+      "notes": {
+        "00AD35": "Restore Y then X. No resource work is awaited inside this wrapper.",
+        "00AD37": "Return to the wait loop."
+      }
+    },
+    {
+      "at": "00B0E5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Register the second task. The task body runs separately.",
+      "notes": {
+        "00B0E5": "Save both indexes at their incoming widths, P and D.",
+        "00B0F0": "Select the system page.",
+        "00B0F1": "Load local task address $B101.",
+        "00B0F4": "The slot displacement is $20.",
+        "00B0F6": "Write a provisional status before the registration helper replaces both bytes.",
+        "00B0F9": "Register the local address and status-delay word $0101.",
+        "00B0FD": "Restore status before pulling the indexes."
+      }
+    },
+    {
+      "at": "00B0FE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete registration and return.",
+      "notes": {
+        "00B0FE": "Restore Y then X. No resource work is awaited inside this wrapper.",
+        "00B100": "Return to the wait loop."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Brightness shadow cleared under forced blank.",
+      "refs": [
+        "00C481"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F5",
+      "size": 1,
+      "meaning": "First gate. The adjacent high byte is ignored here.",
+      "refs": [
+        "00C48D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 4,
+      "meaning": "First task status, delay and near entry $AD38.",
+      "refs": [
+        "00C4AB",
+        "00AD28",
+        "00AD2D",
+        "00AD30"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0050",
+      "size": 4,
+      "meaning": "Second task status, delay and near entry $B101.",
+      "refs": [
+        "00C4B6",
+        "00B0F1",
+        "00B0F6",
+        "00B0F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage index doubled for the resource selector.",
+      "refs": [
+        "00C499"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Equipped weapon offset.",
+      "refs": [
+        "00C4CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "Working palette after the snapshot copy, before remaining overrides.",
+      "refs": [
+        "00C4C1",
+        "00C4C7"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$BC00",
+      "size": 512,
+      "meaning": "Saved palette, copied in ascending order.",
+      "refs": [
+        "00C4BE",
+        "00C4C7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00AD29",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD38",
+      "use": "00AD28",
+      "meaning": "Entry address posted to slot 1."
+    },
+    {
+      "at": "00B0F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00B101",
+      "use": "00B0F1",
+      "meaning": "Entry address posted to slot 2."
+    },
+    {
+      "at": "00C390",
+      "width": 2,
+      "bank": "00",
+      "target": "00C46E",
+      "use": "00C38F",
+      "meaning": "Resume at the marker publication only after all restore steps."
+    },
+    {
+      "at": "00C47F",
+      "width": 2,
+      "bank": "00",
+      "target": "00CB43",
+      "use": "00C47E",
+      "meaning": "Restore $1000 bytes from $7F:A400 to the VRAM window via channel zero."
+    },
+    {
+      "at": "00C485",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00C484",
+      "meaning": "Always suspend once before foreground generation."
+    },
+    {
+      "at": "00C488",
+      "width": 2,
+      "bank": "00",
+      "target": "00B347",
+      "use": "00C487",
+      "meaning": "Build sixteen foreground rows, including seven internal waits."
+    },
+    {
+      "at": "00C48B",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00C48A",
+      "meaning": "Wait after the last foreground pair even if $F5 is already zero."
+    },
+    {
+      "at": "00C494",
+      "width": 2,
+      "bank": "00",
+      "target": "008713",
+      "use": "00C493",
+      "meaning": "Append the transfer request selected by Y=0."
+    },
+    {
+      "at": "00C497",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00C496",
+      "meaning": "Yield before reading the current stage."
+    },
+    {
+      "at": "00C4A2",
+      "width": 3,
+      "target": "018011",
+      "use": "00C4A1",
+      "meaning": "Use Y=$60 + twice the stage, modulo 256."
+    },
+    {
+      "at": "00C4A6",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD1C",
+      "use": "00C4A5",
+      "meaning": "Register the first reload task in slot one."
+    },
+    {
+      "at": "00C4A9",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00C4A8",
+      "meaning": "Wait once before every check of $40."
+    },
+    {
+      "at": "00C4B1",
+      "width": 2,
+      "bank": "00",
+      "target": "00B0E5",
+      "use": "00C4B0",
+      "meaning": "Register the second reload task only after the first has cleared its status."
+    },
+    {
+      "at": "00C4B4",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00C4B3",
+      "meaning": "Wait once before every check of $50."
+    },
+    {
+      "at": "00C4D7",
+      "width": 3,
+      "target": "018000",
+      "use": "00C4D6",
+      "meaning": "First palette service receives X=$10 and Y=weapon offset+$40."
+    },
+    {
+      "at": "00C4DF",
+      "width": 3,
+      "target": "018000",
+      "use": "00C4DE",
+      "meaning": "Second call receives X=$20 and Y=$1C."
+    },
+    {
+      "at": "00C4E5",
+      "width": 3,
+      "target": "018011",
+      "use": "00C4E4",
+      "meaning": "Request the final resource with Y=$A0."
+    },
+    {
+      "at": "00AD31",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00AD30",
+      "meaning": "Register the local address and status-delay word $0101."
+    },
+    {
+      "at": "00B0FA",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00B0F9",
+      "meaning": "Register the local address and status-delay word $0101."
+    }
+  ]
+}

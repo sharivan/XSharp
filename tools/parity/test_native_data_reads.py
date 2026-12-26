@@ -1,5 +1,6 @@
 """Verify indexed and explicitly sized table reads without asset extraction."""
 import hashlib
+from itertools import permutations
 from pathlib import Path
 import sys
 import unittest
@@ -120,6 +121,16 @@ class ResearchTables(unittest.TestCase):
         instructions[0x8000] = instructions[0x8000]._replace(raw=bytes.fromhex("AE 10 80"))
         with self.assertRaisesRegex(ValueError, "setup"):
             asm.data_read(image, row, instructions)
+
+    def test_word_move_accepts_distinct_immediates_in_any_order(self):
+        row = dict(at="008010", count=128, stride=1, use="008009")
+        for triple in permutations(("A9 7F 00", "A2 10 80", "A0 80 03")):
+            image = bytes.fromhex(" ".join(triple)+" 54 00 00") + bytes(132)
+            ops = {op.bus: op for op in asm.walk(image, 0x8000, 4, 16, 16, {})}
+            self.assertEqual(asm.data_read(image, row, ops)[3]["length"], 128)
+        ops[0x8000] = ops[0x8003]
+        with self.assertRaisesRegex(ValueError, "setup"):
+            asm.data_read(image, row, ops)
 
     def test_store_and_long_operand_bank_mismatch_cannot_certify_table_data(self):
         row = dict(at="008010", count=2, stride=1, use="008000")

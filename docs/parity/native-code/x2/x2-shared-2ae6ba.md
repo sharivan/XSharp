@@ -8,20 +8,23 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 
 | Base | Offset | Bytes | Interpretation | Instructions |
 | --- | --- | ---: | --- | --- |
-| Neo Sigma D | +$01 | 3 | Mode, action and substep. A zero substep at the end of an action can select a different descriptor immediately. | `2A:DF28`, `2A:E1BF`, `2A:E1C4`, `2A:E1C6`, `2A:E632` |
+| Neo Sigma D | +$01 | 3 | Mode, action and substep. A zero substep at the end of an action can select a different descriptor immediately. | `2A:DF28`, `2A:E1BF`, `2A:E1C4`, `2A:E1C6`, `2A:E632`, `2A:E693`, `2A:E695`, `2A:E697` |
 | Neo Sigma D | +$0F | 1 | First nonzero script marker moves the horizontal sequence to row $1E. | `2A:E34F`, `2A:E358` |
-| Neo Sigma D | +$11 | 1 | Bit six mirrors both signed horizontal centers. | `2A:E3AC`, `2A:E3B3`, `08:D8E5`, `08:CE5E` |
+| Neo Sigma D | +$11 | 1 | Bit six mirrors both signed horizontal centers. During the countdown the display mask can also lose bits one through three. | `2A:E3AC`, `2A:E3B3`, `08:D8E5`, `08:CE5E`, `2A:E66F` |
 | Neo Sigma D | +$20 | 2 | DBR-relative descriptor pair. The selector writes both bytes, leaving the surrounding actor fields alone. | `2A:E6C3`, `08:D89E`, `08:CE59` |
 | Neo Sigma D | +$28 | 1 | Damage receiver row, zero, five or $1B in these paths. | `2A:E23B`, `2A:E2D3`, `2A:E311`, `2A:E344`, `2A:E658` |
 | Neo Sigma D | +$2B | 1 | Terrain result. Bit two changes the row on landing. Bits zero and one contribute to side correction. | `2A:E4C3`, `2A:E4C5`, `2A:E627`, `2A:E632` |
 | Neo Sigma D | +$36 | 1 | Nonzero skips the player pass. Approach increments even on a side-triggered retry. | `2A:E1C8`, `2A:E23D`, `2A:E270`, `2A:E2BC` |
 | Neo Sigma D | +$37 | 1 | Positive hit countdown overwritten on entry to action six. | `2A:E30F`, `2A:E654`, `2A:E65E` |
-| Low WRAM | $00CB | 2 | Paired bytes that gate the first descriptor change in action six. | `2A:E31C`, `2A:E31F`, `2A:E330`, `2A:E333` |
+| Low WRAM | $00CB | 2 | Paired bytes that gate the first descriptor change in action six. | `2A:E31C`, `2A:E31F`, `2A:E330`, `2A:E333`, `2A:E688` |
 | Bank $06 | $DC2D | 10 | Horizontal setup, landing and fan. Body (1, 6, 18, 26), terrain (2, 5, 16, 27), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero. | `2A:E30C`, `2A:E4D5`, `2A:E503`, `2A:E6C0`, `08:D89E`, `08:CE59` |
 | Bank $06 | $DC37 | 10 | Approach and paired entry. Body (0, 8, 11, 22), terrain (0, 8, 17, 22), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero. | `2A:E26D`, `2A:E3CF`, `2A:E6C0`, `08:D89E`, `08:CE59` |
 | Bank $06 | $DC41 | 10 | Follow-through. Body (-26, 4, 24, 26), terrain (0, 8, 16, 22), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero. | `2A:E2D0`, `2A:E6C0`, `08:D89E`, `08:CE59` |
 | Bank $06 | $DC4B | 10 | Horizontal marker. Body (-30, -1, 21, 33), terrain (2, 5, 16, 27), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero. | `2A:E355`, `2A:E6C0`, `08:D89E`, `08:CE59` |
 | Bank $06 | $DC55 | 10 | Relocation until landing. Body (0, 0, 16, 54), terrain (0, 0, 8, 31), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero. | `2A:E471`, `2A:E6C0`, `08:D89E`, `08:CE59` |
+| Neo Sigma D | +$33 | 1 | Cleared on the negative weapon-result route. | `2A:E680` |
+| Low WRAM | $09CC | 1 | Clock bit one determines whether to clear mask $0E on a countdown visit. | `2A:E666` |
+| Low WRAM | $1F1D | 1 | Set to one before the defeat reset. | `2A:E67D` |
 
 ## Pointers
 
@@ -77,6 +80,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `2A:E645` | `9A D7 08` | encoded | `08:D79A` | `2A:E644` | Test weapons even when the boss skipped its own player pass. |
 | `2A:E64F` | `1E 85 00` | encoded | `00:851E` | `2A:E64E` | Submit command $21 on a positive result. |
 | `08:CE7B` | `B5 CE` | `08` | `08:CEB5` | `08:CE7A` | Probe at that center first. |
+| `2A:E672` | `59 D8 00` | encoded | `00:D859` | `2A:E671` | Tail-jump to the narrow camera gate in x2-service-00d834. A zero countdown on entry reaches this directly. |
+| `2A:E678` | `1E 85 00` | encoded | `00:851E` | `2A:E677` | Submit the same command $21 as on the positive result. |
 
 ## Annotated 65C816 instructions
 
@@ -478,6 +483,44 @@ Weapon tail. Both player contact paths reach it.
 2A:E664   8   8   STA $28           ; Restore row $1B at expiration.
 ```
 
+### 2A:E666
+
+Countdown display mask and normal long return path. Byte registers and D on the actor.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:E666   8   8   LDA $09CC         ; A countdown nonzero before DEC reaches this load even if it just expired.
+2A:E669   8   8   LSR A
+2A:E66A   8   8   LSR A             ; The second shift places clock bit one into C.
+2A:E66B   8   8   BCC $2A:E671      ; If clear, preserve all bits of +$11.
+2A:E66D   8   8   LDA #$0E
+2A:E66F   8   8   TRB $11           ; Clear mask $0E, preserving the facing bit and all other bits.
+2A:E671   8   8   JML $00D859       ; Tail-jump to the narrow camera gate in x2-service-00d834. A zero countdown on entry reaches this directly.
+```
+
+### 2A:E675
+
+Negative weapon result bypasses the countdown and admission.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:E675   8   8   LDA #$21
+2A:E677   8   8   JSL $00851E       ; Submit the same command $21 as on the positive result.
+2A:E67B   8   8   LDA #$01
+2A:E67D   8   8   STA $1F1D         ; Post one to the global control byte.
+2A:E680   8   8   STZ $33           ; Clear actor +$33.
+2A:E682   8   8   STZ $00C9         ; Clear the five consecutive low WRAM shadows through $00CD.
+2A:E685   8   8   STZ $00CA
+2A:E688   8   8   STZ $00CB
+2A:E68B   8   8   STZ $00CC
+2A:E68E   8   8   STZ $00CD
+2A:E691   8   8   LDA #$04
+2A:E693   8   8   STA $01           ; Select outer offset four.
+2A:E695   8   8   STZ $02           ; Clear the two lower-level action bytes.
+2A:E697   8   8   STZ $03
+2A:E699   8   8   RTL               ; Return by RTL, bypassing the admission marker entirely.
+```
+
 ### 08:D89B
 
 Overlap reader in x2-service-08d865. This applies separately to both player and weapon candidates.
@@ -589,6 +632,8 @@ First two terrain samples.
 - `XSharp.Bosses.X2/Module.cs`
 - `XSharp.Bosses.X2/Controllers/FlameStagContact.cs`
 - `tools/parity/test_x2_shared_services.py`
+- `tools/parity/test_x2_bank00_high.py`
+- `docs/parity/native-code/x2/x2-service-00d834.md`
 
 ## Open questions
 
@@ -596,3 +641,4 @@ First two terrain samples.
 - With $00CB initially zero, action six spends 31 increments and 16 double decrements before its script wait. The 27th advance of sheet $94 script eight then selects $1E before player contact, 74 further visits after setup. In action eight, side results 0,1,2,3 adjust X by 0,-16,+16,+16 in mode two. The test supplies the contacts. Capture their natural distribution and map corrections separately.
 - NeoSigma.cs is empty and XSharp.Bosses.X2 has no matching registration. FlameStagContact provides an example of separating body and terrain but uses one terrain box across shapes. Here both rectangles and the horizontal center depend on the active row. Preserve the suppressor independently. A synthetic +$36=$FF on approach entry wraps to zero and admits the player pass. Successive side collisions can reenter setup without rerunning the action chooser, but that many repeats in play are unconfirmed.
 - The fifth byte of each body description is zero. These overlap reads do not assign it a meaning. The last terrain byte is a verified side inset, also zero in every row. The scalar selector accepts arbitrary offsets but the eight direct callers use aligned values only.
+- The terminal jump at $2A:E671 (file $156671) reaches the admission service even on the countdown expiry visit. With a nonzero countdown on entry and $09CC bit one set, the code clears bits one through three of +$11 first. Tests fix the weapon flags and intercept the CPU command, then exercise the real admission boundary. A negative result exits through the separate defeat transition with no camera test. The emulator timing and visible blink remain unmeasured.

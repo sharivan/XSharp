@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 300 additional test methods exercise the 210 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 387 additional test methods exercise the 250 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -293,5 +293,60 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`03:9207`](../native-code/x3/x3-shared-039005.md) | `03:9207` | `019207` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
 | X3 | [`03:9288`](../native-code/x3/x3-shared-039005.md) | `03:9288` | `019288` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
 | X3 | [`03:92AA`](../native-code/x3/x3-shared-039005.md) | `03:92AA` | `0192AA` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+
+## X2 menu and HUD, player state and display actors
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:C46E`](../native-code/x2/x2-shared-00c46e.md) | `00:C46E` | `00446E` | 8/8 | 2 | — | Pause close restores the window, reloads the foreground and waits on three bytes |
+| X2 | [`00:C838`](../native-code/x2/x2-shared-00c838.md) | `00:C838` | `004838` | 8/8 | 3 | — | Direct pause bars, ownership and quarter-cell energy |
+| X2 | [`00:C8C8`](../native-code/x2/x2-shared-00c8c8.md) | `00:C8C8` | `0048C8` | 8/8 | 2 | — | Dynamic weapon labels, icon strides and the separate Exit block |
+| X2 | [`00:C8E7`](../native-code/x2/x2-shared-00c8c8.md) | `00:C8E7` | `0048E7` | 8/8 | 2 | — | Dynamic weapon labels, icon strides and the separate Exit block |
+| X2 | [`00:C9C0`](../native-code/x2/x2-shared-00c9c0.md) | `00:C9C0` | `0049C0` | 8/8 | 2 | — | Lives words and the carry inherited from the icon writer |
+| X2 | [`00:CB05`](../native-code/x2/x2-shared-00cb05.md) | `00:CB05` | `004B05` | 8/8 | 1 | — | Saving and restoring a VRAM window through DMA channel zero |
+| X2 | [`00:D7E6`](../native-code/x2/x2-shared-00d7e6.md) | `00:D7E6` | `0057E6` | 8/16 | 3 | — | Tracked health updates, partial segments and the common return |
+| X2 | [`00:E4D5`](../native-code/x2/x2-shared-00e4d5.md) | `00:E4D5` | `0064D5` | 8/8 | 2 | — | Playback equipment header and two bank-relative clears |
+| X2 | [`00:E56B`](../native-code/x2/x2-shared-00e56b.md) | `00:E56B` | `00656B` | 8/8 | 4 | — | Configurable controller masks, conflict swaps and rising edges |
+| X2 | [`00:F013`](../native-code/x2/x2-shared-00f013.md) | `00:F013` | `007013` | 8/8 | 1 | — | Stage-end display inputs and sixteen presentation cells |
+| X2 | [`00:F418`](../native-code/x2/x2-shared-00f418.md) | `00:F418` | `007418` | 8/8 | 3 | — | Sixteen stage-end display slots and the shared selector override |
+| X2 | [`00:F4A4`](../native-code/x2/x2-shared-00f4a4.md) | `00:F4A4` | `0074A4` | 8/8 | 3 | — | Fixed stage-end palette controls outside the placement set |
+| X2 | [`00:F4DA`](../native-code/x2/x2-shared-00f4a4.md) | `00:F4DA` | `0074DA` | 8/8 | 3 | — | Fixed stage-end palette controls outside the placement set |
+| X2 | [`2A:D883`](../native-code/x2/x2-shared-2add04.md) | `2A:D883` | `155883` | 8/8 | 1 | — | Sigma Virus BG3 mask, scroll window and hidden intervals |
+| X2 | [`2A:D899`](../native-code/x2/x2-shared-2add04.md) | `2A:D899` | `155899` | 8/8 | 1 | — | Sigma Virus BG3 mask, scroll window and hidden intervals |
+| X2 | [`2A:E666`](../native-code/x2/x2-shared-2ae6ba.md) | `2A:E666` | `156666` | 8/8 | 2 | — | Neo Sigma switches five contact and terrain descriptor pairs |
+| X2 | [`2A:E671`](../native-code/x2/x2-shared-2ae6ba.md) | `2A:E671` | `156671` | 8/8 | 2 | — | Neo Sigma switches five contact and terrain descriptor pairs |
+| X2 | [`2A:E675`](../native-code/x2/x2-shared-2ae6ba.md) | `2A:E675` | `156675` | 8/8 | 1 | — | Neo Sigma switches five contact and terrain descriptor pairs |
+
+## Assembly selectors and processor-side sprite output
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:D6BD`](../native-code/x1/x1-service-8280b4.md) | `80:D6BD` | `0056BD` | 8/16 | 4 | — | Actor view flags, six pointer queues and output capacity |
+| X1 | [`80:D71A`](../native-code/x1/x1-service-8280b4.md) | `80:D71A` | `00571A` | 16/16 | 4 | — | Actor view flags, six pointer queues and output capacity |
+| X1 | [`80:D77B`](../native-code/x1/x1-service-8280b4.md) | `80:D77B` | `00577B` | 8/16 | 1 | — | Actor view flags, six pointer queues and output capacity |
+| X1 | [`80:D780`](../native-code/x1/x1-service-8280b4.md) | `80:D780` | `005780` | 8/16 | 4 | — | Actor view flags, six pointer queues and output capacity |
+| X1 | [`80:D6F8`](../native-code/x1/x1-service-819588.md) | `80:D6F8` | `0056F8` | 16/16 | 4 | — | Helmet-dependent pose selectors and three armor records |
+| X2 | [`00:D42A`](../native-code/x2/x2-service-00d25a.md) | `00:D42A` | `00542A` | 8/16 | 3 | — | Ordered sprite packing, C4 submission and conditional OAM staging |
+| X2 | [`00:D46B`](../native-code/x2/x2-service-00d25a.md) | `00:D46B` | `00546B` | 16/16 | 3 | — | Ordered sprite packing, C4 submission and conditional OAM staging |
+| X3 | [`03:8F70`](../native-code/x3/x3-shared-00dd55.md) | `03:8F70` | `018F70` | 8/16 | 3 | — | Opening actor $07, long render entry, queue order and optional transfer |
+| X3 | [`03:8FB1`](../native-code/x3/x3-shared-00dd55.md) | `03:8FB1` | `018FB1` | 16/16 | 3 | — | Opening actor $07, long render entry, queue order and optional transfer |
+
+## X1 effects, pickups and boss control
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:E9D8`](../native-code/x1/x1-shared-80e9d8.md) | `80:E9D8` | `0069D8` | 8/8 | 2 | — | Text worker startup threshold, advance input and page marker |
+| X1 | [`80:ECFB`](../native-code/x1/x1-shared-80ecfb.md) | `80:ECFB` | `006CFB` | 8/8 | 2 | — | Options binding masks, six inline rows and two hexadecimal counters |
+| X1 | [`80:EE49`](../native-code/x1/x1-shared-80ee49.md) | `80:EE49` | `006E49` | 8/8 | 2 | — | Options repeat delay, opposing directions and paired row redraws |
+| X1 | [`81:9C85`](../native-code/x1/x1-shared-819c85.md) | `81:9C85` | `009C85` | 8/8 | 3 | — | Death palette brightening, component saturation and publication order |
+| X1 | [`81:9E0E`](../native-code/x1/x1-shared-819e0e.md) | `81:9E0E` | `009E0E` | 8/8 | 2 | — | Death setup, negative small-effect status and the subtype $11 lifetime |
+| X1 | [`81:9FD7`](../native-code/x1/x1-shared-819fd7.md) | `81:9FD7` | `009FD7` | 8/8 | 3 | — | Fire Wave hold timer, synthetic Shot presses and an aliased decrement |
+| X1 | [`82:8538`](../native-code/x1/x1-shared-828538.md) | `82:8538` | `010538` | 8/8 | 4 | — | Boomerang Cutter item priority, delayed transport and shared release byte |
+| X1 | [`82:BCA9`](../native-code/x1/x1-shared-82bca9.md) | `82:BCA9` | `013CA9` | 8/8 | 2 | — | Bee Blader wreck scatter, downward crush and landing order |
+| X1 | [`82:BCCD`](../native-code/x1/x1-shared-82bca9.md) | `82:BCCD` | `013CCD` | 8/8 | 3 | — | Bee Blader wreck scatter, downward crush and landing order |
+| X1 | [`82:C4E5`](../native-code/x1/x1-shared-82c4e5.md) | `82:C4E5` | `0144E5` | 8/8 | 3 | — | Terminal segment defeat, two retirement routes and six moving drop attempts |
+| X1 | [`82:C533`](../native-code/x1/x1-shared-82c533.md) | `82:C533` | `014533` | 8/8 | 3 | — | Segment contact before delayed motion, curved support and player displacement |
+| X1 | [`82:DE86`](../native-code/x1/x1-shared-82de86.md) | `82:DE86` | `015E86` | 8/8 | 3 | — | Bosspider preparation, script clock and unsnapped return |
+| X1 | [`82:DFC0`](../native-code/x1/x1-shared-82dfc0.md) | `82:DFC0` | `015FC0` | 8/8 | 3 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

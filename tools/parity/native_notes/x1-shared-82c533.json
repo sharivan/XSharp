@@ -1,0 +1,511 @@
+{
+  "id": "x1-shared-82c533",
+  "game": "X1",
+  "title": "Segment contact before delayed motion, curved support and player displacement",
+  "summary": "X1 USA v1.0, $82:C533 at headerless file offset $014533. Event $14's $24 followers first test overlap at their old coordinates. The resolver can apply a one-pixel side correction, a lower-face correction and curved top support in that order. Only the top path sets local carry bit two at +$2C. The next history sample moves the segment, then the caller carries the supported player by the actual integer displacement. The $25 tail has its own active controller.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-14.md",
+    "docs/parity/native-code/x1/x1-actor-3d.md",
+    "docs/parity/native-code/x1/x1-actor-lift-cannon.md",
+    "docs/parity/native-code/x1/x1-service-849a24.md",
+    "XSharp/Engine/Entities/PlayerSolidContacts.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "82C3B7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Follower from x1-event-14. D is the actor slot, M8/X8, DBR $86 and binary arithmetic.",
+      "notes": {
+        "82C3B7": "Reset the low byte of the carry flag.",
+        "82C3C1": "X is the saved head address.",
+        "82C3C8": "Require head health in the low seven bits.",
+        "82C3CC": "On zero, enter defeat instead."
+      }
+    },
+    {
+      "at": "82C3CF",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Player contact uses the pre-history position.",
+      "notes": {
+        "82C3D2": "Both outcomes lead to $C3D4.",
+        "82C3D7": "Install the player overlap descriptor.",
+        "82C3DC": "Carry indicates overlap.",
+        "82C3E4": "Only a hit invokes the resolver.",
+        "82C3E7": "Reload the delayed sample after resolution.",
+        "82C3EC": "Check the low byte of the local flag.",
+        "82C3EE": "Apply integer displacement to the player.",
+        "82C3F8": "Select the separate weapon descriptor $CCC2.",
+        "82C3FA": "Weapon overlap sees the updated position."
+      }
+    },
+    {
+      "at": "82C533",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "No register arguments.",
+      "notes": {
+        "82C536": "Ignore the pending HUD bit.",
+        "82C53A": "Zero HP returns with A low zero and Z set."
+      }
+    },
+    {
+      "at": "82C53B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Word arithmetic. In the following ranges dx and dy are player minus segment before the stated correction. Assume ordinary coordinates without wrap.",
+      "notes": {
+        "82C541": "Use the sign of player X minus saved player X to select the first probe.",
+        "82C544": "Save the displacement outside D.",
+        "82C550": "Skip side correction if player Y plus nine is below the segment's numerical Y.",
+        "82C55B": "Also skip if player Y minus 27 is at least segment Y. Together these admit dy from minus nine to 26.",
+        "82C563": "Stationary or rightward movement tries the right edge first.",
+        "82C565": "Leftward movement tries the left edge first.",
+        "82C56A": "On a miss select the opposite correction sign.",
+        "82C56D": "Then test the right edge."
+      }
+    },
+    {
+      "at": "82C574",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Nonnegative displacement, shared side correction and start of the vertical decision.",
+      "notes": {
+        "82C574": "Test player X plus ten.",
+        "82C57C": "On a miss force a negative correction selector.",
+        "82C57F": "Test player X minus ten.",
+        "82C584": "A negative selector adds one to player X and sets bit one.",
+        "82C58F": "A nonnegative selector subtracts one and sets bit zero.",
+        "82C59D": "Word TSB preserves the adjacent byte. Several contacts may survive.",
+        "82C5A6": "Equal integer Y needs a speed test.",
+        "82C5A8": "A nonzero difference with N clear skips the lower face. The code uses N without correcting overflow."
+      }
+    },
+    {
+      "at": "82C5AC",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Equal current and saved player Y.",
+      "notes": {
+        "82C5AF": "Stationary speed skips.",
+        "82C5B1": "Only strictly positive upward speed proceeds."
+      }
+    },
+    {
+      "at": "82C5B5",
+      "count": 64,
+      "m": 16,
+      "x": 16,
+      "role": "Lower face and curved top. Comparisons here are unsigned after word arithmetic.",
+      "notes": {
+        "82C5C2": "Post-side dx must be from minus 22 through 23.",
+        "82C5CD": "Require player Y minus 18 at least segment Y.",
+        "82C5D5": "Place the player at segment Y plus 16.",
+        "82C5DB": "Set contact bit three without setting the local carry flag.",
+        "82C5E4": "Inspect the low byte only.",
+        "82C5EC": "Use an extra four units only for a zero player +$2F.",
+        "82C5FC": "Top support accepts post-side dx from minus 15 through 14.",
+        "82C608": "X = dx plus 16, giving one through 30 inclusive.",
+        "82C609": "Unaligned word load. High byte is always overwritten.",
+        "82C60C": "Force $FF in the high byte. Every used low byte is negative as a signed byte.",
+        "82C612": "Surface Y = segment Y plus the negative table value.",
+        "82C620": "Foot test Y = player Y plus 16 plus the optional four.",
+        "82C626": "Reject a foot above the surface.",
+        "82C631": "Reject a foot below segment Y plus 16.",
+        "82C63A": "Snap to surface minus 15.",
+        "82C640": "Set player contact bit two.",
+        "82C643": "Mark support using word TSB. Z reports the previous bit's absence.",
+        "82C645": "Every live path restores M8/X8. On support A low four and C set from the final subtraction for ordinary coordinates."
+      }
+    },
+    {
+      "at": "82C685",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Right edge test.",
+      "notes": {
+        "82C689": "Player X plus ten.",
+        "82C693": "Require dx plus 26 in the closed interval zero through 32.",
+        "82C69A": "Outside, return the nonzero transformed coordinate."
+      }
+    },
+    {
+      "at": "82C69B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Right edge accepted.",
+      "notes": {
+        "82C69B": "Return Z set for dx from minus 26 through six."
+      }
+    },
+    {
+      "at": "82C69F",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Left edge test.",
+      "notes": {
+        "82C6A3": "Player X minus ten.",
+        "82C6AD": "Require dx plus six in the same closed interval.",
+        "82C6B4": "Outside, return Z clear."
+      }
+    },
+    {
+      "at": "82C6B5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Left edge accepted.",
+      "notes": {
+        "82C6B5": "Return Z set for dx from minus six through 26."
+      }
+    },
+    {
+      "at": "82C6B9",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "History reader in x1-event-14. The local flag survives these writes.",
+      "notes": {
+        "82C6C7": "Subtract 80 through 560 bytes, selected by seven even subtype offsets.",
+        "82C6CA": "Mask the starting offset to ten bits.",
+        "82C6D2": "Replace current integer X.",
+        "82C6D8": "Replace current integer Y.",
+        "82C6EC": "Apply sampled facing.",
+        "82C6F5": "Only the tail uses the larger selector base.",
+        "82C707": "Select pose before moving a supported player."
+      }
+    },
+    {
+      "at": "82C70E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared integer displacement service in x1-actor-3d.",
+      "notes": {
+        "82C714": "New X minus saved segment X.",
+        "82C71A": "Apply after side correction.",
+        "82C720": "New Y minus saved segment Y.",
+        "82C726": "Apply after the support snap.",
+        "82C72B": "Restore status."
+      }
+    },
+    {
+      "at": "82C72C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to weapon descriptor setup.",
+      "notes": {
+        "82C72C": "D and DBR unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Segment integer X, replaced by history.",
+      "refs": [
+        "82C5B5",
+        "82C5F3",
+        "82C6D2",
+        "82C711"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Segment integer Y, replaced by history.",
+      "refs": [
+        "82C54E",
+        "82C610",
+        "82C6D8",
+        "82C71D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Head pointer.",
+      "refs": [
+        "82C3C1",
+        "82C6C1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision offset. $CCCC for the player and $CCC2 for the weapon probe.",
+      "refs": [
+        "82C3D7",
+        "82C3F4",
+        "82C3F8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Saved integer coordinates used for transport.",
+      "refs": [
+        "82C714",
+        "82C720"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Low byte cleared and tested before transport. Word TSB preserves the high byte.",
+      "refs": [
+        "82C3B7",
+        "82C643",
+        "82C3EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "82C53D",
+        "82C599",
+        "82C71A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "82C5D5",
+        "82C63A",
+        "82C726"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BC4",
+      "size": 2,
+      "meaning": "Upward-positive player velocity.",
+      "refs": [
+        "82C5AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCA",
+      "size": 4,
+      "meaning": "Saved player X and Y.",
+      "refs": [
+        "82C541",
+        "82C5A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 2,
+      "meaning": "Contact word. OR one, two, four or eight, preserving the adjacent byte.",
+      "refs": [
+        "82C59D",
+        "82C5DB",
+        "82C640"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD7",
+      "size": 1,
+      "meaning": "Player +$2F. Zero permits four extra units of support reach.",
+      "refs": [
+        "82C5E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Current minus saved player X.",
+      "refs": [
+        "82C544",
+        "82C55D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Side correction sign, then surface Y.",
+      "refs": [
+        "82C560",
+        "82C57C",
+        "82C612"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Foot test Y. Reused by the history reader.",
+      "refs": [
+        "82C620",
+        "82C6FA"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CCCC",
+      "size": 4,
+      "meaning": "Player contact rectangle. Zero offsets with extents 16 and 19.",
+      "refs": [
+        "82C3D4",
+        "82C3DC"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CCD1",
+      "size": 31,
+      "meaning": "The 30 selected low bytes run through $CCEE. The final word also fetches $CCEF. Index zero is never selected.",
+      "refs": [
+        "82C609"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82C3DD",
+      "width": 3,
+      "target": "849C0E",
+      "use": "82C3DC",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "82C3E5",
+      "width": 2,
+      "bank": "82",
+      "target": "82C533",
+      "use": "82C3E4",
+      "meaning": "Resolver."
+    },
+    {
+      "at": "82C3E8",
+      "width": 2,
+      "bank": "82",
+      "target": "82C6B9",
+      "use": "82C3E7",
+      "meaning": "Delayed position."
+    },
+    {
+      "at": "82C3EF",
+      "width": 3,
+      "target": "82C70E",
+      "use": "82C3EE",
+      "meaning": "Transport."
+    },
+    {
+      "at": "82C3FB",
+      "width": 3,
+      "target": "849B43",
+      "use": "82C3FA",
+      "meaning": "Weapon collision."
+    },
+    {
+      "at": "82C566",
+      "width": 2,
+      "bank": "82",
+      "target": "82C69F",
+      "use": "82C565",
+      "meaning": "Left edge."
+    },
+    {
+      "at": "82C56E",
+      "width": 2,
+      "bank": "82",
+      "target": "82C685",
+      "use": "82C56D",
+      "meaning": "Fallback right."
+    },
+    {
+      "at": "82C575",
+      "width": 2,
+      "bank": "82",
+      "target": "82C685",
+      "use": "82C574",
+      "meaning": "Right edge."
+    },
+    {
+      "at": "82C580",
+      "width": 2,
+      "bank": "82",
+      "target": "82C69F",
+      "use": "82C57F",
+      "meaning": "Fallback left."
+    },
+    {
+      "at": "82C708",
+      "width": 3,
+      "target": "848F07",
+      "use": "82C707",
+      "meaning": "Pose."
+    },
+    {
+      "at": "82C3D5",
+      "width": 2,
+      "bank": "86",
+      "target": "86CCCC",
+      "use": "82C3D4",
+      "meaning": "Overlap descriptor."
+    },
+    {
+      "at": "82C60A",
+      "width": 2,
+      "bank": "86",
+      "target": "86CCD0",
+      "use": "82C609",
+      "meaning": "Table base. Only indexes one through 30 are selected."
+    }
+  ],
+  "gaps": [
+    "Regression case. At equal X and stationary player Y five units above the segment, the right edge probe shifts the player one unit left. The top test then snaps to segment Y minus 31 and sets contact mask five. A history displacement of (+4,+3) moves the player to relative (+3,-28) from the old segment position. Compare zero HP and an unsupported side hit.",
+    "PlayerSolidContacts.RefreshSolidContacts projects blocking sides and ignored sprites. That interface alone cannot describe the two ordered X probes, a position-dependent support surface and a carry by the newly sampled trajectory. The event-specific route is still unconfirmed in the X1 level loader reviewed by x1-event-14.",
+    "Boundary tests call the resolver directly as well as through the follower. Some direct side and top limits fall outside the initial overlap rectangle for particular poses. Record actual player descriptors and map coordinates before assigning live reachability. This table and the event IDs are specific to X1."
+  ],
+  "dataReads": [
+    {
+      "at": "86CCD0",
+      "use": "82C609",
+      "firstIndex": 1,
+      "stride": 1,
+      "count": 30,
+      "meaning": "Post-side dx plus 16 selects one through 30. The word fetch includes the next byte, discarded by ORA."
+    },
+    {
+      "at": "86CCF0",
+      "use": "82C6C7",
+      "count": 7,
+      "stride": 2,
+      "meaning": "Delay in bytes by even subtype. The last entry belongs to the $25 tail that shares the history reader."
+    }
+  ]
+}

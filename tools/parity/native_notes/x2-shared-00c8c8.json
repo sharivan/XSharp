@@ -1,0 +1,339 @@
+{
+  "id": "x2-shared-00c8c8",
+  "title": "Dynamic weapon labels, icon strides and the separate Exit block",
+  "game": "X2",
+  "summary": "Entry `$00:C8C8` at file offset `$0048C8` in the unheadered image. The shared label writer at $00:C91D serves both $00:C8C8 and $00:C8E7 (file $0048E7). All use D=0, DBR=$06, M8/X8 and binary arithmetic. The fixed row at byte offset $14 comes first, then acquired rows $12 through zero in steps of two. A zero-terminated byte stream supplies each label. The ordinary icon is two by two with word offsets 0,1,16,17 from its first value. The Exit call at offset $16 instead uses four successive values. It runs after the lives update. No path displays the pointer at $06:9CE2 as an icon.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-shared-00ca79.md",
+    "docs/parity/native-code/x2/x2-shared-00c96c.md",
+    "docs/native-pause-menus.md",
+    "tools/PauseMenuExtractor/Program.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "XSharp.Tests/X2PauseMenuTests.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "The package exporter reads 24 bytes from $06:9CCC for icon values. The last two bytes coincide with the first label pointer at $06:9CE2. The ordinary native icon reader uses only 22 bytes. X2PauseMenuRaster.Row likewise handles indices zero through ten. The original Exit label and four icon writes already match the existing package VRAM template at their eight word addresses.",
+    "Compare all twelve terminated streams, both position tables and the packaged icon-value span in memory. Sparse and complete inventories verify CPU order, including the fixed row. Each ordinary second-row addition leaves C clear, independent of the initial C. The following lives service consumes that flag.",
+    "The eight-bit label cursor wraps if no zero byte appears. All twelve reviewed streams terminate within ten bytes including the terminator. No malformed-table behavior, visible pixel equality or alternate regional layout is inferred."
+  ],
+  "blocks": [
+    {
+      "at": "00C449",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Caller order at pause opening.",
+      "notes": {
+        "00C449": "Write labels and ordinary icons.",
+        "00C44C": "Write the two lives words with carry inherited from the last ordinary icon.",
+        "00C44F": "Write the separate fixed Exit group."
+      }
+    },
+    {
+      "at": "00C8C8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary rows. The final RTS also terminates the label helper through a backward branch.",
+      "notes": {
+        "00C8CA": "Select word increment after the high byte.",
+        "00C8CD": "Fixed offset $14 is independent of acquisition.",
+        "00C8CF": "Write its label.",
+        "00C8D2": "Write its icon.",
+        "00C8D5": "Start the ten optional rows at $12.",
+        "00C8D7": "Memory BIT imports bit six into V independent of the A value.",
+        "00C8DA": "V clear skips both writes.",
+        "00C8DC": "Write the acquired label.",
+        "00C8DF": "Append its icon and establish C for the subsequent lives call.",
+        "00C8E4": "Repeat through zero. Final X=$FE sets N and clears Z.",
+        "00C8E6": "Return to the caller. When reached via $C930 it instead returns to the relevant label call site."
+      }
+    },
+    {
+      "at": "00C8E7",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Exit row. X=$16 would exceed the ordinary icon-value range.",
+      "notes": {
+        "00C8E9": "Set VMAIN to $80 again.",
+        "00C8EC": "Use index eleven for the label and icon positions.",
+        "00C8EE": "Write the fixed Exit label.",
+        "00C8F3": "Read only the icon position from the shared tables.",
+        "00C8F9": "Remember the starting VRAM word.",
+        "00C8FB": "Use an immediate first value independent of $9CCC.",
+        "00C902": "Write the adjacent upper word.",
+        "00C90A": "Start the second row one 32-word line lower.",
+        "00C912": "Add one to the last upper value instead of the ordinary increment of fifteen.",
+        "00C917": "Write the fourth successive value.",
+        "00C91C": "Return with byte A, X=$16 and Y equal to the label length."
+      }
+    },
+    {
+      "at": "00C91D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Shared byte-coded label. DBR supplies both the pointer directory and the selected stream.",
+      "notes": {
+        "00C91F": "Read the VRAM position with a word load at an even byte offset.",
+        "00C925": "Use the same offset into the twelve short pointers at $06:9CE2.",
+        "00C928": "Save the stream address at D+$10.",
+        "00C92C": "Begin at byte zero.",
+        "00C92E": "Read one label byte using DBR=$06.",
+        "00C930": "Zero terminates without a VRAM write. The branch reuses the RTS at $C8E6.",
+        "00C937": "Commit high attribute $28 and advance one VRAM word.",
+        "00C93B": "Continue with the next byte. No length guard."
+      }
+    },
+    {
+      "at": "00C93D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Two rows of two words for ordinary icons.",
+      "notes": {
+        "00C93F": "Fetch the starting VRAM position from $06:9C9C + X.",
+        "00C945": "Save that word while the same scratch previously held the label pointer.",
+        "00C947": "Read one of eleven base values.",
+        "00C94E": "Upper right is the first value plus one.",
+        "00C951": "Remember that upper right value.",
+        "00C956": "Lower left begins 32 words below the first address.",
+        "00C95F": "Add fifteen to upper right. This yields the first value plus sixteen and clears C for every reviewed row.",
+        "00C966": "Lower right is one more. INC and the subsequent SEP leave C unchanged.",
+        "00C96B": "Return with M8/X8. X is still the even selector."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB + X",
+      "size": 1,
+      "meaning": "Acquisition bit six drives V via BIT.",
+      "refs": [
+        "00C8D7"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Current DBR-relative stream pointer, later reused for the icon VRAM address.",
+      "refs": [
+        "00C8F9",
+        "00C907",
+        "00C928",
+        "00C92E",
+        "00C945",
+        "00C953"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Upper right icon word used to derive the lower pair.",
+      "refs": [
+        "00C905",
+        "00C910",
+        "00C951",
+        "00C95C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "069CE2",
+      "width": 2,
+      "bank": "06",
+      "target": "069CFA",
+      "use": "00C925",
+      "meaning": "Row 0 label. 9 data bytes precede the terminator."
+    },
+    {
+      "at": "069CE4",
+      "width": 2,
+      "bank": "06",
+      "target": "069D04",
+      "use": "00C925",
+      "meaning": "Row 1 label. 8 data bytes precede the terminator."
+    },
+    {
+      "at": "069CE6",
+      "width": 2,
+      "bank": "06",
+      "target": "069D0D",
+      "use": "00C925",
+      "meaning": "Row 2 label. 6 data bytes precede the terminator."
+    },
+    {
+      "at": "069CE8",
+      "width": 2,
+      "bank": "06",
+      "target": "069D14",
+      "use": "00C925",
+      "meaning": "Row 3 label. 7 data bytes precede the terminator."
+    },
+    {
+      "at": "069CEA",
+      "width": 2,
+      "bank": "06",
+      "target": "069D1C",
+      "use": "00C925",
+      "meaning": "Row 4 label. 8 data bytes precede the terminator."
+    },
+    {
+      "at": "069CEC",
+      "width": 2,
+      "bank": "06",
+      "target": "069D25",
+      "use": "00C925",
+      "meaning": "Row 5 label. 7 data bytes precede the terminator."
+    },
+    {
+      "at": "069CEE",
+      "width": 2,
+      "bank": "06",
+      "target": "069D2D",
+      "use": "00C925",
+      "meaning": "Row 6 label. 8 data bytes precede the terminator."
+    },
+    {
+      "at": "069CF0",
+      "width": 2,
+      "bank": "06",
+      "target": "069D36",
+      "use": "00C925",
+      "meaning": "Row 7 label. 8 data bytes precede the terminator."
+    },
+    {
+      "at": "069CF2",
+      "width": 2,
+      "bank": "06",
+      "target": "069D3F",
+      "use": "00C925",
+      "meaning": "Row 8 label. 7 data bytes precede the terminator."
+    },
+    {
+      "at": "069CF4",
+      "width": 2,
+      "bank": "06",
+      "target": "069D47",
+      "use": "00C925",
+      "meaning": "Row 9 label. 8 data bytes precede the terminator."
+    },
+    {
+      "at": "069CF6",
+      "width": 2,
+      "bank": "06",
+      "target": "069D50",
+      "use": "00C925",
+      "meaning": "Row 10 label. 8 data bytes precede the terminator."
+    },
+    {
+      "at": "069CF8",
+      "width": 2,
+      "bank": "06",
+      "target": "069D59",
+      "use": "00C925",
+      "meaning": "Exit label. 4 data bytes precede the terminator."
+    },
+    {
+      "at": "00C44A",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8C8",
+      "use": "00C449",
+      "meaning": "Write labels and ordinary icons."
+    },
+    {
+      "at": "00C44D",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9C0",
+      "use": "00C44C",
+      "meaning": "Write the two lives words with carry inherited from the last ordinary icon."
+    },
+    {
+      "at": "00C450",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8E7",
+      "use": "00C44F",
+      "meaning": "Write the separate fixed Exit group."
+    },
+    {
+      "at": "00C8D0",
+      "width": 2,
+      "bank": "00",
+      "target": "00C91D",
+      "use": "00C8CF",
+      "meaning": "Write its label."
+    },
+    {
+      "at": "00C8D3",
+      "width": 2,
+      "bank": "00",
+      "target": "00C93D",
+      "use": "00C8D2",
+      "meaning": "Write its icon."
+    },
+    {
+      "at": "00C8DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C91D",
+      "use": "00C8DC",
+      "meaning": "Write the acquired label."
+    },
+    {
+      "at": "00C8E0",
+      "width": 2,
+      "bank": "00",
+      "target": "00C93D",
+      "use": "00C8DF",
+      "meaning": "Append its icon and establish C for the subsequent lives call."
+    },
+    {
+      "at": "00C8EF",
+      "width": 2,
+      "bank": "00",
+      "target": "00C91D",
+      "use": "00C8EE",
+      "meaning": "Write the fixed Exit label."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "069C9C",
+      "use": "00C93F",
+      "count": 11,
+      "stride": 2,
+      "meaning": "Ordinary VRAM positions for the icons."
+    },
+    {
+      "at": "069C9C",
+      "use": "00C8F3",
+      "count": 12,
+      "stride": 2,
+      "meaning": "Same directory including the last position selected by X=$16. This call uses only that last word."
+    },
+    {
+      "at": "069CB4",
+      "use": "00C91F",
+      "count": 12,
+      "stride": 2,
+      "meaning": "VRAM label positions for both ordinary and Exit calls."
+    },
+    {
+      "at": "069CCC",
+      "use": "00C947",
+      "count": 11,
+      "stride": 2,
+      "meaning": "Ordinary icon base values. The Exit handler does not index this array."
+    }
+  ]
+}

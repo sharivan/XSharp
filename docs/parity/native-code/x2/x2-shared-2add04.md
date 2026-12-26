@@ -8,10 +8,10 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 
 | Base | Offset | Bytes | Interpretation | Instructions |
 | --- | --- | ---: | --- | --- |
-| Sigma Virus D | +$01 | 3 | Mode, action and local offset. Tables take unscaled byte displacements. | `2A:D0D4`, `2A:D1C5`, `2A:D302`, `2A:D679`, `2A:D7BB` |
-| Sigma Virus D | +$05 | 2 | Full X used by the scroll check. Relocation replaces only the low byte. | `29:85FA`, `2A:D348`, `2A:D35C`, `2A:D7CC` |
-| Sigma Virus D | +$08 | 2 | Full Y, with the same low-byte relocation. | `29:860C`, `2A:D34D`, `2A:D361`, `2A:D7D1` |
-| Sigma Virus D | +$39 | 1 | Countdown initialized to 63 or 60 on the two hidden paths. | `2A:D32F`, `2A:D339`, `2A:D7B9`, `2A:D7C5` |
+| Sigma Virus D | +$01 | 3 | Mode, action and local offset. Tables take unscaled byte displacements. | `2A:D0D4`, `2A:D1C5`, `2A:D302`, `2A:D679`, `2A:D7BB`, `2A:D894`, `2A:D896`, `2A:D89D`, `2A:D89F` |
+| Sigma Virus D | +$05 | 2 | Full X used by the scroll check. Relocation replaces only the low byte. | `29:85FA`, `2A:D348`, `2A:D35C`, `2A:D7CC`, `2A:D885` |
+| Sigma Virus D | +$08 | 2 | Full Y, with the same low-byte relocation. | `29:860C`, `2A:D34D`, `2A:D361`, `2A:D7D1`, `2A:D889` |
+| Sigma Virus D | +$39 | 1 | Countdown initialized to 63 or 60 on the two hidden paths. The terminal path separately loads 240 and advances when it decrements to zero. | `2A:D32F`, `2A:D339`, `2A:D7B9`, `2A:D7C5`, `2A:D881`, `2A:D899` |
 | Sigma Virus D | +$3B | 1 | Nonzero permits a camera test. The rows are produced even at zero. | `2A:D195`, `2A:D331`, `2A:D363`, `2A:D7B5`, `2A:D7D9`, `2A:DD04` |
 | Sigma Virus D | +$3C | 3 | Local phase bytes. The middle value receives an additional bias during publication. | `2A:D18B`, `2A:D7D3`, `2A:D949` |
 | Low WRAM | $00BD | 2 | BG3 horizontal scroll. The NMI service at source $08:80E6 uses D=0 and writes both bytes to $2111. | `29:8625` |
@@ -24,6 +24,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Low WRAM | $1E5D | 2 | Camera X. | `29:85F3`, `29:861A` |
 | Low WRAM | $1E60 | 2 | Camera Y. | `29:8605`, `29:862B` |
 | Low WRAM | $1F69 | 1 | Pending row bytes. Mask failure does not undo this addition. | `2A:D9A7`, `2A:D9AC` |
+| Low WRAM | $08A5 | 1 | Incremented on terminal repositioning. Its later consumer is outside this path. | `2A:D88B` |
 
 ## Pointers
 
@@ -54,6 +55,9 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `2A:D68D` | `04 DD` | `2A` | `2A:DD04` | `2A:D68C` | Update TM independently of row publication. |
 | `2A:DD10` | `ED 85 29` | encoded | `29:85ED` | `2A:DD0F` | Use the long wrapper over the near helper used by Chop Register. |
 | `29:85EE` | `F1 85` | `29` | `29:85F1` | `29:85ED` | The existing helper returns near. |
+| `2A:D6C2` | `99 D8` | `2A` | `2A:D899` | `2A:D67B` | Offset $1A. Wait for the 240-count delay. |
+| `2A:D6C4` | `A2 D8` | `2A` | `2A:D8A2` | `2A:D67B` | Offset $1C. The next handler submits a separate request. |
+| `2A:D891` | `1E 85 00` | encoded | `00:851E` | `2A:D890` | Submit command $7C after the position writes. |
 
 ## Annotated 65C816 instructions
 
@@ -267,6 +271,37 @@ Mode four offset $18 takes priority over the mask setter.
 2A:D881   8   8   STA $39           ; Initialize the following countdown to 240.
 ```
 
+### 2A:D883
+
+Terminal repositioning on the same visit. D remains on the actor and M8/X8 are unchanged.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:D883   8   8   LDA #$80
+2A:D885   8   8   STA $05           ; Replace only X low. The page byte survives.
+2A:D887   8   8   LDA #$80
+2A:D889   8   8   STA $08           ; Likewise set only Y low to $80.
+2A:D88B   8   8   INC $08A5         ; Increment the byte next to the bypass, including wrap from $FF to zero.
+2A:D88E   8   8   LDA #$7C
+2A:D890   8   8   JSL $00851E       ; Submit command $7C after the position writes.
+2A:D894   8   8   INC $02           ; Advance the offset twice from $18 to $1A.
+2A:D896   8   8   INC $02
+2A:D898   8   8   RTS               ; The nonterminal branch at $D875 reaches this return directly. The caller tests $08A4 after both routes.
+```
+
+### 2A:D899
+
+The next offset runs on later dispatches, with a 240-visit delay.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:D899   8   8   DEC $39           ; Predecrement the byte loaded at $D881.
+2A:D89B   8   8   BNE $2A:D8A1      ; Any nonzero value holds this action.
+2A:D89D   8   8   INC $02           ; Advance by two only at zero. The following offset reaches $D8A2, covered in x2-shared-02e7b4.
+2A:D89F   8   8   INC $02
+2A:D8A1   8   8   RTS               ; Return to the common gate without writing $08A4.
+```
+
 ### 2A:D943
 
 One field of the first row. The same value is written again at $2A:D981.
@@ -422,9 +457,12 @@ Either axis rejected.
 - `XSharp.Bosses.X2/Module.cs`
 - `XSharp.Enemies.X2/Enemies/Functional/ChopRegister.cs`
 - `tools/parity/test_x2_shared_services.py`
+- `tools/parity/test_x2_bank00_high.py`
+- `docs/parity/native-code/x2/x2-shared-02e7b4.md`
 
 ## Open questions
 
 - The tests start at camera $FFF0, wrap the actor position through zero and check each boundary on each axis, including latch $80. Compare $00BD..C1 before and after a rejected frame. With latch zero and $089D=$089E=1, +$3D=$20 and idle phase counters, mode two publishes $20 in both rows while mode four publishes $21. The rows are still counted with BG3 hidden.
 - Mode two restores the latch on the 63rd countdown visit. Mode four restores it on the 60th. Both copy only low integer bytes. Tests seed different high bytes in the player and actor and observe that the latter survive. The alternative random pair and the precise scheduler intervals between visits require a live trace.
 - SigmaVirus.cs is an empty subclass. XSharp.Bosses.X2 does not register this controller. ChopRegister.Sync uses a nonzero scale for visibility, which alone would miss both the latch and the camera condition here. The related $04:CBE8 computes the same acceptance window but writes different shadows. Compare TM and both scroll ports at NMI, including any later writer in the same frame, before inferring final visibility.
+- The terminal continuation at $2A:D883 (file $155883) sets the two low position bytes to $80 while retaining both high bytes. Command $7C is intercepted on the CPU side. In the regression the $08A4 increment changes zero to one, suppressing publication on that visit and during all 240 countdown calls. Seeding $FF instead proves a byte wrap reopens publication immediately. This artificial initial value is not established in normal play.

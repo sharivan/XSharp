@@ -72,7 +72,7 @@ foreach (var report in doc.RootElement.EnumerateArray()) {
 """
 
 
-def readers(reports):
+def run_managed(reports, files, program):
     """Build using only the installed .NET SDK and the listed files from this checkout."""
     env = dict(os.environ, DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
     for game in reports:
@@ -80,13 +80,13 @@ def readers(reports):
         env[key] = str(Path(env[key]).resolve())
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        sources = "".join(f"<Compile Include={quoteattr(str(asm.ROOT/path))} />" for path in SOURCES)
+        sources = "".join(f"<Compile Include={quoteattr(str(asm.ROOT/path))} />" for path in files)
         project = root / "StreamComparison.csproj"
         project.write_text(
             '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net9.0</TargetFramework>'
             '<OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>'
             f'</PropertyGroup><ItemGroup>{sources}</ItemGroup></Project>', encoding="utf-8")
-        (root / "Program.cs").write_text(PROGRAM, encoding="utf-8")
+        (root / "Program.cs").write_text(program, encoding="utf-8")
         (root / "NuGet.Config").write_text(
             "<configuration><packageSources><clear /></packageSources></configuration>", encoding="utf-8")
         subprocess.run(["dotnet", "build", str(project), "-v:q", "-o", str(root / "build")],
@@ -94,9 +94,12 @@ def readers(reports):
         run = subprocess.run(["dotnet", str(root / "build/StreamComparison.dll")], check=True,
                              cwd=root, env=env, input=json.dumps(list(reports.values())), text=True,
                              stdout=subprocess.PIPE, timeout=120)
+    return [json.loads(line) for line in run.stdout.splitlines()]
+
+
+def readers(reports):
     result = {}
-    for line in run.stdout.splitlines():
-        row = json.loads(line)
+    for row in run_managed(reports, SOURCES, PROGRAM):
         game, i = row["game"], int(row["id"], 16)
         record = reports[game]["resources"][i]
         if (game, i) in result or record["id"] != row["id"]:

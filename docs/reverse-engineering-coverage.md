@@ -3,7 +3,7 @@
 <!-- native-review-coverage:begin -->
 ## Current audit of the three USA revisions
 
-The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The dated audits below this section are historical snapshots.
+The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates frame pointers from shared records and excludes the unresolved bank tails. The dated audits below this section are historical snapshots.
 
 ### Verified offsets
 
@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 995,153 | 63.270% | +800,212 | 1,001,427 | 63.669% | +800,212 |
-| X2 | 1,572,864 | 920,540 | 58.526% | +692,034 | 935,878 | 59.502% | +691,049 |
-| X3 | 2,097,152 | 1,186,437 | 56.574% | +954,231 | 1,189,484 | 56.719% | +954,084 |
-| Total | 5,242,880 | 3,102,130 | 59.168% | +2,446,477 | 3,126,789 | 59.639% | +2,445,345 |
+| X1 | 1,572,864 | 1,157,123 | 73.568% | +962,182 | 1,163,397 | 73.967% | +962,182 |
+| X2 | 1,572,864 | 1,078,480 | 68.568% | +849,974 | 1,093,818 | 69.543% | +848,989 |
+| X3 | 2,097,152 | 1,374,803 | 65.556% | +1,142,597 | 1,377,850 | 65.701% | +1,142,450 |
+| Total | 5,242,880 | 3,610,406 | 68.863% | +2,954,753 | 3,635,065 | 69.333% | +2,953,621 |
 
 ### Staging streams within the documented bytes
 
@@ -33,10 +33,10 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 347 | 72,659 | 163,960 | 8,935 | 9,167 | 1,674 | 47 |
-| X2 | 364 | 83,355 | 189,465 | 10,600 | 9,380 | 1,561 | 96 |
+| X1 | 359 | 73,827 | 166,712 | 9,088 | 9,331 | 1,706 | 34 |
+| X2 | 375 | 84,299 | 191,457 | 10,661 | 9,472 | 1,580 | 83 |
 | X3 | 367 | 86,844 | 195,196 | 11,236 | 9,277 | 1,939 | 103 |
-| Total | 1,078 | 242,858 | 548,621 | 30,771 | 27,824 | 5,174 | 246 |
+| Total | 1,101 | 244,970 | 553,365 | 30,985 | 28,080 | 5,225 | 220 |
 
 ### Isolated behavior and whole-scene parity
 

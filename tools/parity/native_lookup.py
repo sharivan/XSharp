@@ -53,9 +53,19 @@ def matching_spans(game, image, pos, paths=None):
                 audit.verify(image, source, length, digest, name)
                 matches.add((source, start, length, digest.lower()))
         if matches:
-            found.append(dict(path=name, ranges=[
+            item = dict(path=name, ranges=[
                 dict(address=asm.label(a), fileOffset=f"{start:06X}", length=n, index=pos-start, sha256=h)
-                for a, start, n, h in sorted(matches)]))
+                for a, start, n, h in sorted(matches)])
+            if name in (f"docs/parity/native-resource-streams/{game.lower()}.json",
+                        f"docs/parity/native-sprite-assemblies/{game.lower()}.json"):
+                if "/native-resource-streams/" in name:
+                    import native_resource_streams as directory
+                else:
+                    import native_sprite_assemblies as directory
+                if directory.catalogue(game, image) != data:
+                    raise ValueError(f"{name}: stale selector metadata")
+                item["context"] = directory.locate(data, image, pos)
+            found.append(item)
     return found
 
 

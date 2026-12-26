@@ -1,0 +1,111 @@
+{
+  "id": "x2-shared-00c9c0",
+  "title": "Lives words and the carry inherited from the icon writer",
+  "game": "X2",
+  "summary": "Entry `$00:C9C0` at file offset `$0049C0` in the unheadered image. This service emits two words at VRAM $58B5 and $58D5 with high byte $28. Its first byte addition uses incoming C. The second addition explicitly clears C. The direct call at $00:C44C follows the ordinary icon scan with DBR=$06, D=0, byte registers and binary arithmetic. At least the fixed icon always runs. Its final word ADC at $00:C95F and every possible later acquired icon leave carry clear on this revision. The remaining index steps, BIT and branches preserve that value. Thus the normal first low byte is lives plus $56 modulo 256, followed by that result plus sixteen modulo 256.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-shared-00ca79.md",
+    "docs/parity/native-code/x2/x2-shared-00c96c.md",
+    "docs/native-pause-menus.md",
+    "tools/PauseMenuExtractor/Program.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "XSharp.Tests/X2PauseMenuTests.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "X2PauseMenuRaster.Draw accepts lives zero through nine under Begin validation. Its Lives branch computes $2856 + lives and $2866 + lives, matching both words over that domain with the observed caller carry. A direct call with C set shifts both low bytes by one. Outside this domain the CPU retains high byte $28 even when a low byte wraps.",
+    "Check both initial carry values with every valid lives count and with synthetic wrap boundaries. Trip the actual four page writers with empty and full acquisitions. The $C8C8 input flags alone do not determine its output carry. Inspect the last executed ordinary icon addition.",
+    "The following Exit block is independent of lives, and the pause video state has additional NMI timing. The CPU test validates port writes without asserting which field displays them."
+  ],
+  "blocks": [
+    {
+      "at": "00C44C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Opening call after $C8C8.",
+      "notes": {
+        "00C44C": "Enter the lives writer with C clear from the last ordinary icon."
+      }
+    },
+    {
+      "at": "00C95C",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Carry source in the preceding icon helper.",
+      "notes": {
+        "00C95C": "Reload the upper right word.",
+        "00C95E": "Clear carry explicitly.",
+        "00C95F": "No selected upper right word exceeds $FFF0, so adding fifteen leaves C clear.",
+        "00C965": "INC affects only N and Z.",
+        "00C969": "SEP narrows A without affecting C."
+      }
+    },
+    {
+      "at": "00C9C0",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Absolute byte count with two word-address updates.",
+      "notes": {
+        "00C9C2": "Select VRAM word advance after writing $2119.",
+        "00C9CA": "Install the first address as a 16-bit write.",
+        "00C9CF": "Read the raw lives byte without a mask.",
+        "00C9D2": "The incoming carry is still live. Add $56 in byte arithmetic.",
+        "00C9D7": "Save the first low byte before changing A width.",
+        "00C9DA": "Set the upper attribute byte to $28.",
+        "00C9E2": "Position the second word 32 addresses below the first.",
+        "00C9E7": "Pull the original single byte in M8.",
+        "00C9E8": "Discard any carry from the first sum.",
+        "00C9E9": "Compute the lower value modulo 256. C and V reflect this sum on return.",
+        "00C9F0": "Reuse the fixed high byte even on overflow.",
+        "00C9F3": "Return A=$28, N and Z clear. X, Y, D, DBR and byte widths survive."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Unmasked lives count.",
+      "refs": [
+        "00C9CF"
+      ]
+    },
+    {
+      "base": "VRAM word",
+      "offset": "$58B5",
+      "size": 2,
+      "meaning": "Upper word with attribute $28 and low byte lives + $56 + C.",
+      "refs": [
+        "00C9CA",
+        "00C9D4",
+        "00C9DA"
+      ]
+    },
+    {
+      "base": "VRAM word",
+      "offset": "$58D5",
+      "size": 2,
+      "meaning": "Lower word with the same attribute and a wrapped low-byte increment of sixteen.",
+      "refs": [
+        "00C9E2",
+        "00C9EB",
+        "00C9F0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C44D",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9C0",
+      "use": "00C44C",
+      "meaning": "Enter the lives writer with C clear from the last ordinary icon."
+    }
+  ]
+}

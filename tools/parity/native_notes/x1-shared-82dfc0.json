@@ -1,0 +1,826 @@
+{
+  "id": "x1-shared-82dfc0",
+  "game": "X1",
+  "title": "Bosspider defeat submission, scattered effects and fixed-color transfer",
+  "summary": "X1 USA v1.0, $82:DFC0 at headerless file offset $015FC0. The two phase-zero exits converge on a long jump to presentation. The transition is one visit later than the last decrement. Follow the owning six-entry defeat table through the 255-count burst, installation of an indirect fixed-color transfer, a 192-count expansion, 31 even-tick decrements and the replacement of the stage result. These are actor visits measured from the first defeat dispatch.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-bosspider.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-80c18d.md",
+    "docs/parity/native-code/x1/x1-service-8088cd.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "XSharp.Bosses.X1/Bosspider/Bosspider.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "82DB76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary table in x1-bosspider. D on type $63, DBR $86, M8/X8 and binary arithmetic.",
+      "notes": {
+        "82DB78": "Offset six jumps to the defeat dispatcher."
+      }
+    },
+    {
+      "at": "82DC68",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "After executing a battle substate.",
+      "notes": {
+        "82DC6A": "A literal zero HP byte bypasses collision.",
+        "82DC6E": "An active cooldown takes the decrement path.",
+        "82DC70": "Decrement before falling through to the weapon check."
+      }
+    },
+    {
+      "at": "82DC73",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No cooldown.",
+      "notes": {
+        "82DC73": "Skip the decrement."
+      }
+    },
+    {
+      "at": "82DC76",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon result and defeat transition. The tests isolate the returned Z flag and HP fields.",
+      "notes": {
+        "82DC78": "The shared weapon helper supplies Z.",
+        "82DC7C": "Z set skips the damage response.",
+        "82DC82": "Remaining boss HP selects the nonlethal branch.",
+        "82DC89": "Defer defeat when the player has zero low-seven-bit HP.",
+        "82DC8D": "Submit CPU command $13.",
+        "82DC93": "Primary offset six forces the child cleanup check in x1-bosspider.",
+        "82DC97": "Clear both secondary and resume offsets.",
+        "82DC9E": "Raise the global interaction gate and player +$30.",
+        "82DCA3": "40 decrements.",
+        "82DCAD": "Set three restricted-pass selectors reviewed in x1-service-80d2c1.",
+        "82DCB0": "Request player action $18.",
+        "82DCB4": "Submit on the trigger visit."
+      }
+    },
+    {
+      "at": "82DCB7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Nonlethal response.",
+      "notes": {
+        "82DCB9": "Clear the saved flag positions only on the surviving boss path.",
+        "82DCBB": "A simultaneous zero-HP result joins here.",
+        "82DCC3": "Initialize 24 visits of response.",
+        "82DCC7": "Interaction selector five."
+      }
+    },
+    {
+      "at": "82DCCC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "No weapon response or contact completion.",
+      "notes": {
+        "82DCCE": "Reapply saved flag bits.",
+        "82DCD0": "Player contact.",
+        "82DCD4": "Shared submission."
+      }
+    },
+    {
+      "at": "82DF7F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary defeat dispatch.",
+      "notes": {
+        "82DF81": "Read the bank-$82 word at table base plus the even byte offset."
+      }
+    },
+    {
+      "at": "82DF90",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First 40 visits from x1-service-80d2c1.",
+      "notes": {
+        "82DF92": "Test before decrement.",
+        "82DF96": "Reassert $1F13 only.",
+        "82DF99": "Even one to zero takes the same presentation path.",
+        "82DF9B": "Reach $DFC0 without another call frame."
+      }
+    },
+    {
+      "at": "82DF9E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Visit 41.",
+      "notes": {
+        "82DFA4": "Release the same three pass selectors.",
+        "82DFA9": "Next visit begins the scattered-effect phase.",
+        "82DFAF": "Publish CPU request pair $F6,$02.",
+        "82DFB3": "Player action $1E, zero substate and $1E at +$6E.",
+        "82DFB9": "OR player flags with $30 while preserving all other bits.",
+        "82DFBE": "255 visits. Fall through to the same submission."
+      }
+    },
+    {
+      "at": "82DFC0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal transfer.",
+      "notes": {
+        "82DFC0": "JML pushes no return. The slot and DBR survive, but A, X and arithmetic flags may change. The reached RTL returns to the outer long caller."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Window from x1-service-8280b4.",
+      "notes": {
+        "8280C3": "Accept relative X from minus 32 through 287 after word wrapping.",
+        "8280D2": "Accept relative Y from minus 16 through 239.",
+        "8280D6": "Outside, clear visibility and skip the list."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Visible.",
+      "notes": {
+        "8280DD": "Publish visibility even at capacity.",
+        "8280E1": "Bosspider supplies four.",
+        "8280E7": "Dispatch the queue in bank $82."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue four.",
+      "notes": {
+        "82813A": "At 32 or above C remains set, no write.",
+        "828141": "Store D in the next word.",
+        "828146": "Increment the byte count. C remains clear on admission."
+      }
+    },
+    {
+      "at": "82DFC4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two.",
+      "notes": {
+        "82DFC7": "Every global multiple of 32.",
+        "82DFCD": "Refresh a 32-count vertical shake request.",
+        "82DFD1": "Decrement every visit.",
+        "82DFD7": "Select offset four at zero, still processing this visit.",
+        "82DFE1": "Both base offsets minus 64.",
+        "82DFEA": "Both masks 127. Admitted coordinates range from minus 64 through plus 63 relative to the boss.",
+        "82DFF1": "Scatter only on multiples of four.",
+        "82DFF4": "Submit even on the last decrement.",
+        "82DFF8": "Tail transfer. See x1-service-84a4ab for the command and three draws before allocation."
+      }
+    },
+    {
+      "at": "82DFFC",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four, one setup visit.",
+      "notes": {
+        "82DFFE": "Select six.",
+        "82E000": "Save DBR before changing it through MVN.",
+        "82E00C": "Seven bytes to the channel-seven descriptor. A finishes at $FFFF and DBR becomes zero.",
+        "82E018": "Ten bytes to the staged indirect list.",
+        "82E01B": "Clear 224 bytes in bank $7F.",
+        "82E020": "Restore DBR after narrowing both registers.",
+        "82E023": "Enable color math mask $3F.",
+        "82E026": "Clear only the first level byte.",
+        "82E02B": "Seed intensity one.",
+        "82E02D": "Inject one byte before the countdown.",
+        "82E032": "Start 192 visits."
+      }
+    },
+    {
+      "at": "82E038",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six.",
+      "notes": {
+        "82E03D": "Use even global ticks.",
+        "82E043": "Equality holds the initialized intensity at 31.",
+        "82E049": "The command compares the old timer.",
+        "82E04F": "Request $21 on visit 17.",
+        "82E057": "The shift choice uses the new timer.",
+        "82E065": "On expiry seed three levels to 31.",
+        "82E068": "Disable the descriptor.",
+        "82E06B": "No last submission or shift."
+      }
+    },
+    {
+      "at": "82E06C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Offsets $BF down to $B0 in the decremented timer.",
+      "notes": {
+        "82E06E": "Unsigned lower selects the faster helper.",
+        "82E070": "16 narrow shifts in addition to the setup shift.",
+        "82E073": "Submit."
+      }
+    },
+    {
+      "at": "82E077",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Timer $AF through one.",
+      "notes": {
+        "82E077": "175 wide shifts.",
+        "82E07A": "Submit."
+      }
+    },
+    {
+      "at": "82E07E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight, no submissions.",
+      "notes": {
+        "82E083": "Odd global ticks leave all levels alone.",
+        "82E08B": "Decrement all three, test only $CD.",
+        "82E092": "Set departure latch to one.",
+        "82E097": "Offset ten on the following visit."
+      }
+    },
+    {
+      "at": "82E09A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Final offset.",
+      "notes": {
+        "82E09D": "Clear the two interaction gates.",
+        "82E0A0": "Release the player action, substate and +$6E.",
+        "82E0A6": "Write four to the global result.",
+        "82E0AB": "Overwrite $1F7B with one.",
+        "82E0AE": "Tail retire. Clear the words at +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "82E212",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow shift. M8/X8 in and out.",
+      "notes": {
+        "82E21E": "Move 112 bytes from $D001 through $D070 to $D000 through $D06F in ascending order.",
+        "82E22A": "Move 111 bytes from $D0DE down to $D070 to $D0DF down to $D071. Both halves retain the old center at their inner edge.",
+        "82E22F": "Restore DBR after the moves.",
+        "82E232": "Select all three fixed-color components.",
+        "82E234": "Inject the new center. Return A low with N set, Z clear."
+      }
+    },
+    {
+      "at": "82E239",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Wide shift. The two copies are sequential and overlap.",
+      "notes": {
+        "82E245": "109 bytes from $D008..D074 to $D000..D06C.",
+        "82E251": "109 descending from $D0D5..D069 to $D0DF..D073. Sources $D069..D06C already contain old $D071..D074.",
+        "82E256": "Restore the saved bank.",
+        "82E25B": "Overwrite eight destinations, including one from each move.",
+        "82E277": "The first surviving right positions $D074..D076 now hold old $D072..D074. From $D077 onward each byte comes from ten positions earlier.",
+        "82E27B": "Byte widths, A low with N set, Z clear."
+      }
+    },
+    {
+      "at": "82E27C",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize in word widths with DBR zero.",
+      "notes": {
+        "82E282": "Last word through first by two.",
+        "82E288": "Stop on underflow. $7F:D0E0 remains untouched.",
+        "82E28A": "X = $FFFE and N set."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Defeat primary offset six, even phase zero through ten, resume offset zero.",
+      "refs": [
+        "82DC93",
+        "82DC95",
+        "82DC97",
+        "82DF7F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Intensity, one through 31 from the setup value.",
+      "refs": [
+        "82E02B",
+        "82E045",
+        "82E230",
+        "82E257"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility $81 even if no queue space remains.",
+      "refs": [
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation selector four.",
+      "refs": [
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP in the low seven bits.",
+      "refs": [
+        "82DC68",
+        "82DC7E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "40 pretested decrements, 255 burst visits, then 192 transfer visits.",
+      "refs": [
+        "82DCA3",
+        "82DF90",
+        "82DFBE",
+        "82DFD1",
+        "82E032",
+        "82E053"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 9,
+      "meaning": "Scatter offsets, masks and byte cadence selector.",
+      "refs": [
+        "82DFDE",
+        "82DFE1",
+        "82DFE7",
+        "82DFEA",
+        "82DFF1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "List count with capacity 32.",
+      "refs": [
+        "828135",
+        "828146"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 64,
+      "meaning": "Presentation queue of direct-page words.",
+      "refs": [
+        "828141"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AA1",
+      "size": 7,
+      "meaning": "Enabled, DMAP $40, BBAD $32 for COLDATA, list pointer $00:0AD2 and indirect bank $7F.",
+      "refs": [
+        "82E006",
+        "82E00C",
+        "82E068"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B22",
+      "size": 10,
+      "meaning": "Two per-line runs of 112 start at $D000 and $D070. One extra line uses $D0E0, then zero terminates. See x1-shared-80c18d for the independent live copy to $0AD2.",
+      "refs": [
+        "82E012",
+        "82E018"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 4,
+      "meaning": "Mask and three color levels.",
+      "refs": [
+        "82E023",
+        "82E026",
+        "82E05F",
+        "82E062",
+        "82E065",
+        "82E08B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global timing byte for shake, scatter, growth and fade.",
+      "refs": [
+        "82DFC4",
+        "82E038",
+        "82E07E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player flags OR $30.",
+      "refs": [
+        "82DFB9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP excluding the high bit.",
+      "refs": [
+        "82DC84"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "Player +$30 defeat gate.",
+      "refs": [
+        "82DC9B",
+        "82E09D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Global gate raised with player +$30.",
+      "refs": [
+        "82DC9E",
+        "82E09A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F13",
+      "size": 2,
+      "meaning": "Restricted-pass selectors.",
+      "refs": [
+        "82DCA7",
+        "82DCAA",
+        "82DF96",
+        "82DF9E",
+        "82DFA1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Third restricted-pass selector.",
+      "refs": [
+        "82DCAD",
+        "82DFA4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Departure latch set to one on the last even fade decrement.",
+      "refs": [
+        "82E092"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F10",
+      "size": 1,
+      "meaning": "Result set to four on the next defeat visit.",
+      "refs": [
+        "82E0A6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7B",
+      "size": 1,
+      "meaning": "Fortress progression value replaced with one.",
+      "refs": [
+        "82E0AB"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D000",
+      "size": 224,
+      "meaning": "Per-line fixed-color buffer. The extra list source at $D0E0 lies outside every write shown here.",
+      "refs": [
+        "82E282",
+        "82E21E",
+        "82E22A",
+        "82E234",
+        "82E245",
+        "82E251",
+        "82E277"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82DB81",
+      "width": 2,
+      "bank": "82",
+      "target": "82DF7F",
+      "use": "82DB78",
+      "meaning": "Defeat handler, primary offset six."
+    },
+    {
+      "at": "82DF84",
+      "width": 2,
+      "bank": "82",
+      "target": "82DF90",
+      "use": "82DF81",
+      "meaning": "Offset $00. Hold."
+    },
+    {
+      "at": "82DF86",
+      "width": 2,
+      "bank": "82",
+      "target": "82DFC4",
+      "use": "82DF81",
+      "meaning": "Offset $02. Scatter."
+    },
+    {
+      "at": "82DF88",
+      "width": 2,
+      "bank": "82",
+      "target": "82DFFC",
+      "use": "82DF81",
+      "meaning": "Offset $04. Setup."
+    },
+    {
+      "at": "82DF8A",
+      "width": 2,
+      "bank": "82",
+      "target": "82E038",
+      "use": "82DF81",
+      "meaning": "Offset $06. Expansion."
+    },
+    {
+      "at": "82DF8C",
+      "width": 2,
+      "bank": "82",
+      "target": "82E07E",
+      "use": "82DF81",
+      "meaning": "Offset $08. Fade."
+    },
+    {
+      "at": "82DF8E",
+      "width": 2,
+      "bank": "82",
+      "target": "82E09A",
+      "use": "82DF81",
+      "meaning": "Offset $0A. Retire."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Queue four."
+    },
+    {
+      "at": "82DC79",
+      "width": 3,
+      "target": "849B43",
+      "use": "82DC78",
+      "meaning": "Weapon response."
+    },
+    {
+      "at": "82DC8E",
+      "width": 3,
+      "target": "8088A2",
+      "use": "82DC8D",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "82DCB1",
+      "width": 3,
+      "target": "849F85",
+      "use": "82DCB0",
+      "meaning": "Player action."
+    },
+    {
+      "at": "82DCD1",
+      "width": 3,
+      "target": "849B03",
+      "use": "82DCD0",
+      "meaning": "Player collision."
+    },
+    {
+      "at": "82DCD5",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82DCD4",
+      "meaning": "Submit."
+    },
+    {
+      "at": "82DF9C",
+      "width": 2,
+      "bank": "82",
+      "target": "82DFC0",
+      "use": "82DF9B",
+      "meaning": "Converge on submission."
+    },
+    {
+      "at": "82DFB0",
+      "width": 3,
+      "target": "80887F",
+      "use": "82DFAF",
+      "meaning": "CPU pair."
+    },
+    {
+      "at": "82DFB4",
+      "width": 3,
+      "target": "849FE6",
+      "use": "82DFB3",
+      "meaning": "Player hold."
+    },
+    {
+      "at": "82DFC1",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82DFC0",
+      "meaning": "Presentation tail."
+    },
+    {
+      "at": "82DFCE",
+      "width": 3,
+      "target": "84A333",
+      "use": "82DFCD",
+      "meaning": "Vertical shake."
+    },
+    {
+      "at": "82DFF5",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82DFF4",
+      "meaning": "Submit before scatter."
+    },
+    {
+      "at": "82DFF9",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "82DFF8",
+      "meaning": "Scatter tail."
+    },
+    {
+      "at": "82E01C",
+      "width": 2,
+      "bank": "82",
+      "target": "82E27C",
+      "use": "82E01B",
+      "meaning": "Clear buffer."
+    },
+    {
+      "at": "82E02E",
+      "width": 2,
+      "bank": "82",
+      "target": "82E212",
+      "use": "82E02D",
+      "meaning": "First injection."
+    },
+    {
+      "at": "82E035",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82E034",
+      "meaning": "Submit."
+    },
+    {
+      "at": "82E050",
+      "width": 3,
+      "target": "8088CD",
+      "use": "82E04F",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "82E071",
+      "width": 2,
+      "bank": "82",
+      "target": "82E212",
+      "use": "82E070",
+      "meaning": "Narrow."
+    },
+    {
+      "at": "82E074",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82E073",
+      "meaning": "Submit."
+    },
+    {
+      "at": "82E078",
+      "width": 2,
+      "bank": "82",
+      "target": "82E239",
+      "use": "82E077",
+      "meaning": "Wide."
+    },
+    {
+      "at": "82E07B",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82E07A",
+      "meaning": "Submit."
+    },
+    {
+      "at": "82E0A1",
+      "width": 3,
+      "target": "849FFE",
+      "use": "82E0A0",
+      "meaning": "Release."
+    },
+    {
+      "at": "82E0AF",
+      "width": 3,
+      "target": "828398",
+      "use": "82E0AE",
+      "meaning": "Retire."
+    }
+  ],
+  "gaps": [
+    "Regression case. Run the first 489 defeat visits with an exhausted effect pool and a single increment of $0B9C per visit. Expect 41 transfers at $DFC0, 255 scatter calls, one setup, then 16 narrow and 175 wide shifts before the nonpresenting expiry. The last 31 even decrements require 61 or 62 further visits, followed by retirement on visit 551 or 552. Seed an ascending buffer to detect the overlap in the wide move.",
+    "Bosspider.OnDying removes managed children then calls Boss.OnDying. The inherited UseX1DefeatSequence is false. Boss.Die requests a 60-frame freeze, the generic effect loop uses five-frame spacing, and ExplosionFinished compares against 542. The six native phases above use distinct counters and a global four-tick mask. Compare the first post-hit update and the control release before attributing a frame difference.",
+    "The probe exercises CPU writes and table motion only. Determine whether the extra source at $7F:D0E0 is consumed on any visible scanline and whether the stage scheduler allows the final visit after $1F23. Check live pool pressure and phase alignment. X1 actors $5D and $66 reuse similar descriptor staging. No cross-title identity is claimed."
+  ],
+  "dataReads": [
+    {
+      "at": "86D6A8",
+      "use": "82E00C",
+      "count": 7,
+      "stride": 1,
+      "meaning": "First indirect HDMA descriptor, installed by a word-width block move."
+    },
+    {
+      "at": "86D6AF",
+      "use": "82E018",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Staged indirect list including the terminating zero."
+    }
+  ]
+}

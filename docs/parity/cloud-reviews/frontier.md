@@ -8,8 +8,8 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 47 | 47 | 16 | 6 | 25 | 0 | 143 |
-| X2 | 96 | 96 | 24 | 12 | 60 | 0 | 217 |
+| X1 | 34 | 34 | 14 | 6 | 14 | 0 | 128 |
+| X2 | 83 | 83 | 19 | 12 | 52 | 0 | 210 |
 | X3 | 103 | 103 | 8 | 10 | 85 | 0 | 190 |
 
 ## X1
@@ -18,19 +18,6 @@ The [call index](../native-code/x1-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `80:E9D8` | `0069D8` | documented byte | 1 | [JSR 80:E6C9](../native-code/x1/x1-pool-f3cf-3d.md) | 8/8 |
-| `80:ECFB` | `006CFB` | unaccounted | 1 | [JSR 80:EBE6](../native-code/x1/x1-service-80e596.md) | 8/8 |
-| `80:EE49` | `006E49` | unaccounted | 1 | [JSR 80:EAD9](../native-code/x1/x1-service-80e596.md) | 8/8 |
-| `81:9C85` | `009C85` | unaccounted | 1 | [JSR 81:8B0A](../native-code/x1/x1-life-cycle.md) | 8/8 |
-| `81:9E0E` | `009E0E` | unaccounted | 1 | [JSR 81:8A7B](../native-code/x1/x1-life-cycle.md) | 8/8 |
-| `81:9FD7` | `009FD7` | unaccounted | 1 | [JSR 81:8151](../native-code/x1/x1-player-states.md) | 8/8 |
-| `82:8538` | `010538` | documented byte | 1 | [JSR 82:842E](../native-code/x1/x1-boomerang-cutter.md) | 8/8 |
-| `82:BCA9` | `013CA9` | unaccounted | 1 | [JSR 82:BD3B](../native-code/x1/x1-event-1b.md) | 8/8 |
-| `82:BCCD` | `013CCD` | unaccounted | 1 | [JSR 82:BD49](../native-code/x1/x1-event-1b.md) | 8/8 |
-| `82:C4E5` | `0144E5` | unaccounted | 1 | [JSR 82:C4DD](../native-code/x1/x1-event-14.md) | 8/8 |
-| `82:C533` | `014533` | unaccounted | 1 | [JSR 82:C3E4](../native-code/x1/x1-event-14.md) | 8/8 |
-| `82:DE86` | `015E86` | unaccounted | 1 | [JMP 82:DE2A](../native-code/x1/x1-bosspider.md) | 16/8 |
-| `82:DFC0` | `015FC0` | unaccounted | 1 | [JMP 82:DF9B](../native-code/x1/x1-service-80d2c1.md) | 8/8 |
 | `83:871D` | `01871D` | documented byte | 1 | [JSR 83:837F](../native-code/x1/x1-pool-f6a5-19.md) | 8/8 |
 | `83:875B` | `01875B` | documented byte | 1 | [JSR 83:80DB](../native-code/x1/x1-pool-f6a5-19.md) | 8/8 |
 | `83:879E` | `01879E` | documented byte | 1 | [JSR 83:80DE](../native-code/x1/x1-pool-f6a5-19.md) | 8/8 |
@@ -72,19 +59,6 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `00:C46E` | `00446E` | documented byte | 1 | [JSR 00:C38F](../native-code/x2/x2-pause-return.md) | 8/8 |
-| `00:C838` | `004838` | documented byte | 1 | [JSR 00:C446](../native-code/x2/x2-pause-open.md) | 8/8 |
-| `00:C8C8` | `0048C8` | documented byte | 1 | [JSR 00:C449](../native-code/x2/x2-pause-open.md) | 8/8 |
-| `00:C8E7` | `0048E7` | documented byte | 1 | [JSR 00:C44F](../native-code/x2/x2-pause-open.md) | 8/8 |
-| `00:C9C0` | `0049C0` | documented byte | 1 | [JSR 00:C44C](../native-code/x2/x2-pause-open.md) | 8/8 |
-| `00:CB05` | `004B05` | unaccounted | 1 | [JSR 00:C3D2](../native-code/x2/x2-pause-open.md) | 8/8 |
-| `00:D7E6` | `0057E6` | unaccounted | 1 | [JMP 00:D750](../native-code/x2/x2-actor-0e.md) | 8/16 |
-| `00:E4D5` | `0064D5` | unaccounted | 1 | [JSR 00:E394](../native-code/x2/x2-additional-checkpoints-06.md) | 8/8 |
-| `00:E56B` | `00656B` | unaccounted | 1 | [JSR 00:E557](../native-code/x2/x2-actor-pararoid-r5.md) | 8/8 |
-| `00:F013` | `007013` | unaccounted | 1 | [JSR 00:EF91](../native-code/x2/x2-shared-0085f7.md) | 8/8 |
-| `00:F418` | `007418` | unaccounted | 1 | [JSL 00:EF56](../native-code/x2/x2-shared-0085f7.md) | 8/8 |
-| `00:F4A4` | `0074A4` | unaccounted | 1 | [JSR 00:EFCC](../native-code/x2/x2-stage-route.md) | 8/8 |
-| `00:F4DA` | `0074DA` | unaccounted | 1 | [JSR 00:EF5A](../native-code/x2/x2-shared-0085f7.md) | 8/8 |
 | `01:8115` | `008115` | unaccounted | 1 | [JSL 00:BA8B](../native-code/x2/x2-actor-69.md) | 8/8 |
 | `01:C2F6` | `00C2F6` | unaccounted | 1 | [JSR 01:BE25](../native-code/x2/x2-actor-hanged-reploid.md) | 8/8 |
 | `01:DC7E` | `00DC7E` | unaccounted | 1 | [JSR 01:DAA3](../native-code/x2/x2-sub-tanks.md) | 8/8 |

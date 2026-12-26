@@ -1,0 +1,218 @@
+{
+  "id": "x2-shared-00f4a4",
+  "title": "Fixed stage-end palette controls outside the placement set",
+  "game": "X2",
+  "summary": "Entry `$00:F4A4` at file offset `$0074A4` in the unheadered image. The setup call at $00:EFCC and its paired update at $00:F4DA (file offset $0074DA) use fixed direct pages $1A38 and $1A58, in that order. Both have ID $33. Parameters $49 and $4A exceed the $00 through $47 span in the existing placement survey. This is a separate source of controls. The caller uses DBR=$06, byte A and indexes and binary arithmetic. Setup saves the scene D=$1E58 and sets player health to one. Update saves D=0, directly invokes $01:F1BB twice and restores D. No allocation, active-byte check or general pool scan by the caller separates these calls. The reused handler scans for duplicates in state zero.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-pool-f653-33.md",
+    "ROMExporter/NativePalettePrograms.cs",
+    "ROMExporter/LevelWriter.Animations.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "LevelWriter.LoadPaletteAnimations handles ordinary type-one ID $33 placements. These two slots are initialized directly by the stage-end screen. The directory reader in NativePalettePrograms.Read accepts both selectors but the placement list alone cannot schedule this pair.",
+    "Test zero health after masking, both upper coordinate edges, shared pause, separate countdowns and a duplicate in either slot. In the normal probe states advance from zero to two to four. The second call loads both six-call durations and increments $00A1 twice. Forcing just the first timer to one advances only its cursor on the next unpaused call.",
+    "A duplicate of the last slot leaves word indexes through the cleanup tail at $00:DB4B. The next $00:D25A establishes its own widths. The first slot can also leave word indexes for the second dispatch, where setup cleared both +$01 and +$02. These duplicate probes use synthetic collisions. The frequency of live duplicates and device-side transfer timing are open."
+  ],
+  "blocks": [
+    {
+      "at": "00F4A4",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Install the two fixed controls during phase zero.",
+      "notes": {
+        "00F4A4": "Save D. P is not stacked.",
+        "00F4A9": "Write exactly one to player health, meeting the later nonzero test.",
+        "00F4B1": "Set the first fixed record as D.",
+        "00F4B4": "Increment the existing byte. A stale $FF wraps to zero.",
+        "00F4B8": "Write the type-local ID.",
+        "00F4BC": "Use parameter $49.",
+        "00F4BE": "Reset the state and adjacent byte only.",
+        "00F4C7": "Select the adjacent record, 32 bytes later.",
+        "00F4CA": "Again increment without searching for a free slot.",
+        "00F4D2": "Use parameter $4A with the same ID.",
+        "00F4D8": "PLD sets N and Z from the saved D. C and V survive setup.",
+        "00F4D9": "Return with byte A=$4A, hidden B=$1A and unchanged X and Y widths."
+      }
+    },
+    {
+      "at": "00F4DA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Active-pass update from $00:EF5A.",
+      "notes": {
+        "00F4DA": "Called after the sixteen cells and before $00:D25A.",
+        "00F4E0": "Select the first control independently of its active byte.",
+        "00F4E3": "Dispatch $49 through the existing three-state palette handler.",
+        "00F4E7": "Widen only A. Index width depends on the first return path.",
+        "00F4EC": "Select the second control.",
+        "00F4EF": "Dispatch $4A even if the first call retired its record.",
+        "00F4F3": "PLD restores D and sets Z for the ordinary D=0 caller.",
+        "00F4F4": "Return with byte A. The final handler determines the index width."
+      }
+    },
+    {
+      "at": "01F224",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Reused window test, restricted here to selectors $49 and $4A.",
+      "notes": {
+        "01F229": "Strip the health update marker.",
+        "01F22B": "Zero rejects both controls.",
+        "01F231": "Zero-extend the parameter.",
+        "01F237": "Eight bytes per rectangle. The two displacements are $248 and $250.",
+        "01F238": "Compare the unsigned player X word.",
+        "01F243": "The upper X limit is exclusive.",
+        "01F245": "Repeat for Y.",
+        "01F250": "Each upper bound is $1FFF. The admitted path sets carry at $01:F252."
+      }
+    },
+    {
+      "at": "08C956",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reused state-two directory lookup for the two additional controls.",
+      "notes": {
+        "08C957": "Stack $06 for the later restore and $05 for the first directory read.",
+        "08C95D": "Ignore the high byte of the input selector.",
+        "08C961": "X is $92 or $94.",
+        "08C962": "Read a bank-five word pointer. The existing ID $33 review follows the header.",
+        "08C965": "The first duration follows the two-byte header."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Raw health, set to one before the screen begins. Only seven bits enter the predicate.",
+      "refs": [
+        "00F4A9",
+        "01F226",
+        "01F229"
+      ]
+    },
+    {
+      "base": "Fixed control at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Live byte incremented once during setup.",
+      "refs": [
+        "00F4B4",
+        "00F4CA"
+      ]
+    },
+    {
+      "base": "Fixed control at D",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "State byte and neighbor both reset before the first dispatch.",
+      "refs": [
+        "00F4BE",
+        "00F4C0",
+        "00F4D4",
+        "00F4D6"
+      ]
+    },
+    {
+      "base": "Fixed control at D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $33 followed by parameter $49 or $4A. Parameters select different programs.",
+      "refs": [
+        "00F4B8",
+        "00F4BC",
+        "00F4CE",
+        "00F4D2",
+        "01F22F"
+      ]
+    },
+    {
+      "base": "Fixed control at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-five cursor. Program headers resolve to first durations at $8561 and $8572 respectively.",
+      "refs": [
+        "08C962",
+        "08C965"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X. The checked interval is [0,8191).",
+      "refs": [
+        "01F238",
+        "01F23B",
+        "01F240"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y with the same interval.",
+      "refs": [
+        "01F245",
+        "01F248",
+        "01F24D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "058092",
+      "width": 2,
+      "bank": "05",
+      "target": "05855F",
+      "use": "08C962",
+      "meaning": "Header for the first screen control."
+    },
+    {
+      "at": "058094",
+      "width": 2,
+      "bank": "05",
+      "target": "058570",
+      "use": "08C962",
+      "meaning": "Header for the second screen control."
+    },
+    {
+      "at": "00F4E4",
+      "width": 3,
+      "target": "01F1BB",
+      "use": "00F4E3",
+      "meaning": "Dispatch $49 through the existing three-state palette handler."
+    },
+    {
+      "at": "00F4F0",
+      "width": 3,
+      "target": "01F1BB",
+      "use": "00F4EF",
+      "meaning": "Dispatch $4A even if the first call retired its record."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06EE5B",
+      "uses": [
+        "01F23B",
+        "01F240",
+        "01F248",
+        "01F24D"
+      ],
+      "firstIndex": 584,
+      "stride": 8,
+      "count": 2,
+      "meaning": "The two screen rectangles each contain inclusive X minimum, exclusive X maximum, inclusive Y minimum and exclusive Y maximum."
+    }
+  ]
+}

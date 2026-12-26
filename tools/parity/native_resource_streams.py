@@ -67,21 +67,27 @@ def descriptor(game, image, index):
     return entry, source, size
 
 
-def scan(game, image, source, size):
+def scan(game, image, source, size, *, focus=None):
     """Walk the flag and length grammar only. Literal payloads are opaque."""
     if game not in WORKERS or not 0 < size <= 0x8000 or (game == "X1" and size % 8):
         raise ValueError("Invalid game or output size")
     start = p = asm.offset(source)
     written = groups = literals = copies = overlap = distance_max = length_max = 0
     adjacent = 0
+    field = None
     while written < size:
         if p >= len(image):
             raise ValueError("Truncated control")
         flags = image[p]
+        if focus == p:
+            field = dict(role="control", group=groups, outputStart=written)
         p += 1
         groups += 1
         if game == "X1":
             amount = flags.bit_count()
+            if focus is not None and p <= focus <= p+amount:
+                field = dict(role="shared byte" if focus == p else "literal", group=groups,
+                             outputStart=written)
             p += 1 + amount
             if p > len(image):
                 raise ValueError("Truncated shared byte or literal")
@@ -90,6 +96,10 @@ def scan(game, image, source, size):
             continue
         for slot in range(1, 9):
             copied = bool(flags & (0x100 >> slot))
+            if focus == p or (copied and focus == p+1):
+                role = ("copy length and distance high bits" if focus == p else "copy distance low byte")
+                field = dict(role=role if copied else "literal", group=groups-1, slot=slot,
+                             outputStart=written)
             p += 2 if copied else 1
             if p > len(image):
                 raise ValueError("Truncated token")
@@ -116,7 +126,30 @@ def scan(game, image, source, size):
         result.update(references=copies, overlapped=overlap, maxLength=length_max,
                       maxDistance=distance_max, finalSlot=slot, finalCopy=copied,
                       consecutivePollPairs=adjacent, polls=groups+copies-int(copied))
+    if focus is not None:
+        result["field"] = field
     return result
+
+
+def locate(report, image, position):
+    """Return input roles and selector aliases. OutputStart for X1 is the group base."""
+    game = report["game"]
+    start = asm.offset(WORKERS[game].directory)
+    if start <= position < start + report["entriesCount"]*5:
+        index, field = divmod(position-start, 5)
+        row = report["resources"][index]
+        is_size = field < 2 if game == "X1" else field >= 3
+        return dict(role="output size" if is_size else "stream pointer", id=row["id"],
+                    entryByte=field, source=row["source"])
+    rows = [row for row in report["resources"]
+            if 0 <= position-int(row["sourceOffset"], 16) < row["inputBytes"]]
+    if not rows:
+        return None
+    row = rows[0]
+    source = asm.address(row["source"].replace(":", ""))
+    result = scan(game, image, source, row["outputBytes"], focus=position)
+    return dict(result["field"], selectors=[r["id"] for r in rows], source=row["source"],
+                inputOffset=position-asm.offset(source))
 
 
 class WorkerProbe(Probe):

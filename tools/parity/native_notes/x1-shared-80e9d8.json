@@ -1,0 +1,537 @@
+{
+  "id": "x1-shared-80e9d8",
+  "game": "X1",
+  "title": "Text worker startup threshold, advance input and page marker",
+  "summary": "X1 USA v1.0, $80:E9D8 at headerless file offset $0069D8. The worker accepts a resource charge below 64, then yields once more unconditionally. An adjacent helper at $80:E9E5 (file $0069E5) samples the high nibble of each mapped player input byte. The same predicate shortens character waits, dismisses a blinking page marker and skips the timed portion of a delay. Only the high byte's Start bit changes the next character batch.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f3cf-3d.md",
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "docs/parity/native-code/x1/x1-shared-80a520.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-service-80b087.md",
+    "docs/parity/native-code/x1/x1-service-80b42c.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "tools/parity/native_notes/x2-shared-00ea07.json",
+    "tools/parity/native_notes/x3-shared-00e49e.json",
+    "XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs",
+    "XSharp.Tests/X1CapsuleDialogueNativeTaskTests.cs",
+    "XSharp.Tests/X3CapsuleDialogueNativeTaskTests.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "80EA07",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Launcher in x1-pool-f3cf-3d, following the default count of one at $1F33.",
+      "notes": {
+        "80EA0C": "Set D to zero.",
+        "80EA0F": "Select task offset $30.",
+        "80EA12": "Program-bank entry for the task."
+      }
+    },
+    {
+      "at": "80E6C7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Worker startup under D zero and DBR $86, binary mode.",
+      "notes": {
+        "80E6C7": "Force M8/X8 regardless of the incoming widths.",
+        "80E6C9": "Admission can take several cooperative waits.",
+        "80E6CC": "Always yield even after a successful first comparison.",
+        "80E6D1": "Set bit two only after resumption. TSB reports the old bit through Z."
+      }
+    },
+    {
+      "at": "80E9D8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The resource charge belongs to a different queue from the inline text packets.",
+      "notes": {
+        "80E9D8": "Reload after each yield. No local timeout or decrement.",
+        "80E9DB": "Unsigned byte compare. The $80:B1A1 and $80:B477 worker checks use $20.",
+        "80E9DD": "Return for $00..3F. A has the last sample and C and Z are clear, N set.",
+        "80E9DF": "One scheduler wait for $40..FF inclusive."
+      }
+    },
+    {
+      "at": "80E9E4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Admission return.",
+      "notes": {
+        "80E9E4": "No local stores or index changes. Suspended execution relies on the scheduler's restore path."
+      }
+    },
+    {
+      "at": "80E9E5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent input predicate. M8/X8, mapped player bytes at D player +$36 and +$37 accessed absolutely.",
+      "notes": {
+        "80E9E5": "Low byte.",
+        "80E9E8": "Merge both samples before masking.",
+        "80E9EB": "A and N/Z describe the high nibble. No C/V, index, D or bank change."
+      }
+    },
+    {
+      "at": "80E777",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Batch gate after writing a glyph.",
+      "notes": {
+        "80E77A": "Negative batch byte reaches the delay decision directly.",
+        "80E77C": "Otherwise count down modulo 256.",
+        "80E781": "Keep fetching without yielding if the decremented count is nonzero."
+      }
+    },
+    {
+      "at": "80E784",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Speed zero bypasses the wait. Suppression bypasses only command preparation here.",
+      "notes": {
+        "80E786": "Go straight to the batch reload for zero speed.",
+        "80E78B": "When suppressed, skip command preparation and go directly to the wait."
+      }
+    },
+    {
+      "at": "80E78D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Optional command selection.",
+      "notes": {
+        "80E78D": "Save the script offset.",
+        "80E791": "Zero chooses the fixed command.",
+        "80E797": "Select one of four command numbers from the low two bits."
+      }
+    },
+    {
+      "at": "80E79E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed command and common submission.",
+      "notes": {
+        "80E7A0": "The CPU-side ring accepts the command byte.",
+        "80E7A3": "Restore Y before the shared delay."
+      }
+    },
+    {
+      "at": "80E7A4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Character wait and reload.",
+      "notes": {
+        "80E7A6": "Use the current mapped input.",
+        "80E7AB": "Any high-nibble bit reduces the wait to one.",
+        "80E7AE": "Submit A to the scheduler.",
+        "80E7B1": "After the wait, reload the configured batch.",
+        "80E7B7": "Re-sample only the high-byte Start bit.",
+        "80E7BB": "Override the batch with eight only here."
+      }
+    },
+    {
+      "at": "80E7C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Existing text dispatch in x1-pool-f3cf-3d. Only command slots one and seven are expanded here.",
+      "notes": {
+        "80E7C5": "Bit six takes a separate attribute path.",
+        "80E7C9": "Double the command nibble to index words in PBR $80."
+      }
+    },
+    {
+      "at": "80E814",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Page wait, slot one.",
+      "notes": {
+        "80E814": "Increment the shared indicator before a mandatory yield.",
+        "80E81A": "A nonzero result dismisses the prompt.",
+        "80E822": "Bit four selects the visible marker for this pass.",
+        "80E826": "Append the visible marker."
+      }
+    },
+    {
+      "at": "80E82B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Page loop.",
+      "notes": {
+        "80E82B": "Append a blank instead.",
+        "80E82E": "Yield once before polling again."
+      }
+    },
+    {
+      "at": "80E833",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dismissal on any qualifying bit.",
+      "notes": {
+        "80E833": "Clear the indicator.",
+        "80E836": "Append a blank even if the marker was already blank."
+      }
+    },
+    {
+      "at": "80E942",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Timed wait, slot seven.",
+      "notes": {
+        "80E945": "The first yield cannot be skipped.",
+        "80E948": "Test input after resumption.",
+        "80E94D": "Fetch the argument even when skipping the additional delay."
+      }
+    },
+    {
+      "at": "80E952",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Delay consumption and shared completion.",
+      "notes": {
+        "80E952": "The byte reader uses DBR $84, increments Y8 and reinstates DBR $86.",
+        "80E955": "Pass the byte unchanged to the timed scheduler.",
+        "80E95B": "Restore the configured batch without testing Start again."
+      }
+    },
+    {
+      "at": "80E99D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Blank marker.",
+      "notes": {
+        "80E99F": "Low byte zero."
+      }
+    },
+    {
+      "at": "80E9A3",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Visible marker and common six-byte packet writer.",
+      "notes": {
+        "80E9A5": "Visible low byte $25.",
+        "80E9A9": "High byte $20 in either case.",
+        "80E9AF": "Inline packet header with VMAIN $80 and byte count two.",
+        "80E9B7": "Word accumulator with C clear.",
+        "80E9BE": "Add 32 to base plus current column.",
+        "80E9C1": "Wrap within an $0800-word region.",
+        "80E9CC": "Store one marker word without advancing the column.",
+        "80E9D5": "Advance the byte cursor by six without checking overflow."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Unsigned resource charge. The producers at $80:B1D0 and $84:9018 add the record byte shifted right once. The interrupt clears it after draining a nonempty $A3 queue at $80:8375.",
+      "refs": [
+        "80E9D8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDE",
+      "size": 2,
+      "meaning": "Mapped player input. The high nibble of either byte qualifies.",
+      "refs": [
+        "80E9E5",
+        "80E9E8",
+        "80E7B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "Worker startup mask.",
+      "refs": [
+        "80E6D1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F33",
+      "size": 1,
+      "meaning": "Configured batch count.",
+      "refs": [
+        "80E7B1",
+        "80E95B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Current batch count.",
+      "refs": [
+        "80E777",
+        "80E77C",
+        "80E7BD",
+        "80E95E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006F",
+      "size": 1,
+      "meaning": "Character delay. Zero bypasses the yield.",
+      "refs": [
+        "80E784",
+        "80E7A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3D",
+      "size": 1,
+      "meaning": "Wait indicator incremented at entry and cleared on completion.",
+      "refs": [
+        "80E814",
+        "80E833",
+        "80E942",
+        "80E958"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Blink phase source.",
+      "refs": [
+        "80E81F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006A",
+      "size": 2,
+      "meaning": "Cursor base, in words.",
+      "refs": [
+        "80E9B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006C",
+      "size": 2,
+      "meaning": "Column, in words.",
+      "refs": [
+        "80E9BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary marker word.",
+      "refs": [
+        "80E99F",
+        "80E9A5",
+        "80E9A9",
+        "80E9CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Inline write cursor.",
+      "refs": [
+        "80E9AB",
+        "80E9D5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0600",
+      "size": 6,
+      "meaning": "At offset X, mode, destination word, byte count and value word.",
+      "refs": [
+        "80E9AF",
+        "80E9B4",
+        "80E9C7",
+        "80E9CC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80E794",
+      "width": 3,
+      "target": "849086",
+      "use": "80E793",
+      "meaning": "Selector source."
+    },
+    {
+      "at": "80E7A1",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "80E7A0",
+      "meaning": "CPU command queue."
+    },
+    {
+      "at": "80EA13",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6C7",
+      "use": "80EA12",
+      "meaning": "Task entry."
+    },
+    {
+      "at": "80EA16",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80EA15",
+      "meaning": "Task setup."
+    },
+    {
+      "at": "80E6CA",
+      "width": 2,
+      "bank": "80",
+      "target": "80E9D8",
+      "use": "80E6C9",
+      "meaning": "Resource wait."
+    },
+    {
+      "at": "80E6CD",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80E6CC",
+      "meaning": "Startup yield."
+    },
+    {
+      "at": "80E9E0",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80E9DF",
+      "meaning": "Retry yield."
+    },
+    {
+      "at": "80E7A7",
+      "width": 2,
+      "bank": "80",
+      "target": "80E9E5",
+      "use": "80E7A6",
+      "meaning": "Character input."
+    },
+    {
+      "at": "80E7AF",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "80E7AE",
+      "meaning": "Timed wait."
+    },
+    {
+      "at": "80E81B",
+      "width": 2,
+      "bank": "80",
+      "target": "80E9E5",
+      "use": "80E81A",
+      "meaning": "Page input."
+    },
+    {
+      "at": "80E827",
+      "width": 2,
+      "bank": "80",
+      "target": "80E9A3",
+      "use": "80E826",
+      "meaning": "Visible marker."
+    },
+    {
+      "at": "80E82C",
+      "width": 2,
+      "bank": "80",
+      "target": "80E99D",
+      "use": "80E82B",
+      "meaning": "Blank marker."
+    },
+    {
+      "at": "80E837",
+      "width": 2,
+      "bank": "80",
+      "target": "80E99D",
+      "use": "80E836",
+      "meaning": "Erase marker."
+    },
+    {
+      "at": "80E949",
+      "width": 2,
+      "bank": "80",
+      "target": "80E9E5",
+      "use": "80E948",
+      "meaning": "Delay input."
+    },
+    {
+      "at": "80E94E",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E94D",
+      "meaning": "Consume without waiting."
+    },
+    {
+      "at": "80E953",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E952",
+      "meaning": "Read delay."
+    },
+    {
+      "at": "80E956",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "80E955",
+      "meaning": "Timed delay."
+    },
+    {
+      "at": "80E7D0",
+      "width": 2,
+      "bank": "80",
+      "target": "80E814",
+      "use": "80E7CB",
+      "meaning": "Slot one, wait for input."
+    },
+    {
+      "at": "80E7DC",
+      "width": 2,
+      "bank": "80",
+      "target": "80E942",
+      "use": "80E7CB",
+      "meaning": "Slot seven, conditional delay."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start at charge $40 and resume at $3F. The worker must yield twice before setting $C0 bit two. An empty $A3 does not clear a stale charge. Compare high-nibble input at the wait with Start at the later batch reload, and exercise both blink values before dismissal.",
+    "X1CapsuleDialogueTextControl.Advance separates ResourceQueueBlocked from StartupWait and re-samples StartHeld in CharacterWait. Its public input collapses the charge and mapped bits to booleans. X1CapsuleDialogueNativeTaskTests supplies charges zero or 64 and a default batch of one. Additional probes cover adjacent thresholds, changing inputs and batch counts other than one. Production charge derivation and frame alignment remain to be correlated.",
+    "The corresponding probes in X2 at $00:E9F1 and X3 at $00:E965 test $1F38 with the same unsigned cutoff. The next helpers at $00:E9FE and $00:E972 use $0A0E and $0A0F. This comparison excludes rendering, scheduling latency and content."
+  ]
+}

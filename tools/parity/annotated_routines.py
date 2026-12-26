@@ -229,11 +229,11 @@ def data_read(image, row, instructions):
             raise ValueError("A block move takes its starting index from the verified setup")
         init = [instructions.get(use - k) for k in (9, 6, 3)]
         if (any(i is None or len(i.raw) != 3 or i.m != 16 or i.x != 16 for i in init)
-                or [i.mnemonic for i in init] != ["LDX", "LDY", "LDA"]
-                or [OPCODES[i.raw[0]][1] for i in init] != ["x", "x", "m"]
+                or {i.mnemonic: OPCODES[i.raw[0]][1] for i in init} != {"LDX": "x", "LDY": "x", "LDA": "m"}
                 or op.m != 16 or op.x != 16):
             raise ValueError(f"Missing word move setup at {label(use)}")
-        source, dest, last = (int.from_bytes(i.raw[1:], "little") for i in init)
+        values = {i.mnemonic: int.from_bytes(i.raw[1:], "little") for i in init}
+        source, dest, last = values["LDX"], values["LDY"], values["LDA"]
         if (start != (op.raw[2] << 16 | source) or count != last + 1
                 or dest + count > 0x10000):
             raise ValueError(f"Wrong move source, count or destination at {label(use)}")
@@ -588,7 +588,9 @@ def compile_notes(paths, images, *, reviews=None):
         "their ROM directories to WRAM and the level packages. The "
         "[material audit](../native-materials/README.md) follows the foreground IDs to terrain "
         "samples and indexed floor calls. The [staging workers](../native-resource-streams/README.md) "
-        "link the five-byte resource directories to compressed stream bounds and scheduler polls.", "",
+        "link the five-byte resource directories to compressed stream bounds and scheduler polls. "
+        "The [sprite assembly directory](../native-sprite-assemblies/README.md) follows both "
+        "pointer levels into the X1 OAM writer and the X2/X3 Cx4 command records.", "",
         "Use `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence` to find the "
         "verified source spans covering a headerless hexadecimal file offset. The query uses the "
         "high LoROM mirror and preserves each listing’s own bank. `--evidence` rechecks matching "

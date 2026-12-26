@@ -15,13 +15,16 @@
     "XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs",
     "XSharp.Bosses.X2/Module.cs",
     "XSharp.Bosses.X2/Controllers/FlameStagContact.cs",
-    "tools/parity/test_x2_shared_services.py"
+    "tools/parity/test_x2_shared_services.py",
+    "tools/parity/test_x2_bank00_high.py",
+    "docs/parity/native-code/x2/x2-service-00d834.md"
   ],
   "gaps": [
     "The probe tries all 256 selectors, including nonrows. For all five actual rows it checks both facings against a synthetic point at both inclusive body corners, then one pixel beyond X or Y. Separate terrain probes force side misses and stop at the first vertical sample. Row $28 has body radii 16 and 54 but terrain radii 8 and 31.",
     "With $00CB initially zero, action six spends 31 increments and 16 double decrements before its script wait. The 27th advance of sheet $94 script eight then selects $1E before player contact, 74 further visits after setup. In action eight, side results 0,1,2,3 adjust X by 0,-16,+16,+16 in mode two. The test supplies the contacts. Capture their natural distribution and map corrections separately.",
     "NeoSigma.cs is empty and XSharp.Bosses.X2 has no matching registration. FlameStagContact provides an example of separating body and terrain but uses one terrain box across shapes. Here both rectangles and the horizontal center depend on the active row. Preserve the suppressor independently. A synthetic +$36=$FF on approach entry wraps to zero and admits the player pass. Successive side collisions can reenter setup without rerunning the action chooser, but that many repeats in play are unconfirmed.",
-    "The fifth byte of each body description is zero. These overlap reads do not assign it a meaning. The last terrain byte is a verified side inset, also zero in every row. The scalar selector accepts arbitrary offsets but the eight direct callers use aligned values only."
+    "The fifth byte of each body description is zero. These overlap reads do not assign it a meaning. The last terrain byte is a verified side inset, also zero in every row. The scalar selector accepts arbitrary offsets but the eight direct callers use aligned values only.",
+    "The terminal jump at $2A:E671 (file $156671) reaches the admission service even on the countdown expiry visit. With a nonzero countdown on entry and $09CC bit one set, the code clears bits one through three of +$11 first. Tests fix the weapon flags and intercept the CPU command, then exercise the real admission boundary. A negative result exits through the separate defeat transition with no camera test. The emulator timing and visible blink remain unmeasured."
   ],
   "blocks": [
     {
@@ -332,6 +335,36 @@
       }
     },
     {
+      "at": "2AE666",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown display mask and normal long return path. Byte registers and D on the actor.",
+      "notes": {
+        "2AE666": "A countdown nonzero before DEC reaches this load even if it just expired.",
+        "2AE66A": "The second shift places clock bit one into C.",
+        "2AE66B": "If clear, preserve all bits of +$11.",
+        "2AE66F": "Clear mask $0E, preserving the facing bit and all other bits.",
+        "2AE671": "Tail-jump to the narrow camera gate in x2-service-00d834. A zero countdown on entry reaches this directly."
+      }
+    },
+    {
+      "at": "2AE675",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Negative weapon result bypasses the countdown and admission.",
+      "notes": {
+        "2AE677": "Submit the same command $21 as on the positive result.",
+        "2AE67D": "Post one to the global control byte.",
+        "2AE680": "Clear actor +$33.",
+        "2AE682": "Clear the five consecutive low WRAM shadows through $00CD.",
+        "2AE693": "Select outer offset four.",
+        "2AE695": "Clear the two lower-level action bytes.",
+        "2AE699": "Return by RTL, bypassing the admission marker entirely."
+      }
+    },
+    {
       "at": "08D89B",
       "count": 15,
       "m": 8,
@@ -405,7 +438,10 @@
         "2AE1BF",
         "2AE1C4",
         "2AE1C6",
-        "2AE632"
+        "2AE632",
+        "2AE693",
+        "2AE695",
+        "2AE697"
       ]
     },
     {
@@ -422,12 +458,13 @@
       "base": "Neo Sigma D",
       "offset": "+$11",
       "size": 1,
-      "meaning": "Bit six mirrors both signed horizontal centers.",
+      "meaning": "Bit six mirrors both signed horizontal centers. During the countdown the display mask can also lose bits one through three.",
       "refs": [
         "2AE3AC",
         "2AE3B3",
         "08D8E5",
-        "08CE5E"
+        "08CE5E",
+        "2AE66F"
       ]
     },
     {
@@ -498,7 +535,8 @@
         "2AE31C",
         "2AE31F",
         "2AE330",
-        "2AE333"
+        "2AE333",
+        "2AE688"
       ]
     },
     {
@@ -562,6 +600,33 @@
         "2AE6C0",
         "08D89E",
         "08CE59"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cleared on the negative weapon-result route.",
+      "refs": [
+        "2AE680"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock bit one determines whether to clear mask $0E on a countdown visit.",
+      "refs": [
+        "2AE666"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Set to one before the defeat reset.",
+      "refs": [
+        "2AE67D"
       ]
     }
   ],
@@ -947,6 +1012,20 @@
       "target": "08CEB5",
       "use": "08CE7A",
       "meaning": "Probe at that center first."
+    },
+    {
+      "at": "2AE672",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AE671",
+      "meaning": "Tail-jump to the narrow camera gate in x2-service-00d834. A zero countdown on entry reaches this directly."
+    },
+    {
+      "at": "2AE678",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AE677",
+      "meaning": "Submit the same command $21 as on the positive result."
     }
   ]
 }

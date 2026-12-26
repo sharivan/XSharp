@@ -34,6 +34,16 @@ class StreamGrammar(unittest.TestCase):
             self.assertEqual((stats["polls"], stats["consecutivePollPairs"]), (3, 1))
             self.assertEqual((stats["finalSlot"], stats["inputBytes"]), (1, 12))
 
+    def test_control_literal_and_reference_byte_locations(self):
+        image = bytes([0x40, 0, 8, 1])
+        fields = [streams.scan("X3", image, 0x008000, 3, focus=i)["field"] for i in range(4)]
+        self.assertEqual([f["role"] for f in fields],
+                         ["control", "literal", "copy length and distance high bits", "copy distance low byte"])
+        self.assertEqual([f["outputStart"] for f in fields], [0, 0, 1, 1])
+        for i, role in enumerate(("control", "shared byte", "literal")):
+            field = streams.scan("X1", bytes([0x80, 0, 0]), 0x808000, 8, focus=i)["field"]
+            self.assertEqual(field["role"], role)
+
     def test_lz_rejects_short_oversized_or_out_of_history_tokens(self):
         for src in ("", "00", "80 04", "80 04 01", "40 00 00 01", "40 00 08 00",
                     "40 00 08 02", "40 00 0C 01", "40 00 09 01"):
@@ -93,6 +103,13 @@ class StreamInventory(unittest.TestCase):
             self.assertEqual(sum(marked), expected[2]+expected[0]*5)
         aliases = [(r["id"], r["aliasOf"]) for r in reports["X3"]["resources"] if "aliasOf" in r]
         self.assertEqual(aliases, [("DA", "D7"), ("DB", "D8"), ("DC", "D9")])
+        data = reports["X3"]
+        pos = int(data["resources"][-1]["sourceOffset"], 16)
+        item = streams.locate(data, image, pos)
+        self.assertEqual(item["selectors"], ["D9", "DC"])
+        self.assertEqual((item["group"], item["role"], item["outputStart"]), (0, "control", 0))
+        entry = asm.offset(streams.WORKERS["X3"].directory)
+        self.assertEqual(streams.locate(data, image, entry+3)["role"], "output size")
         asm.verify(streams.documents(reports), streams.DEST)
 
 

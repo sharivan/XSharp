@@ -1,0 +1,475 @@
+{
+  "id": "x1-shared-80ee49",
+  "game": "X1",
+  "title": "Options repeat delay, opposing directions and paired row redraws",
+  "summary": "X1 USA v1.0, $80:EE49 at headerless file offset $006E49. The options loop takes new Down before new Up and bypasses the repeat state on either edge. Otherwise the helper arms on a held vertical bit, then looks for a vertical bit shared with the previous sample. On expiry it checks current Up first. A fresh uninterrupted hold moves on loop visits 1, 42, 46 and every fourth visit thereafter. This counts navigation visits, which can be separated by different numbers of waits.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "docs/parity/native-code/x1/x1-shared-808bcb.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "tools/parity/native_notes/x1-shared-80ecfb.json",
+    "XSharp/Engine/Input/JoystickInputMapper.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/PauseEquipmentMenu.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "8081A1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First-pad sampling with D zero. This is the upstream producer in the interrupt path.",
+      "notes": {
+        "8081A9": "When enabled, the gate skips all three updates.",
+        "8081AD": "Save the last word before sampling.",
+        "8081B3": "Reject a sample with nonzero low nibble.",
+        "8081BB": "Publish held bits.",
+        "8081C2": "Publish changed bits that are currently set."
+      }
+    },
+    {
+      "at": "80EA33",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The options initialization in x1-shared-80ecfb supplies A zero, M8/X8, DBR $86 and D zero.",
+      "notes": {
+        "80EA37": "Start at offset zero.",
+        "80EA3B": "Clear both repeat and command timers."
+      }
+    },
+    {
+      "at": "80EAA0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Existing navigation call site from x1-service-80e596. The bottom of the loop jumps to $EAA6.",
+      "notes": {
+        "80EAA2": "Initialize row zero on entry.",
+        "80EAAA": "Snapshot the previous row on every visit.",
+        "80EAB4": "Independent selector cooldown saturates at zero.",
+        "80EABB": "Down edge takes priority.",
+        "80EAC8": "Skip both repeat phases without resetting either byte."
+      }
+    },
+    {
+      "at": "80EACA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Up edge.",
+      "notes": {
+        "80EACC": "Only the no-edge path calls the helper.",
+        "80EAD2": "Row zero wraps via $FF."
+      }
+    },
+    {
+      "at": "80EAD9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat call and negative wrap.",
+      "notes": {
+        "80EAD9": "No register arguments.",
+        "80EAE2": "Any signed-negative byte becomes nine."
+      }
+    },
+    {
+      "at": "80EAEA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Upper wrap and previous label.",
+      "notes": {
+        "80EAEC": "Zero through nine keep their value.",
+        "80EAF8": "Compare the saved row with the post-wrap cursor.",
+        "80EAFC": "An unchanged cursor dispatches its editor.",
+        "80EB03": "Index the previous normal label via DBR $86.",
+        "80EB06": "Only row six depends on $7E:FFCA.",
+        "80EB12": "Use $42 unless the state is $F7."
+      }
+    },
+    {
+      "at": "80EB16",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the previous row then compute the new label.",
+      "notes": {
+        "80EB18": "First append the previous normal label.",
+        "80EB23": "The selected label is normally the next stream.",
+        "80EB30": "Row six exception for a state other than $F7."
+      }
+    },
+    {
+      "at": "80EB34",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Selection redraw completes instead of executing a row action.",
+      "notes": {
+        "80EB36": "Append the new selected label.",
+        "80EB39": "Suspend after both packets.",
+        "80EB3C": "Return to navigation with no repeat reset."
+      }
+    },
+    {
+      "at": "80EE49",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat helper. M8/X8, DBR $86 and D zero. Two program-bank words.",
+      "notes": {
+        "80EE4D": "X receives the current phase as a byte offset.",
+        "80EE4E": "Unchecked indexed jump. No local return frame is pushed."
+      }
+    },
+    {
+      "at": "80EE55",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero.",
+      "notes": {
+        "80EE59": "Without a held vertical bit, leave the timer alone and return with Z set.",
+        "80EE5D": "Activate offset two.",
+        "80EE63": "Seed 40 and return with A = 40 and N/Z clear. No cursor change."
+      }
+    },
+    {
+      "at": "80EE68",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two, continuity gate.",
+      "notes": {
+        "80EE6A": "Any vertical bit held in both samples qualifies.",
+        "80EE72": "Disarm on release or a disjoint direction, preserving the stale timer. A = 0 and Z set."
+      }
+    },
+    {
+      "at": "80EE77",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Active countdown.",
+      "notes": {
+        "80EE7B": "Decrement before checking zero. An initial zero produces 255.",
+        "80EE7C": "A nonzero value only updates the timer.",
+        "80EE80": "Up in the current sample wins if both directions are held.",
+        "80EE88": "Decrement modulo 256. Wrapping belongs to the caller."
+      }
+    },
+    {
+      "at": "80EE8B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Down movement and common return.",
+      "notes": {
+        "80EE8F": "Increment modulo 256.",
+        "80EE90": "Commit the cursor only on timer expiry.",
+        "80EE94": "Reload four on either move.",
+        "80EE9A": "A and N/Z describe the stored timer. Every helper path preserves B, Y, C/V, widths, DBR and D. X is the phase on entry."
+      }
+    },
+    {
+      "at": "80EB3F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Stable cursor dispatch in x1-service-80e596. Slots seven and eight are reviewed with the counter writers in x1-shared-80ecfb.",
+      "notes": {
+        "80EB45": "The remaining slots six and nine complete the ten-row menu."
+      }
+    },
+    {
+      "at": "80EBEF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Slot six idle path.",
+      "notes": {
+        "80EBF3": "A horizontal press toggles the mode.",
+        "80EBF5": "Wait without redrawing."
+      }
+    },
+    {
+      "at": "80EBFB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Slot six, select $F7.",
+      "notes": {
+        "80EC05": "Append selected stream $41 before the transition.",
+        "80EC08": "Submit the prefix through the CPU queue.",
+        "80EC10": "Change mode after the first wait.",
+        "80EC14": "Submit that byte and wait a second time."
+      }
+    },
+    {
+      "at": "80EC1D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Slot six, select $F8.",
+      "notes": {
+        "80EC1F": "Append stream $43.",
+        "80EC2A": "Switch only after yielding."
+      }
+    },
+    {
+      "at": "80ECDA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Slot nine. Exit on $5000 or $0080 bits in the raw edge word.",
+      "notes": {
+        "80ECE4": "No relevant edge keeps the menu open.",
+        "80ECE8": "First CPU queue request uses Y = 4.",
+        "80ECED": "Second request takes the zero-auxiliary entry.",
+        "80ECF0": "Restore D before restoring status.",
+        "80ECF1": "The short caller at $80:934F enters in byte mode."
+      }
+    },
+    {
+      "at": "80ECF2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exit tail.",
+      "notes": {
+        "80ECF2": "Continue through the display transition using the original caller's return frame."
+      }
+    },
+    {
+      "at": "80ECF5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Slot nine idle path.",
+      "notes": {
+        "80ECF5": "Yield before returning to navigation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00A7",
+      "size": 2,
+      "meaning": "Raw held word. The navigation helper uses high byte $A8.",
+      "refs": [
+        "8081AB",
+        "8081BB",
+        "80EE55",
+        "80EE68",
+        "80EE7E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A9",
+      "size": 2,
+      "meaning": "Previous raw sample, including high byte $AA.",
+      "refs": [
+        "8081AD",
+        "8081BE",
+        "80EE6A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AB",
+      "size": 2,
+      "meaning": "Newly pressed raw bits. Vertical mask $0C00, horizontal mask $0300.",
+      "refs": [
+        "8081C2",
+        "80EAB9",
+        "80EBEF",
+        "80ECDA",
+        "80ECE0"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FF80",
+      "size": 1,
+      "meaning": "Current row zero through nine after normalization.",
+      "refs": [
+        "80EAA2",
+        "80EAC4",
+        "80EAD3",
+        "80EAE4",
+        "80EAF0",
+        "80EE90"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FF81",
+      "size": 1,
+      "meaning": "Previous row, used for the normal label.",
+      "refs": [
+        "80EAAA",
+        "80EAF4",
+        "80EAFE"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FF84",
+      "size": 1,
+      "meaning": "Repeat phase zero or two.",
+      "refs": [
+        "80EA37",
+        "80EE49",
+        "80EE5D",
+        "80EE72"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FF85",
+      "size": 1,
+      "meaning": "Predecrementing repeat timer. Release preserves it.",
+      "refs": [
+        "80EA3B",
+        "80EE63",
+        "80EE77",
+        "80EE96"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FF86",
+      "size": 1,
+      "meaning": "Separate selector cooldown. It advances even on a navigation edge.",
+      "refs": [
+        "80EA3F",
+        "80EAAE",
+        "80EAB5"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$FFCA",
+      "size": 1,
+      "meaning": "Mode used to choose one of two normal and selected pairs.",
+      "refs": [
+        "80EB0A",
+        "80EB28",
+        "80EBFB",
+        "80EC10",
+        "80EC2A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80EE51",
+      "width": 2,
+      "bank": "80",
+      "target": "80EE55",
+      "use": "80EE4E",
+      "meaning": "Offset $00. Arm on a held direction."
+    },
+    {
+      "at": "80EE53",
+      "width": 2,
+      "bank": "80",
+      "target": "80EE68",
+      "use": "80EE4E",
+      "meaning": "Offset $02. Continue or disarm."
+    },
+    {
+      "at": "80EB54",
+      "width": 2,
+      "bank": "80",
+      "target": "80EBEF",
+      "use": "80EB45",
+      "meaning": "Slot six, mode."
+    },
+    {
+      "at": "80EB5A",
+      "width": 2,
+      "bank": "80",
+      "target": "80ECDA",
+      "use": "80EB45",
+      "meaning": "Slot nine, exit."
+    },
+    {
+      "at": "80EADA",
+      "width": 2,
+      "bank": "80",
+      "target": "80EE49",
+      "use": "80EAD9",
+      "meaning": "Short call after both raw edge tests."
+    },
+    {
+      "at": "80EB19",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80EB18",
+      "meaning": "Normal label."
+    },
+    {
+      "at": "80EB37",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80EB36",
+      "meaning": "Selected label."
+    },
+    {
+      "at": "80EB3A",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EB39",
+      "meaning": "Cooperative wait."
+    },
+    {
+      "at": "80EC06",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80EC05",
+      "meaning": "Selected mode label."
+    },
+    {
+      "at": "80EC20",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80EC1F",
+      "meaning": "Other mode label."
+    },
+    {
+      "at": "80ECF3",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80ECF2",
+      "meaning": "Display transition."
+    }
+  ],
+  "gaps": [
+    "Regression case. Hold Down from row nine through 46 visits, then compare simultaneous Up and Down on a fresh edge and on repeat expiry. A direction reversal with a new edge retains the old active timer. Check the redraw order and the $F7 and $F8 stream pairs across row six.",
+    "JoystickInputMapper can report both vertical directions. PauseSettings.UpdatePauseSettings tests Up before Down on the supplied pressed mask and receives no previous raw sample or repeat timer there. This is a separate host settings path. Check title-options navigation independently, including the case of simultaneous raw edges that chooses Down here.",
+    "X2 $00:ED33 and X3 $00:ECAA use $A9 and $AB for the two high bytes. Both retain the 40-visit delay, four-visit repeat and the same phase and timer addresses under the tested inputs. The comparison concerns the helper, without inferring the caller's draw order.",
+    "Pending checks include real scheduler spacing, the interrupt gate at $1F48 and whether opposite directions can reach these branches on particular controllers. The probes simulate CPU command submissions only."
+  ],
+  "dataReads": [
+    {
+      "at": "86BCDB",
+      "use": "80EB03",
+      "count": 10,
+      "stride": 1,
+      "meaning": "One normal stream selector per previous row. The selected path reads the same table at $80:EB20."
+    }
+  ]
+}
