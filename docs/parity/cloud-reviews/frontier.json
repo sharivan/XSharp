@@ -6,18 +6,18 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 159287,
-        "otherDocumented": 37785,
+        "otherDocumented": 37948,
         "localOnly": 6274,
-        "unaccounted": 1369518
+        "unaccounted": 1369355
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
           "instructions": 18384,
-          "otherDocumented": 2573,
+          "otherDocumented": 2637,
           "localOnly": 0,
-          "unaccounted": 11811,
+          "unaccounted": 11747,
           "unaccountedFileRanges": [
             "0003C8..0003D8",
             "000556..0005B4",
@@ -104,7 +104,7 @@
             "007296..007335",
             "0075A9..0075AF",
             "007BE3..007FA3",
-            "007FB0..007FFF"
+            "007FB0..007FBF"
           ]
         },
         {
@@ -353,20 +353,11 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 7085,
+          "otherDocumented": 7184,
           "localOnly": 380,
-          "unaccounted": 25229,
+          "unaccounted": 25130,
           "unaccountedFileRanges": [
-            "030000..030000",
-            "030003..030007",
-            "03000A..030012",
-            "030015..030025",
-            "030028..03002B",
-            "03002E..03002F",
-            "030032..03003E",
-            "030041..030042",
-            "030045..030056",
-            "030059..030144",
+            "030075..030144",
             "030147..030160",
             "030163..030172",
             "030175..0301D2",
@@ -3483,19 +3474,19 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 185650,
-        "otherDocumented": 47633,
+        "instructions": 185658,
+        "otherDocumented": 47807,
         "localOnly": 15710,
-        "unaccounted": 1323871
+        "unaccounted": 1323689
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
           "instructions": 19572,
-          "otherDocumented": 1788,
+          "otherDocumented": 1866,
           "localOnly": 0,
-          "unaccounted": 11408,
+          "unaccounted": 11330,
           "unaccountedFileRanges": [
             "0001DF..0001EC",
             "0001FE..00020D",
@@ -3602,8 +3593,7 @@
             "006F38..006F40",
             "007013..00727C",
             "007294..007599",
-            "007E77..007FED",
-            "007FF0..007FFF"
+            "007E77..007FAF"
           ]
         },
         {
@@ -3863,22 +3853,12 @@
         {
           "bank": "86",
           "fileOffset": "030000",
-          "instructions": 4,
-          "otherDocumented": 7718,
+          "instructions": 12,
+          "otherDocumented": 7814,
           "localOnly": 1185,
-          "unaccounted": 23861,
+          "unaccounted": 23757,
           "unaccountedFileRanges": [
-            "030000..030000",
-            "030003..030007",
-            "03000A..030012",
-            "030015..030025",
-            "030028..03002B",
-            "03002E..03002F",
-            "030032..03003E",
-            "030041..030042",
-            "030045..030056",
-            "030059..030075",
-            "03007D..0301B9",
+            "030081..0301B9",
             "0301BC..030279",
             "030290..030295",
             "030298..0302DB",
@@ -8602,18 +8582,18 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 190514,
-        "otherDocumented": 46478,
+        "otherDocumented": 46673,
         "localOnly": 3047,
-        "unaccounted": 1857113
+        "unaccounted": 1856918
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
           "instructions": 19095,
-          "otherDocumented": 2655,
+          "otherDocumented": 2733,
           "localOnly": 0,
-          "unaccounted": 11018,
+          "unaccounted": 10940,
           "unaccountedFileRanges": [
             "0001E2..0001EF",
             "000204..000225",
@@ -8723,8 +8703,7 @@
             "006FC9..0071E0",
             "007206..00749A",
             "0076C8..0076CE",
-            "007D20..007FE9",
-            "007FEC..007FFF"
+            "007D20..007FAF"
           ]
         },
         {
@@ -9123,11 +9102,10 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 4899,
+          "otherDocumented": 5016,
           "localOnly": 469,
-          "unaccounted": 27388,
+          "unaccounted": 27271,
           "unaccountedFileRanges": [
-            "030000..030074",
             "030081..03018B",
             "03018E..0301FF",
             "030202..03024F",
@@ -14039,7 +14017,7 @@
       ]
     }
   },
-  "probeTests": 91,
+  "probeTests": 98,
   "followUps": [
     {
       "game": "X2",
@@ -14909,6 +14887,262 @@
       "missing": [],
       "exits": [
         "RTS 3C:B0C0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "00:8003",
+      "source": "00:8003",
+      "fileOffset": "000003",
+      "m": 8,
+      "x": 8,
+      "review": "x1-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset vector, register stream and first task",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump",
+        "test_native_cartridge.ResetTests.test_first_task_stacks_gates_and_nonzero_memory_outside_the_word_clear",
+        "test_native_cartridge.ResetTests.test_revision_sums_and_vector_tables_match_the_generated_report"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 80:8007"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "00:FFA4",
+      "source": "00:FFA4",
+      "fileOffset": "007FA4",
+      "m": 8,
+      "x": 8,
+      "review": "x1-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset vector, register stream and first task",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 80:8168"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "00:FFA8",
+      "source": "00:FFA8",
+      "fileOffset": "007FA8",
+      "m": 8,
+      "x": 8,
+      "review": "x1-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset vector, register stream and first task",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 80:84A1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "00:FFAC",
+      "source": "00:FFAC",
+      "fileOffset": "007FAC",
+      "m": 8,
+      "x": 8,
+      "review": "x1-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset vector, register stream and first task",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 80:8097"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:8003",
+      "source": "00:8003",
+      "fileOffset": "000003",
+      "m": 8,
+      "x": 8,
+      "review": "x2-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset, interrupt relocation and task startup",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump",
+        "test_native_cartridge.ResetTests.test_first_task_stacks_gates_and_nonzero_memory_outside_the_word_clear",
+        "test_native_cartridge.ResetTests.test_revision_sums_and_vector_tables_match_the_generated_report"
+      ],
+      "localInstructions": 89,
+      "missing": [],
+      "exits": [
+        "JMP 00:80F8"
+      ],
+      "calls": [
+        "JSL 00:80BE",
+        "JSL 00:CE41",
+        "JSR 00:81A0",
+        "JSR 00:8568"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:1FEF",
+      "source": "06:8075",
+      "fileOffset": "030075",
+      "m": 8,
+      "x": 8,
+      "review": "x2-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset, interrupt relocation and task startup",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 7E:2000"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:1FF3",
+      "source": "06:8079",
+      "fileOffset": "030079",
+      "m": 8,
+      "x": 8,
+      "review": "x2-service-7e23c0",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Default IRQ target, its self-loop and the alternate trampoline",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 7E:23C0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:1FF7",
+      "source": "06:807D",
+      "fileOffset": "03007D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset, interrupt relocation and task startup",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 00:80F2"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8003",
+      "source": "00:8003",
+      "fileOffset": "000003",
+      "m": 8,
+      "x": 8,
+      "review": "x3-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset, hardware setup stream and the first task switch",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump",
+        "test_native_cartridge.ResetTests.test_first_task_stacks_gates_and_nonzero_memory_outside_the_word_clear",
+        "test_native_cartridge.ResetTests.test_revision_sums_and_vector_tables_match_the_generated_report"
+      ],
+      "localInstructions": 90,
+      "missing": [],
+      "exits": [
+        "JMP 00:80FB"
+      ],
+      "calls": [
+        "JSL 00:80C1",
+        "JSL 00:D8BF",
+        "JSR 00:81A3",
+        "JSR 00:8590"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:1FF3",
+      "source": "06:8075",
+      "fileOffset": "030075",
+      "m": 8,
+      "x": 8,
+      "review": "x3-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset, hardware setup stream and the first task switch",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 7E:2000"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:1FF7",
+      "source": "06:8079",
+      "fileOffset": "030079",
+      "m": 8,
+      "x": 8,
+      "review": "x3-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset, hardware setup stream and the first task switch",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 7E:23C0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:1FFB",
+      "source": "06:807D",
+      "fileOffset": "03007D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-boot-scheduler",
+      "group": "Reset and interrupt stubs before task dispatch",
+      "title": "Reset, hardware setup stream and the first task switch",
+      "tests": [
+        "test_native_cartridge.ResetTests.test_all_native_and_emulation_interrupt_words_enter_the_expected_jump"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 00:80F5"
       ],
       "calls": []
     }

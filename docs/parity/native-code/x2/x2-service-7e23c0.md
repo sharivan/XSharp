@@ -27,9 +27,11 @@ M and X give the accumulator and index widths in bits before each instruction. E
 
 Template for the second stub, executed at $00:1FF3 after reset.
 
+Executed from `00:1FF3` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-06:8079   8   8   JML $7E23C0       ; Use the three-byte destination in place at IRQ time. JML adds no return address.
+; Source   Runtime  M   X   Instruction       Interpretation
+06:8079  00:1FF3   8   8   JML $7E23C0       ; Use the three-byte destination in place at IRQ time. JML adds no return address.
 ```
 
 ### 08:83C0

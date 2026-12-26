@@ -796,9 +796,11 @@ Boot copies the interrupt entry templates to low WRAM.
 
 The first copied stub executes at $00:1FF3.
 
+Executed from `00:1FF3` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-06:8075   8   8   JML $7E2000       ; Jump across banks to the relocated NMI entry at $7E:2000.
+; Source   Runtime  M   X   Instruction       Interpretation
+06:8075  00:1FF3   8   8   JML $7E2000       ; Jump across banks to the relocated NMI entry at $7E:2000.
 ```
 
 ### 08:8000

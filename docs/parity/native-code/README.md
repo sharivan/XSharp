@@ -2,6 +2,8 @@
 
 See [checkpoint tables and relative pointers](../native-checkpoints/README.md) and [type 2 event dispatch and placements](../native-events/README.md). The [stage event tables](../native-placements/README.md) include each original record. The [object dispatch tables](../native-dispatch/README.md) link selectors to code. Use each game's call index to find the callers of a routine and the unreviewed destinations.
 
+Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each revision's bank-zero stubs, copied handlers and first scheduler boundary.
+
 Each review links the control flow to fields and pointers used by that code. The tables identify the instruction that reads or consumes each pointer and the bank assumed for a short address. The instruction listings retain the CPU address and the width of both register groups.
 
 The local ROM verifies the instructions and pointer values. Field names and branch meanings are reviewed interpretations. See the open questions in each entry before using it as a behavioral reference.
@@ -349,7 +351,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 81,618 distinct instruction addresses covering 185,650 bytes, 10,389 pointer locations and 9,140 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 81,620 distinct instruction addresses covering 185,658 bytes, 10,390 pointer locations and 9,140 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -555,7 +557,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Raider Killer room lock and scanner-dependent attacks](x2/x2-actor-33.md) | 1044 | 33 | 95 |
 | [Refleczer beam allocation, reflection and trail ownership](x2/x2-actor-refleczer.md) | 338 | 19 | 34 |
 | [Request selection, transfer cursor and port acknowledgement](x2/x2-service-008457.md) | 156 | 14 | 10 |
-| [Reset, interrupt relocation and task startup](x2/x2-boot-scheduler.md) | 268 | 24 | 22 |
+| [Reset, interrupt relocation and task startup](x2/x2-boot-scheduler.md) | 270 | 24 | 24 |
 | [Rideroid G armor arbitration and mounted recoil](x2/x2-actor-rideroid-g.md) | 450 | 28 | 22 |
 | [Rideroid G pilot projectile $21, release, visibility and player contact](x2/x2-pool-fa37-21.md) | 383 | 27 | 44 |
 | [Rightod attachment and lightning selection](x2/x2-actor-rightod.md) | 623 | 41 | 50 |

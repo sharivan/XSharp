@@ -29,11 +29,15 @@ def opcode_table():
 
 # $00:801A copies words to $7E:2000. The preceding JSL at $00:8016
 # copies a distinct block in descending bytes, with no intervening gap
-# included in either mapping. Bounds are exclusive at the source end.
+# included in either mapping. The final twelve bytes at $06:8075
+# form three long jumps in the bank-zero mirror. These are the reset
+# templates only, before any IRQ redirection. Source ends are exclusive.
 COPY_END = {"X2": 0x0885DE, "X3": 0x088624}
 COPIES = {
-    "X2": ((0x088000, COPY_END["X2"], 0x7E2000), (0x00CCF2, 0x00CE41, 0x7E2680)),
-    "X3": ((0x088000, COPY_END["X3"], 0x7E2000), (0x00D770, 0x00D8BF, 0x7E26A0)),
+    "X2": ((0x088000, COPY_END["X2"], 0x7E2000), (0x00CCF2, 0x00CE41, 0x7E2680),
+           (0x068075, 0x068081, 0x001FEF)),
+    "X3": ((0x088000, COPY_END["X3"], 0x7E2000), (0x00D770, 0x00D8BF, 0x7E26A0),
+           (0x068075, 0x068081, 0x001FF3)),
 }
 
 
@@ -534,6 +538,8 @@ def compile_notes(paths, images, *, reviews=None):
         "The [stage event tables](../native-placements/README.md) include each original record. "
         "The [object dispatch tables](../native-dispatch/README.md) link selectors to code. "
         "Use each game's call index to find the callers of a routine and the unreviewed destinations.", "",
+        "Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each "
+        "revision's bank-zero stubs, copied handlers and first scheduler boundary.", "",
         "Each review links the control flow to fields and pointers used by that code. "
         "The tables identify the instruction that reads or consumes each pointer and the bank assumed for a short address. "
         "The instruction listings retain the CPU address and the width of both register groups.", "",

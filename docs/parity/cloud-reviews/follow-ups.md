@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 91 additional test methods exercise the 39 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 98 additional test methods exercise the 51 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -67,5 +67,22 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`3C:B069`](../native-code/x3/x3-shared-3cb069.md) | `3C:B069` | `1E3069` | 8/8 | 3 | — | Ganseki Carrier forward material probe and branch priority |
 | X3 | [`3C:B082`](../native-code/x3/x3-shared-3cb082.md) | `3C:B082` | `1E3082` | 8/8 | 2 | — | Ganseki Carrier patrol velocity, deployment failures and the separate dive copy |
 | X3 | [`3C:B0AC`](../native-code/x3/x3-shared-3cb0ac.md) | `3C:B0AC` | `1E30AC` | 8/8 | 3 | — | Ganseki Carrier turn, patrol bounds and preserved empty countdown |
+
+## Reset and interrupt stubs before task dispatch
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`00:8003`](../native-code/x1/x1-boot-scheduler.md) | `00:8003` | `000003` | 8/8 | 3 | — | Reset vector, register stream and first task |
+| X1 | [`00:FFA4`](../native-code/x1/x1-boot-scheduler.md) | `00:FFA4` | `007FA4` | 8/8 | 1 | — | Reset vector, register stream and first task |
+| X1 | [`00:FFA8`](../native-code/x1/x1-boot-scheduler.md) | `00:FFA8` | `007FA8` | 8/8 | 1 | — | Reset vector, register stream and first task |
+| X1 | [`00:FFAC`](../native-code/x1/x1-boot-scheduler.md) | `00:FFAC` | `007FAC` | 8/8 | 1 | — | Reset vector, register stream and first task |
+| X2 | [`00:8003`](../native-code/x2/x2-boot-scheduler.md) | `00:8003` | `000003` | 8/8 | 3 | — | Reset, interrupt relocation and task startup |
+| X2 | [`00:1FEF`](../native-code/x2/x2-boot-scheduler.md) | `06:8075` | `030075` | 8/8 | 1 | — | Reset, interrupt relocation and task startup |
+| X2 | [`00:1FF3`](../native-code/x2/x2-service-7e23c0.md) | `06:8079` | `030079` | 8/8 | 1 | — | Default IRQ target, its self-loop and the alternate trampoline |
+| X2 | [`00:1FF7`](../native-code/x2/x2-boot-scheduler.md) | `06:807D` | `03007D` | 8/8 | 1 | — | Reset, interrupt relocation and task startup |
+| X3 | [`00:8003`](../native-code/x3/x3-boot-scheduler.md) | `00:8003` | `000003` | 8/8 | 3 | — | Reset, hardware setup stream and the first task switch |
+| X3 | [`00:1FF3`](../native-code/x3/x3-boot-scheduler.md) | `06:8075` | `030075` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
+| X3 | [`00:1FF7`](../native-code/x3/x3-boot-scheduler.md) | `06:8079` | `030079` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
+| X3 | [`00:1FFB`](../native-code/x3/x3-boot-scheduler.md) | `06:807D` | `03007D` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

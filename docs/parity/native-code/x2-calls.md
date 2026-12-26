@@ -1,6 +1,6 @@
 # X2 direct calls and jumps
 
-81,618 distinct instruction addresses covering 185,650 bytes, 10,389 pointer locations and 9,140 field descriptions. Descriptions can refer to the same field in different contexts.
+81,620 distinct instruction addresses covering 185,658 bytes, 10,390 pointer locations and 9,140 field descriptions. Descriptions can refer to the same field in different contexts.
 
 The first column gives the runtime destination. The middle column links to the review that contains the destination, when available. The final column links to the source instruction in one of its reviews. Addresses in RAM are mapped to their ROM sources only for the interrupt and cartridge service copies established at reset.
 
@@ -17,7 +17,7 @@ These instructions encode destinations inside other reviewed instructions or tab
 | [01:FC31](x2/x2-event-0a.md) | `01:DEE9` | [01:DEE8](x2/x2-service-01de92.md) (instruction) |
 | [01:FC4C](x2/x2-event-0a.md) | `01:DC9C` | [01:DC9B](x2/x2-intro-door.md) (table entry) |
 
-## Targets with a listing (1507)
+## Targets with a listing (1509)
 
 | Target | Reviews | Sites |
 | --- | --- | --- |
@@ -691,6 +691,7 @@ These instructions encode destinations inside other reviewed instructions or tab
 | `80:D124` | [x2-pool-f90d-04](x2/x2-pool-f90d-04.md), [x2-pool-f9ea-00](x2/x2-pool-f9ea-00.md), [x2-pool-f9ea-01](x2/x2-pool-f9ea-01.md), [x2-pool-f9ea-02](x2/x2-pool-f9ea-02.md), [x2-pool-f9ea-04](x2/x2-pool-f9ea-04.md), [x2-pool-f9ea-05](x2/x2-pool-f9ea-05.md), [x2-pool-f9ea-06](x2/x2-pool-f9ea-06.md), [x2-pool-f9ea-07](x2/x2-pool-f9ea-07.md), [x2-pool-f9ea-09](x2/x2-pool-f9ea-09.md), [x2-shared-08df21](x2/x2-shared-08df21.md) | [80:CEC2](x2/x2-pool-f90d-0a.md), [80:CF08](x2/x2-pool-f90d-0e.md) |
 | `80:D14D` | [x2-pool-f90d-04](x2/x2-pool-f90d-04.md), [x2-pool-f90d-0a](x2/x2-pool-f90d-0a.md), [x2-pool-f90d-0b](x2/x2-pool-f90d-0b.md), [x2-pool-f90d-0e](x2/x2-pool-f90d-0e.md), [x2-pool-f90d-1d](x2/x2-pool-f90d-1d.md), [x2-pool-f9ea-00](x2/x2-pool-f9ea-00.md), [x2-pool-f9ea-01](x2/x2-pool-f9ea-01.md), [x2-pool-f9ea-02](x2/x2-pool-f9ea-02.md), [x2-pool-f9ea-04](x2/x2-pool-f9ea-04.md), [x2-pool-f9ea-05](x2/x2-pool-f9ea-05.md), [x2-pool-f9ea-06](x2/x2-pool-f9ea-06.md), [x2-pool-f9ea-07](x2/x2-pool-f9ea-07.md), [x2-pool-f9ea-09](x2/x2-pool-f9ea-09.md), [x2-service-019abf](x2/x2-service-019abf.md), [x2-shared-08df21](x2/x2-shared-08df21.md) | [80:D113](x2/x2-pool-f90d-04.md), [80:D132](x2/x2-pool-f90d-04.md) |
 | `00:80BE` | [x2-boot-scheduler](x2/x2-boot-scheduler.md) | [00:8012](x2/x2-boot-scheduler.md) |
+| `00:80F2` | [x2-boot-scheduler](x2/x2-boot-scheduler.md) | [06:807D](x2/x2-boot-scheduler.md) |
 | `00:848B` | [x2-service-008457](x2/x2-service-008457.md) | [00:8472](x2/x2-service-008457.md) |
 | `00:850B` | [x2-service-008549](x2/x2-service-008549.md), [x2-shared-0081bd](x2/x2-shared-0081bd.md), [x2-shared-0084ef](x2/x2-shared-0084ef.md) | [00:8500](x2/x2-service-008549.md) |
 | `00:8665` | [x2-service-7e219d](x2/x2-service-7e219d.md) | [2A:B22B](x2/x2-shared-00ea07.md) |
@@ -1502,6 +1503,7 @@ These instructions encode destinations inside other reviewed instructions or tab
 | `2F:F801` | [x2-actor-refleczer](x2/x2-actor-refleczer.md) | [2F:F7F1](x2/x2-actor-refleczer.md) |
 | `2F:F846` | [x2-actor-refleczer](x2/x2-actor-refleczer.md) | [2F:F805](x2/x2-actor-refleczer.md) |
 | `2F:F887` | [x2-additional-checkpoints-03](x2/x2-additional-checkpoints-03.md), [x2-additional-checkpoints-05](x2/x2-additional-checkpoints-05.md) | [00:FE68](x2/x2-additional-checkpoints-03.md) |
+| `7E:2000` | [x2-interrupts](x2/x2-interrupts.md), [x2-shared-00c96c](x2/x2-shared-00c96c.md), [x2-shared-018139](x2/x2-shared-018139.md) | [06:8075](x2/x2-boot-scheduler.md) |
 | `7E:2236` | [x2-service-7e219d](x2/x2-service-7e219d.md), [x2-shared-00c96c](x2/x2-shared-00c96c.md) | [08:81A1](x2/x2-service-7e219d.md) |
 | `7E:22E0` | [x2-interrupts](x2/x2-interrupts.md), [x2-shared-0087fc](x2/x2-shared-0087fc.md), [x2-shared-00c96c](x2/x2-shared-00c96c.md), [x2-shared-018139](x2/x2-shared-018139.md) | [08:8024](x2/x2-interrupts.md) |
 | `7E:2388` | [x2-shared-04cb8e](x2/x2-shared-04cb8e.md) | [08:8311](x2/x2-interrupts.md) |

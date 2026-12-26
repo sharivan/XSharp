@@ -95,9 +95,11 @@ Restore the original IRQ destination with a single word write.
 
 Decode the reset-time IRQ jump template copied to $00:1FF3.
 
+Executed from `00:1FF3` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-06:8079   8   8   JML $7E23C0       ; The original long target is $7E:23C0. The alternate IRQ requires an explicit modification of the copied address bytes.
+; Source   Runtime  M   X   Instruction       Interpretation
+06:8079  00:1FF3   8   8   JML $7E23C0       ; The original long target is $7E:23C0. The alternate IRQ requires an explicit modification of the copied address bytes.
 ```
 
 ### 07:8035

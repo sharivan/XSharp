@@ -541,9 +541,11 @@ Startup installation of the queue reader and its interrupt vector
 
 Source of the installed NMI jump
 
+Executed from `00:1FF3` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-06:8075   8   8   JML $7E2000       ; This instruction is copied to $00:1FF3 before execution. Its 24-bit target is $7E:2000. Incoming M/X do not affect JML.
+; Source   Runtime  M   X   Instruction       Interpretation
+06:8075  00:1FF3   8   8   JML $7E2000       ; This instruction is copied to $00:1FF3 before execution. Its 24-bit target is $7E:2000. Incoming M/X do not affect JML.
 ```
 
 ### 08:8000

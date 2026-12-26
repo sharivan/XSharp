@@ -1,0 +1,871 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "game": "X1",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "header": {
+        "title": "MEGAMAN X",
+        "mapMode": "30",
+        "cartridge": "00",
+        "romExponent": 11,
+        "ramExponent": 0,
+        "region": 1,
+        "maker": "08",
+        "version": 0,
+        "complement": "AA04",
+        "checksum": "55FB",
+        "physicalBytes": 1572864,
+        "mirroredBytes": 524288
+      },
+      "vectors": [
+        {
+          "address": "00:FFE0",
+          "fileOffset": "007FE0",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFE2",
+          "fileOffset": "007FE2",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFE4",
+          "fileOffset": "007FE4",
+          "mode": "native",
+          "kind": "COP",
+          "word": "FFAC",
+          "source": "00:FFAC",
+          "sourceOffset": "007FAC",
+          "jump": "80:8097",
+          "handlerSource": "80:8097",
+          "handlerOffset": "000097"
+        },
+        {
+          "address": "00:FFE6",
+          "fileOffset": "007FE6",
+          "mode": "native",
+          "kind": "BRK",
+          "word": "FFAC",
+          "source": "00:FFAC",
+          "sourceOffset": "007FAC",
+          "jump": "80:8097",
+          "handlerSource": "80:8097",
+          "handlerOffset": "000097"
+        },
+        {
+          "address": "00:FFE8",
+          "fileOffset": "007FE8",
+          "mode": "native",
+          "kind": "ABORT",
+          "word": "FFAC",
+          "source": "00:FFAC",
+          "sourceOffset": "007FAC",
+          "jump": "80:8097",
+          "handlerSource": "80:8097",
+          "handlerOffset": "000097"
+        },
+        {
+          "address": "00:FFEA",
+          "fileOffset": "007FEA",
+          "mode": "native",
+          "kind": "NMI",
+          "word": "FFA4",
+          "source": "00:FFA4",
+          "sourceOffset": "007FA4",
+          "jump": "80:8168",
+          "handlerSource": "80:8168",
+          "handlerOffset": "000168"
+        },
+        {
+          "address": "00:FFEC",
+          "fileOffset": "007FEC",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "FFAC"
+        },
+        {
+          "address": "00:FFEE",
+          "fileOffset": "007FEE",
+          "mode": "native",
+          "kind": "IRQ",
+          "word": "FFA8",
+          "source": "00:FFA8",
+          "sourceOffset": "007FA8",
+          "jump": "80:84A1",
+          "handlerSource": "80:84A1",
+          "handlerOffset": "0004A1"
+        },
+        {
+          "address": "00:FFF0",
+          "fileOffset": "007FF0",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFF2",
+          "fileOffset": "007FF2",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFF4",
+          "fileOffset": "007FF4",
+          "mode": "emulation",
+          "kind": "COP",
+          "word": "FFAC",
+          "source": "00:FFAC",
+          "sourceOffset": "007FAC",
+          "jump": "80:8097",
+          "handlerSource": "80:8097",
+          "handlerOffset": "000097"
+        },
+        {
+          "address": "00:FFF6",
+          "fileOffset": "007FF6",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "FFAC"
+        },
+        {
+          "address": "00:FFF8",
+          "fileOffset": "007FF8",
+          "mode": "emulation",
+          "kind": "ABORT",
+          "word": "FFAC",
+          "source": "00:FFAC",
+          "sourceOffset": "007FAC",
+          "jump": "80:8097",
+          "handlerSource": "80:8097",
+          "handlerOffset": "000097"
+        },
+        {
+          "address": "00:FFFA",
+          "fileOffset": "007FFA",
+          "mode": "emulation",
+          "kind": "NMI",
+          "word": "FFAC",
+          "source": "00:FFAC",
+          "sourceOffset": "007FAC",
+          "jump": "80:8097",
+          "handlerSource": "80:8097",
+          "handlerOffset": "000097"
+        },
+        {
+          "address": "00:FFFC",
+          "fileOffset": "007FFC",
+          "mode": "emulation",
+          "kind": "RESET",
+          "word": "8000",
+          "source": "00:8000",
+          "sourceOffset": "000000"
+        },
+        {
+          "address": "00:FFFE",
+          "fileOffset": "007FFE",
+          "mode": "emulation",
+          "kind": "IRQ/BRK",
+          "word": "FFAC",
+          "source": "00:FFAC",
+          "sourceOffset": "007FAC",
+          "jump": "80:8097",
+          "handlerSource": "80:8097",
+          "handlerOffset": "000097"
+        }
+      ],
+      "registerRecords": [
+        {
+          "address": "86:8000",
+          "fileOffset": "030000",
+          "port": "2100",
+          "count": 4,
+          "writesPerPort": 1
+        },
+        {
+          "address": "86:8007",
+          "fileOffset": "030007",
+          "port": "2105",
+          "count": 8,
+          "writesPerPort": 1
+        },
+        {
+          "address": "86:8012",
+          "fileOffset": "030012",
+          "port": "210D",
+          "count": 8,
+          "writesPerPort": 2
+        },
+        {
+          "address": "86:8025",
+          "fileOffset": "030025",
+          "port": "2115",
+          "count": 3,
+          "writesPerPort": 1
+        },
+        {
+          "address": "86:802B",
+          "fileOffset": "03002B",
+          "port": "211A",
+          "count": 1,
+          "writesPerPort": 1
+        },
+        {
+          "address": "86:802F",
+          "fileOffset": "03002F",
+          "port": "211B",
+          "count": 6,
+          "writesPerPort": 2
+        },
+        {
+          "address": "86:803E",
+          "fileOffset": "03003E",
+          "port": "2121",
+          "count": 1,
+          "writesPerPort": 1
+        },
+        {
+          "address": "86:8042",
+          "fileOffset": "030042",
+          "port": "2123",
+          "count": 17,
+          "writesPerPort": 1
+        },
+        {
+          "address": "86:8056",
+          "fileOffset": "030056",
+          "port": "4200",
+          "count": 13,
+          "writesPerPort": 1
+        }
+      ],
+      "schedulerEntry": {
+        "boundary": "80:8099",
+        "status": "B1",
+        "d": "0000",
+        "db": "86",
+        "stack": "02FF",
+        "stackTops": [
+          "013F",
+          "017F",
+          "01BF",
+          "01FF",
+          "023F",
+          "027F",
+          "02BF"
+        ],
+        "firstTask": "80:852C",
+        "taskState": 1,
+        "delay": 1,
+        "interruptEnable": "B1",
+        "irqMasked": false,
+        "parserWrites": 75,
+        "ports": 61
+      },
+      "ranges": [
+        {
+          "address": "00:FFC0",
+          "length": 64,
+          "sha256": "313fca27eee6441d9435e0268a58fb2ef3958c9bb2e06b9b16cddcec98b7d9c5"
+        },
+        {
+          "address": "86:8000",
+          "length": 103,
+          "sha256": "6bdc46a6c2e87501150b385abfe3bca05f0e5f459d9dab4385d803f6f8d4349d"
+        },
+        {
+          "address": "86:8067",
+          "length": 14,
+          "sha256": "88b7b250136cc80c068558b9e5b01f2181287a6d6832ac08d920b7b75291bc2e"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "header": {
+        "title": "MEGAMAN X2",
+        "mapMode": "20",
+        "cartridge": "F3",
+        "romExponent": 11,
+        "ramExponent": 0,
+        "region": 1,
+        "maker": "33",
+        "version": 0,
+        "complement": "F648",
+        "checksum": "09B7",
+        "physicalBytes": 1572864,
+        "mirroredBytes": 524288,
+        "publisher": "08",
+        "gameCode": "ARXE",
+        "reservedZero": true,
+        "flash": 0,
+        "expansionRam": 0,
+        "specialVersion": 0,
+        "subtype": "10"
+      },
+      "vectors": [
+        {
+          "address": "00:FFE0",
+          "fileOffset": "007FE0",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "0000"
+        },
+        {
+          "address": "00:FFE2",
+          "fileOffset": "007FE2",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFE4",
+          "fileOffset": "007FE4",
+          "mode": "native",
+          "kind": "COP",
+          "word": "1FF7",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F2",
+          "handlerSource": "00:80F2",
+          "handlerOffset": "0000F2"
+        },
+        {
+          "address": "00:FFE6",
+          "fileOffset": "007FE6",
+          "mode": "native",
+          "kind": "BRK",
+          "word": "1FF7",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F2",
+          "handlerSource": "00:80F2",
+          "handlerOffset": "0000F2"
+        },
+        {
+          "address": "00:FFE8",
+          "fileOffset": "007FE8",
+          "mode": "native",
+          "kind": "ABORT",
+          "word": "1FF7",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F2",
+          "handlerSource": "00:80F2",
+          "handlerOffset": "0000F2"
+        },
+        {
+          "address": "00:FFEA",
+          "fileOffset": "007FEA",
+          "mode": "native",
+          "kind": "NMI",
+          "word": "1FEF",
+          "source": "06:8075",
+          "sourceOffset": "030075",
+          "jump": "7E:2000",
+          "handlerSource": "08:8000",
+          "handlerOffset": "040000"
+        },
+        {
+          "address": "00:FFEC",
+          "fileOffset": "007FEC",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "1FF7"
+        },
+        {
+          "address": "00:FFEE",
+          "fileOffset": "007FEE",
+          "mode": "native",
+          "kind": "IRQ",
+          "word": "1FF3",
+          "source": "06:8079",
+          "sourceOffset": "030079",
+          "jump": "7E:23C0",
+          "handlerSource": "08:83C0",
+          "handlerOffset": "0403C0"
+        },
+        {
+          "address": "00:FFF0",
+          "fileOffset": "007FF0",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFF2",
+          "fileOffset": "007FF2",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFF4",
+          "fileOffset": "007FF4",
+          "mode": "emulation",
+          "kind": "COP",
+          "word": "1FF7",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F2",
+          "handlerSource": "00:80F2",
+          "handlerOffset": "0000F2"
+        },
+        {
+          "address": "00:FFF6",
+          "fileOffset": "007FF6",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "1FF7"
+        },
+        {
+          "address": "00:FFF8",
+          "fileOffset": "007FF8",
+          "mode": "emulation",
+          "kind": "ABORT",
+          "word": "1FF7",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F2",
+          "handlerSource": "00:80F2",
+          "handlerOffset": "0000F2"
+        },
+        {
+          "address": "00:FFFA",
+          "fileOffset": "007FFA",
+          "mode": "emulation",
+          "kind": "NMI",
+          "word": "1FF7",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F2",
+          "handlerSource": "00:80F2",
+          "handlerOffset": "0000F2"
+        },
+        {
+          "address": "00:FFFC",
+          "fileOffset": "007FFC",
+          "mode": "emulation",
+          "kind": "RESET",
+          "word": "8000",
+          "source": "00:8000",
+          "sourceOffset": "000000"
+        },
+        {
+          "address": "00:FFFE",
+          "fileOffset": "007FFE",
+          "mode": "emulation",
+          "kind": "IRQ/BRK",
+          "word": "1FF7",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F2",
+          "handlerSource": "00:80F2",
+          "handlerOffset": "0000F2"
+        }
+      ],
+      "registerRecords": [
+        {
+          "address": "06:8000",
+          "fileOffset": "030000",
+          "port": "2100",
+          "count": 4,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:8007",
+          "fileOffset": "030007",
+          "port": "2105",
+          "count": 8,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:8012",
+          "fileOffset": "030012",
+          "port": "210D",
+          "count": 8,
+          "writesPerPort": 2
+        },
+        {
+          "address": "06:8025",
+          "fileOffset": "030025",
+          "port": "2115",
+          "count": 3,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:802B",
+          "fileOffset": "03002B",
+          "port": "211A",
+          "count": 1,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:802F",
+          "fileOffset": "03002F",
+          "port": "211B",
+          "count": 6,
+          "writesPerPort": 2
+        },
+        {
+          "address": "06:803E",
+          "fileOffset": "03003E",
+          "port": "2121",
+          "count": 1,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:8042",
+          "fileOffset": "030042",
+          "port": "2123",
+          "count": 17,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:8056",
+          "fileOffset": "030056",
+          "port": "4200",
+          "count": 13,
+          "writesPerPort": 1
+        }
+      ],
+      "schedulerEntry": {
+        "boundary": "00:80F8",
+        "status": "B5",
+        "d": "0000",
+        "db": "06",
+        "stack": "02FF",
+        "stackTops": [
+          "013F",
+          "017F",
+          "01BF",
+          "01FF",
+          "023F",
+          "027F",
+          "02BF"
+        ],
+        "firstTask": "00:81D7",
+        "taskState": 1,
+        "delay": 1,
+        "interruptEnable": "B1",
+        "irqMasked": true,
+        "parserWrites": 75,
+        "ports": 61
+      },
+      "ranges": [
+        {
+          "address": "00:FFB0",
+          "length": 80,
+          "sha256": "2da99f86797ac510b6ba2e8ca30d538cf676daaba3a13e7c1e3ff836d3bbb7c7"
+        },
+        {
+          "address": "06:8000",
+          "length": 103,
+          "sha256": "6bdc46a6c2e87501150b385abfe3bca05f0e5f459d9dab4385d803f6f8d4349d"
+        },
+        {
+          "address": "06:8067",
+          "length": 14,
+          "sha256": "88b7b250136cc80c068558b9e5b01f2181287a6d6832ac08d920b7b75291bc2e"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "header": {
+        "title": "MEGAMAN X3",
+        "mapMode": "20",
+        "cartridge": "F3",
+        "romExponent": 11,
+        "ramExponent": 0,
+        "region": 1,
+        "maker": "33",
+        "version": 0,
+        "complement": "BFAA",
+        "checksum": "4055",
+        "physicalBytes": 2097152,
+        "mirroredBytes": 0,
+        "publisher": "08",
+        "gameCode": "AR3E",
+        "reservedZero": true,
+        "flash": 0,
+        "expansionRam": 0,
+        "specialVersion": 0,
+        "subtype": "10"
+      },
+      "vectors": [
+        {
+          "address": "00:FFE0",
+          "fileOffset": "007FE0",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "0000"
+        },
+        {
+          "address": "00:FFE2",
+          "fileOffset": "007FE2",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFE4",
+          "fileOffset": "007FE4",
+          "mode": "native",
+          "kind": "COP",
+          "word": "1FFB",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F5",
+          "handlerSource": "00:80F5",
+          "handlerOffset": "0000F5"
+        },
+        {
+          "address": "00:FFE6",
+          "fileOffset": "007FE6",
+          "mode": "native",
+          "kind": "BRK",
+          "word": "1FFB",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F5",
+          "handlerSource": "00:80F5",
+          "handlerOffset": "0000F5"
+        },
+        {
+          "address": "00:FFE8",
+          "fileOffset": "007FE8",
+          "mode": "native",
+          "kind": "ABORT",
+          "word": "1FFB",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F5",
+          "handlerSource": "00:80F5",
+          "handlerOffset": "0000F5"
+        },
+        {
+          "address": "00:FFEA",
+          "fileOffset": "007FEA",
+          "mode": "native",
+          "kind": "NMI",
+          "word": "1FF3",
+          "source": "06:8075",
+          "sourceOffset": "030075",
+          "jump": "7E:2000",
+          "handlerSource": "08:8000",
+          "handlerOffset": "040000"
+        },
+        {
+          "address": "00:FFEC",
+          "fileOffset": "007FEC",
+          "mode": "native",
+          "kind": "reserved",
+          "word": "1FFB"
+        },
+        {
+          "address": "00:FFEE",
+          "fileOffset": "007FEE",
+          "mode": "native",
+          "kind": "IRQ",
+          "word": "1FF7",
+          "source": "06:8079",
+          "sourceOffset": "030079",
+          "jump": "7E:23C0",
+          "handlerSource": "08:83C0",
+          "handlerOffset": "0403C0"
+        },
+        {
+          "address": "00:FFF0",
+          "fileOffset": "007FF0",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFF2",
+          "fileOffset": "007FF2",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "FFFF"
+        },
+        {
+          "address": "00:FFF4",
+          "fileOffset": "007FF4",
+          "mode": "emulation",
+          "kind": "COP",
+          "word": "1FFB",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F5",
+          "handlerSource": "00:80F5",
+          "handlerOffset": "0000F5"
+        },
+        {
+          "address": "00:FFF6",
+          "fileOffset": "007FF6",
+          "mode": "emulation",
+          "kind": "reserved",
+          "word": "1FFB"
+        },
+        {
+          "address": "00:FFF8",
+          "fileOffset": "007FF8",
+          "mode": "emulation",
+          "kind": "ABORT",
+          "word": "1FFB",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F5",
+          "handlerSource": "00:80F5",
+          "handlerOffset": "0000F5"
+        },
+        {
+          "address": "00:FFFA",
+          "fileOffset": "007FFA",
+          "mode": "emulation",
+          "kind": "NMI",
+          "word": "1FFB",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F5",
+          "handlerSource": "00:80F5",
+          "handlerOffset": "0000F5"
+        },
+        {
+          "address": "00:FFFC",
+          "fileOffset": "007FFC",
+          "mode": "emulation",
+          "kind": "RESET",
+          "word": "8000",
+          "source": "00:8000",
+          "sourceOffset": "000000"
+        },
+        {
+          "address": "00:FFFE",
+          "fileOffset": "007FFE",
+          "mode": "emulation",
+          "kind": "IRQ/BRK",
+          "word": "1FFB",
+          "source": "06:807D",
+          "sourceOffset": "03007D",
+          "jump": "00:80F5",
+          "handlerSource": "00:80F5",
+          "handlerOffset": "0000F5"
+        }
+      ],
+      "registerRecords": [
+        {
+          "address": "06:8000",
+          "fileOffset": "030000",
+          "port": "2100",
+          "count": 4,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:8007",
+          "fileOffset": "030007",
+          "port": "2105",
+          "count": 8,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:8012",
+          "fileOffset": "030012",
+          "port": "210D",
+          "count": 8,
+          "writesPerPort": 2
+        },
+        {
+          "address": "06:8025",
+          "fileOffset": "030025",
+          "port": "2115",
+          "count": 3,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:802B",
+          "fileOffset": "03002B",
+          "port": "211A",
+          "count": 1,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:802F",
+          "fileOffset": "03002F",
+          "port": "211B",
+          "count": 6,
+          "writesPerPort": 2
+        },
+        {
+          "address": "06:803E",
+          "fileOffset": "03003E",
+          "port": "2121",
+          "count": 1,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:8042",
+          "fileOffset": "030042",
+          "port": "2123",
+          "count": 17,
+          "writesPerPort": 1
+        },
+        {
+          "address": "06:8056",
+          "fileOffset": "030056",
+          "port": "4200",
+          "count": 13,
+          "writesPerPort": 1
+        }
+      ],
+      "schedulerEntry": {
+        "boundary": "00:80FB",
+        "status": "B5",
+        "d": "0000",
+        "db": "06",
+        "stack": "02FF",
+        "stackTops": [
+          "013F",
+          "017F",
+          "01BF",
+          "01FF",
+          "023F",
+          "027F",
+          "02BF"
+        ],
+        "firstTask": "00:81DA",
+        "taskState": 1,
+        "delay": 1,
+        "interruptEnable": "B1",
+        "irqMasked": true,
+        "parserWrites": 75,
+        "ports": 61
+      },
+      "ranges": [
+        {
+          "address": "00:FFB0",
+          "length": 80,
+          "sha256": "4c3a62394e87d14064b843f059ebf3fbc4febcc8ee77f05d1e772b7ced956039"
+        },
+        {
+          "address": "06:8000",
+          "length": 103,
+          "sha256": "6bdc46a6c2e87501150b385abfe3bca05f0e5f459d9dab4385d803f6f8d4349d"
+        },
+        {
+          "address": "06:8067",
+          "length": 14,
+          "sha256": "88b7b250136cc80c068558b9e5b01f2181287a6d6832ac08d920b7b75291bc2e"
+        }
+      ]
+    }
+  ]
+}

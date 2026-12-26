@@ -67,5 +67,23 @@
       "X3 3C:B082": "x3-shared-3cb082",
       "X3 3C:B0AC": "x3-shared-3cb0ac"
     }
+  },
+  {
+    "title": "Reset and interrupt stubs before task dispatch",
+    "tests": "test_native_cartridge",
+    "targets": {
+      "X1 00:8003": "x1-boot-scheduler",
+      "X1 00:FFA4": "x1-boot-scheduler",
+      "X1 00:FFA8": "x1-boot-scheduler",
+      "X1 00:FFAC": "x1-boot-scheduler",
+      "X2 00:8003": "x2-boot-scheduler",
+      "X2 00:1FEF": "x2-boot-scheduler",
+      "X2 00:1FF3": "x2-service-7e23c0",
+      "X2 00:1FF7": "x2-boot-scheduler",
+      "X3 00:8003": "x3-boot-scheduler",
+      "X3 00:1FF3": "x3-boot-scheduler",
+      "X3 00:1FF7": "x3-boot-scheduler",
+      "X3 00:1FFB": "x3-boot-scheduler"
+    }
   }
 ]
