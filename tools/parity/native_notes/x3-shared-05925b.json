@@ -1,0 +1,939 @@
+{
+  "id": "x3-shared-05925b",
+  "game": "X3",
+  "title": "Background bosses, Maoh and Hotareeca at the defeat handoff",
+  "summary": "$05:925B (headerless file offset $02925B). Five paths depart from the eight Maverick examples in test_x3_boss_defeat. Press Disposer and Volt Kurageil call the submission routine but post no body. Godkarmachine uses the first positive worker marker and can hand off before the last palette admission. Maoh activates another slot. Hotareeca selects an image after the body pointer has already entered its queue. test_x3_background_defeat starts the ordinary enemy pass with one HP, an overlapping ID zero pellet, D=$0D18 for the body, DBR=$06, M8/X8 and decimal clear. t=0 is the lethal visit. All five reach $04:CF5C and finish contact with HP byte $80 and phase four. These are CPU visits, including request and queue order. NMI and video timing remain separate.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-5d.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-50.md",
+    "docs/parity/native-code/x3/x3-actor-hotareeca.md",
+    "docs/parity/native-code/x3/x3-actor-5a.md",
+    "docs/parity/native-code/x3/x3-actor-4a.md",
+    "docs/parity/native-code/x3/x3-shared-0096f6.md",
+    "docs/parity/native-code/x3/x3-shared-3fe2fc.md",
+    "docs/parity/native-code/x3/x3-shared-3fe34a.md",
+    "docs/parity/native-code/x3/x3-shared-3fe2d3.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-shared-02d5da.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp.Bosses.X3/Godkarmachine.cs",
+    "XSharp.Bosses.X3/VoltKurageil.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Hotareeca.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3RoomDefeat.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x3_banks3c_3f.py"
+  ],
+  "blocks": [
+    {
+      "at": "058F9B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Godkarmachine, combat after the action.",
+      "notes": {
+        "058F9B": "The pointer enters $0800 before the weapon scan.",
+        "058FA3": "The centered lethal shot takes N=1. No replacement script is loaded by this branch.",
+        "058FA9": "An independent zero-HP path exists on a scan that returns zero."
+      }
+    },
+    {
+      "at": "058FC5",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Select defeat.",
+      "notes": {
+        "058FCD": "Clear the outer selector. +$02 and +$03 are available to the nested worker.",
+        "058FCF": "Initialize the marker which the worker later sets to one."
+      }
+    },
+    {
+      "at": "059209",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Defeat dispatch, X is a byte offset.",
+      "notes": {
+        "05920B": "Six words in PB=$05. The caller supplies even values from zero through ten."
+      }
+    },
+    {
+      "at": "05921A",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First two steps share the first decrement.",
+      "notes": {
+        "05921C": "Load 30 on t=1.",
+        "059226": "Fall through with +$3A=2. t=1 ends with 29 and t=30 reaches zero.",
+        "05922E": "Return through the body submission."
+      }
+    },
+    {
+      "at": "059230",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "t=31.",
+      "notes": {
+        "059230": "An extra visit independent of the initial timer."
+      }
+    },
+    {
+      "at": "059236",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "t=32.",
+      "notes": {
+        "059243": "Also set +$0B to eight.",
+        "059245": "Release the two-byte HUD owner.",
+        "05924B": "Submit without advancing the current script."
+      }
+    },
+    {
+      "at": "05924F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Wait only if any delay remains.",
+      "notes": {
+        "05924F": "At t=33 the fixture already has zero here."
+      }
+    },
+    {
+      "at": "059257",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Separate the shared progress results.",
+      "notes": {
+        "059257": "Run the common worker. It posts the task at t=94.",
+        "05925D": "N=1 starts the final delay directly.",
+        "05925F": "Z=1 returns immediately, leaving the selector at eight.",
+        "059263": "Positive results clear BG2 in TM only. The ordinary path sees one on t=583.",
+        "05926C": "Start 30 independent decrements and stop polling the worker."
+      }
+    },
+    {
+      "at": "05926F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Transfer at t=613.",
+      "notes": {
+        "05926F": "Decrement before testing. The worker still has +$34=1 when this reaches zero.",
+        "059275": "Publish the same fortress result as Press Disposer.",
+        "059278": "Signal the live player path. +$34=$FF is unnecessary."
+      }
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "In-window submission after the 16-bit coordinate tests.",
+      "notes": {
+        "02D65F": "Mark the record in range. This alone does not establish a draw request.",
+        "02D663": "The two background bodies have +$12=$0C.",
+        "02D669": "The selector is already a byte displacement into a bank-$02 table."
+      }
+    },
+    {
+      "at": "02D68E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Selector $0C.",
+      "notes": {
+        "02D68E": "Return with no pointer or queue count write."
+      }
+    },
+    {
+      "at": "13C7E5",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Press Disposer, active core.",
+      "notes": {
+        "13C7E5": "Reach the bare return above.",
+        "13C7F1": "N=1 skips the second descriptor and the second weapon call at $13:C809."
+      }
+    },
+    {
+      "at": "13C81A",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Press lethal branch.",
+      "notes": {
+        "13C824": "Select defeat. +$3B is the outer selector here.",
+        "13C830": "Clear bit two in both stage masks.",
+        "13C838": "Also clear BG3 in both screen mirrors before the BG2 toggles begin.",
+        "13C846": "Install the first player hold request."
+      }
+    },
+    {
+      "at": "13CCC5",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Press t=1 and the shared toggle tail.",
+      "notes": {
+        "13CCC7": "Patch the foreground with program 13. A separate control replays program 12 before contact.",
+        "13CCD3": "Release the HUD owner.",
+        "13CCDF": "Leave 30 in +$39 without decrementing.",
+        "13CCE6": "XOR BG2 on the main screen.",
+        "13CCEE": "XOR BG2 on the sub screen independently.",
+        "13CCF3": "This call can repeat the service call in one visit. Neither appends a body."
+      }
+    },
+    {
+      "at": "13CCF8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Press t=2..31.",
+      "notes": {
+        "13CCF8": "The first entry with zero is t=32."
+      }
+    },
+    {
+      "at": "13CD00",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Press t=32 onward.",
+      "notes": {
+        "13CD04": "The first negative result is t=674.",
+        "13CD0A": "Only then advance to the final phase."
+      }
+    },
+    {
+      "at": "13CD0D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Press intermediate result.",
+      "notes": {
+        "13CD11": "Until the marker is one the tail toggles both screens.",
+        "13CD15": "From t=582 through t=673 both screens exclude BG2."
+      }
+    },
+    {
+      "at": "13CD1C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Press t=675.",
+      "notes": {
+        "13CD1C": "Variant zero signals the stage and selects result one before releasing the record."
+      }
+    },
+    {
+      "at": "3CB942",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Volt Kurageil, active core.",
+      "notes": {
+        "3CB942": "The helper calls the submission routine before weapon contact.",
+        "3CB94D": "N=1 selects the lethal branch."
+      }
+    },
+    {
+      "at": "3CB967",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Volt lethal branch.",
+      "notes": {
+        "3CB967": "Reset the same two progress bytes and issue the player request without the Press floor patch."
+      }
+    },
+    {
+      "at": "3CB980",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Volt submission call.",
+      "notes": {
+        "3CB980": "The supplied in-range body reaches $02:D68E."
+      }
+    },
+    {
+      "at": "3CBBCA",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Volt t=1 and toggle tail.",
+      "notes": {
+        "3CBBD9": "Release the HUD owner.",
+        "3CBBE1": "Leave 30 for the subsequent visits.",
+        "3CBBEA": "Toggle TM bit one. BG3 remains set on this screen.",
+        "3CBBF2": "Toggle TS bit one. BG3 is already clear here."
+      }
+    },
+    {
+      "at": "3CBBFC",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Volt t=2..31.",
+      "notes": {
+        "3CBBFC": "Return through the toggle while the old timer is positive."
+      }
+    },
+    {
+      "at": "3CBC04",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Volt worker.",
+      "notes": {
+        "3CBC04": "As in Press, a negative result only advances the selector."
+      }
+    },
+    {
+      "at": "3CBC11",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Volt intermediate result.",
+      "notes": {
+        "3CBC11": "Marker one clears both BG2 bits starting t=582."
+      }
+    },
+    {
+      "at": "3CBC20",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Volt t=675.",
+      "notes": {
+        "3CBC20": "Variant zero signals the stage and selects result two."
+      }
+    },
+    {
+      "at": "088334",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Reset-copied screen mask publisher at $7E:2334, D=0, DBR=$06.",
+      "notes": {
+        "088336": "Main screen. The probe logs the write through the bank-$06 mirror.",
+        "08833B": "Sub screen. The fixture supplies each observed mask pair after an independent reset copy."
+      }
+    },
+    {
+      "at": "02E8CE",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Maoh weapon scan on the main body.",
+      "notes": {
+        "02E8CE": "A negative nonzero result branches to the defeat entry. A surviving hit installs a 60-count delay."
+      }
+    },
+    {
+      "at": "02E900",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Maoh starts phase four.",
+      "notes": {
+        "02E900": "Retain the script from the action. Reset both selectors used by the shared worker."
+      }
+    },
+    {
+      "at": "02EADB",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Maoh t=1.",
+      "notes": {
+        "02EADB": "Drop the HUD owner and submit. Start the worker on the next visit."
+      }
+    },
+    {
+      "at": "02EAF5",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Maoh t=2..644.",
+      "notes": {
+        "02EAF5": "Wait through marker one. Only N=1 leaves this loop."
+      }
+    },
+    {
+      "at": "02EAFF",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Maoh t=644.",
+      "notes": {
+        "02EAFF": "Load 250 after the final service return."
+      }
+    },
+    {
+      "at": "02EB08",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Maoh t=645..894.",
+      "notes": {
+        "02EB0C": "Fall through only on the decrement to zero.",
+        "02EB11": "Decrement the prior byte. Zero becomes $FF. One would disable this slot.",
+        "02EB1B": "Install phase six for ID one in the fixed slot. No direct victory increment."
+      }
+    },
+    {
+      "at": "02EB25",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Maoh has time remaining.",
+      "notes": {
+        "02EB25": "Return without another body submission."
+      }
+    },
+    {
+      "at": "3DF9B1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Hotareeca, active body.",
+      "notes": {
+        "3DF9B1": "Post the pointer before the local state update and weapon scan."
+      }
+    },
+    {
+      "at": "3DF9C4",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Hotareeca, after the local choice.",
+      "notes": {
+        "3DF9CB": "The overlap returns N=1.",
+        "3DF9CF": "The lethal path skips both the script tick and ordinary player contact."
+      }
+    },
+    {
+      "at": "3DF9E4",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Hotareeca on t=0.",
+      "notes": {
+        "3DF9E4": "Choose the replacement image after posting the body address.",
+        "3DF9EB": "Publish phase four for other readers."
+      }
+    },
+    {
+      "at": "3DFC1E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Choose a direction.",
+      "notes": {
+        "3DFC24": "The sign of the byte subtraction controls BPL.",
+        "3DFC28": "Player 96 pixels to the right, script five."
+      }
+    },
+    {
+      "at": "3DFC2C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Opposite choice and shared installer.",
+      "notes": {
+        "3DFC2C": "Player 96 pixels to the left, script six.",
+        "3DFC2E": "This is the second installer call during the supplied combat visit."
+      }
+    },
+    {
+      "at": "3DFBAC",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Hotareeca t=1.",
+      "notes": {
+        "3DFBB2": "Set the variant to one.",
+        "3DFBBA": "Overwrite the common delay with 30 after returning from initialization."
+      }
+    },
+    {
+      "at": "3DFBBD",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Hotareeca t=2..674.",
+      "notes": {
+        "3DFBBD": "The first service dispatch occurs on t=32."
+      }
+    },
+    {
+      "at": "3DFBC1",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Hotareeca t=675.",
+      "notes": {
+        "3DFBC7": "The fixture sets the native command suppression bit before dispatch.",
+        "3DFBD5": "Pass 16-bit X and Y to the palette helper.",
+        "3DFBE9": "Release control before retiring. There is no direct stage-completion increment."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase. The lethal scan leads to four for all five fixtures.",
+      "refs": [
+        "058FC7",
+        "13C824",
+        "3CB971",
+        "02E902",
+        "3DF9E9"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero enables the fortress result on Press and Volt. Godkarmachine uses eight on entry to its worker. Hotareeca uses one.",
+      "refs": [
+        "059243",
+        "13CCE1",
+        "13CD1C",
+        "3CBBD3",
+        "3CBC20",
+        "3DFBB2"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset for queue selection. $0C returns without enqueuing.",
+      "refs": [
+        "02D663",
+        "02D669"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Shared result. Positive is enough for Godkarmachine. Press, Volt and Maoh require the sign bit for their final phase.",
+      "refs": [
+        "05925B",
+        "13CD04",
+        "3CBC08",
+        "02EAF9"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Godkarmachine sets 30 twice. Maoh sets 250 after the service. Hotareeca replaces the initial 60 with 30.",
+      "refs": [
+        "05921C",
+        "05926C",
+        "02EB05",
+        "3DFBBA"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Godkarmachine byte offset into six words.",
+      "refs": [
+        "058FCD",
+        "059209",
+        "059268"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Outer selector for Press, Volt and Maoh.",
+      "refs": [
+        "13CCDB",
+        "13CD0A",
+        "3CBBD7",
+        "3CBC0E",
+        "02EAE8",
+        "02EB01"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "TM mirror. Bit one controls BG2 and bit two controls BG3.",
+      "refs": [
+        "059263",
+        "13C838",
+        "13CCE8",
+        "3CBBEC",
+        "088334",
+        "088336"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C2",
+      "size": 1,
+      "meaning": "TS mirror, independent of TM.",
+      "refs": [
+        "13C83B",
+        "13CCF0",
+        "3CBBF4",
+        "088339",
+        "08833B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 3,
+      "meaning": "Fixed-slot active flag, phase and action after the Maoh handoff. ID one is at $0CD2.",
+      "refs": [
+        "02EB11",
+        "02EB16",
+        "02EB1B",
+        "02EB1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Stage result for the three fortress owners. A separate active-stage check precedes the next player visit.",
+      "refs": [
+        "059278",
+        "13CD25",
+        "3CBC24"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Fortress result. One for Press and Godkarmachine, two for Volt.",
+      "refs": [
+        "059275",
+        "13CD22",
+        "3CBC29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA9",
+      "size": 2,
+      "meaning": "Press clears bit two in each byte on lethal contact.",
+      "refs": [
+        "13C830",
+        "13C833"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05920E",
+      "width": 2,
+      "bank": "05",
+      "target": "05921A",
+      "use": "05920B",
+      "meaning": "Start delay."
+    },
+    {
+      "at": "059210",
+      "width": 2,
+      "bank": "05",
+      "target": "059226",
+      "use": "05920B",
+      "meaning": "Continue delay."
+    },
+    {
+      "at": "059212",
+      "width": 2,
+      "bank": "05",
+      "target": "059230",
+      "use": "05920B",
+      "meaning": "Advance to six."
+    },
+    {
+      "at": "059214",
+      "width": 2,
+      "bank": "05",
+      "target": "059236",
+      "use": "05920B",
+      "meaning": "Release HUD owner."
+    },
+    {
+      "at": "059216",
+      "width": 2,
+      "bank": "05",
+      "target": "05924F",
+      "use": "05920B",
+      "meaning": "Call the worker."
+    },
+    {
+      "at": "059218",
+      "width": 2,
+      "bank": "05",
+      "target": "05926F",
+      "use": "05920B",
+      "meaning": "Signal and retire."
+    },
+    {
+      "at": "02D678",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68E",
+      "use": "02D669",
+      "meaning": "No body queue for selector $0C."
+    },
+    {
+      "at": "058F9C",
+      "width": 3,
+      "target": "02D636",
+      "use": "058F9B",
+      "meaning": "Submit the fusion boss."
+    },
+    {
+      "at": "058FA0",
+      "width": 3,
+      "target": "04CB74",
+      "use": "058F9F",
+      "meaning": "Scan the available weapons."
+    },
+    {
+      "at": "05924C",
+      "width": 3,
+      "target": "02D636",
+      "use": "05924B",
+      "meaning": "Submit through the common helper."
+    },
+    {
+      "at": "059258",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "059257",
+      "meaning": "Advance the worker until the first nonzero marker."
+    },
+    {
+      "at": "05927C",
+      "width": 3,
+      "target": "02D928",
+      "use": "05927B",
+      "meaning": "Release the fusion boss."
+    },
+    {
+      "at": "13C7E6",
+      "width": 3,
+      "target": "02D636",
+      "use": "13C7E5",
+      "meaning": "Submission with selector $0C."
+    },
+    {
+      "at": "13C7EE",
+      "width": 3,
+      "target": "04CB74",
+      "use": "13C7ED",
+      "meaning": "Scan the primary descriptor."
+    },
+    {
+      "at": "13C847",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "13C846",
+      "meaning": "Request player control."
+    },
+    {
+      "at": "13CCC8",
+      "width": 2,
+      "bank": "13",
+      "target": "13CF6B",
+      "use": "13CCC7",
+      "meaning": "Foreground replacement program."
+    },
+    {
+      "at": "13CCF4",
+      "width": 3,
+      "target": "02D636",
+      "use": "13CCF3",
+      "meaning": "Repeat the range test."
+    },
+    {
+      "at": "13CD01",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "13CD00",
+      "meaning": "Worker, waiting through marker one."
+    },
+    {
+      "at": "13CD29",
+      "width": 3,
+      "target": "02D928",
+      "use": "13CD28",
+      "meaning": "Release the Press record."
+    },
+    {
+      "at": "3CB943",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB980",
+      "use": "3CB942",
+      "meaning": "Submit the Volt body."
+    },
+    {
+      "at": "3CB94A",
+      "width": 3,
+      "target": "04CB74",
+      "use": "3CB949",
+      "meaning": "Scan weapon slots."
+    },
+    {
+      "at": "3CB981",
+      "width": 3,
+      "target": "02D636",
+      "use": "3CB980",
+      "meaning": "Submission with selector $0C."
+    },
+    {
+      "at": "3CBBF8",
+      "width": 3,
+      "target": "02D636",
+      "use": "3CBBF7",
+      "meaning": "Repeat the range test."
+    },
+    {
+      "at": "3CBC05",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "3CBC04",
+      "meaning": "Worker, waiting through marker one."
+    },
+    {
+      "at": "3CBC2D",
+      "width": 3,
+      "target": "02D928",
+      "use": "3CBC2C",
+      "meaning": "Release the Volt record."
+    },
+    {
+      "at": "02E8CF",
+      "width": 3,
+      "target": "04CB74",
+      "use": "02E8CE",
+      "meaning": "Check Maoh damage."
+    },
+    {
+      "at": "02EAF1",
+      "width": 3,
+      "target": "02D636",
+      "use": "02EAF0",
+      "meaning": "Submit before starting the service."
+    },
+    {
+      "at": "02EAF6",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "02EAF5",
+      "meaning": "Wait for the negative marker."
+    },
+    {
+      "at": "02EB22",
+      "width": 3,
+      "target": "02D928",
+      "use": "02EB21",
+      "meaning": "Release the main body."
+    },
+    {
+      "at": "3DF9B2",
+      "width": 3,
+      "target": "02D636",
+      "use": "3DF9B1",
+      "meaning": "Submit Hotareeca before the shot."
+    },
+    {
+      "at": "3DF9CC",
+      "width": 3,
+      "target": "04CB74",
+      "use": "3DF9CB",
+      "meaning": "Check lethal damage."
+    },
+    {
+      "at": "3DF9E5",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFC1E",
+      "use": "3DF9E4",
+      "meaning": "Select by relative direction."
+    },
+    {
+      "at": "3DFC21",
+      "width": 3,
+      "target": "04D308",
+      "use": "3DFC20",
+      "meaning": "Measure direction."
+    },
+    {
+      "at": "3DFC2F",
+      "width": 3,
+      "target": "04B967",
+      "use": "3DFC2E",
+      "meaning": "Replace the selector and image."
+    },
+    {
+      "at": "3DFBB5",
+      "width": 3,
+      "target": "02E0BA",
+      "use": "3DFBB4",
+      "meaning": "Common setup."
+    },
+    {
+      "at": "3DFBBE",
+      "width": 3,
+      "target": "02E0E6",
+      "use": "3DFBBD",
+      "meaning": "Common service wrapper."
+    },
+    {
+      "at": "3DFBD6",
+      "width": 3,
+      "target": "01804A",
+      "use": "3DFBD5",
+      "meaning": "Apply the room palette request."
+    },
+    {
+      "at": "3DFBEE",
+      "width": 3,
+      "target": "02D928",
+      "use": "3DFBED",
+      "meaning": "Release the room body."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_background_defeat.py uses initialized bodies in supplied late-combat states, $09CC=t, other main actors disabled, no competing player shots and $1FB2 bit zero set. The Press preparation reuses press_core, whose device command is intercepted. Player execution is limited to pending controls and the first two victory visits. Probe checks actual queue counts, image pointers from $03:8EF9 and the two stores copied to $7E:2334. No child rendering, HDMA override, actual NMI admission or final pixels are inferred.",
+    "Clock. P is the post to task $20. Supply one admission after each actor pass using the worker status transitions verified separately in test_x3_banks3c_3f.py. Across all five fixtures, 43 periodic burst requests span P+1 through P+487. A request need not allocate after the pool fills. Moving requests occur on multiples of four from P+1 through P+246, except in stage zero. Marker one appears at P+489. The standard palette task restores after the actor on P+520 and the next check reads $FF on P+521. Bodies still polling reach marker $FF on P+581.",
+    "Press and Volt. Damage rows $1B and $1A. No image pointer is queued even though the empty-return path runs once per visit through t=31 and twice on 32..581. Initial TM/TS are $13/$13 and $17/$13. Odd visits through t=581 give $11/$11 and $15/$11 respectively. Even visits restore the initial values. Clearing starts t=582 and the final mask write is t=673. P=93, bursts 94..580, moving requests 96..336, last palette restore after 613, final marker 674 and result 675. The player first selects $1A on 676 and executes $04:9D12 on 677.",
+    "Press control. Seed both mirrors with $17. Two HP leaves one HP, +$37=60, $1FA9/$1FAA=$04/$04 and TM/TS=$15/$17. A lethal hit instead clears those flags and gives $13/$13. On t=1 program 13 replaces 14 foreground words at $7E:6D82..6D9D, $2A9/$2AA times twelve/$2AF becoming $2A/$2B times twelve/$2C. The position (5656,1736) generates two 56-byte transfer requests at VRAM words $5302 and $5322.",
+    "Godkarmachine. Row $14. At t=0 the queue points to the existing group $69 image zero, packed address $10:CCC4 in the supplied script. P=94, moving requests 96..340, bursts 95..581, last submission 582. The t=583 marker one only clears BG2 in TM. TM/TS go from $13/$13 to $11/$13. t=613 signals with marker one, task status five and $1F45/$1F4F=$7F/$7F. Player visits 614 and 615 select and dispatch $1A. The original task would restore after t=614 if admissions continue. The body has already retired. A separate test injects marker values zero, one, two, $7F, $80 and $FF.",
+    "Maoh. Row $10. The existing group $45 image six at t=0 packs $0F:B7B1. P=63, bursts 64..550, no moving request, last submission 551, hide 552, last palette restore after 583, final marker 644. At 894 the fixture gives $1FD3=1, fixed slot $FF,6,0 with ID one and $1F36 still zero. This ends the body timeline.",
+    "Hotareeca. Row $1A. At t=0 the second selector install occurs after the weapon hit. Player X minus body X of -96 and +96 select scripts six and five respectively, marker $80 and timer 12. The old pointer now resolves to group $23 images $0B and $0A at $0E:CA2E and $0E:C9A1. With the player on the left the worker dates match Press. The last submission is t=581. Room cleanup on t=675 leaves $1F36 zero.",
+    "XSharp. PressDisposer.BackgroundVisible uses invincibility and global frame parity. VoltKurageil.BackgroundVisible is false and OnDying sets the sprite visible. Godkarmachine.BackgroundVisible uses the fusion phase, invincibility and parity. These switches alone cannot describe independent TM and TS changes or a positive status followed by a 30-visit delay. Compare the full handoff through Boss.Die and its freeze callback before aligning the generic non-X1 counter of 542 to these visits. Hotareeca instead follows X3RoomDefeat. Check its periodic request count and first image separately from room completion."
+  ]
+}

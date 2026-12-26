@@ -1,0 +1,412 @@
+{
+  "id": "x2-shared-03b06f",
+  "title": "Morph Moth release vectors on the ordinary drop and transformation",
+  "game": "X2",
+  "summary": "Entry `$03:B06F` at file offset `$01B06F` in the unheadered image. X2 USA type 3 ID $3B with D at the cocoon, DBR=$06, M8, X8 and binary arithmetic on dispatch. The base script call at $03:B06B returns to gravity setup and the shared $03:B432 projection. The normal swing countdown also calls that projection after clearing the strand list. Both paths send the high byte of the live angle and radius $0400 to Cx4 command $13. The transformation can replace the horizontal result with a one-subpixel velocity from a prior wall contact. Only then does it reset the angle words.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-shared-03b364.md",
+    "docs/parity/native-code/x2/x2-shared-03b4ac.md",
+    "docs/parity/native-code/x2/x2-shared-03b650.md",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothThread.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "docs/parity/native-code/x2/x2-pool-f653-2d.md",
+    "docs/parity/native-code/x2/x2-pool-f59a-13.md",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "tools/parity/test_x2_shared_queue.py",
+    "tools/parity/test_x2_bank03_moth.py"
+  ],
+  "gaps": [
+    "Give the projection an angle of $A3FE and synthetic result words ($FF30,$02A1). The actual relocated uploader writes angle $0000A3 and radius $000400 before $7F4F=$13. At $03:B05D contact bytes 0,1,2,3 result in horizontal words $FF30,$0001,$FFFF,$FFFF. Vertical speed remains $02A1. Ordinary $03:ACA9 retains both values in every case. HP 11 and 17 at transformation become 12 and 17. The normal release does not change HP.",
+    "The nonterminal coast test starts at angle $FF10 with angular increment $0270 and two visits remaining. It wraps to $0180 and copies all three position bytes per axis from the last pointer among the first twelve, excluding entry thirteen. On expiry the clear loop visits all thirty words, including that thirteenth record. The release leaves gravity 64 and no horizontal acceleration. The drop controls give both wall and floor together and observe two $22 commands in X then Y shake order.",
+    "MorphMothThread.Apply also projects the high angle byte with radius $0400. MorphMothControl.Transform uses the same contact priority and MorphMothControl.Drop handles the axes separately. Device result words are supplied at the CPU interface. No hardware direction or rounding equivalence follows. Contact combinations in the direct drop control are injected. The independent room roll test runs the actual floor resolver."
+  ],
+  "blocks": [
+    {
+      "at": "03AC17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing substate dispatcher anchoring the selected bank-$03 words.",
+      "notes": {
+        "03AC17": "Read the even substate byte.",
+        "03AC19": "Jump through the bank-$03 local table indexed by bytes."
+      }
+    },
+    {
+      "at": "03AC95",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Coasting retains the last usable anchor until expiry.",
+      "notes": {
+        "03AC95": "Decrement before integrating angle.",
+        "03AC97": "The terminal visit skips the angle step and anchor copy.",
+        "03AC9F": "Add the signed angular increment modulo 65536.",
+        "03ACA6": "Copy the selected link position through the existing anchor service."
+      }
+    },
+    {
+      "at": "03ACA9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the thirty linked records.",
+      "notes": {
+        "03ACA9": "Clear live heads and all pointer words. Returns with X16."
+      }
+    },
+    {
+      "at": "03ACAC",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "The ordinary caller enters the projector with word indices.",
+      "notes": {
+        "03ACAC": "Request the release vector. The shared projector narrows X and Y before its first indexed operand."
+      }
+    },
+    {
+      "at": "03ACAF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the free fall without moving this visit.",
+      "notes": {
+        "03ACAF": "Clear horizontal acceleration.",
+        "03ACB3": "Install gravity 64 in Q8.",
+        "03ACB7": "Store twelve in the reused timer.",
+        "03ACBB": "Set ordinary drop phase eight."
+      }
+    },
+    {
+      "at": "03ACBE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Existing drop contact checks before the landing continuation.",
+      "notes": {
+        "03ACBE": "Integrate the arc.",
+        "03ACC2": "Resolve terrain on the moved body.",
+        "03ACCA": "A wall clears horizontal speed.",
+        "03ACD2": "Request horizontal shake.",
+        "03ACD8": "Queue command $22.",
+        "03ACE0": "Test ground independently of either wall bit."
+      }
+    },
+    {
+      "at": "03ACE3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The landing continuation starts a new action.",
+      "notes": {
+        "03ACE5": "Request vertical shake.",
+        "03ACEB": "Queue command $22 again if the wall path also ran.",
+        "03ACF1": "Select the rolling family.",
+        "03ACF3": "Reset its substate."
+      }
+    },
+    {
+      "at": "03B05D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Transformation fallback after the existing HP floor and selector.",
+      "notes": {
+        "03B061": "If current raw HP exceeds 12, keep it.",
+        "03B067": "Merge retained direction into attributes.",
+        "03B06B": "Select pose zero.",
+        "03B071": "Gravity becomes 64.",
+        "03B073": "Clear horizontal acceleration.",
+        "03B075": "Clear old velocities before the projection.",
+        "03B07D": "Obtain both release velocities before testing terrain bits.",
+        "03B082": "Contact bit one has priority.",
+        "03B088": "Force horizontal speed to minus one Q8 unit.",
+        "03B08C": "Skip the opposite test."
+      }
+    },
+    {
+      "at": "03B08E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative side and angle reset.",
+      "notes": {
+        "03B090": "Test contact bit zero.",
+        "03B092": "No side leaves the projected horizontal word intact.",
+        "03B096": "Force horizontal speed to plus one Q8 unit.",
+        "03B09F": "Reset the live angle after consuming it.",
+        "03B0A2": "Reset the display angle and angular increment.",
+        "03B0AA": "Schedule transformation fall."
+      }
+    },
+    {
+      "at": "03B432",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Shared projector, showing the transformation X8 entry. The coast caller arrives X16 through $03:B444.",
+      "notes": {
+        "03B434": "Sample the live angle before resetting it.",
+        "03B437": "Move the high byte into the low position.",
+        "03B43B": "Write the zero-extended high byte of the angle.",
+        "03B441": "Write length 1024.",
+        "03B444": "Normalize A and both indices to eight bits on both paths.",
+        "03B446": "Zero the third bytes of the arguments.",
+        "03B450": "Issue command $13 through the relocated service with A=2.",
+        "03B456": "Read the low word of the first result.",
+        "03B459": "Save horizontal velocity.",
+        "03B45B": "Read the low word of the second result.",
+        "03B45E": "Save upward velocity."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Action byte for normal landing or the transformation fall.",
+      "refs": [
+        "03ACF1",
+        "03B0AA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Swing phase, reset on ordinary landing.",
+      "refs": [
+        "03AC17",
+        "03ACBB",
+        "03ACF3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in Q8, overridden by walls during transformation.",
+      "refs": [
+        "03B459",
+        "03B088",
+        "03B08A",
+        "03B096",
+        "03B098"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in Q8.",
+      "refs": [
+        "03B45E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$1E",
+      "size": 2,
+      "meaning": "Gravity then horizontal acceleration, both unsigned bytes.",
+      "refs": [
+        "03ACAF",
+        "03ACB3",
+        "03B071",
+        "03B073"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Low two prior contact bits gate horizontal override.",
+      "refs": [
+        "03B080",
+        "03B08E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$34",
+      "size": 1,
+      "meaning": "Coast counter, replaced by twelve at ordinary release.",
+      "refs": [
+        "03AC95",
+        "03ACB7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$38",
+      "size": 2,
+      "meaning": "Angular increment before release.",
+      "refs": [
+        "03AC9F",
+        "03B0A4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$3A",
+      "size": 2,
+      "meaning": "Snapshot used by the Cx4 display pass.",
+      "refs": [
+        "03B0A2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Live swing angle. Only its high byte selects the release vector.",
+      "refs": [
+        "03AC9B",
+        "03ACA1",
+        "03B434",
+        "03B09F"
+      ]
+    },
+    {
+      "base": "Cx4",
+      "offset": "$7F80",
+      "size": 6,
+      "meaning": "Two three-byte arguments.",
+      "refs": [
+        "03B43B",
+        "03B441",
+        "03B446",
+        "03B449"
+      ]
+    },
+    {
+      "base": "Cx4",
+      "offset": "$7F87",
+      "size": 2,
+      "meaning": "First component low word.",
+      "refs": [
+        "03B456"
+      ]
+    },
+    {
+      "base": "Cx4",
+      "offset": "$7F8A",
+      "size": 2,
+      "meaning": "Second component low word.",
+      "refs": [
+        "03B45B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AC22",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC95",
+      "use": "03AC19",
+      "meaning": "Swing phase $06."
+    },
+    {
+      "at": "03AC24",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACBE",
+      "use": "03AC19",
+      "meaning": "Swing phase $08."
+    },
+    {
+      "at": "03ACA7",
+      "width": 2,
+      "bank": "03",
+      "target": "03B309",
+      "use": "03ACA6",
+      "meaning": "Copy the selected link position through the existing anchor service."
+    },
+    {
+      "at": "03ACAA",
+      "width": 2,
+      "bank": "03",
+      "target": "03B463",
+      "use": "03ACA9",
+      "meaning": "Clear live heads and all pointer words. Returns with X16."
+    },
+    {
+      "at": "03ACAD",
+      "width": 2,
+      "bank": "03",
+      "target": "03B432",
+      "use": "03ACAC",
+      "meaning": "Request the release vector. The shared projector narrows X and Y before its first indexed operand."
+    },
+    {
+      "at": "03ACBF",
+      "width": 3,
+      "target": "00D919",
+      "use": "03ACBE",
+      "meaning": "Integrate the arc."
+    },
+    {
+      "at": "03ACC3",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "03ACC2",
+      "meaning": "Resolve terrain on the moved body."
+    },
+    {
+      "at": "03ACD3",
+      "width": 3,
+      "target": "08DF87",
+      "use": "03ACD2",
+      "meaning": "Request horizontal shake."
+    },
+    {
+      "at": "03ACD9",
+      "width": 3,
+      "target": "00851E",
+      "use": "03ACD8",
+      "meaning": "Queue command $22."
+    },
+    {
+      "at": "03ACE6",
+      "width": 3,
+      "target": "08DFA9",
+      "use": "03ACE5",
+      "meaning": "Request vertical shake."
+    },
+    {
+      "at": "03ACEC",
+      "width": 3,
+      "target": "00851E",
+      "use": "03ACEB",
+      "meaning": "Queue command $22 again if the wall path also ran."
+    },
+    {
+      "at": "03B06C",
+      "width": 3,
+      "target": "08C690",
+      "use": "03B06B",
+      "meaning": "Select pose zero."
+    },
+    {
+      "at": "03B07E",
+      "width": 2,
+      "bank": "03",
+      "target": "03B432",
+      "use": "03B07D",
+      "meaning": "Obtain both release velocities before testing terrain bits."
+    },
+    {
+      "at": "03B451",
+      "width": 3,
+      "target": "7E2683",
+      "use": "03B450",
+      "meaning": "Issue command $13 through the relocated service with A=2."
+    }
+  ]
+}

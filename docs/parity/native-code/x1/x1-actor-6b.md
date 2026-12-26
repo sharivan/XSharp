@@ -1,6 +1,6 @@
 # X1 — Paired moving platforms in the stage 12 Sigma sequence
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No direct type 3 placement uses $6B. The stage 12 type 3 record for $65 at index 1, parameter zero and position (128,176), reaches a directory with a state that requests two $6B regular actors, first parameter $00 then $80. These occupy opposite sides, use opposite traversal directions, carry the player, respond to independent command bytes, emit actor $30 in a different pool and enter a two-impact fall on the shared defeat signal. The pairing fits the Wolf Sigma hand platforms. The direct evidence is the $65 controller and its late-phase coordination. The same parent continues through command and defeat states.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No direct type 3 placement uses $6B. The stage 12 type 3 record for $65 at index 1, parameter zero and position (128,176), reaches a directory with a state that requests two $6B regular actors, first parameter $00 then $80. These occupy opposite sides, use opposite traversal directions, carry the player, respond to independent command bytes, emit actor $30 in a different pool and enter a two-impact fall on the shared defeat signal. The pairing fits the Wolf Sigma hand platforms. The direct evidence is the $65 controller and its late-phase coordination. The same parent continues through command and defeat states. The scan probe enters $88:E53F at file $04653F. A lower-address hand sees a fresh request one visit later but can release its owner on the same scan as the animation marker.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -336,7 +336,7 @@ Regular $6B controller, with the actor record as direct page.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:E53F   8   8   LDX $01           ; Read the primary byte offset.
+88:E53F   8   8   LDX $01           ; Read the primary byte offset. Dispatch after owner creation in ascending slot order. The two new actors initialize at (214,112) then (42,112).
 88:E541   8   8   JMP ($E544,X)     ; Six bank $88 word entries. Offsets two and four intentionally share one destination.
 ```
 
@@ -414,7 +414,7 @@ Commit the new orbit point before testing for requests.
 88:E5BC  16   8   SEP #$20
 88:E5BE   8   8   LDA $0B
 88:E5C0   8   8   BPL $88:E5D0      ; The right anchor tests the other request byte.
-88:E5C2   8   8   LDA $1F41         ; Read the left request.
+88:E5C2   8   8   LDA $1F41         ; Read the left request. A first-slot owner choosing this channel puts the later hand in state six on the same visit.
 88:E5C5   8   8   BEQ $88:E5DE      ; Without it consider the random branch.
 88:E5C7   8   8   LDA #$06
 88:E5C9   8   8   STA $01           ; Enter commanded motion.
@@ -428,7 +428,7 @@ Right request has priority over independent selection.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:E5D0   8   8   LDA $1F40
+88:E5D0   8   8   LDA $1F40         ; With an owner first and PRNG state $0157 at the decision, this channel is chosen. Two earlier hands consume draws first and the owner takes the other attack path.
 88:E5D3   8   8   BEQ $88:E5DE      ; Zero goes to the random gate.
 88:E5D5   8   8   LDA #$06
 88:E5D7   8   8   STA $01           ; Select commanded motion.
@@ -626,7 +626,7 @@ Acknowledge only after the last script ends.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:E6F2   8   8   JSL $848EEA       ; Advance the final program.
+88:E6F2   8   8   JSL $848EEA       ; Advance the final program. The isolated program-ten tail starts on frame byte $8B. Six visits each of $8B and $8A precede the acknowledgement.
 88:E6F6   8   8   LDA $0F
 88:E6F8   8   8   BPL $88:E713      ; Leave the parent waiting while the flag is clear.
 88:E6FA   8   8   LDA #$04
@@ -636,7 +636,7 @@ Acknowledge only after the last script ends.
 88:E702   8   8   JSL $848F07       ; Restore program four.
 88:E706   8   8   LDA $0B
 88:E708   8   8   BPL $88:E710      ; A nonnegative side clears the right request.
-88:E70A   8   8   STZ $1F41         ; The left side clears $1F41.
+88:E70A   8   8   STZ $1F41         ; The left side clears $1F41. A later owner reads zero in this scan if the other byte is clear. An earlier owner releases on visit 13 of this fixture.
 88:E70D   8   8   JMP $E807         ; Join the shared tail.
 ```
 
@@ -646,7 +646,7 @@ Right-side acknowledgment and common exit.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:E710   8   8   STZ $1F40         ; Clear the right request only.
+88:E710   8   8   STZ $1F40         ; Clear the right request only. The right side also clears on update 12 of the isolated tail.
 88:E713   8   8   JMP $E807         ; Continue through the shared interaction checks.
 ```
 
@@ -843,7 +843,7 @@ Perform rider and secondary interactions before testing the global defeat flag.
 88:E81B  16   8   LDA #$D863
 88:E81E  16   8   STA $20           ; Install the contact descriptor at $86:D863.
 88:E820  16   8   SEP #$20
-88:E822   8   8   LDA $1F3F
+88:E822   8   8   LDA $1F3F         ; The shared signal is already negative when the owner dies earlier on this regular pass.
 88:E825   8   8   BMI $88:E82F      ; A negative $1F3F selects defeat before the final player contact call.
 88:E827   8   8   JSL $849B03       ; Use the current box for the regular contact service.
 88:E82B   8   8   JML $8280B4       ; End through visibility.
@@ -1084,9 +1084,11 @@ Two successive boxes per flag index.
 - `XSharp/Engine/BaseEngine.cs`
 - `XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs`
 - `XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs`
+- `docs/parity/native-code/x1/x1-actor-65.md`
+- `tools/parity/test_x1_sigma_handoff.py`
 
 ## Open questions
 
 - The factory maps $65 to JediSigma and the reviewed WolfSigma class has no local controller implementation. No dedicated stage-event ID for the second form is required by this native construction path. The exact visual association of the paired actors was not checked.
-- All conclusions are static. Earlier conditions for the parent reaching state $0C, script durations, scheduler interleaving and the outcome of resource starvation in play were not measured. The linked small actor $43 and unrelated parent attacks are outside this listing.
+- A controlled worker completion and synthetic capacity limits isolate creation. Tested outcomes include zero, one and two hands. The terminal animation probe starts directly at +$02=$0C after selecting program ten. Its 12 updates omit the preceding distance calculation and movement. Real channel latency and weapon interception require a live trace.
 - Absolute ROM data uses the normal DBR $86 assumption. The commanded timer derives from the distance helper output. No claim of an exact real-valued distance or guaranteed arrival on a given frame is made.

@@ -1,6 +1,6 @@
 # X2 — Agile Flyer and its two linked side actors
 
-The X2 USA type-3 $59 word at $80:FC40 reaches $80:FE17 and $15:F000. The bank-$29 stage $0B stream and package 11 agree on one placement, event 104, parameter 0, at (3200,3200). This matches the documented Agile Flyer assignment. Its same-ID left and right actors exchange commands with the parent. Separately, the sixth projectile of a six-shot volley transfers its position and speed to a waiting $5D actor. Both the linked pair and this relay assume successful allocations in places where the native allocators can return an out-of-pool index. Static analysis does not establish pool pressure during play.
+The X2 USA type-3 $59 word at $80:FC40 reaches $80:FE17 and $15:F000. The bank-$29 stage $0B stream and package 11 agree on one placement, event 104, parameter 0, at (3200,3200). This matches the documented Agile Flyer assignment. Its same-ID left and right actors exchange commands with the parent. Separately, the sixth projectile of a six-shot volley transfers its position and speed to a waiting $5D actor. Both the linked pair and this relay assume successful allocations in places where the native allocators can return an out-of-pool index. Static analysis does not establish pool pressure during play. The weapon receiver at $15:F58C, file $0AF58C, and the defeat callback at $15:F4AF, file $0AF4AF, run with DBR=$06, D at the parent, M8 X8 and decimal clear. This background actor waits for dialogue and the first negative side acknowledgement before entering a second freeze through $2A:BFCB.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -153,6 +153,15 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `15:F8CD` | `DD F8` | `15` | `15:F8DD` | `15:F8CC` | Interrupt on player overlap. |
 | `15:F224` | `67 F5` | `15` | `15:F567` | `15:F223` | Command both side positions. |
 | `15:F0C0` | `6D E2 00` | encoded | `00:E26D` | `15:F0BF` | Common parent presentation path. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:D9C1` | `0359C1` | `15:F7EB` | 6 | 1 | 1 | 6 | Left side lengths one through six. The request loop steps by two and includes the final odd offset. |
+| `06:D9C7` | `0359C7` | `15:F7F4` | 6 | 1 | 1 | 6 | Right side lengths six through one. Both sides together request five effects across every column. |
 
 ## Annotated 65C816 instructions
 
@@ -1076,7 +1085,7 @@ Defeat service calls.
 15:F4CF   8   8   BNE $15:F4DF
 15:F4D1   8   8   JSL $2AC0AE
 15:F4D5   8   8   LDA #$38
-15:F4D7   8   8   JSL $02E7B4       ; Pass $38 to the second service, then poll $1F3F.
+15:F4D7   8   8   JSL $02E7B4       ; Request dialogue $38 after the first 30-count hold. A failed allocation leaves the old sign at $1F3F.
 15:F4DB   8   8   LDA #$04
 15:F4DD   8   8   STA $02
 15:F4DF   8   8   RTS
@@ -1665,7 +1674,7 @@ Acknowledge and free.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 15:F7D0   8   8   LDA #$FF
-15:F7D2   8   8   STA $1F5E         ; Write $FF for the parent and tail-call slot release.
+15:F7D2   8   8   STA $1F5E         ; The first negative acknowledgement is sufficient. The parent tests this before the two sides on the next actor pass.
 15:F7D5   8   8   JML $00DB5C
 ```
 
@@ -1908,7 +1917,7 @@ Emit side-relative service requests.
 15:F917  16   8   STA $0002
 15:F91A  16   8   LDA #$0508
 15:F91D  16   8   STA $0004
-15:F920  16   8   JSL $08E0BE
+15:F920  16   8   JSL $08E0BE       ; Request type one $02/$05 for odd indices from one up to the first index greater than or equal to the selected length.
 15:F924  16   8   PLX
 15:F925  16   8   CPX $35
 15:F927  16   8   BCC $15:F8F6      ; Continue while the odd index is below +$35.
@@ -2325,10 +2334,20 @@ Common ID metadata.
 - `docs/parity/native-code/x2/x2-service-00d98d.md`
 - `docs/parity/native-code/x2/x2-boss-damage.md`
 - `docs/parity/native-code/x2/x2-camera-scroll.md`
+- `docs/parity/native-code/x2/x2-shared-02e7b4.md`
+- `docs/parity/native-code/x2/x2-shared-2ac082.md`
+- `docs/parity/native-code/x2/x2-shared-0093a8.md`
+- `docs/parity/native-code/x2/x2-boss-victory.md`
+- `docs/parity/native-code/x2/x2-pool-f653-02.md`
+- `XSharp.Bosses.X2/Module.cs`
+- `tools/parity/test_x2_boss_exceptions.py`
 
 ## Open questions
 
-- Actor naming follows the XSharp boss inventory and matching entry, placement and group. No live encounter, rendering, completion route or C# runtime mapping was verified. The roaming $36 selector is a separate controller.
+- Clock origin. Start the initialized parent at (3192,3112) with its real linked sides in commands zero or four. A centered buster at t0 reduces one HP to $80. An offset of +78 misses. HP 24 gives $97 and timer 59. The lethal branch clears $C9..CD and enters lifetime four. It skips both the ordinary $00:E26D tail and an OBJ submit. With both sides idle t1 publishes $0D18 at $1F42 through the background tail, with no sprite packet. This identifies the CPU presentation request only.
+- The first freeze begins on t1 and releases at t31 with dialogue $38. The test supplies the last close step at $02:E642 after t36. This is a chosen control, independent of actual reading time. t37 signals both sides. On t38 each deployed side requests $02/$05 effects at $15:F920. At parent X=$0C78 counts are two on the left and three on the right. Both idle gives zero. Across all six columns the two selectors sum to seven and a deployed pair always requests five.
+- With either side idle, the first acknowledgement is t39, entry to lifetime six t40, common setup t41 and task registration R=102. Two deployed sides instead give 69, 70, 71 and R=132. Removing both responders leaves $1F5E=1 and no task through the tested t89. A full small pool leaves $1F3F unchanged. Its previous sign alone decides whether the next parent visit can progress.
+- With $09CC=t the ordinary burst requests begin at t103 or 133 and the first independent $09/$80 opportunity is t104 or 136. Final palette restoration occurs at R+520 under the measured shared task schedule. The parent observes status five at R+489, status $FF at R+521, and its own negative +$33 one visit after R+581. Victory V is t684 or 714, writes three to $1FAE and increments $1F36. Grounded player V+1 selects $1A/$00. V+2 runs $08:B0C2 to $1A/$04. The fixture supplies the measured status sequence, retains requested effects and excludes unrelated actors. No live rendering or module implementation was established. The roaming $36 selector is separate.
 - Check full pools independently. If side allocation fails, X=$10D8 is saved and later used by $15:F567. If the sixth volley allocation fails, X=$1518 passes the zero test at $15:F465 and its +$37 write addresses $154F. There may be no tagged projectile to clear $1F57. These are conditional paths, not observed failures.
 - Peer command 8, landing command 0, or asynchronous retirement can depend on scheduler order. The parent waits on mixed descent replies and accepts the first negative shutdown byte. No simultaneous completion is assumed.
-- The 160-shift calculation assumes unchanged camera limits between attacks. Other writers, the final +$33 sign transition in the exit service and the complete internal behavior of $5D remain outside this review.
+- The 160-shift calculation assumes unchanged camera limits between attacks. Other writers and the complete internal behavior of $5D remain outside this review.

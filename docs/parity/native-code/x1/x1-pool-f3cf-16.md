@@ -1,6 +1,6 @@
 # X1 — Stage $01 four-column contact and timed child requests
 
-X1 type 1 ID $16 has one matching stage tuple, stage $01 event 35 (zero-based), parameter $00 at (4544,656). After one initialization, player position and HP gate an admitted-call cycle of 240, 60 and 255 visits. The last phase scans up to four displaced contact regions on 254 visits. It makes bounded type 1 ID $1B requests before each contact test. The first overlap alters player motion and ends the scan. This controller remains resident across cycles.
+X1 type 1 ID $16 has one matching stage tuple, stage $01 event 35 (zero-based), parameter $00 at (4544,656). After one initialization, player position and HP gate an admitted-call cycle of 240, 60 and 255 visits. The last phase scans up to four displaced contact regions on 254 visits. It makes bounded type 1 ID $1B requests before each contact test. The first overlap alters player motion and ends the scan. This controller remains resident across cycles. The controller is at $81:F483 (file $00F483). In the fixed-camera replay, relative request $0B first writes $7E:6D28, $7E:6914, $7E:6758 and $7E:637C. Using center Y plus half-height alone would place each write $40 bytes too far into the map.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -66,7 +66,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:F671` | `86 90 84` | encoded | `84:9086` | `81:F670` | Second position sample. |
 | `81:F691` | `00 80 84` | encoded | `84:8000` | `81:F690` | Submit the current sequential request. |
 | `81:F4F4` | `13 DE` | `86` | `86:DE13` | `81:F4F3` | Four-byte center rows, X component. |
-| `81:F4FA` | `23 DE` | `86` | `86:DE23` | `81:F4F9` | Two-byte bottom coordinates. |
+| `81:F4FA` | `23 DE` | `86` | `86:DE23` | `81:F4F9` | Map Y origins for relative program $0B, 32 pixels above the nominal lower contact edges. |
 | `81:F56D` | `03 DE` | `86` | `86:DE03` | `81:F56C` | First contact row address. |
 | `81:F582` | `03 DE` | `86` | `86:DE03` | `81:F581` | Four contact rows selected in descending order. |
 | `81:F58A` | `13 DE` | `86` | `86:DE13` | `81:F589` | Center X. |
@@ -76,6 +76,16 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:F190` | `96 F1` | `82` | `82:F196` | `82:F18D` | Even offset $00. Initialize. |
 | `82:F192` | `D0 F1` | `82` | `82:F1D0` | `82:F18D` | Even offset $02. Update. |
 | `82:F194` | `D8 F2` | `82` | `82:F2D8` | `82:F18D` | Even offset $04. Alternate state. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DE13` | `035E13` | `81:F589`, `81:F58E` | 4 | 4 | 2 + 2 | 16 | Four absolute center X and Y pairs. Only contact and child Y add the current displacement. |
+| `86:DE23` | `035E23` | `81:F4F9` | 4 | 2 | 2 | 8 | Four Y origins for map program $0B, read last to first. |
+| `85:D8E0` | `02D8E0` | `81:F5ED` | 16 | 2 | 2 | 32 | Exact HP $80 copies sixteen words in descending address order to $03A0 before incrementing $A1. |
 
 ## Annotated 65C816 instructions
 
@@ -236,7 +246,7 @@ On delay expiry, prepare four requests in descending index order.
 81:F4F1   8   8   REP #$20
 81:F4F3  16   8   LDA $DE13,Y       ; Y selects X from the four-byte center rows at $86DE13.
 81:F4F6  16   8   STA $002C
-81:F4F9  16   8   LDA $DE23,X       ; X indexes the two-byte bottom coordinates at $86DE23. Each equals its center Y plus the local half-height.
+81:F4F9  16   8   LDA $DE23,X       ; X reads the four map Y origins at $86:DE23. In row order 688, 672, 640 and 656 equal center Y plus half-height minus 32. The active displacement is absent here.
 81:F4FC  16   8   STA $002E
 81:F4FF  16   8   SEP #$20
 81:F501   8   8   LDA #$0B
@@ -251,7 +261,7 @@ On delay expiry, prepare four requests in descending index order.
 81:F50E   8   8   DEY
 81:F50F   8   8   DEX
 81:F510   8   8   DEX
-81:F511   8   8   BPL $81:F4F1      ; Step by four bytes in the center rows and two in the bottom rows.
+81:F511   8   8   BPL $81:F4F1      ; Step by four bytes in the center rows and two in the map Y rows.
 81:F513   8   8   LDA #$25          ; Seed the longer first motion interval, eligible-column delay and quota.
 81:F515   8   8   STA $16
 81:F517   8   8   STZ $17
@@ -296,7 +306,7 @@ Active entry and expiry path.
 81:F548   8   8   BNE $81:F550
 81:F54A   8   8   LDA #$75
 81:F54C   8   8   JSL $8088CD
-81:F550   8   8   JSL $848F52       ; Tick the common program a second time in phase 4.
+81:F550   8   8   JSL $848F52       ; Tick the palette program a second time in phase 4, including the expiry call.
 81:F554   8   8   DEC $0B
 81:F556   8   8   BNE $81:F567      ; Nonzero after decrement gives 254 scan opportunities. The zero visit resets without another scan.
 81:F558   8   8   LDA #$F0
@@ -316,7 +326,7 @@ Test successive columns and respond to the first overlap.
 ; Source    M   X   Instruction       Interpretation
 81:F567   8   8   REP #$10
 81:F569   8  16   LDX $20
-81:F56B   8  16   PHX               ; Preserve the word at D+$20, which is beyond this record and may alias the following header.
+81:F56B   8  16   PHX               ; Preserve D+$20. Its temporary nonzero descriptor makes a vacant next slot unavailable to the child allocator until restoration at $81:F5E0.
 81:F56C   8  16   LDX #$DE03
 81:F56F   8  16   STX $20
 81:F571   8  16   LDX $08
@@ -456,7 +466,7 @@ Throttle successful child requests by eligible columns.
 81:F63E   8  16   LDA #$0F
 81:F640   8  16   STA $03           ; Reload 15 before trying allocation. A failed allocation consumes this interval.
 81:F642   8  16   JSL $8282D3
-81:F646   8  16   BNE $81:F68A      ; Nonzero return skips setup and preserves the quota.
+81:F646   8  16   BNE $81:F68A      ; Failure skips setup, preserving quota and RNG even if only the borrowed next header was free.
 81:F648   8  16   DEC $0C
 81:F64A   8  16   INC $0000,X       ; Activate the new small slot.
 81:F64D   8  16   LDA #$1B
@@ -566,9 +576,16 @@ Child startup for parameter $80.
 - `docs/parity/native-code/x1/x1-actor-gulpfer.md`
 - `docs/parity/native-code/x1/x1-service-849b03.md`
 - `docs/parity/native-code/x1/x1-boot-scheduler.md`
+- `docs/parity/native-code/x1/x1-map-animation.md`
+- `docs/parity/native-code/x1/x1-service-848000.md`
+- `docs/parity/native-code/x1/x1-pool-f3cf-1b.md`
+- `ROMExporter/MegaEDX/MMXCoreLoader.cs`
+- `ROMExporter/LevelWriter.Animations.cs`
+- `XSharp/Engine/X1SmallEffectSlots.cs`
 
 ## Open questions
 
 - No canonical object name or gameplay timing is inferred from the stage tuple. Counts refer to admitted calls, excluding scheduler skips and gating exits.
-- Data references use the normal DBR $86. External program and output requests are recorded only at their control interfaces. No asset data was examined.
-- The child selector and its parameter-specific startup are traced. Subsequent child phases, use of the backlink and external resets of the controller are outside this trace.
+- The replay at DBR $86 covers placement copy, the ordinary scan, palette publication, terrain and clipped DMA queue construction, child allocation and later visits. Its camera and player are fixed. Actual input timing, competing objects, NMI and final pixels remain open.
+- XSharp retains stage $01 event 35 in the native manifest. The reviewed export branches and package show no matching type 1 controller at (4544,656). A managed use of the incorrect map origin formula has not been identified.
+- The special HP path and contact boundaries use isolated active-state fixtures. The child backlink and later phases have a separate listing in x1-pool-f3cf-1b.

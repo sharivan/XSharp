@@ -16,7 +16,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X1
 
-[Call index](x1-calls.md). 82,937 distinct instruction addresses covering 187,327 bytes, 10,648 pointer locations and 10,684 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x1-calls.md). 83,113 distinct instruction addresses covering 187,776 bytes, 10,696 pointer locations and 10,723 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -66,8 +66,10 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Body contact, Ride Armor routing and capture damage](x1/x1-service-849b03.md) | 385 | 36 | 21 |
 | [Bomb Been carrier decisions, salvo and bomb fuse](x1/x1-actor-19.md) | 414 | 34 | 27 |
 | [Boomer Kuwanger dash effect $34, owner linkage and alternating offsets](x1/x1-pool-f3cf-34.md) | 407 | 30 | 34 |
+| [Boomer Kuwanger defeat return, pose clock and rematch exit](x1/x1-shared-87907e.md) | 21 | 4 | 7 |
 | [Boomer Kuwanger elevator contact and ascent](x1/x1-actor-3d.md) | 316 | 38 | 29 |
 | [Boomer Kuwanger horn launch, steering and catch](x1/x1-pool-f793-1b.md) | 534 | 36 | 67 |
+| [Boomer Kuwanger interrupted action and conditional pose restart](x1/x1-shared-879050.md) | 18 | 4 | 7 |
 | [Boomer Kuwanger warp destinations, arrival and next action](x1/x1-boomer-kuwanger.md) | 276 | 23 | 28 |
 | [Boomerang Cutter flight phases and vector commits](x1/x1-boomerang-cutter.md) | 259 | 15 | 23 |
 | [Boomerang Cutter item priority, delayed transport and shared release byte](x1/x1-shared-828538.md) | 183 | 14 | 13 |
@@ -113,6 +115,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Chill Penguin attack selection, recovery and hit overrides](x1/x1-chill-penguin.md) | 381 | 26 | 36 |
 | [Chill Penguin blizzard controller, delayed request and player push](x1/x1-pool-f336-12.md) | 416 | 27 | 41 |
 | [Chill Penguin breath, sculptures, freeze requests and fragments](x1/x1-pool-f793-1a.md) | 930 | 45 | 64 |
+| [Chill Penguin defeat return, pose clock and rematch exit](x1/x1-shared-81bb4d.md) | 18 | 3 | 6 |
 | [Chill Penguin freeze timer and four-way ice fragments](x1/x1-pool-f3cf-08.md) | 445 | 18 | 35 |
 | [Chill Penguin ice volley, projectile $06 and fragment allocation](x1/x1-pool-f793-06.md) | 704 | 31 | 73 |
 | [Chill Penguin paired sculpture requests and projectile slot contention](x1/x1-shared-81bf52.md) | 420 | 37 | 64 |
@@ -214,6 +217,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Launch Octopus arm fragments, motion and alternating visibility](x1/x1-pool-f3cf-07.md) | 221 | 23 | 15 |
 | [Launch Octopus attack selection and projectile allocation](x1/x1-launch-octopus.md) | 279 | 23 | 27 |
 | [Launch Octopus damage return, interruption and resume](x1/x1-shared-81c54d.md) | 72 | 11 | 13 |
+| [Launch Octopus defeat return, pose clock and rematch exit](x1/x1-shared-81c9c4.md) | 21 | 4 | 7 |
 | [Launch Octopus escape, drain and captured player](x1/x1-shared-81c7cd.md) | 81 | 10 | 10 |
 | [Launch Octopus homing missiles in the enemy pool](x1/x1-actor-08.md) | 479 | 40 | 35 |
 | [Launch Octopus stage, dynamically created sinking platform $28](x1/x1-actor-28.md) | 667 | 32 | 54 |
@@ -347,7 +351,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Shotgun Ice primary, reflected fan and separate trail](x1/x1-pool-f6a5-0e.md) | 858 | 44 | 77 |
 | [Shotgun Ice sled breakup and deferred debris velocities](x1/x1-shared-83a55b.md) | 126 | 14 | 24 |
 | [Shotgun Ice sled, signed gun offsets and cap rearming](x1/x1-shared-83a3c4.md) | 41 | 13 | 7 |
-| [Sigma encounter and handoffs in stage $0C](x1/x1-actor-65.md) | 1434 | 45 | 81 |
+| [Sigma encounter and handoffs in stage $0C](x1/x1-actor-65.md) | 1434 | 47 | 81 |
 | [Sigma Fortress II distance thresholds and palette requests](x1/x1-event-22.md) | 94 | 15 | 12 |
 | [Sigma phase $10 feeds a 64-shot descending fan through projectile ID $32](x1/x1-pool-f793-32.md) | 1061 | 29 | 67 |
 | [Sigma stage 2 moving platforms and paired crossing gates](x1/x1-pool-f336-14.md) | 346 | 31 | 31 |
@@ -376,6 +380,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Snowball growth, terrain samples and delayed breakup](x1/x1-actor-54.md) | 378 | 22 | 15 |
 | [Spark Mandrill attack decisions and post-action interrupts](x1/x1-spark-mandrill.md) | 273 | 13 | 26 |
 | [Spark Mandrill BG3 vertical scroll clamp](x1/x1-event-10.md) | 275 | 16 | 15 |
+| [Spark Mandrill defeat return, pose clock and rematch exit](x1/x1-shared-88a334.md) | 19 | 3 | 7 |
 | [Spark Mandrill discharge pair turns by comparing terrain bytes at two fixed offsets](x1/x1-pool-f793-28.md) | 771 | 45 | 79 |
 | [Spark Mandrill thaw fragments and overlapping velocity lookups](x1/x1-pool-f3cf-06.md) | 272 | 30 | 25 |
 | [Spiky shell, slope recovery and exposed-wheel countdown](x1/x1-actor-15.md) | 505 | 34 | 29 |
@@ -419,10 +424,12 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Stationary $10/$0B effect before landing dust or on a boarding marker](x1/x1-shared-83cd41.md) | 212 | 14 | 33 |
 | [Sting Chameleon aerial tongue aim, 32-visit retest and attack markers](x1/x1-shared-888e4f.md) | 232 | 24 | 52 |
 | [Sting Chameleon cloak, reveal gates and scanline transfer](x1/x1-sting-chameleon.md) | 434 | 28 | 40 |
+| [Sting Chameleon defeat return, pose clock and rematch exit](x1/x1-shared-888cf3.md) | 24 | 5 | 7 |
 | [Sting Chameleon ground tongue gate and landing timeout](x1/x1-shared-888ea4.md) | 159 | 15 | 32 |
 | [Sting Chameleon hit, recoil selection and contact cadence](x1/x1-shared-88877b.md) | 112 | 10 | 15 |
 | [Sting Chameleon spike rain and aimed dart volley](x1/x1-pool-f793-11.md) | 467 | 34 | 45 |
 | [Storm Eagle $52, fresh pose markers before the damage scan](x1/x1-shared-87de3f.md) | 208 | 14 | 43 |
+| [Storm Eagle defeat return, pose clock and rematch exit](x1/x1-shared-87dde0.md) | 69 | 14 | 13 |
 | [Storm Eagle egg flight, slot pressure and ordered hatching](x1/x1-actor-55.md) | 288 | 31 | 38 |
 | [Storm Eagle flight, repeat targeting and return](x1/x1-storm-eagle.md) | 233 | 17 | 15 |
 | [Storm Eagle hatchling launch, single retarget and collision exits](x1/x1-actor-56.md) | 148 | 18 | 16 |
@@ -478,7 +485,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 93,865 distinct instruction addresses covering 213,244 bytes, 12,070 pointer locations and 10,859 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 94,624 distinct instruction addresses covering 214,956 bytes, 12,220 pointer locations and 10,976 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -689,8 +696,12 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Menu player initialization, forced second pass and cursor position](x2/x2-shared-009080.md) | 58 | 12 | 16 |
 | [Morgun movement, shot slots and flame contact](x2/x2-actor-morgun.md) | 581 | 33 | 44 |
 | [Morph Moth adult handoff, wing link, scatter, beam and defeat](x2/x2-actor-4b.md) | 1126 | 36 | 114 |
+| [Morph Moth catch flag and the first pull visit](x2/x2-shared-03ae80.md) | 20 | 6 | 4 |
 | [Morph Moth cocoon angle step and sign-crossing clock](x2/x2-shared-03b4ac.md) | 89 | 8 | 14 |
 | [Morph Moth cocoon scrap projectiles, loose launch and returning spin](x2/x2-pool-fa37-22.md) | 908 | 33 | 50 |
+| [Morph Moth release vectors on the ordinary drop and transformation](x2/x2-shared-03b06f.md) | 102 | 13 | 14 |
+| [Morph Moth rolling alignment, wall reversal and asymmetric braking](x2/x2-shared-03adcf.md) | 129 | 15 | 18 |
+| [Morph Moth roof pairs, shared explosion slots and adult scheduling](x2/x2-shared-03b175.md) | 84 | 9 | 5 |
 | [Morph Moth saves the base script even while the burn selector is locked](x2/x2-shared-03b650.md) | 170 | 12 | 36 |
 | [Morph Moth scatter $23, pre-move dust, collision and the two camera windows](x2/x2-pool-fa37-23.md) | 778 | 55 | 53 |
 | [Morph Moth snapshots angle once and queues six strips together](x2/x2-shared-03b364.md) | 213 | 20 | 49 |
@@ -818,8 +829,13 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Reverse word fill and a twelve-by-twelve numbered region in WRAM](x2/x2-shared-00a151.md) | 38 | 5 | 3 |
 | [Ride Chaser ascent, landing lag and direction-sensitive turn braking](x2/x2-shared-02a1a4.md) | 36 | 6 | 7 |
 | [Ride Chaser post-action terrain pass, rider synchronization and blink gates](x2/x2-shared-02a0b1.md) | 84 | 19 | 10 |
+| [Rideroid G approach, competing claims and the last boarding step](x2/x2-shared-0398e9.md) | 69 | 10 | 20 |
 | [Rideroid G armor arbitration and mounted recoil](x2/x2-actor-rideroid-g.md) | 450 | 28 | 22 |
+| [Rideroid G dash, shared punch deadline and braking](x2/x2-shared-039b20.md) | 80 | 9 | 22 |
+| [Rideroid G fist contact descriptors, equality edges and body restoration](x2/x2-shared-039d5c.md) | 39 | 4 | 10 |
+| [Rideroid G jump, air punch continuation and landing requests](x2/x2-shared-039ac1.md) | 113 | 8 | 27 |
 | [Rideroid G pilot projectile $21, release, visibility and player contact](x2/x2-pool-fa37-21.md) | 383 | 27 | 44 |
+| [Rideroid G walk priorities and simultaneous shot and wall](x2/x2-shared-039a1c.md) | 89 | 12 | 14 |
 | [Rightod attachment and lightning selection](x2/x2-actor-rightod.md) | 623 | 41 | 50 |
 | [Rightod hunting timer, direction words and weather transitions](x2/x2-shared-02c289.md) | 173 | 14 | 37 |
 | [Rising effect shared by dash and actor emitters](x2/x2-pool-f653-31.md) | 332 | 18 | 17 |
@@ -1017,6 +1033,9 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Wire Sponge attack choices and storm timing](x2/x2-wire-sponge.md) | 367 | 26 | 30 |
 | [Wire Sponge background transitions and re-entry](x2/x2-event-0c.md) | 433 | 27 | 31 |
 | [Wire Sponge ceiling hook allocation and early recovery](x2/x2-shared-04a371.md) | 83 | 10 | 7 |
+| [Wire Sponge entry, hook acknowledgement and health release](x2/x2-shared-049a56.md) | 202 | 16 | 36 |
+| [Wire Sponge guard links return directly after reversal](x2/x2-shared-03ee4f.md) | 60 | 8 | 16 |
+| [Wire Sponge spin gate, facing and guard counter](x2/x2-shared-04a1be.md) | 65 | 7 | 9 |
 | [X2 $F653 selector $42, upward drift and a fixed parent orbit](x2/x2-pool-f653-42.md) | 357 | 27 | 36 |
 | [X2 $FA37 selector $0A, reversible vertical motion under stage 01 weather](x2/x2-pool-fa37-0a.md) | 687 | 32 | 74 |
 | [X2 family 1 ID $1F linked actors, eight selectors and inherited state](x2/x2-pool-f653-1f.md) | 919 | 22 | 66 |
@@ -1030,7 +1049,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 96,412 distinct instruction addresses covering 216,771 bytes, 12,482 pointer locations and 10,372 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 96,528 distinct instruction addresses covering 217,054 bytes, 12,553 pointer locations and 10,433 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1056,9 +1075,11 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Attract input state machine, progress restore and packed button transitions](x3/x3-service-0588b2.md) | 134 | 13 | 6 |
 | [Auxiliary ID $00, attached quadrants and upward motion](x3/x3-pool-f8a4-00.md) | 481 | 34 | 51 |
 | [Auxiliary IDs $02 and $03 and the Parasitic Bomb attachment](x3/x3-pool-f8a4-02.md) | 239 | 25 | 24 |
+| [Background bosses, Maoh and Hotareeca at the defeat handoff](x3/x3-shared-05925b.md) | 315 | 13 | 38 |
 | [Bank-zero transition installer, live task $40 and brightness consumers](x3/x3-shared-008669.md) | 748 | 31 | 134 |
 | [BG2 half-speed reset at the camera boundary](x3/x3-event-1f.md) | 146 | 18 | 10 |
 | [Bit admission, projectile phases and officer outcomes](x3/x3-actor-46.md) | 714 | 35 | 134 |
+| [Bit and Byte from weapon overlap through dialogue, destruction or retreat](x3/x3-shared-05a9cb.md) | 385 | 14 | 67 |
 | [Bit projectile $2A in the $1318 pool](x3/x3-pool-f8d8-2a.md) | 619 | 36 | 110 |
 | [Blady blade latch, dust ownership and bomb capture](x3/x3-actor-blady.md) | 489 | 35 | 62 |
 | [Blast Hornet bee orbit, marker-gated release and missing tracker handoff](x3/x3-shared-08a55f.md) | 188 | 9 | 18 |
@@ -1239,6 +1260,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Ladder-body mount probes and signed horizontal alignment](x3/x3-service-04b723.md) | 88 | 12 | 9 |
 | [Landing shake resets one camera axis and its phase clock](x3/x3-service-04d5a2.md) | 183 | 13 | 14 |
 | [Linked and water-tested paths for small effect $17](x3/x3-pool-f527-17.md) | 269 | 18 | 24 |
+| [Maoh handoff to fixed slot $0CC8, dialogue and same-visit victory](x3/x3-shared-03aef9.md) | 231 | 18 | 39 |
 | [Maoh impact allocates a prefix of four effects](x3/x3-shared-02f02d.md) | 72 | 8 | 12 |
 | [Maoh impact reads ten map cells and commits eleven](x3/x3-shared-02edbc.md) | 188 | 10 | 8 |
 | [Maoh the Giant, type 3 actor $50 and its linked parts](x3/x3-actor-50.md) | 775 | 41 | 64 |
@@ -1423,6 +1445,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [The boss meter keeps 24 reserved entries for its final hide and release pass](x3/x3-shared-0392bf.md) | 176 | 6 | 9 |
 | [The capsule resolves each solid before checking that piece’s expanded side box](x3/x3-shared-13c0b2.md) | 119 | 5 | 13 |
 | [The capsule spends one enemy slot and the hologram reverses facing in stages $06 and $0A](x3/x3-shared-13c591.md) | 104 | 10 | 19 |
+| [The eight Mavericks from a lethal pellet through the first victory dispatch](x3/x3-shared-13e398.md) | 174 | 16 | 31 |
 | [The posted defeat palette task advances $0058 before both three-flash groups](x3/x3-shared-0096f6.md) | 281 | 9 | 35 |
 | [The stage 04 water window, shared BG3 loads and the 255-step door drain](x3/x3-shared-39b89f.md) | 665 | 15 | 19 |
 | [Three Dr. Doppler helper variants and their shared owner word](x3/x3-pool-f527-06.md) | 381 | 35 | 35 |

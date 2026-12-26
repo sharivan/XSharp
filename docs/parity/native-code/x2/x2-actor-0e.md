@@ -1,6 +1,6 @@
 # X2 — Gigantic Mechaniloid CF-0, six linked roles and defeat gates
 
-The X2 boss inventory identifies Gigantic Mechaniloid CF-0. The single stage 00 event at $29:D616 is ordinal 72, column $E4, type 3, ID $0E, argument zero, X=7296 and Y=864. The owner resets position to player X+120 and Y=688 after setup. It first requests six enemy slots in the order $0C,$0A,$08,$06,$04,$02. Each one holds a raw owner address. The shared commands use bits $01,$02,$04,$08,$10,$20 in $1F53 to acknowledge distinct roles. Parts A, B, C, D and F request groups of 4, 4, 5, 5 and 2 slots from nine-byte specifications. The other role, subtype $0A, requests small $1D. With all allocations successful, setup uses 11 of 15 enemy slots and 17 of 40 small slots including the owner and opening child. Group failure rolls back that group. The outer six-role loop has no matching rollback. The opening meter and the damageable child are separate. Small $1D supplies $1F5C=2 after its sequence completes. The owner waits for this value and fills its own low seven HP bits on a two-visit cadence. The owner action logic uses selective completion masks, an independent gate at $1F5B and a one-bit random override. Missing roles can therefore leave a required acknowledgement unsatisfied in the reviewed code. On action 4 the tracked HP source moves to $0A. Its negative weapon result sets $1F5A=2. Defeat includes 20 pulses over 229 visits followed by a 60-visit parity phase. Testing all 256 clamped centers gives 13..21 expansion visits and 26..31 reduction visits. From defeat action zero through the two final writes this is 764..777 owner visits plus any time in the optional drop. The X2 boss module has no registration for this encounter. The review covers the supplied X2 USA revision 637079014421563283cded6aeaa0604597b2e33c.
+The X2 boss inventory identifies Gigantic Mechaniloid CF-0. The single stage 00 event at $29:D616 is ordinal 72, column $E4, type 3, ID $0E, argument zero, X=7296 and Y=864. The owner resets position to player X+120 and Y=688 after setup. It first requests six enemy slots in the order $0C,$0A,$08,$06,$04,$02. Each one holds a raw owner address. The shared commands use bits $01,$02,$04,$08,$10,$20 in $1F53 to acknowledge distinct roles. Parts A, B, C, D and F request groups of 4, 4, 5, 5 and 2 slots from nine-byte specifications. The other role, subtype $0A, requests small $1D. With all allocations successful, setup uses 11 of 15 enemy slots and 17 of 40 small slots including the owner and opening child. Group failure rolls back that group. The outer six-role loop has no matching rollback. The opening meter and the damageable child are separate. Small $1D supplies $1F5C=2 after its sequence completes. The owner waits for this value and fills its own low seven HP bits on a two-visit cadence. The owner action logic uses selective completion masks, an independent gate at $1F5B and a one-bit random override. Missing roles can therefore leave a required acknowledgement unsatisfied in the reviewed code. On action 4 the tracked HP source moves to $0A. Its negative weapon result sets $1F5A=2. Defeat includes 20 pulses over 229 visits followed by a 60-visit parity phase. Testing all 256 clamped centers gives 13..21 expansion visits and 26..31 reduction visits. From defeat action zero through the two final writes this is 764..777 owner visits plus any time in the optional drop. The X2 boss module has no registration for this encounter. The review covers the supplied X2 USA revision 637079014421563283cded6aeaa0604597b2e33c. The target weapon test at $07:9FB7, file $039FB7, and owner defeat at $07:989D, file $03989D, now have CPU evidence with DBR=$06, D at each actor, M8 X8 and decimal clear. This case replaces the ordinary task and burst clock with a local palette row, expanding window and fragment release.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -563,6 +563,15 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `00:D706` | `E4 D6` | `00` | `00:D6E4` | `00:D6FB` | Offset $08. Return. |
 | `00:D751` | `E6 D7` | `00` | `00:D7E6` | `00:D750` | Otherwise return. |
 | `08:85DD` | `DF 85` | `08` | `08:85DF` | `07:9539` | The word read with DBR $08 is the base used for relative motion references. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:E735` | `036735` | `01:E5E8` | 16 | 1 | 1 | 16 | With all sixteen small ID $01 slots admitted in order, the first read maps the shared counter to the attribute selector. $01:E5FE repeats it for the pose. |
+| `06:E750` | `036750` | `01:E5EC` | 5 | 1 | 1 | 5 | Operand `06:E74D`, first byte index 3. Only selectors three through seven occur in these sixteen records. Selector four contributes bit one before the random high bits are merged. |
 
 ## Annotated 65C816 instructions
 
@@ -1957,7 +1966,7 @@ Expand until both horizontal limits are reached.
 07:99F3   8   8   LDA #$02
 07:99F5   8   8   TRB $00C1
 07:99F8   8   8   LDA #$40
-07:99FA   8   8   TSB $1F5A         ; Raise shared bit 6.
+07:99FA   8   8   TSB $1F5A         ; Open the detach gate. The tested zero-busy pass runs one target, four enemy endpoints and sixteen small parts after this store.
 07:99FD   8   8   LDA #$78
 07:99FF   8   8   STA $33           ; Next wait is 120 visits.
 07:9A01   8   8   REP #$20
@@ -3721,9 +3730,9 @@ Reuse the completion byte after defeat.
 01:E5E1   8   8   LDA #$2A
 01:E5E3   8   8   STA $16
 01:E5E5   8   8   LDX $1F53         ; Use $1F53 as an index after the owner cleared it.
-01:E5E8   8   8   LDA $E735,X
+01:E5E8   8   8   LDA $E735,X       ; Read selector 3..7 for the sixteen measured admissions. Reuse it at $01:E5FE.
 01:E5EB   8   8   TAX
-01:E5EC   8   8   LDA $E74D,X
+01:E5EC   8   8   LDA $E74D,X       ; Merge the corresponding low attribute bits before the orientation draw.
 01:E5EF   8   8   ORA $11
 01:E5F1   8   8   STA $11
 01:E5F3   8   8   JSL $08CB42       ; Consume another random value.
@@ -4006,7 +4015,7 @@ Command, owner displacement, then weapon test.
 07:9FBB   8   8   BEQ $07:9FEC      ; Zero skips hit handling.
 07:9FBD   8   8   BPL $07:9FD2      ; Positive means nonlethal.
 07:9FBF   8   8   LDA #$02
-07:9FC1   8   8   STA $1F5A         ; Negative result stores 2 in $1F5A for the owner and secondaries.
+07:9FC1   8   8   STA $1F5A         ; The tested one-HP result publishes two after the owner and role $0C have already run. Later roles can react on this same pass.
 07:9FC4   8   8   LDA #$04
 07:9FC6   8   8   STA $01           ; Enter local defeat and clear action.
 07:9FC8   8   8   STZ $02
@@ -4612,9 +4621,18 @@ Default absolute data bank.
 - `EnemyExtractor/RomImage.cs`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
 - `XSharp.Bosses.X2/Module.cs`
+- `docs/parity/native-code/x2/x2-shared-07a3c4.md`
+- `docs/parity/native-code/x2/x2-actor-0f.md`
+- `docs/parity/native-code/x2/x2-pool-f653-01.md`
+- `docs/parity/native-code/x2/x2-pool-f653-1d.md`
+- `docs/parity/native-code/x2/x2-boss-damage.md`
+- `docs/parity/native-code/x2/x2-boss-victory.md`
+- `tools/parity/test_x2_boss_exceptions.py`
 
 ## Open questions
 
-- These are static controller visits, not frame measurements. No emulator, replay or engine test established admission order, starting slot pressure, initial handshake state or delays imposed by the shared services.
-- The output flags at $1F36 and $1FD2 do not prove a live stage transition. No rendering, audio or asset data is reconstructed.
+- Clock origin. The fixture creates the six links, four enemy endpoints, sixteen small parts and the opening companion. It supplies a completed introduction, retires the companion through $02:E385 and starts a waiting owner action. The active target $0D98 uses shape $C2BA at (7296,1097). The owner $0D18 has Y=1200 and the camera is (7168,1020). A real buster centered on this target at t0 gives HP $80 from one. Offset +78 misses and HP 24 instead gives $95 with timer 59. $1F5A becomes two after the owner and role $0C have run. The other four roles already reach mode four on t0. $07:944D runs on t1 and hold begins on t2.
+- With $09CC=t, release is t62 and the first row override at $07:A3C4 is t82. Twenty accelerating pulses finish at t291 and thirty odd-count pulses follow. The last row load at $00:B1A8 and override both occur at t351. This changes $03A0 in WRAM. The expanding window then acts on fixed-color mirrors. At t365 $1F5A=$C2 and $CB..CD each equal 28. After the 120-visit hold ending at t485 all three return to zero on t513. Starting at Y=1199 adds three motion visits, and Y=688 adds 115 before the first palette interval. The window duration also depends on horizontal center.
+- The t0 target still uses source $0D:CD78. It remains linked through the pulse, and selects its detached pose on t365. The packet scans at t365 and t366 are empty. At t367 the ordered writes are $0E:B2BC, $0D:D08E and $0E:B2BC. The zero-busy detach uses 58 random draws covering target, four enemy endpoints and sixteen small parts. Busy $0040=1 instead takes 21 position draws and defers the switches without holding the owner. The subsequent eligible pass takes 58. No ordinary $2A:C0E3, $15:F9E3 or $93A8 registration occurs in this controlled interval.
+- At t768 $1F36 and $1FD2 both become one. The owner remains allocated. The isolated stage step chooses phase eight with 480 remaining. Grounded player visits t769 and t770 select $1A/$00 then run $08:B0C2 to $1A/$04. cf0_samples(image, full=True) expands the default sampled group passes to every linked visit. Both runs agree on all reported times, packets, colors and counts. The fixture consumes pending player commands and leaves camera, health and admission controlled. There is no input replay or device simulation. The module lacks this encounter.
 - If the small $1D allocation fails there is no replacement acknowledgement in the traced opening path. The two enemy $0F endpoints with signed parameters $02 and $82 separately clear gate bits zero and one. The low-bit branch could stay pending if an endpoint is absent. Actual resource pressure, other writers and the prerequisites for these cases have not been measured.

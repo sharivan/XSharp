@@ -1,0 +1,439 @@
+{
+  "id": "x2-shared-0398e9",
+  "title": "Rideroid G approach, competing claims and the last boarding step",
+  "game": "X2",
+  "summary": "Entry `$03:98E9` at file offset `$0198E9` in the unheadered image. X2 USA type 3 ID $2F with D at the pilot, DBR=$06, M8, X8 and binary arithmetic. Wait ($00) measures player minus pilot X, arms a 60-visit countdown at −96 through +95 and checks the singleton claim last. Board ($02) polls that claim only upon landing. When the player wins on that very visit, the pilot changes action to Shoot ($14) and still takes one step of the boarding arc before the ordinary body check. On an unclaimed landing, the established transfer moves him up eight pixels and selects Enter ($04). The adjacent Wait and Enter handlers complete the existing pilot and projectile reviews.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-21.md",
+    "docs/parity/native-code/x2/x2-shared-038128.md",
+    "docs/parity/native-code/x2/x2-shared-038634.md",
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGAnimation.cs",
+    "XSharp.Tests/X2RideroidGReviewTests.cs",
+    "tools/parity/test_x2_bank03_rabbit.py",
+    "tools/parity/test_x2_bank03_rideroid.py"
+  ],
+  "gaps": [
+    "Use boarding_race_samples with stage 8 event 13 and the unmodified foreground. The initial player X relative to the pilot is −32 or +32. The singleton runs ahead of the pilot slots on each controlled visit. The pilot arms on 1, selects Board on 61 and launches on 62. Align the player with the settled singleton only on the first landing poll, visit 94 or 96. Before the pilot action the respective origins are (624,1870) and (558,1875.75). Occupancy adds (+256,+832) or (−256,+960) Q8 before terrain, keeps pilot HP 3 and leaves the player at raw HP $8E with $0A7B changing from $AC to $8E. Without that alignment the change is (0,−2048) Q8, pilot HP 48, player HP 16.",
+    "With alignment from the start, the first eligible singleton poll sets its bit on visit 30. Wait yields to Shoot that same visit. The shot activates at (611,1864) or (573,1864) on visit 49 after nineteen Shoot visits. Independently, Enter requests one effect $10 parameter $13 on local visit 29 and selects Pause on 30. The isolated Wait control checks all four X bounds, masked HP and occupancy overriding an early Board.",
+    "RideroidGMotion.Advance selects Shoot in the occupied Board branch with Delta still zero. The two landing cases isolate movement before terrain and the native contact order. The test fixes player coordinates and does not establish how often a controller-driven player can win on the last poll. The initial placement and takeoff-direction differences remain in the actor review."
+  ],
+  "blocks": [
+    {
+      "at": "03984B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active pilot dispatch anchoring the action words.",
+      "notes": {
+        "03984B": "Read the even action offset.",
+        "03984D": "Call its bank $03 handler. Body submission follows at $03:9850 even if the handler just selected another action."
+      }
+    },
+    {
+      "at": "0398DB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing Wait dispatcher and final claim check.",
+      "notes": {
+        "0398DB": "Read Wait phase.",
+        "0398DD": "Call initialization, range check or countdown.",
+        "0398E0": "Test the vehicle claim after any earlier action write."
+      }
+    },
+    {
+      "at": "0398E9",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the pose and test distance on the same visit.",
+      "notes": {
+        "0398EB": "Continue with phase two on later visits.",
+        "0398EF": "Set pose $1D.",
+        "0398F5": "Read player X as a word.",
+        "0398F9": "Subtract integer pilot X.",
+        "0398FC": "Bias by 96 before unsigned comparison.",
+        "039904": "Reject sums at least 192. SEP preserved carry.",
+        "039908": "Enter phase four without decrementing yet.",
+        "03990C": "Seed 60 subsequent checks.",
+        "03990E": "Select Board early if health changed.",
+        "039911": "Advance the pose even if the HP test selected Board."
+      }
+    },
+    {
+      "at": "039916",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck HP before decrementing an armed counter.",
+      "notes": {
+        "039916": "Test masked HP.",
+        "039919": "Decrement even if the HP test changed action.",
+        "03991F": "Select Board on expiry without a pose tick."
+      }
+    },
+    {
+      "at": "039922",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the current script.",
+      "notes": {
+        "039922": "Tick the animation on a nonzero count."
+      }
+    },
+    {
+      "at": "039927",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The hit sign alone cannot start boarding.",
+      "notes": {
+        "039929": "Remove the HP sign before comparing against three.",
+        "039931": "Install Board and reset its phase."
+      }
+    },
+    {
+      "at": "039934",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Undamaged return.",
+      "notes": {
+        "039934": "Leave the action unchanged."
+      }
+    },
+    {
+      "at": "039966",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing Board branch at the first landing poll.",
+      "notes": {
+        "039968": "Test ground in the previous terrain result.",
+        "03996A": "Keep moving if airborne.",
+        "03996C": "Grounded, let the player claim take precedence.",
+        "03996F": "Nonzero A from the claim selects the same arc step as an airborne visit."
+      }
+    },
+    {
+      "at": "03999A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The taken landing branch still advances.",
+      "notes": {
+        "03999A": "Subtract gravity and apply both velocities before returning to the ordinary body pass."
+      }
+    },
+    {
+      "at": "03999F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter on the successful pilot transfer.",
+      "notes": {
+        "0399A3": "Latch entry.",
+        "0399A7": "Reverse direction bit six.",
+        "0399AD": "Install pose nine.",
+        "0399B3": "The sign marker takes precedence over the effect bit.",
+        "0399B7": "End the entry animation by selecting Pause."
+      }
+    },
+    {
+      "at": "0399BA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A low marker requests one effect.",
+      "notes": {
+        "0399BA": "Shift bit zero into carry.",
+        "0399BD": "Attempt the shared $10 effect.",
+        "0399C0": "Advance the entry script after the possible request."
+      }
+    },
+    {
+      "at": "039CE8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing ownership check and Z contract.",
+      "notes": {
+        "039CE8": "BIT copies the singleton claim bit into V.",
+        "039CEB": "V clear returns zero.",
+        "039CEF": "Install Shoot. The phase clear at $03:9E30 leaves Z clear from A=$14."
+      }
+    },
+    {
+      "at": "039CF2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unoccupied return.",
+      "notes": {
+        "039CF2": "A=0 sets Z for an unclaimed vehicle."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Action offset, also read after the claim to distinguish Board and Shoot.",
+      "refs": [
+        "03984B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Even Wait phase, then one-shot Enter latch.",
+      "refs": [
+        "0398DB",
+        "0398EB",
+        "039908",
+        "03999F",
+        "0399A3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$05",
+      "size": 2,
+      "meaning": "Pilot integer X.",
+      "refs": [
+        "0398F9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Animation flags, sign for completion, bit zero for the effect.",
+      "refs": [
+        "0399B1",
+        "0399BA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$27",
+      "size": 1,
+      "meaning": "Pilot HP, low seven bits compared to three.",
+      "refs": [
+        "039927",
+        "039929"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Terrain bit 2 gates the claim poll during Board.",
+      "refs": [
+        "039966",
+        "039968"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Facing bit 6 reverses on Enter.",
+      "refs": [
+        "0399A5",
+        "0399A9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$34",
+      "size": 1,
+      "meaning": "Delay counted from the visit after detection.",
+      "refs": [
+        "03990C",
+        "039919"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "0398F5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD8",
+      "size": 1,
+      "meaning": "Vehicle +$10 bit 6 marks a player claim.",
+      "refs": [
+        "039CE8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0398BF",
+      "width": 2,
+      "bank": "03",
+      "target": "0398DB",
+      "use": "03984D",
+      "meaning": "Action $00 at $03:98DB."
+    },
+    {
+      "at": "0398C3",
+      "width": 2,
+      "bank": "03",
+      "target": "03999F",
+      "use": "03984D",
+      "meaning": "Action $04 at $03:999F."
+    },
+    {
+      "at": "0398E3",
+      "width": 2,
+      "bank": "03",
+      "target": "0398E9",
+      "use": "0398DD",
+      "meaning": "Wait phase 0."
+    },
+    {
+      "at": "0398E5",
+      "width": 2,
+      "bank": "03",
+      "target": "0398F3",
+      "use": "0398DD",
+      "meaning": "Wait phase 2."
+    },
+    {
+      "at": "0398E7",
+      "width": 2,
+      "bank": "03",
+      "target": "039916",
+      "use": "0398DD",
+      "meaning": "Wait phase 4."
+    },
+    {
+      "at": "0398E1",
+      "width": 2,
+      "bank": "03",
+      "target": "039CE8",
+      "use": "0398E0",
+      "meaning": "Test the vehicle claim after any earlier action write."
+    },
+    {
+      "at": "0398F0",
+      "width": 3,
+      "target": "08C690",
+      "use": "0398EF",
+      "meaning": "Set pose $1D."
+    },
+    {
+      "at": "03990F",
+      "width": 2,
+      "bank": "03",
+      "target": "039927",
+      "use": "03990E",
+      "meaning": "Select Board early if health changed."
+    },
+    {
+      "at": "039912",
+      "width": 3,
+      "target": "08C673",
+      "use": "039911",
+      "meaning": "Advance the pose even if the HP test selected Board."
+    },
+    {
+      "at": "039917",
+      "width": 2,
+      "bank": "03",
+      "target": "039927",
+      "use": "039916",
+      "meaning": "Test masked HP."
+    },
+    {
+      "at": "039920",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "03991F",
+      "meaning": "Select Board on expiry without a pose tick."
+    },
+    {
+      "at": "039923",
+      "width": 3,
+      "target": "08C673",
+      "use": "039922",
+      "meaning": "Tick the animation on a nonzero count."
+    },
+    {
+      "at": "039932",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039931",
+      "meaning": "Install Board and reset its phase."
+    },
+    {
+      "at": "03996D",
+      "width": 2,
+      "bank": "03",
+      "target": "039CE8",
+      "use": "03996C",
+      "meaning": "Grounded, let the player claim take precedence."
+    },
+    {
+      "at": "03999B",
+      "width": 3,
+      "target": "00D919",
+      "use": "03999A",
+      "meaning": "Subtract gravity and apply both velocities before returning to the ordinary body pass."
+    },
+    {
+      "at": "0399AE",
+      "width": 3,
+      "target": "08C690",
+      "use": "0399AD",
+      "meaning": "Install pose nine."
+    },
+    {
+      "at": "0399B8",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "0399B7",
+      "meaning": "End the entry animation by selecting Pause."
+    },
+    {
+      "at": "0399BE",
+      "width": 2,
+      "bank": "03",
+      "target": "038BFF",
+      "use": "0399BD",
+      "meaning": "Attempt the shared $10 effect."
+    },
+    {
+      "at": "0399C1",
+      "width": 3,
+      "target": "08C673",
+      "use": "0399C0",
+      "meaning": "Advance the entry script after the possible request."
+    },
+    {
+      "at": "039CF0",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039CEF",
+      "meaning": "Install Shoot. The phase clear at $03:9E30 leaves Z clear from A=$14."
+    }
+  ]
+}

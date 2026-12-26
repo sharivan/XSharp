@@ -1,0 +1,502 @@
+{
+  "id": "x2-shared-039ac1",
+  "title": "Rideroid G jump, air punch continuation and landing requests",
+  "game": "X2",
+  "summary": "Entry `$03:9AC1` at file offset `$019AC1` in the unheadered image. X2 USA type 3 ID $2F with D at the pilot, DBR=$06, M8, X8 and binary arithmetic. The active jump gate compares upward velocity sign, the prior ceiling bit and finally absolute X separation. AirPunch keeps the current velocities. Its end marker writes the action byte at $03:9B11 without clearing the phase. The resulting Jump or Fall resumes without a fresh impulse or script reset. Ordinary state changes use $03:9E2E, which clears that latch.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-21.md",
+    "docs/parity/native-code/x2/x2-shared-038128.md",
+    "docs/parity/native-code/x2/x2-shared-038634.md",
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGAnimation.cs",
+    "XSharp.Tests/X2RideroidGReviewTests.cs",
+    "docs/parity/native-code/x2/x2-pool-f653-2c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-09.md",
+    "tools/parity/test_x2_bank03_rideroid.py"
+  ],
+  "gaps": [
+    "Begin grounded Walk at (100,100) with player (120,76). The first visit moves +376 Q8 then selects Jump. Visit two requests the linked effect and sets upward speed $0553. The near test selects AirPunch before movement. After visits 3 through 20 without contacts, pose pointer $D282 has marker $80 and velocity $00D3. The marker selects $0116 as the little-endian action and phase pair. The next Fall visit retains $D282 and reduces velocity to $0093.",
+    "Replace the speed at that marker with $FFC0. It selects $010C and the subsequent Jump gate switches to Fall without another random draw or linked effect. Ceiling clears the speed before this decision and ground wins over the marker. Airborne Fall tests $FA81, $FA80 and $FA00 before gravity. The two faster descents both leave $FA40. The native bound uses the sign of the subtraction in the observed velocity range, without signed-overflow correction.",
+    "With zero through three free effect slots the first Land visit creates as many of $10/$13, $09/$00, $09/$00 in that order as capacity allows. Random consumption is one draw per successful $09. There is a separate allocation attempt for the first $09 even if the $10 failed. The next 14 visits omit these requests and select Walk on local visit 15. RideroidGMotion.Advance models the retained latch and ordinary descent cap. Its movement result exposes a cue but no such effect allocation sequence or related random consumption. Screen displacement and rendering remain unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "03984B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active pilot dispatch anchoring the action words.",
+      "notes": {
+        "03984B": "Read the even action offset.",
+        "03984D": "Call its bank $03 handler. Body submission follows at $03:9850 even if the handler just selected another action."
+      }
+    },
+    {
+      "at": "039A82",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Launch once, including the existing linked-effect call site.",
+      "notes": {
+        "039A84": "Resume directly at the active gate if phase is already nonzero.",
+        "039A8A": "A forced jump bypasses the draw.",
+        "039A8C": "Obtain one random value.",
+        "039A92": "Odd keeps horizontal direction.",
+        "039A98": "Negate the signed word on even.",
+        "039AA2": "Clear the force latch after either path.",
+        "039AA6": "Write the low byte of upward speed $0553.",
+        "039AAE": "Queue command $31.",
+        "039AB4": "Initialize the airborne field.",
+        "039AB8": "Attempt the existing linked $2C effect with parameter $12.",
+        "039ABD": "Install pose three."
+      }
+    },
+    {
+      "at": "039AC1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Descent and ceiling have priority over range.",
+      "notes": {
+        "039AC3": "A negative speed is downward.",
+        "039AC7": "Test ceiling.",
+        "039ACD": "Switch to Fall without an arc step."
+      }
+    },
+    {
+      "at": "039AD0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Near test uses a zero B byte.",
+      "notes": {
+        "039AD2": "Clear B before loading the threshold.",
+        "039AD5": "Compare absolute X difference with 53.",
+        "039ADC": "Switch to AirPunch before movement on the near branch."
+      }
+    },
+    {
+      "at": "039ADF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the jump.",
+      "notes": {
+        "039ADF": "Apply gravity and integrate the arc."
+      }
+    },
+    {
+      "at": "039AE4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "AirPunch entry and terrain precedence.",
+      "notes": {
+        "039AE8": "Set the latch retained on completion.",
+        "039AEC": "Install pose five.",
+        "039AF2": "Test ceiling before floor.",
+        "039AF6": "Zero upward speed on a ceiling hit.",
+        "039AFA": "Test floor in the original contact byte.",
+        "039B00": "Select Land through the regular latch-reset path."
+      }
+    },
+    {
+      "at": "039B03",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Script completion with downward velocity.",
+      "notes": {
+        "039B05": "A nonnegative marker keeps attacking.",
+        "039B09": "Nonnegative velocity resumes Fall.",
+        "039B0D": "Negative velocity resumes Jump by a direct action store."
+      }
+    },
+    {
+      "at": "039B0F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Both completion paths preserve phase.",
+      "notes": {
+        "039B0F": "Select Fall.",
+        "039B11": "Only the action byte changes. The next action sees phase one."
+      }
+    },
+    {
+      "at": "039B14",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active attack, then movement, then animation.",
+      "notes": {
+        "039B14": "Check fist contact at the old position.",
+        "039B17": "Apply the arc step.",
+        "039B1B": "Advance the script after contact."
+      }
+    },
+    {
+      "at": "039C3C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Fall entry and ground exit.",
+      "notes": {
+        "039C3E": "A retained AirPunch phase skips initialization.",
+        "039C44": "Initialize airborne field.",
+        "039C48": "Install pose three only on regular entry.",
+        "039C4E": "Check ground before descent.",
+        "039C54": "Ground selects Land."
+      }
+    },
+    {
+      "at": "039C57",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Bound descent before gravity.",
+      "notes": {
+        "039C59": "Signed Q8 limit is −1408.",
+        "039C5E": "Keep a slower descent when the difference is negative.",
+        "039C60": "Clamp before integration.",
+        "039C64": "Subtract another 64 Q8, then move."
+      }
+    },
+    {
+      "at": "039C69",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Land entry performs one ordered sequence.",
+      "notes": {
+        "039C6B": "Skip all requests on later visits.",
+        "039C75": "Request shake with A=10, X=2, Y=1.",
+        "039C7B": "Queue command $32.",
+        "039C7F": "Clear airborne field.",
+        "039C81": "Attempt $10 parameter $13.",
+        "039C84": "Attempt the two $09 children in order, stopping on failure.",
+        "039C89": "Set pose four."
+      }
+    },
+    {
+      "at": "039C8D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Land checks completion before advancing.",
+      "notes": {
+        "039C8F": "Nonnegative flags request another script tick.",
+        "039C93": "End marker selects Walk."
+      }
+    },
+    {
+      "at": "039C96",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sustained Land.",
+      "notes": {
+        "039C96": "Tick pose four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Direct store on the AirPunch end marker.",
+      "refs": [
+        "03984B",
+        "039B11"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Phase one suppresses fresh entry into Jump or Fall.",
+      "refs": [
+        "039A82",
+        "039AE8",
+        "039C3C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Sign marks pose completion.",
+      "refs": [
+        "039B03",
+        "039C8D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Force latch in bit 7.",
+      "refs": [
+        "039A88",
+        "039AA2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$1A",
+      "size": 2,
+      "meaning": "Horizontal Q8 velocity can reverse at takeoff.",
+      "refs": [
+        "039A96",
+        "039A9C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Signed upward Q8 velocity, high-byte sign tested before movement.",
+      "refs": [
+        "039AA6",
+        "039AAA",
+        "039AC1",
+        "039AF6",
+        "039AF8",
+        "039B07",
+        "039C5C",
+        "039C60"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Ceiling bit 3 and ground bit 2.",
+      "refs": [
+        "039AC5",
+        "039AF0",
+        "039C4C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$2F",
+      "size": 1,
+      "meaning": "Set to eight on Jump and ordinary Fall entry, cleared on Land.",
+      "refs": [
+        "039AB4",
+        "039C44",
+        "039C7F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0398CB",
+      "width": 2,
+      "bank": "03",
+      "target": "039A82",
+      "use": "03984D",
+      "meaning": "Action $0C at $03:9A82."
+    },
+    {
+      "at": "0398CD",
+      "width": 2,
+      "bank": "03",
+      "target": "039AE4",
+      "use": "03984D",
+      "meaning": "Action $0E at $03:9AE4."
+    },
+    {
+      "at": "0398D5",
+      "width": 2,
+      "bank": "03",
+      "target": "039C3C",
+      "use": "03984D",
+      "meaning": "Action $16 at $03:9C3C."
+    },
+    {
+      "at": "0398D7",
+      "width": 2,
+      "bank": "03",
+      "target": "039C69",
+      "use": "03984D",
+      "meaning": "Action $18 at $03:9C69."
+    },
+    {
+      "at": "039A8D",
+      "width": 3,
+      "target": "08CB42",
+      "use": "039A8C",
+      "meaning": "Obtain one random value."
+    },
+    {
+      "at": "039AAF",
+      "width": 3,
+      "target": "00851E",
+      "use": "039AAE",
+      "meaning": "Queue command $31."
+    },
+    {
+      "at": "039AB9",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "039AB8",
+      "meaning": "Attempt the existing linked $2C effect with parameter $12."
+    },
+    {
+      "at": "039ABE",
+      "width": 3,
+      "target": "08C690",
+      "use": "039ABD",
+      "meaning": "Install pose three."
+    },
+    {
+      "at": "039ACE",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039ACD",
+      "meaning": "Switch to Fall without an arc step."
+    },
+    {
+      "at": "039AD6",
+      "width": 2,
+      "bank": "03",
+      "target": "039D1B",
+      "use": "039AD5",
+      "meaning": "Compare absolute X difference with 53."
+    },
+    {
+      "at": "039ADD",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039ADC",
+      "meaning": "Switch to AirPunch before movement on the near branch."
+    },
+    {
+      "at": "039AE0",
+      "width": 3,
+      "target": "00D919",
+      "use": "039ADF",
+      "meaning": "Apply gravity and integrate the arc."
+    },
+    {
+      "at": "039AED",
+      "width": 3,
+      "target": "08C690",
+      "use": "039AEC",
+      "meaning": "Install pose five."
+    },
+    {
+      "at": "039B01",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039B00",
+      "meaning": "Select Land through the regular latch-reset path."
+    },
+    {
+      "at": "039B15",
+      "width": 2,
+      "bank": "03",
+      "target": "039D5C",
+      "use": "039B14",
+      "meaning": "Check fist contact at the old position."
+    },
+    {
+      "at": "039B18",
+      "width": 3,
+      "target": "00D919",
+      "use": "039B17",
+      "meaning": "Apply the arc step."
+    },
+    {
+      "at": "039B1C",
+      "width": 3,
+      "target": "08C673",
+      "use": "039B1B",
+      "meaning": "Advance the script after contact."
+    },
+    {
+      "at": "039C49",
+      "width": 3,
+      "target": "08C690",
+      "use": "039C48",
+      "meaning": "Install pose three only on regular entry."
+    },
+    {
+      "at": "039C55",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039C54",
+      "meaning": "Ground selects Land."
+    },
+    {
+      "at": "039C65",
+      "width": 3,
+      "target": "00D919",
+      "use": "039C64",
+      "meaning": "Subtract another 64 Q8, then move."
+    },
+    {
+      "at": "039C76",
+      "width": 3,
+      "target": "08DFB2",
+      "use": "039C75",
+      "meaning": "Request shake with A=10, X=2, Y=1."
+    },
+    {
+      "at": "039C7C",
+      "width": 3,
+      "target": "00851E",
+      "use": "039C7B",
+      "meaning": "Queue command $32."
+    },
+    {
+      "at": "039C82",
+      "width": 2,
+      "bank": "03",
+      "target": "038BFF",
+      "use": "039C81",
+      "meaning": "Attempt $10 parameter $13."
+    },
+    {
+      "at": "039C85",
+      "width": 2,
+      "bank": "03",
+      "target": "038C24",
+      "use": "039C84",
+      "meaning": "Attempt the two $09 children in order, stopping on failure."
+    },
+    {
+      "at": "039C8A",
+      "width": 3,
+      "target": "08C690",
+      "use": "039C89",
+      "meaning": "Set pose four."
+    },
+    {
+      "at": "039C94",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039C93",
+      "meaning": "End marker selects Walk."
+    },
+    {
+      "at": "039C97",
+      "width": 3,
+      "target": "08C673",
+      "use": "039C96",
+      "meaning": "Tick pose four."
+    }
+  ]
+}

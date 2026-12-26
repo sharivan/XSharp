@@ -28,6 +28,7 @@ import native_stage_palettes as palettes
 import native_hdma_tables as hdma
 import native_actor_headers as actor_headers
 import native_palette_cycles as cycles
+import native_x1_stage01_columns as columns
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -352,6 +353,14 @@ def coverage(games):
         lines.append(f"| {game} | {row['auxiliaryMapBytes']:,} | {row['paletteBytes']:,} | "
                      f"{row['palettePrograms']:,} | {row['paletteRequests']:,} | {row['paletteTransfers']:,} | "
                      f"{row['paletteCrossings']:,} | {row['paletteDifferences']:,} |")
+    x1 = rows["X1"]
+    lines += ["", "### X1 stage 01 map writes and collision", "",
+              "The [four-column cycle](parity/native-x1-stage01-columns/README.md) "
+              f"compares {x1['stage01ColumnVisits']} dispatch visits and "
+              f"{x1['stage01ColumnContacts']:,} contact probes. The "
+              f"{x1['stage01ColumnBytes']} bytes at `$86:DE03` describe contact regions. "
+              "The map offsets use a separate table. These counts cover a controlled "
+              "cycle and the measured descriptors, without certifying a whole scene."]
     lines += ["", "### Actor initialization and palette cycles", "",
               "The [type 3 actor study](parity/native-actor-headers/README.md) counts placed "
               "events that reached the initializer in a controlled first visit. Header bytes "
@@ -547,6 +556,13 @@ def build(images, *, check_history=False):
                            paletteTransfers=sum(palette["transfers"].values()),
                            paletteBytes=sum(s["length"] for s in palette["ranges"]),
                            paletteCrossings=palette["transitions"], paletteDifferences=palette["differences"])
+    column_files = columns.documents(images["X1"])
+    asm.verify(column_files, columns.DEST)
+    column = json.loads(column_files["x1.json"])
+    for game, metrics in games.items():
+        metrics.update(stage01ColumnVisits=column["replay"]["visits"] if game == "X1" else 0,
+                       stage01ColumnContacts=column["replay"]["totals"]["contacts"] if game == "X1" else 0,
+                       stage01ColumnBytes=sum(r["length"] for r in column["ranges"]) if game == "X1" else 0)
     header_files = actor_headers.documents(images)
     cycle_files = cycles.documents(images)
     asm.verify(header_files, actor_headers.DEST)

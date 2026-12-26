@@ -887,3 +887,106 @@ the rightward positions agree, but the leftward displacement on
 visit 7 remains −1,016 versus −1,000. On visit 8 the values are
 −999 and −984. Record displacement before comparing the stored
 drift. A sampling-order change alone does not resolve the latter case.
+
+## Exceptional boss exits in X2 and X3, question 3
+
+Use the USA revisions in the linked reviews. Count CPU visits from
+a controlled lethal pellet at t0, HP 1 and `$09CC=0`. The image
+column identifies a submitted source, independently of visibility
+or a later queue upload. "Post" registers the palette task. "Burst"
+and "smoke" are first requests, even when no free slot exists.
+"Restore" is the end of the final palette pass in the X3 trace.
+"Signal" is the visit that raises `$1F36`. The last column separates
+the grounded player's request for `$1A` from its first execution.
+
+| X3 trial | First body source at t0 | Post | Burst | Smoke | Hidden | Restore | Signal | Player |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Crush Crawfish](../native-code/x3/x3-shared-13e398.md) | `$10:C67A` | 123 | 124 | 124 | 612 | 643 | 705 | 706 / 707 |
+| [Blast Hornet in the air](../native-code/x3/x3-shared-13e398.md) | `$0F:EB49` | 117 | 118 | 120 | 606 | 637 | 698 | 699 / 700 |
+| [Press Disposer](../native-code/x3/x3-shared-05925b.md) | No OBJ body | 93 | 94 | 96 | 582 | 613 | 675 | 676 / 677 |
+| [Maoh](../native-code/x3/x3-shared-03aef9.md) | `$0F:B7B1` | 63 | 64 | None moving | 552 | 583 | 1369 | 1369 / 1370 |
+
+- In `test_x3_boss_defeat` use `defeat_timeline` with actor `$53`
+  and height 89. Blast Hornet starts at Y=2119, touches the floor at
+  Y=2199 on 26 and leaves 29 on the timer. Do not start this timer
+  at impact. Compare the actual queued descriptor before assuming
+  the next frame of a death animation.
+- `test_x3_background_defeat` checks BG2 independently. For Press
+  Disposer even a visit to the submission routine does not guarantee
+  an OBJ entry. Look for TM and TS alternating between `$13` and
+  `$11`. For Godkarmachine test positive, zero and negative status
+  bytes. The first positive marker can release the gate before the
+  worker has finished.
+- `test_x3_maoh_exit` continues after the body's handoff at 894.
+  The fixed actor at `$0CC8` requests message `$3C` at 917. Holding
+  `$80` at the reader gives 234 admissions on 1016–1249. The fixed
+  slot runs before the player, so the player sees the signal at
+  1369. A mandatory extra visit between these steps would be late.
+- [Bit and Byte](../native-code/x3/x3-shared-05a9cb.md) return
+  control via `$0A7B=$80`. Neither uses this final victory signal.
+  The destructive columns `$0D` and `$0B` are supplied in a test
+  slot. With the same text control, the palette tasks start at
+  379 / 427 and smoke at 380 / 428. Hitting Bit in the air after
+  56 attack visits shifts the landing to 21 and the window request
+  to 51. A separate column, `$12`, works on the ground and fails
+  while airborne.
+
+### X2 side actors, counters and player order
+
+In `test_x2_boss_exceptions` the two fortress trials supply the
+measured worker phases at Post+489 and Post+521. The final
+restoration column is the reference schedule at Post+520. The
+actor polls, debris, contact and player transitions execute on CPU.
+Testing the original palette data inside these same scenes remains
+a separate check. The next grounded player visits install `$1A/$00`,
+then run `$08:B0C2` and reach `$1A/$04`.
+
+| X2 trial | Post | Burst | Smoke | Restore | Signal | Player |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Agile Flyer](../native-code/x2/x2-actor-59.md), one idle side | 102 | 103 | 104 | 622 | 684 | 685 / 686 |
+| Agile Flyer, two side commands 4 | 132 | 133 | 136 | 652 | 714 | 715 / 716 |
+| [Serges Tank](../native-code/x2/x2-actor-63.md), last cannon gone | 205 | 206 | 208 | 725 | 787 | 788 / 789 |
+| [CF-0](../native-code/x2/x2-actor-0e.md), owner `$0D18`, target `$0D98` | — | — | — | — | 768 | 769 / 770 |
+
+Agile Flyer's `$15:F58C` path submits no body pointer on either of
+the first two visits. Message `$38` starts at 31. The control closes
+it after 36. The first responding side wins. Two missing replies
+keep the poll pending. For Serges at Y=343, `$02:CF35` submits
+`$11:B98E` with script `$F44B` on impact. The control closes message
+`$3A` after 66. Debris precedes the floor check at 68, landing is
+at 102, and the earlier owner slot sees the result on a later scan.
+
+For CF-0 at world X=7296 (screen X=128), Y=1200 the queue includes `$0D:CD78` at 0, 1 and
+82. It bypasses the common palette worker and the ordinary moving
+smoke requests. Measure release at 62, 50 pulses of `$03A0` during
+82–351 and separation with `$CB..$CD=28` at 365. The ramp decreases
+from 485 and reaches zero at 513. The final signal at 768 includes
+`$1FD2=1`. A single replacement countdown cannot validate these
+different submission and completion orders.
+
+### X1 checks that also apply to a shared controller
+
+On the [stage 01 column cycle](../native-x1-stage01-columns/README.md)
+use the independent map Y table for tile edits. The contact region has a different lower edge. At age 240 the controller writes eight map words. The
+first byte of each pair of writes is 64 bytes earlier than the address
+computed from the lower edge, corresponding to two map rows.
+
+For the eight stage bosses see `test_x1_boss_victory`. Stage 04
+first queues the selected body image at t1. The other seven submit
+at impact. Only 02 and 06 change animation cursor during the hold.
+The eight traces stop on entry to `$84:9FBF` at t61. The separate
+[terminal tests](../native-code/x1/x1-shared-81bb4d.md) measure
+the handoff without counting across that boundary. Starting from
+screen X=96, the first player visit leaves `$1A/$00` at `$81:96E4`,
+the second sets `$1A/$04` and velocity 376 at `$81:8C24`. Only the
+third adds 376 to X measured in 256ths.
+
+For [the final boss](../native-code/x1/x1-actor-65.md), keep the
+owner and both hands in scan order. Seed `$0157` can select a
+different attack when two hands consume draws before the owner.
+The [second effect](../native-code/x1/x1-pool-f3cf-43.md) reaches
+`$88:D01E` with the marker still clear at 400 and takes the tick
+path. Its countdown starts at 401. The four palette requests fall
+on 432, 464, 496 and 528 in the prepared trace, where the worker
+registered at the start has been acknowledged at visit 3. The
+actual duration of that worker is outside this experiment.

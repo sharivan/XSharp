@@ -1,0 +1,733 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "entry": {
+    "address": "81:F483",
+    "fileOffset": "00F483"
+  },
+  "scan": {
+    "address": "80:D35B",
+    "fileOffset": "00535B"
+  },
+  "stage": 1,
+  "package": {
+    "event": {
+      "index": 35,
+      "type": 1,
+      "id": 22,
+      "subtype": 0,
+      "x": 4544,
+      "y": 656,
+      "match": 0,
+      "flags": 4
+    },
+    "source": {
+      "address": "85:86BD",
+      "fileOffset": "0286BD"
+    },
+    "entitiesAtOrigin": [],
+    "cycleFiles": []
+  },
+  "camera": [
+    4444,
+    432
+  ],
+  "player": [
+    4444,
+    512
+  ],
+  "seed": "1234",
+  "slot": "1928",
+  "marker": "7E:FAB1",
+  "columns": [
+    {
+      "index": 0,
+      "contact": {
+        "address": "86:DE03",
+        "fileOffset": "035E03"
+      },
+      "center": {
+        "address": "86:DE13",
+        "fileOffset": "035E13"
+      },
+      "mapWord": {
+        "address": "86:DE23",
+        "fileOffset": "035E23"
+      },
+      "x": 4592,
+      "y": 584,
+      "halfWidth": 16,
+      "halfHeight": 136,
+      "mapY": 688
+    },
+    {
+      "index": 1,
+      "contact": {
+        "address": "86:DE07",
+        "fileOffset": "035E07"
+      },
+      "center": {
+        "address": "86:DE17",
+        "fileOffset": "035E17"
+      },
+      "mapWord": {
+        "address": "86:DE25",
+        "fileOffset": "035E25"
+      },
+      "x": 5072,
+      "y": 576,
+      "halfWidth": 16,
+      "halfHeight": 128,
+      "mapY": 672
+    },
+    {
+      "index": 2,
+      "contact": {
+        "address": "86:DE0B",
+        "fileOffset": "035E0B"
+      },
+      "center": {
+        "address": "86:DE1B",
+        "fileOffset": "035E1B"
+      },
+      "mapWord": {
+        "address": "86:DE27",
+        "fileOffset": "035E27"
+      },
+      "x": 5296,
+      "y": 560,
+      "halfWidth": 16,
+      "halfHeight": 112,
+      "mapY": 640
+    },
+    {
+      "index": 3,
+      "contact": {
+        "address": "86:DE0F",
+        "fileOffset": "035E0F"
+      },
+      "center": {
+        "address": "86:DE1F",
+        "fileOffset": "035E1F"
+      },
+      "mapWord": {
+        "address": "86:DE29",
+        "fileOffset": "035E29"
+      },
+      "x": 5712,
+      "y": 568,
+      "halfWidth": 16,
+      "halfHeight": 120,
+      "mapY": 656
+    }
+  ],
+  "activeSamples": {
+    "standing": [
+      {
+        "column": 0,
+        "x": [
+          4570,
+          4614
+        ],
+        "y": [
+          435,
+          735
+        ],
+        "liftY": [
+          439,
+          731
+        ],
+        "probes": 12
+      },
+      {
+        "column": 1,
+        "x": [
+          5050,
+          5094
+        ],
+        "y": [
+          435,
+          719
+        ],
+        "liftY": [
+          439,
+          715
+        ],
+        "probes": 12
+      },
+      {
+        "column": 2,
+        "x": [
+          5274,
+          5318
+        ],
+        "y": [
+          435,
+          687
+        ],
+        "liftY": [
+          439,
+          683
+        ],
+        "probes": 12
+      },
+      {
+        "column": 3,
+        "x": [
+          5690,
+          5734
+        ],
+        "y": [
+          435,
+          703
+        ],
+        "liftY": [
+          439,
+          699
+        ],
+        "probes": 12
+      }
+    ],
+    "dash": [
+      {
+        "column": 0,
+        "x": [
+          4570,
+          4614
+        ],
+        "y": [
+          435,
+          723
+        ],
+        "liftY": [
+          439,
+          719
+        ],
+        "probes": 12
+      },
+      {
+        "column": 1,
+        "x": [
+          5050,
+          5094
+        ],
+        "y": [
+          435,
+          707
+        ],
+        "liftY": [
+          439,
+          703
+        ],
+        "probes": 12
+      },
+      {
+        "column": 2,
+        "x": [
+          5274,
+          5318
+        ],
+        "y": [
+          435,
+          675
+        ],
+        "liftY": [
+          439,
+          671
+        ],
+        "probes": 12
+      },
+      {
+        "column": 3,
+        "x": [
+          5690,
+          5734
+        ],
+        "y": [
+          435,
+          691
+        ],
+        "liftY": [
+          439,
+          687
+        ],
+        "probes": 12
+      }
+    ]
+  },
+  "pressure": [
+    {
+      "case": "empty",
+      "parent": "1928",
+      "adjacentWrites": [
+        "DE03",
+        "DE0F",
+        "DE0B",
+        "DE07",
+        "DE03",
+        "0000"
+      ],
+      "remaining": 7,
+      "retry": 15,
+      "seed": "A30D",
+      "slot": "1968",
+      "x": 4578,
+      "y": 597
+    },
+    {
+      "case": "nextOnly",
+      "parent": "1928",
+      "adjacentWrites": [
+        "DE03",
+        "DE0F",
+        "DE0B",
+        "DE07",
+        "DE03",
+        "0000"
+      ],
+      "remaining": 8,
+      "retry": 15,
+      "seed": "1234"
+    },
+    {
+      "case": "occupiedNext",
+      "parent": "1928",
+      "adjacentWrites": [
+        "DE03",
+        "DE0F",
+        "DE0B",
+        "DE07",
+        "DE03",
+        "12AB"
+      ],
+      "remaining": 7,
+      "retry": 15,
+      "seed": "A30D",
+      "slot": "1968",
+      "x": 4578,
+      "y": 597
+    },
+    {
+      "case": "lastParent",
+      "parent": "1CE8",
+      "adjacentWrites": [
+        "DE03",
+        "DE0F",
+        "DE0B",
+        "DE07",
+        "DE03",
+        "5501"
+      ],
+      "remaining": 7,
+      "retry": 15,
+      "seed": "A30D",
+      "slot": "1928",
+      "x": 4578,
+      "y": 597
+    }
+  ],
+  "hp80": {
+    "reader": {
+      "address": "81:F5ED",
+      "fileOffset": "00F5ED"
+    },
+    "source": {
+      "address": "85:D8E0",
+      "fileOffset": "02D8E0"
+    },
+    "words": 16,
+    "increment": 1
+  },
+  "replay": {
+    "visits": 559,
+    "totals": {
+      "scans": 254,
+      "contacts": 1016,
+      "ticks": 813,
+      "publications": 143,
+      "setups": 3
+    },
+    "samples": [
+      {
+        "age": 0,
+        "phase": 0,
+        "time": 240,
+        "clock": 6,
+        "cursor": "8148",
+        "writes": [
+          "85:D920"
+        ],
+        "increments": 1,
+        "ticks": 0,
+        "contacts": 0,
+        "live": 0,
+        "resets": 0
+      },
+      {
+        "age": 1,
+        "phase": 0,
+        "time": 239,
+        "clock": 5,
+        "cursor": "8148",
+        "writes": [],
+        "increments": 1,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 0,
+        "resets": 0
+      },
+      {
+        "age": 6,
+        "phase": 0,
+        "time": 234,
+        "clock": 6,
+        "cursor": "814B",
+        "writes": [
+          "85:D940"
+        ],
+        "increments": 2,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 0,
+        "resets": 0
+      },
+      {
+        "age": 239,
+        "phase": 0,
+        "time": 1,
+        "clock": 1,
+        "cursor": "8148",
+        "writes": [],
+        "increments": 40,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 0,
+        "resets": 0
+      },
+      {
+        "age": 240,
+        "phase": 2,
+        "time": 60,
+        "clock": 4,
+        "cursor": "813E",
+        "writes": [
+          "85:D940",
+          "85:D8E0"
+        ],
+        "increments": 42,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 0,
+        "resets": 0
+      },
+      {
+        "age": 299,
+        "phase": 2,
+        "time": 1,
+        "clock": 1,
+        "cursor": "813E",
+        "writes": [],
+        "increments": 56,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 0,
+        "resets": 0
+      },
+      {
+        "age": 300,
+        "phase": 4,
+        "time": 255,
+        "clock": 6,
+        "cursor": "8148",
+        "writes": [
+          "85:D900",
+          "85:D920"
+        ],
+        "increments": 58,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 0,
+        "resets": 0
+      },
+      {
+        "age": 301,
+        "phase": 4,
+        "time": 254,
+        "clock": 4,
+        "cursor": "8148",
+        "writes": [],
+        "increments": 58,
+        "ticks": 2,
+        "contacts": 4,
+        "live": 1,
+        "resets": 0
+      },
+      {
+        "age": 302,
+        "phase": 4,
+        "time": 253,
+        "clock": 2,
+        "cursor": "8148",
+        "writes": [],
+        "increments": 58,
+        "ticks": 2,
+        "contacts": 4,
+        "live": 1,
+        "resets": 0
+      },
+      {
+        "age": 303,
+        "phase": 4,
+        "time": 252,
+        "clock": 6,
+        "cursor": "814B",
+        "writes": [
+          "85:D940"
+        ],
+        "increments": 59,
+        "ticks": 2,
+        "contacts": 4,
+        "live": 1,
+        "resets": 0
+      },
+      {
+        "age": 406,
+        "phase": 4,
+        "time": 149,
+        "clock": 4,
+        "cursor": "814E",
+        "writes": [],
+        "increments": 93,
+        "ticks": 2,
+        "contacts": 4,
+        "live": 8,
+        "resets": 0
+      },
+      {
+        "age": 554,
+        "phase": 4,
+        "time": 1,
+        "clock": 2,
+        "cursor": "8148",
+        "writes": [],
+        "increments": 142,
+        "ticks": 2,
+        "contacts": 4,
+        "live": 3,
+        "resets": 0
+      },
+      {
+        "age": 555,
+        "phase": 0,
+        "time": 240,
+        "clock": 6,
+        "cursor": "814B",
+        "writes": [
+          "85:D940"
+        ],
+        "increments": 143,
+        "ticks": 2,
+        "contacts": 0,
+        "live": 3,
+        "resets": 3
+      },
+      {
+        "age": 556,
+        "phase": 0,
+        "time": 239,
+        "clock": 5,
+        "cursor": "814B",
+        "writes": [],
+        "increments": 143,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 3,
+        "resets": 3
+      },
+      {
+        "age": 557,
+        "phase": 0,
+        "time": 238,
+        "clock": 4,
+        "cursor": "814B",
+        "writes": [],
+        "increments": 143,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 3,
+        "resets": 3
+      },
+      {
+        "age": 558,
+        "phase": 0,
+        "time": 237,
+        "clock": 3,
+        "cursor": "814B",
+        "writes": [],
+        "increments": 143,
+        "ticks": 1,
+        "contacts": 0,
+        "live": 3,
+        "resets": 0
+      }
+    ],
+    "children": [
+      {
+        "slot": "1968",
+        "born": 301,
+        "x": 4582,
+        "y": 602,
+        "seed": "A30D",
+        "retire": 472,
+        "retireY": 431,
+        "free": 473
+      },
+      {
+        "slot": "1988",
+        "born": 316,
+        "x": 4586,
+        "y": 639,
+        "seed": "BDB3",
+        "retire": 524,
+        "retireY": 431,
+        "free": 525
+      },
+      {
+        "slot": "19A8",
+        "born": 331,
+        "x": 4584,
+        "y": 607,
+        "seed": "AD99",
+        "retire": 507,
+        "retireY": 431,
+        "free": 508
+      },
+      {
+        "slot": "19C8",
+        "born": 346,
+        "x": 4581,
+        "y": 638,
+        "seed": "19BA",
+        "retire": 553,
+        "retireY": 431,
+        "free": 554
+      },
+      {
+        "slot": "19E8",
+        "born": 361,
+        "x": 4587,
+        "y": 633,
+        "seed": "E7EE",
+        "tailTimer": 57,
+        "tailRate": "FE38"
+      },
+      {
+        "slot": "1A08",
+        "born": 376,
+        "x": 4585,
+        "y": 602,
+        "seed": "26CB",
+        "retire": 547,
+        "retireY": 431,
+        "free": 548
+      },
+      {
+        "slot": "1A28",
+        "born": 391,
+        "x": 4587,
+        "y": 611,
+        "seed": "5C9B",
+        "tailTimer": 57,
+        "tailRate": "FE38"
+      },
+      {
+        "slot": "1A48",
+        "born": 406,
+        "x": 4580,
+        "y": 628,
+        "seed": "41F1",
+        "tailTimer": 57,
+        "tailRate": "01C8"
+      }
+    ],
+    "mapVisits": [
+      {
+        "age": 240,
+        "selectors": [
+          "0B",
+          "0B",
+          "0B",
+          "0B"
+        ],
+        "mapWords": 8,
+        "queueBytes": 0,
+        "firstBytes": [
+          "7E:6D28",
+          "7E:6914",
+          "7E:6758",
+          "7E:637C"
+        ],
+        "unadjustedFirstBytes": [
+          "7E:6D68",
+          "7E:6954",
+          "7E:6798",
+          "7E:63BC"
+        ],
+        "dmaStarts": 0
+      },
+      {
+        "age": 300,
+        "selectors": [
+          "10",
+          "11",
+          "12",
+          "13"
+        ],
+        "mapWords": 116,
+        "queueBytes": 256,
+        "dmaStarts": 8
+      },
+      {
+        "age": 555,
+        "selectors": [
+          "0C",
+          "0D",
+          "0E",
+          "0F"
+        ],
+        "mapWords": 116,
+        "queueBytes": 256,
+        "dmaStarts": 8
+      }
+    ],
+    "periodicCommands": [
+      304,
+      320,
+      336,
+      352,
+      368,
+      384,
+      400,
+      416,
+      432,
+      448,
+      464,
+      480,
+      496,
+      512,
+      528,
+      544
+    ],
+    "geometryBytes": 40
+  },
+  "ranges": [
+    {
+      "kind": "contact",
+      "evidence": "event",
+      "address": "86:DE03",
+      "fileOffset": "035E03",
+      "length": 16,
+      "sha256": "9e84d93ec0d956ef83ea4df194da8ecf8d264c149a036a42178e1c8c0a18475b"
+    }
+  ]
+}

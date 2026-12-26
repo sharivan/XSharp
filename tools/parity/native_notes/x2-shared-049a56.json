@@ -1,0 +1,735 @@
+{
+  "id": "x2-shared-049a56",
+  "title": "Wire Sponge entry, hook acknowledgement and health release",
+  "game": "X2",
+  "summary": "Entry `$04:9A56` at file offset `$021A56` in the unheadered image. X2 USA with D at the type 3 ID $23 body, DBR=$06, M8, X8 and binary arithmetic on entry. This fills the loading and falling continuations between the dispatch and the existing hook and link allocation notes. The body starts the ordinary loader, polls $0040, uses camera page coordinates and falls two pixels per eligible visit. Landing selects pose 13. After its marker the body stops advancing the pose until the hook writes $80 into the body flags. The hook keeps a full twenty-count delay on that acknowledgement visit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-wire-sponge.md",
+    "docs/parity/native-code/x2/x2-pool-f653-1f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-10.md",
+    "XSharp.Bosses.X2/WireSponge.cs",
+    "XSharp.Bosses.X2/WireSpongeShot.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeHook.cs",
+    "XSharp.Tests/X2WireSpongeControlTests.cs",
+    "XSharp.Tests/X2WireSpongeHookTests.cs",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "docs/parity/native-code/x2/x2-event-14.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Tests/X2WireSpongeTerrainTests.cs",
+    "tools/parity/test_x2_bank03_wire.py"
+  ],
+  "gaps": [
+    "These visit counts describe a controller comparison. The probe calls the body before the main projectile and then the small effects. In the game loop $00:CED4 precedes $00:CEEE. A newly cast hook waits for the next main projectile scan there. Do not use the hook and link frame numbers below as a game-loop timeline.",
+    "Use event 107 of stage 2 with camera (6144,0) or event 19 of stage 12 with camera (768,1024). Count admission as zero and supply loader completion before visit one. Run $00:D1C1, $00:D15A and $00:D008 in order. At visit one the body is at (6352,0) or (960,1024), upward speed −512 Q8. The first grounded transition occurs at 83 or 75, at Y=166 or 1174. The unguarded six-visit decrement leaves $7F:CD90=$FE or $FF. The controller sets LinkCount to zero on landing. The hook already left its wait phase on visit 67.",
+    "Relative to landing, marker occurs at +17, hook acknowledgement at +22 and body pause at +23. Pose and fill preparation start at +43 and +103. Fill starts at +121. After 32 increments spaced two visits apart, one more two-visit interval releases the player at +187, global visit 270 or 262. The fixture intercepts the external command wrappers at $00:849D and $00:8457. Only code order and numeric requests are checked. Busy duration and display timing are unmeasured.",
+    "entry_hook_samples reproduces the controller test with floor Y=159 at drop step 67 and marker supplied next. Hook Y=118 is exactly 41 above the owner and still moves to 124. The next visit snaps to (208,159). Relative to that correction, timer values are 20 at zero, one at +19 and 60 at +20. The hook submits on +21 through +79 and retires at +80. The same initial 20 occurs on both original floors. WireSpongeHook.Entry consumes the first Hold decrement on correction, and EntryWaitsForLastLinkThenReleasesLandingOnlyBeyondFortyOnePixels asserts 19 there.",
+    "The main hook failure edge skips the ordinal reset at $04:9B5E. With twelve free small slots and initial ordinal seven, it allocates four links numbered 7 through 10. Starting at eleven admits all twelve free slots before allocation fails. The ordinary success control resets and admits eleven. WireSpongeControl.Enter requests up to eleven independently of the previous ordinal. These saturation controls do not establish exhaustion frequency. Module.cs excludes the rematch placement pending its separate teleporter path."
+  ],
+  "blocks": [
+    {
+      "at": "049A35",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing introduction dispatch anchoring the bank-local table.",
+      "notes": {
+        "049A35": "Read an even byte offset.",
+        "049A37": "Use the word at that displacement in the local table."
+      }
+    },
+    {
+      "at": "049A40",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing admission gate.",
+      "notes": {
+        "049A40": "Z set identifies the rematch.",
+        "049A46": "Inspect cleared bit six through V only in the ordinary room.",
+        "049A4B": "Skip directly to the existing completion path."
+      }
+    },
+    {
+      "at": "049A4E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Requests after the player lock.",
+      "notes": {
+        "049A50": "Select the busy poll.",
+        "049A52": "Call the common player entry lock.",
+        "049A58": "Request command $58.",
+        "049A5C": "Long load from bank zero gates the following command.",
+        "049A64": "Request command $27 only when enabled.",
+        "049A68": "Recheck rematch after the commands.",
+        "049A6C": "Rematch skips scheduling the ordinary request.",
+        "049A70": "Select load index seven.",
+        "049A73": "Schedule the $00:AD38 task."
+      }
+    },
+    {
+      "at": "049A78",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Busy return and body defaults.",
+      "notes": {
+        "049A78": "Wait while the task header is nonzero.",
+        "049A7B": "Return without repeating requests.",
+        "049A7D": "Initialize the type-three record.",
+        "049A81": "Keep the introduction major state until fill ends.",
+        "049A85": "Select the last introduction action.",
+        "049A89": "Clear the previous-action field.",
+        "049A8B": "Clear the same byte again.",
+        "049A91": "Save attribute bits one through three.",
+        "049A95": "Set contact damage five.",
+        "049A97": "Begin with zero visible HP.",
+        "049A9B": "Set weapon receiver row nine.",
+        "049A9F": "Select submission class four.",
+        "049AA1": "Clear flash time.",
+        "049AA5": "Clear six shared bytes starting at $CD92 and ending with $CD91.",
+        "049AB9": "The separate extension count at $CD90 is still intact."
+      }
+    },
+    {
+      "at": "049ABD",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Existing page masks and the immediate hook initialization path.",
+      "notes": {
+        "049AC5": "Stage twelve chooses the alternate offset.",
+        "049AC9": "Use 192 instead of 208.",
+        "049AD2": "Mask camera X down to its page in the low thirteen bits.",
+        "049AD9": "Install body X.",
+        "049ADE": "Apply the same mask to camera Y.",
+        "049AE3": "Clear both velocity words.",
+        "049AEA": "Store the bank-$06 contact record $C989.",
+        "049AED": "Publish the current direct page as boss owner.",
+        "049AF4": "Set gravity field 64.",
+        "049AF8": "Set pose twelve.",
+        "049AFE": "Start a twenty-visit landing inhibit, then enter step zero immediately."
+      }
+    },
+    {
+      "at": "049B00",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing entry step dispatch anchoring the bank-local table.",
+      "notes": {
+        "049B00": "Read an even byte offset.",
+        "049B02": "Use the word at that displacement in the local table."
+      }
+    },
+    {
+      "at": "049B1A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Existing hook request and the failure edge into link creation.",
+      "notes": {
+        "049B1C": "Advance the step to two.",
+        "049B23": "Set upward speed −512 Q8.",
+        "049B25": "Allocate a main projectile.",
+        "049B29": "Failure jumps over the ordinal reset to the first small allocation."
+      }
+    },
+    {
+      "at": "049B5C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Existing reset reached only after successful hook creation.",
+      "notes": {
+        "049B5E": "Start link ordinals at zero."
+      }
+    },
+    {
+      "at": "049BB0",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Descending step, landing test and saturated delay.",
+      "notes": {
+        "049BB4": "Every sixth movement updates the extension count.",
+        "049BBE": "Decrement modulo 256, including when already zero.",
+        "049BC3": "Integrate both speeds without applying gravity.",
+        "049BC7": "Resolve terrain on the moved actor.",
+        "049BD1": "Test the delay before decrementing.",
+        "049BD7": "Signal landing without clearing the ordinal.",
+        "049BDB": "Clear upward velocity.",
+        "049BE1": "Set landing pose thirteen.",
+        "049BE7": "Select the marker wait.",
+        "049BE9": "Decrement and repair a negative result in the normal 0..20 range.",
+        "049BEF": "Advance the active pose after either result."
+      }
+    },
+    {
+      "at": "049BF4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Landing marker wait.",
+      "notes": {
+        "049BF4": "Bit six reaches V.",
+        "049BFA": "Select acknowledgement wait when set.",
+        "049BFC": "Tick even on the transition visit."
+      }
+    },
+    {
+      "at": "049C01",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Only the hook can finish this controlled stall.",
+      "notes": {
+        "049C03": "Wait while sign is clear without advancing.",
+        "049C07": "Select pause.",
+        "049C0B": "Set pose zero.",
+        "049C11": "Seed twenty subsequent visits."
+      }
+    },
+    {
+      "at": "049C14",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First pause.",
+      "notes": {
+        "049C14": "Count down before changing pose.",
+        "049C1E": "Set pose five.",
+        "049C24": "Delay sixty."
+      }
+    },
+    {
+      "at": "049C27",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second pause.",
+      "notes": {
+        "049C27": "Count down before preparing the meter.",
+        "049C31": "Set pose seventeen."
+      }
+    },
+    {
+      "at": "049C36",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Fill marker.",
+      "notes": {
+        "049C36": "Examine bit six.",
+        "049C40": "Start a two-visit interval.",
+        "049C42": "Tick the script even on the marker."
+      }
+    },
+    {
+      "at": "049C47",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal fill pulse.",
+      "notes": {
+        "049C47": "Only zero requests another interval.",
+        "049C51": "Test the unsigned HP payload.",
+        "049C55": "Release only if already full before this pulse.",
+        "049C5A": "Store the increment with bit seven set.",
+        "049C5E": "Queue command $15."
+      }
+    },
+    {
+      "at": "049C63",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release after the extra full-health interval.",
+      "notes": {
+        "049C65": "Enter combat and clear both offsets.",
+        "049C6B": "Release the player.",
+        "049C71": "Set pose zero.",
+        "049C75": "Check the same external command gate.",
+        "049C7D": "Request command $1A.",
+        "049C86": "Add sixteen to current camera X.",
+        "049C89": "Store the room reference.",
+        "049C8B": "Return with M16 to the surrounding submission path."
+      }
+    },
+    {
+      "at": "03D9DA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Existing entry hook phase transition after acknowledging the parent.",
+      "notes": {
+        "03D9DC": "Select hold state six.",
+        "03D9E0": "Store twenty without consuming a tick.",
+        "03D9E6": "Branch to the return one byte before the first decrement."
+      }
+    },
+    {
+      "at": "03DA01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hook snap exits before entering the timer routine.",
+      "notes": {
+        "03DA01": "Return to the hook dispatcher."
+      }
+    },
+    {
+      "at": "03DA02",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Existing hold begins only on the subsequent hook visit.",
+      "notes": {
+        "03DA02": "Decrement on visits after correction.",
+        "03DA08": "Reload sixty on expiry.",
+        "03DA0C": "Select the spinning phase.",
+        "03DA10": "Install pose $23."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$01",
+      "size": 1,
+      "meaning": "Introduction until the full-HP pulse.",
+      "refs": [
+        "049A81",
+        "049C65"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Introduction action offset.",
+      "refs": [
+        "049A35",
+        "049A50",
+        "049A85",
+        "049C67"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Entry step byte.",
+      "refs": [
+        "049B00",
+        "049B1C",
+        "049BE7",
+        "049BFA",
+        "049C07",
+        "049C69"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Marker bit 6, acknowledgement bit 7.",
+      "refs": [
+        "049BF4",
+        "049C01",
+        "049C36"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$20",
+      "size": 2,
+      "meaning": "Bank-$06 contact shape.",
+      "refs": [
+        "049AEA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$27",
+      "size": 1,
+      "meaning": "HP with pulse bit.",
+      "refs": [
+        "049A97",
+        "049C4F",
+        "049C5A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Landing inhibit, pause and fill interval.",
+      "refs": [
+        "049AFE",
+        "049BD1",
+        "049BE9",
+        "049C14",
+        "049C27",
+        "049C47"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$35",
+      "size": 2,
+      "meaning": "Horizontal camera reference plus sixteen.",
+      "refs": [
+        "049C89"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$39",
+      "size": 1,
+      "meaning": "Modulo-six link clock.",
+      "refs": [
+        "049BB0",
+        "049BB8"
+      ]
+    },
+    {
+      "base": "Type 3 ID $23",
+      "offset": "$3D",
+      "size": 1,
+      "meaning": "Cleared twice before the first step.",
+      "refs": [
+        "049A89",
+        "049A8B"
+      ]
+    },
+    {
+      "base": "Main ID $10/$06",
+      "offset": "$3A",
+      "size": 1,
+      "meaning": "Hold and spin timer.",
+      "refs": [
+        "03D9E0",
+        "03DA02",
+        "03DA08"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Loader task header.",
+      "refs": [
+        "049A78"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Current boss direct page.",
+      "refs": [
+        "049AED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Optional command gate.",
+      "refs": [
+        "049A5C",
+        "049C75"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Extension counter.",
+      "refs": [
+        "049B5E",
+        "049BBA",
+        "049BBF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Landing signal.",
+      "refs": [
+        "049AB9",
+        "049BD7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "049A3A",
+      "width": 2,
+      "bank": "04",
+      "target": "049A40",
+      "use": "049A37",
+      "meaning": "introduction offset $00."
+    },
+    {
+      "at": "049A3C",
+      "width": 2,
+      "bank": "04",
+      "target": "049A78",
+      "use": "049A37",
+      "meaning": "introduction offset $02."
+    },
+    {
+      "at": "049A3E",
+      "width": 2,
+      "bank": "04",
+      "target": "049B00",
+      "use": "049A37",
+      "meaning": "introduction offset $04."
+    },
+    {
+      "at": "049B0A",
+      "width": 2,
+      "bank": "04",
+      "target": "049B1A",
+      "use": "049B02",
+      "meaning": "entry step offset $00."
+    },
+    {
+      "at": "049B0C",
+      "width": 2,
+      "bank": "04",
+      "target": "049BB0",
+      "use": "049B02",
+      "meaning": "entry step offset $02."
+    },
+    {
+      "at": "049B0E",
+      "width": 2,
+      "bank": "04",
+      "target": "049BF4",
+      "use": "049B02",
+      "meaning": "entry step offset $04."
+    },
+    {
+      "at": "049B10",
+      "width": 2,
+      "bank": "04",
+      "target": "049C01",
+      "use": "049B02",
+      "meaning": "entry step offset $06."
+    },
+    {
+      "at": "049B12",
+      "width": 2,
+      "bank": "04",
+      "target": "049C14",
+      "use": "049B02",
+      "meaning": "entry step offset $08."
+    },
+    {
+      "at": "049B14",
+      "width": 2,
+      "bank": "04",
+      "target": "049C27",
+      "use": "049B02",
+      "meaning": "entry step offset $0A."
+    },
+    {
+      "at": "049B16",
+      "width": 2,
+      "bank": "04",
+      "target": "049C36",
+      "use": "049B02",
+      "meaning": "entry step offset $0C."
+    },
+    {
+      "at": "049B18",
+      "width": 2,
+      "bank": "04",
+      "target": "049C47",
+      "use": "049B02",
+      "meaning": "entry step offset $0E."
+    },
+    {
+      "at": "049AE8",
+      "width": 2,
+      "bank": "06",
+      "target": "06C989",
+      "use": "049AE7",
+      "meaning": "Bank-$06 standing collision descriptor."
+    },
+    {
+      "at": "049A41",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "049A40",
+      "meaning": "Z set identifies the rematch."
+    },
+    {
+      "at": "049A4C",
+      "width": 2,
+      "bank": "04",
+      "target": "04A735",
+      "use": "049A4B",
+      "meaning": "Skip directly to the existing completion path."
+    },
+    {
+      "at": "049A53",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "049A52",
+      "meaning": "Call the common player entry lock."
+    },
+    {
+      "at": "049A59",
+      "width": 3,
+      "target": "00849D",
+      "use": "049A58",
+      "meaning": "Request command $58."
+    },
+    {
+      "at": "049A65",
+      "width": 3,
+      "target": "008457",
+      "use": "049A64",
+      "meaning": "Request command $27 only when enabled."
+    },
+    {
+      "at": "049A69",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "049A68",
+      "meaning": "Recheck rematch after the commands."
+    },
+    {
+      "at": "049A74",
+      "width": 3,
+      "target": "00AD18",
+      "use": "049A73",
+      "meaning": "Schedule the $00:AD38 task."
+    },
+    {
+      "at": "049A7E",
+      "width": 3,
+      "target": "00DA22",
+      "use": "049A7D",
+      "meaning": "Initialize the type-three record."
+    },
+    {
+      "at": "049AF9",
+      "width": 3,
+      "target": "08C690",
+      "use": "049AF8",
+      "meaning": "Set pose twelve."
+    },
+    {
+      "at": "049B26",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "049B25",
+      "meaning": "Allocate a main projectile."
+    },
+    {
+      "at": "049BC4",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "049BC3",
+      "meaning": "Integrate both speeds without applying gravity."
+    },
+    {
+      "at": "049BC8",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "049BC7",
+      "meaning": "Resolve terrain on the moved actor."
+    },
+    {
+      "at": "049BE2",
+      "width": 3,
+      "target": "08C690",
+      "use": "049BE1",
+      "meaning": "Set landing pose thirteen."
+    },
+    {
+      "at": "049BF0",
+      "width": 3,
+      "target": "08C673",
+      "use": "049BEF",
+      "meaning": "Advance the active pose after either result."
+    },
+    {
+      "at": "049BFD",
+      "width": 3,
+      "target": "08C673",
+      "use": "049BFC",
+      "meaning": "Tick even on the transition visit."
+    },
+    {
+      "at": "049C0C",
+      "width": 3,
+      "target": "08C690",
+      "use": "049C0B",
+      "meaning": "Set pose zero."
+    },
+    {
+      "at": "049C1F",
+      "width": 3,
+      "target": "08C690",
+      "use": "049C1E",
+      "meaning": "Set pose five."
+    },
+    {
+      "at": "049C32",
+      "width": 3,
+      "target": "08C690",
+      "use": "049C31",
+      "meaning": "Set pose seventeen."
+    },
+    {
+      "at": "049C43",
+      "width": 3,
+      "target": "08C673",
+      "use": "049C42",
+      "meaning": "Tick the script even on the marker."
+    },
+    {
+      "at": "049C5F",
+      "width": 3,
+      "target": "00851E",
+      "use": "049C5E",
+      "meaning": "Queue command $15."
+    },
+    {
+      "at": "049C6C",
+      "width": 3,
+      "target": "08DD02",
+      "use": "049C6B",
+      "meaning": "Release the player."
+    },
+    {
+      "at": "049C72",
+      "width": 3,
+      "target": "08C690",
+      "use": "049C71",
+      "meaning": "Set pose zero."
+    },
+    {
+      "at": "049C7E",
+      "width": 3,
+      "target": "008457",
+      "use": "049C7D",
+      "meaning": "Request command $1A."
+    },
+    {
+      "at": "03DA11",
+      "width": 3,
+      "target": "08C690",
+      "use": "03DA10",
+      "meaning": "Install pose $23."
+    }
+  ]
+}

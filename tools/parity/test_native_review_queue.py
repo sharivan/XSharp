@@ -189,6 +189,9 @@ class ReviewTests(unittest.TestCase):
         for game, ranges, count in (("X1", 36, 2448), ("X2", 2, 80), ("X3", 2, 80)):
             row = report["games"][game]
             self.assertEqual((row["hdmaRanges"], row["hdmaBytes"]), (ranges, count))
+        for game, row in report["games"].items():
+            self.assertEqual((row["stage01ColumnVisits"], row["stage01ColumnContacts"],
+                              row["stage01ColumnBytes"]), (559, 1016, 16) if game == "X1" else (0, 0, 0))
         actor_keys = ("actorInitializations", "actorSetPairs", "actorHeaders", "actorHeaderBytes",
                       "paletteCycleEvents", "paletteCycleSelectors", "paletteCycleBytes")
         for game, expected in (("X1", (441, 871, 78, 156, 28, 30, 3788)),

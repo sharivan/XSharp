@@ -1,0 +1,168 @@
+{
+  "id": "x1-shared-879050",
+  "game": "X1",
+  "title": "Boomer Kuwanger interrupted action and conditional pose restart",
+  "summary": "X1 USA v1.0, $87:9050 at headerless file offset $039050. The five-entry recovery table at $87:9046 uses the saved byte at +$3E. It can restart a throw or warp, reset to a dash and select a fresh pose, or reset without selecting a pose before retesting a grab. The old warp branch is in x1-boomer-kuwanger. This extension follows its fallback and the other four entries.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boomer-kuwanger.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-34.md",
+    "XSharp.Bosses.X1/Kuwanger.cs",
+    "XSharp.Bosses.X1/Controllers/BoomerKuwangerControl.cs",
+    "tools/parity/test_x1_boss_victory.py"
+  ],
+  "blocks": [
+    {
+      "at": "879041",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the interrupted action after the independent fresh-warp check.",
+      "notes": {
+        "879041": "D is the boss slot, DBR $86, M8/X8. A nonlethal response saved the old +$02 at +$3E.",
+        "879043": "Use the byte directly as a displacement in the program-bank word table. There is no bounds check."
+      }
+    },
+    {
+      "at": "879050",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dash fallback with a fresh animation.",
+      "notes": {
+        "879050": "Select dash in +$02 and clear +$03.",
+        "879054": "Base selector zero. The callee adds seven to the lookup offset when the horn is away.",
+        "879056": "Tail-call the selector. Group $75 starts $AF:D3A1 with the horn, $AF:D45B without it."
+      }
+    },
+    {
+      "at": "879059",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Throw restart test.",
+      "notes": {
+        "87905B": "A nonzero horn-away flag takes the fresh dash path regardless of substate.",
+        "879061": "Reject exactly four. Unlike the adjacent warp test, the condition here is equality.",
+        "879065": "Restart action two without selecting a new pose on this call.",
+        "879067": "Clear the substate before returning."
+      }
+    },
+    {
+      "at": "879077",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recover from the previous grab.",
+      "notes": {
+        "879077": "Reset to dash with substate zero, without calling $87:90B1.",
+        "87907B": "Tail-call the strict 32-pixel grab test. A success replaces the action with six and clears the linked effect gate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action. A cleared action means dash until a successful grab test replaces it.",
+      "refs": [
+        "879050",
+        "879065",
+        "879077"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current substate. A throw can restart unless this byte equals four or the horn is away.",
+      "refs": [
+        "879052",
+        "87905D",
+        "879067",
+        "879079"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero when the horn is out. It changes both eligibility and the fallback pose.",
+      "refs": [
+        "879059"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Saved action offset from the nonfatal hit at $87:8C5E.",
+      "refs": [
+        "879041"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "879046",
+      "width": 2,
+      "bank": "87",
+      "target": "879050",
+      "use": "879043",
+      "meaning": "A previous dash resets the base pose."
+    },
+    {
+      "at": "879048",
+      "width": 2,
+      "bank": "87",
+      "target": "879059",
+      "use": "879043",
+      "meaning": "A previous throw checks both horn and substate."
+    },
+    {
+      "at": "87904A",
+      "width": 2,
+      "bank": "87",
+      "target": "87906A",
+      "use": "879043",
+      "meaning": "Use the warp restart rule in x1-boomer-kuwanger."
+    },
+    {
+      "at": "87904C",
+      "width": 2,
+      "bank": "87",
+      "target": "879077",
+      "use": "879043",
+      "meaning": "A previous grab resets the action and tests a new grab."
+    },
+    {
+      "at": "87904E",
+      "width": 2,
+      "bank": "87",
+      "target": "879050",
+      "use": "879043",
+      "meaning": "Offset eight shares the dash fallback."
+    },
+    {
+      "at": "879057",
+      "width": 2,
+      "bank": "87",
+      "target": "8790B1",
+      "use": "879056",
+      "meaning": "Start the chosen group $75 pose and return directly to the caller."
+    },
+    {
+      "at": "87907C",
+      "width": 2,
+      "bank": "87",
+      "target": "879113",
+      "use": "87907B",
+      "meaning": "Attempt a grab using the 32-pixel threshold."
+    }
+  ],
+  "gaps": [
+    "test_x1_boss_victory.py first runs the stage $07 actor into a nonfatal hit, then directly exercises the five table words with both horn states and steps 2, 4 and 6. This checks the byte comparisons. It does not imply every combination, especially a saved recoil or a throw at step 6, occurs in play.",
+    "With the blocking flags clear, floor bit set and the player in front, the grab restarts at distance 31 and fails at 32 in both directions. Neither case changes the pose cursor on the recovery call.",
+    "BoomerKuwangerControl.Advance selects animation zero when recovering to StartDash before reconsidering an interrupted grab. The native +$3E=6 branch bypasses the selector entirely. Compare that one visit, including direction and pose age, before inferring a visible discrepancy."
+  ]
+}

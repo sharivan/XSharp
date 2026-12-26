@@ -1,0 +1,390 @@
+{
+  "id": "x2-shared-039a1c",
+  "title": "Rideroid G walk priorities and simultaneous shot and wall",
+  "game": "X2",
+  "summary": "Entry `$03:9A1C` at file offset `$019A1C` in the unheadered image. X2 USA type 3 ID $2F with D at the pilot, DBR=$06, M8, X8 and binary arithmetic. Action $0A moves first on solid ground. Post-step distance at least 112 selects Dash. Next, a player at least 24 pixels higher forces Jump. An opposing weapon pulse can then select Jump before the wall test, preserving eligibility for a random reversal. The wall forces Jump only after the pulse test fails. Distance below 53 selects Punch last. This order determines both movement and consumption of the shared random sequence.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-21.md",
+    "docs/parity/native-code/x2/x2-shared-038128.md",
+    "docs/parity/native-code/x2/x2-shared-038634.md",
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGAnimation.cs",
+    "XSharp.Tests/X2RideroidGReviewTests.cs",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "tools/parity/test_x2_bank03_rideroid.py"
+  ],
+  "gaps": [
+    "wall_jump_samples starts a mounted pilot at (100,100) in Pause facing right with a left-facing player at (178,Y). Only the second visit has the optional wall bit or $1F1E pulse. The Pause draw from $013E or $023B produces $0341 or $0641. A low byte of $41 masked by $3F and immediately decremented selects Walk. Visit two advances +376 Q8 before polling the conditions. Y=77, wall and pulse together select Jump without the forced flag. Visit three draws $094A or $1253 and moves by (−376,−1299) or (+376,−1299) Q8. Y=76 with both, or Y=77 with wall alone, suppresses that draw and preserves positive X.",
+    "The controls sweep all 16 input combinations. Starting from X=500 at an integral boundary the first +376 Q8 step changes integer X by +1 while −376 changes it by −2. Initial player offsets +53 or −54 enter Punch and +113 or −114 enter Dash. One pixel closer to the middle band in each direction stays in Walk. A floor loss takes precedence over movement, and a pulse with matching facing fails the Jump gate.",
+    "RideroidGMotion.Advance combines the three Jump conditions and sets forcedJump on any wall. It suppresses the draw on the simultaneous shot and wall case even at a height difference of 23. RideroidG.UpdateController derives incomingShot from the weapon list. The direct test fixes the native pulse and facing and leaves the frequency of simultaneous contacts in regular play open."
+  ],
+  "blocks": [
+    {
+      "at": "03984B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active pilot dispatch anchoring the action words.",
+      "notes": {
+        "03984B": "Read the even action offset.",
+        "03984D": "Call its bank $03 handler. Body submission follows at $03:9850 even if the handler just selected another action."
+      }
+    },
+    {
+      "at": "039A1C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Walk starts its pose, then handles missing ground.",
+      "notes": {
+        "039A20": "Latch first entry.",
+        "039A24": "Install pose one.",
+        "039A2A": "Ground bit from the prior terrain pass.",
+        "039A2E": "Clear both upward speed bytes on a drop.",
+        "039A34": "Select Fall."
+      }
+    },
+    {
+      "at": "039A37",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded step and far threshold.",
+      "notes": {
+        "039A37": "Set facing and signed velocity.",
+        "039A3A": "Integrate horizontal motion now.",
+        "039A40": "Clear B for a word argument passed through A8.",
+        "039A43": "Test absolute integer distance after movement against 112.",
+        "039A4A": "Select Dash on equality or greater."
+      }
+    },
+    {
+      "at": "039A4D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Height and shot win before checking side contact.",
+      "notes": {
+        "039A4D": "Carry set requests Jump. Height sets the forced bit, a shot alone does not.",
+        "039A50": "Skip wall handling for either successful gate.",
+        "039A54": "Test both side bits.",
+        "039A5A": "A wall sets the forced bit only on this late path.",
+        "039A5E": "Select Jump and reset its entry latch."
+      }
+    },
+    {
+      "at": "039A61",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Close range is the last transition.",
+      "notes": {
+        "039A63": "Clear B again.",
+        "039A66": "Test against 53.",
+        "039A6D": "Select Punch strictly below 53."
+      }
+    },
+    {
+      "at": "039A70",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Only sustained walking updates this script.",
+      "notes": {
+        "039A70": "Tick the walk pose.",
+        "039A76": "Examine the new low marker pair.",
+        "039A7D": "Queue command $31 plus nonzero marker."
+      }
+    },
+    {
+      "at": "039D07",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select a horizontal speed from the pre-step facing.",
+      "notes": {
+        "039D07": "The existing facing helper sets +$33=$40 when player X is at least actor X, otherwise zero.",
+        "039D0F": "BIT in word mode copies bit 6 of +$33 to V.",
+        "039D13": "Left speed is −376 in Q8.",
+        "039D16": "Store either sign for the step and later Jump."
+      }
+    },
+    {
+      "at": "039D1B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Compare absolute integer distance with B:A.",
+      "notes": {
+        "039D1D": "Save threshold in low WRAM, independent of D.",
+        "039D24": "Subtract actor X, modulo 65536.",
+        "039D28": "Negate a negative difference in two steps.",
+        "039D2C": "Carry set for equality or greater. SEP keeps carry."
+      }
+    },
+    {
+      "at": "039D32",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Height, pulse and opposite facing in priority order.",
+      "notes": {
+        "039D37": "Compute actor Y minus player Y.",
+        "039D3A": "Unsigned borrow bypasses the height threshold.",
+        "039D3F": "At least 24 higher takes the forced route with carry set.",
+        "039D43": "A nonzero weapon pulse qualifies for the facing test.",
+        "039D4D": "Compare player facing with the pilot direction selected before movement.",
+        "039D51": "Opposite facing sets carry and leaves +$10 untouched."
+      }
+    },
+    {
+      "at": "039D53",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No qualifying shot.",
+      "notes": {
+        "039D53": "Clear carry to permit the wall test."
+      }
+    },
+    {
+      "at": "039D55",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Height forces a jump without an explicit SEC.",
+      "notes": {
+        "039D55": "Restore A8 with comparison carry intact.",
+        "039D59": "Set bit 7, changing Z and preserving carry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$05",
+      "size": 2,
+      "meaning": "Integer X, sampled after the step for range.",
+      "refs": [
+        "039D24"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$08",
+      "size": 2,
+      "meaning": "Integer Y, positive downward.",
+      "refs": [
+        "039D34"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Bit 7 prevents a random reversal on Jump entry.",
+      "refs": [
+        "039A5A",
+        "039D59"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$1A",
+      "size": 2,
+      "meaning": "Signed horizontal Q8 velocity.",
+      "refs": [
+        "039D16"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Upward velocity cleared on losing ground.",
+      "refs": [
+        "039A2E",
+        "039A30"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Ground and side contacts.",
+      "refs": [
+        "039A28",
+        "039A52"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Pilot facing read through the high byte of a word BIT and compared as a byte.",
+      "refs": [
+        "039D0F",
+        "039D4D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary unsigned range threshold.",
+      "refs": [
+        "039D1D",
+        "039D2C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X.",
+      "refs": [
+        "039D20"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y.",
+      "refs": [
+        "039D37"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E9",
+      "size": 1,
+      "meaning": "Player facing bit 6.",
+      "refs": [
+        "039D48"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Player weapon allocation pulse.",
+      "refs": [
+        "039D43"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0398C9",
+      "width": 2,
+      "bank": "03",
+      "target": "039A1C",
+      "use": "03984D",
+      "meaning": "Action $0A at $03:9A1C."
+    },
+    {
+      "at": "039A25",
+      "width": 3,
+      "target": "08C690",
+      "use": "039A24",
+      "meaning": "Install pose one."
+    },
+    {
+      "at": "039A35",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039A34",
+      "meaning": "Select Fall."
+    },
+    {
+      "at": "039A38",
+      "width": 2,
+      "bank": "03",
+      "target": "039D07",
+      "use": "039A37",
+      "meaning": "Set facing and signed velocity."
+    },
+    {
+      "at": "039A3B",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "039A3A",
+      "meaning": "Integrate horizontal motion now."
+    },
+    {
+      "at": "039A44",
+      "width": 2,
+      "bank": "03",
+      "target": "039D1B",
+      "use": "039A43",
+      "meaning": "Test absolute integer distance after movement against 112."
+    },
+    {
+      "at": "039A4B",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039A4A",
+      "meaning": "Select Dash on equality or greater."
+    },
+    {
+      "at": "039A4E",
+      "width": 2,
+      "bank": "03",
+      "target": "039D32",
+      "use": "039A4D",
+      "meaning": "Carry set requests Jump. Height sets the forced bit, a shot alone does not."
+    },
+    {
+      "at": "039A5F",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039A5E",
+      "meaning": "Select Jump and reset its entry latch."
+    },
+    {
+      "at": "039A67",
+      "width": 2,
+      "bank": "03",
+      "target": "039D1B",
+      "use": "039A66",
+      "meaning": "Test against 53."
+    },
+    {
+      "at": "039A6E",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039A6D",
+      "meaning": "Select Punch strictly below 53."
+    },
+    {
+      "at": "039A71",
+      "width": 3,
+      "target": "08C673",
+      "use": "039A70",
+      "meaning": "Tick the walk pose."
+    },
+    {
+      "at": "039A7E",
+      "width": 3,
+      "target": "00851E",
+      "use": "039A7D",
+      "meaning": "Queue command $31 plus nonzero marker."
+    },
+    {
+      "at": "039D08",
+      "width": 2,
+      "bank": "03",
+      "target": "039CF5",
+      "use": "039D07",
+      "meaning": "The existing facing helper sets +$33=$40 when player X is at least actor X, otherwise zero."
+    }
+  ]
+}

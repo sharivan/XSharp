@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,477,848 | 93.959% | +1,282,907 | 1,481,067 | 94.164% | +1,279,852 |
-| X2 | 1,572,864 | 1,454,418 | 92.469% | +1,225,912 | 1,467,723 | 93.315% | +1,222,894 |
-| X3 | 2,097,152 | 1,917,365 | 91.427% | +1,685,159 | 1,919,779 | 91.542% | +1,684,379 |
-| Total | 5,242,880 | 4,849,631 | 92.499% | +4,193,978 | 4,868,569 | 92.861% | +4,187,125 |
+| X1 | 1,572,864 | 1,478,347 | 93.991% | +1,283,406 | 1,481,116 | 94.167% | +1,279,901 |
+| X2 | 1,572,864 | 1,456,259 | 92.586% | +1,227,753 | 1,468,619 | 93.372% | +1,223,790 |
+| X3 | 2,097,152 | 1,917,672 | 91.442% | +1,685,466 | 1,920,070 | 91.556% | +1,684,670 |
+| Total | 5,242,880 | 4,852,278 | 92.550% | +4,196,625 | 4,869,805 | 92.884% | +4,188,361 |
 
 ### Map and palette reads within the documented bytes
 
@@ -26,6 +26,10 @@ The [auxiliary X1 maps](parity/native-aux-maps/README.md) count descriptors outs
 | X2 | 0 | 5,346 | 62 | 180 | 563 | 116 | 18 |
 | X3 | 0 | 5,022 | 60 | 151 | 454 | 98 | 12 |
 | Total | 2,672 | 15,122 | 172 | 459 | 1,450 | 292 | 41 |
+
+### X1 stage 01 map writes and collision
+
+The [four-column cycle](parity/native-x1-stage01-columns/README.md) compares 559 dispatch visits and 1,016 contact probes. The 16 bytes at `$86:DE03` describe contact regions. The map offsets use a separate table. These counts cover a controlled cycle and the measured descriptors, without certifying a whole scene.
 
 ### Actor initialization and palette cycles
 
@@ -99,10 +103,10 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 455 | 82,937 | 187,327 | 10,648 | 10,684 | 1,840 | 2 |
-| X2 | 545 | 93,865 | 213,244 | 12,070 | 10,859 | 1,787 | 4 |
-| X3 | 488 | 96,412 | 216,771 | 12,482 | 10,372 | 2,182 | 0 |
-| Total | 1,488 | 273,214 | 617,342 | 35,200 | 31,915 | 5,809 | 6 |
+| X1 | 462 | 83,113 | 187,776 | 10,696 | 10,723 | 1,840 | 2 |
+| X2 | 557 | 94,624 | 214,956 | 12,220 | 10,976 | 1,793 | 4 |
+| X3 | 492 | 96,528 | 217,054 | 12,553 | 10,433 | 2,182 | 0 |
+| Total | 1,511 | 274,265 | 619,786 | 35,469 | 32,132 | 5,815 | 6 |
 
 ### Isolated behavior and whole-scene parity
 

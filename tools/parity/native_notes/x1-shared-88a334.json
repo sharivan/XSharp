@@ -1,0 +1,158 @@
+{
+  "id": "x1-shared-88a334",
+  "game": "X1",
+  "title": "Spark Mandrill defeat return, pose clock and rematch exit",
+  "summary": "X1 USA v1.0, $88:A334 at headerless file offset $042334. Spark Mandrill uses stage $06, event 94, actor $31. The same actor has a rematch route via stage $0B event 36. The first weapon scan at $88:9DA5 accepts a normal pellet at (7629,933) with HP 1. It queues $91/83 with cursor $AF:DFDF and clock 2 through $09E0. Both $0BD8 and $1F0C stay zero. The even visits from 2 to 16 read $DFE2, $DFE5, $DFE8, $DFEB, $DFEE, $DFF1, $DFF4 and $DFF7. The last selects frame byte $85 with marker $80 and clock 127. The actor calls $84:8EEA before its display check on every waiting return. The clock is 83 at visit 60. Even synthetic steps $14 and $16 with three ticks left still run this clock without adding a display entry.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-06.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-84a76d.md",
+    "docs/parity/native-code/x1/x1-service-8196dc.md",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "XSharp.Bosses.X1/X1FortressMusicReturn.cs",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs",
+    "tools/parity/test_x1_boss_victory.py"
+  ],
+  "blocks": [
+    {
+      "at": "889BE1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the body offset that reaches this return.",
+      "notes": {
+        "889BE1": "DBR $86, M8/X8 and D at the actor record. The primary action is already an even displacement.",
+        "889BE3": "Read the word at offset six in the program bank. The combat caller uses offset four."
+      }
+    },
+    {
+      "at": "88A334",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defeat status and distinct room exits.",
+      "notes": {
+        "88A334": "The shared controller dispatches by direct-page byte +$03 and returns A8 with N reflecting completion.",
+        "88A338": "A nonnegative result keeps this actor active. A negative result takes the release path.",
+        "88A33A": "Reread stage after the common return.",
+        "88A33F": "Unsigned stages below nine bypass rematch work.",
+        "88A343": "Request selector $1C at the CPU command interface.",
+        "88A34B": "Submit the second control request through the short command queue.",
+        "88A34F": "Tail-call retirement with D still pointing to the same boss. No display entry follows."
+      }
+    },
+    {
+      "at": "88A353",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting branch and cutoff.",
+      "notes": {
+        "88A353": "Advance on every nonterminal return, including a hidden one.",
+        "88A357": "Read the shared phase after the common controller has already updated it.",
+        "88A35B": "Unsigned phase $14 or later suppresses this display attempt.",
+        "88A35D": "Tail-call the visibility and queue service. It receives the current actor direct page."
+      }
+    },
+    {
+      "at": "88A361",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting without presentation.",
+      "notes": {
+        "88A361": "Return with the record retained. This branch does not queue or retire the actor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary action offset. The fatal branch selects six.",
+      "refs": [
+        "889BE1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Unsigned stage ID. Stage $09 or higher enables the extra release work.",
+      "refs": [
+        "88A33A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even displacement into the shared phase directory. Values from $14 hide the record.",
+      "refs": [
+        "88A357"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "889BEC",
+      "width": 2,
+      "bank": "88",
+      "target": "88A334",
+      "use": "889BE3",
+      "meaning": "Action $06 enters the shared defeat caller."
+    },
+    {
+      "at": "88A335",
+      "width": 3,
+      "target": "84A66D",
+      "use": "88A334",
+      "meaning": "Advance one shared defeat step and return a signed byte."
+    },
+    {
+      "at": "88A344",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88A343",
+      "meaning": "Rematch command call. The tests observe its selector at the interface."
+    },
+    {
+      "at": "88A34C",
+      "width": 3,
+      "target": "80887F",
+      "use": "88A34B",
+      "meaning": "Short control request follows that call."
+    },
+    {
+      "at": "88A350",
+      "width": 3,
+      "target": "828398",
+      "use": "88A34F",
+      "meaning": "Shared actor retirement."
+    },
+    {
+      "at": "88A354",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A353",
+      "meaning": "Unconditional pose tick on the waiting branch."
+    },
+    {
+      "at": "88A35E",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88A35D",
+      "meaning": "Actor visibility and queue insertion."
+    }
+  ],
+  "gaps": [
+    "Mandrill.OnThink selects the defeat pose and disables generic animation. Its already-exploding path returns after base.OnThink without calling the local animation.Advance. The native cursor changes on visit 2. Check the managed frame and marker during the freeze and immediately afterward.",
+    "Run test_x1_boss_victory.py with the X1 USA image. Age zero is the hit on the first vulnerable check. The entered room uses the stage foreground and a fixed camera. A second launch starts from 24 HP and a third misses by 128 pixels. These are isolated actor dispatches.",
+    "For a live player, visit 1 starts a 60-count hold. Visit 61 restores $0BAA and stops before the external read at $84:9FBF. The signed terminal return, rematch selector and player handoff use separate states with +$03=$16 and timer 1. Rematch tests set the stage byte in the defeated actor and capture $80:87A2 at its interface. They do not run a second room or a device transfer.",
+    "The player dispatch at $81:8258 consumes a positive $1F23 on its next admitted call. For an airborne player the following visit selects substate 2, with first gravity one visit later. Compare the order to PlayerX1Victory.AwaitLanding. No timing in rendered frames or other-game equivalence is inferred."
+  ]
+}
