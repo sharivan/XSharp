@@ -31,6 +31,9 @@ For title playback, see [attract input counts and reader admission](../native-at
 For text timing, check the [dialogue readers, selectors and waits](../native-dialogue-programs/README.md).
 For X1 movement, compare [held and released wall kicks](../native-wall-dash/README.md).
 For all three inventory paths, check [armor bits and the pause-menu index](../native-pause-armor/README.md).
+For X1 defeat effects, check [late smoke and scatter allocation](../native-boss-scatter/README.md).
+For X2 opening contacts, check the [Pararoid corner and floor probes](../native-pararoid-surfaces/README.md).
+For X3 swimming, compare [Frog renewal and surface acceleration](../native-frog-swim/README.md).
 For X1 and X2 scripted events, compare [rescue admission, rocket transfer and Pararoid retirement](../native-event-gates/README.md).
 For all three games, compare [spike damage by surface and equipment](../native-spike-profiles/README.md).
 For X3 mounted movement, see [landing edges and dash jumps](../native-kangaroo-inputs/README.md).

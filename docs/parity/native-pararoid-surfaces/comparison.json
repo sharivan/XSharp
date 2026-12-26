@@ -1,0 +1,231 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Opening.cs": "c093999b3ed276173eb39561665311ad2656c7e65a40ed5b46d5a614cc635bcf",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-opening.csv": "33b15bcc32ef40c39025fe32554f58f3613b1ab997d7b0e6dd02c548171b5603",
+    "XSharp.Tests/PararoidS38OpeningTests.cs": "1c89fd08b580f384d4c77118bddac888794935492687710498a2ff52aec8427e",
+    "tools/parity/test_x2_bank01_handoffs.py": "14955b1bf76b121760967ee0ed9a28b850c7d76b552cbc303158e0d8d9d6cb26",
+    "tools/parity/native_pararoid_surfaces.py": "ab7e6fb63d9b0bfecb71df5d9692755b7786b378caf7a6d526ac10613bd86c11",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "cases": [
+      {
+        "frame": 2417,
+        "mask": 0,
+        "native": [
+          4,
+          753984,
+          89136,
+          0,
+          976,
+          64269
+        ],
+        "managed": [
+          4,
+          753984,
+          89136,
+          1,
+          2945,
+          343,
+          0,
+          320,
+          -976
+        ],
+        "phase": true,
+        "origin": true,
+        "verticalOrWait": true
+      },
+      {
+        "frame": 2417,
+        "mask": 1,
+        "native": [
+          6,
+          753984,
+          91440,
+          8,
+          0,
+          64507
+        ],
+        "managed": [
+          4,
+          753984,
+          89136,
+          1,
+          2945,
+          343,
+          0,
+          320,
+          -976
+        ],
+        "phase": false,
+        "origin": false,
+        "verticalOrWait": false
+      },
+      {
+        "frame": 2417,
+        "mask": 2,
+        "native": [
+          4,
+          750144,
+          89136,
+          1,
+          976,
+          64269
+        ],
+        "managed": [
+          6,
+          753984,
+          89136,
+          1,
+          2945,
+          343,
+          0,
+          320,
+          0
+        ],
+        "phase": false,
+        "origin": false,
+        "verticalOrWait": false
+      },
+      {
+        "frame": 2417,
+        "mask": 3,
+        "native": [
+          6,
+          750144,
+          91440,
+          9,
+          0,
+          64260
+        ],
+        "managed": [
+          6,
+          753984,
+          89136,
+          1,
+          2945,
+          343,
+          0,
+          320,
+          0
+        ],
+        "phase": true,
+        "origin": false,
+        "verticalOrWait": true
+      },
+      {
+        "frame": 2475,
+        "mask": 0,
+        "native": [
+          6,
+          772544,
+          113472,
+          3030,
+          448,
+          0
+        ],
+        "managed": [
+          6,
+          772544,
+          113472,
+          1,
+          3017,
+          448,
+          0,
+          320,
+          1776
+        ],
+        "phase": true,
+        "origin": true,
+        "verticalOrWait": true
+      },
+      {
+        "frame": 2475,
+        "mask": 1,
+        "native": [
+          6,
+          772544,
+          113472,
+          3030,
+          448,
+          0
+        ],
+        "managed": [
+          8,
+          772544,
+          113472,
+          1,
+          3017,
+          448,
+          60,
+          320,
+          1776
+        ],
+        "phase": false,
+        "origin": true,
+        "verticalOrWait": false
+      },
+      {
+        "frame": 2475,
+        "mask": 2,
+        "native": [
+          8,
+          772544,
+          113472,
+          3030,
+          448,
+          60
+        ],
+        "managed": [
+          6,
+          772544,
+          113472,
+          1,
+          3017,
+          448,
+          0,
+          320,
+          1776
+        ],
+        "phase": false,
+        "origin": true,
+        "verticalOrWait": false
+      },
+      {
+        "frame": 2475,
+        "mask": 3,
+        "native": [
+          8,
+          772544,
+          113472,
+          3030,
+          448,
+          60
+        ],
+        "managed": [
+          8,
+          772544,
+          113472,
+          1,
+          3017,
+          448,
+          60,
+          320,
+          1776
+        ],
+        "phase": true,
+        "origin": true,
+        "verticalOrWait": true
+      }
+    ],
+    "differences": {
+      "phase": 4,
+      "origin": 3,
+      "verticalOrWait": 4
+    }
+  }
+}

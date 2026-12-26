@@ -430,3 +430,29 @@ screen coordinate, check a winning OBJ pixel separately from a
 transparent sprite pixel exposing the backdrop. These are predictions
 from register writes. The final pixel and the one- and two-actor edge
 cases are being checked separately.
+
+## Three controller checks for the reference build
+
+The [comparison index](engine-findings.md) includes seven more cases.
+These use the tracked source fingerprints in each report. Windows
+changes since that build need their own regression run.
+
+- [X1 defeat effects](../native-boss-scatter/README.md) differ on
+  63 of 2,208 independent decisions. Enter phase 16 with a free
+  effect slot and the low two bits of `$0B9C` clear. Smoke still
+  consumes two random draws during alternating countdown visits.
+  In phase 18 the final palette change still permits scatter on
+  visit 313. Test a full pool too. The three scatter draws survive
+  allocation failure. These clocks start after the initial hold.
+- [X2 Pararoid S-38](../native-pararoid-surfaces/README.md) agrees
+  over the 338 original visits. Four of eight controlled substitutions
+  change phase differently. At frame 2475 put support at X 3024–3039,
+  Y 448–463 only. The floor probe retains the earlier offset and
+  arms a 60-visit wait at (3030,448). The centered probe misses it.
+  Frame 2417 also needs a position assertion when both cells are solid.
+- [X3 Frog](../native-frog-swim/README.md) renews on visits 29–44
+  inclusive in deep water. The reference controller accepts 28–43.
+  At (6080,991), the first dry check succeeds on visit 8 in both
+  runs. The CPU retains acceleration 32 until the fall decision on
+  29 and stores 64 on 30. The reference controller falls on 18.
+  Compare velocity as well as the exposed gravity value.

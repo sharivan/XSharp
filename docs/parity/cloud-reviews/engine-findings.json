@@ -1944,6 +1944,184 @@
       "limitations": "The managed geometry is a single translated tile. The direct call isolates the response after the sensor activates. It does not establish a second hit or prove the exact cause of the missed ceiling transition.",
       "nextCheck": "Inspect the previous ceiling latch, deferred resolution and current sensor before OnBlockedUp. Check request size and armor reduction independently of contact admission.",
       "targets": {}
+    },
+    {
+      "id": "boss-scatter",
+      "title": "X1 can still emit smoke during the fade and scatter on the final change",
+      "game": "X1",
+      "scope": "Defeat effects",
+      "evidence": "native-code/x1/x1-shared-84a76d.md",
+      "tests": {
+        "test_x1_bank84_suffixes": [
+          "test_boss_smoke_on_odd_fade_ticks_and_last_scatter",
+          "test_boss_defeat_through_the_zero_hp_stage_clear"
+        ],
+        "test_native_boss_scatter": [
+          "test_draws_precede_the_scatter_capacity_check"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+        "XSharp/Engine/Entities/Effects/X1BossSmoke.cs",
+        "XSharp/Engine/X1SmallEffectSlots.cs"
+      ],
+      "setup": "Run $84:A66D with the boss at (150,70), zero player HP, seed $1234 and the first zero, one or two small-effect slots free. Vary the low clock byte $0B9C independently of the effect counter.",
+      "observed": "At tick 133, phase 3 gives clock 136. With two holes, smoke takes slot 0 at (155,64) before scatter selects slot 1. Five draws leave seed $39EC. With one hole smoke still wins. With no holes only the three scatter draws run. Tick 313 on clock 60 consumes three draws even at capacity. Tick 314 consumes none.",
+      "implementation": "AdvanceX1Explosions gates smoke below 132 and returns above 312. The [paired runs](../native-boss-scatter/README.md) first differ at 133 with a free slot and phase 3. The managed first effect at that visit is scatter. Across the 2,208 independent trials 63 differ.",
+      "limitations": "The CPU stops before the bus-dependent scatter continuation at $84:A46D when a slot was found. Capacity and seed are restored each trial. This test does not measure visible effect lifetimes.",
+      "nextCheck": "Compare slot admission before the two smoke draws, then the three scatter draws even when no room remains. Keep odd and even clocks separate.",
+      "targets": {}
+    },
+    {
+      "id": "pararoid-surfaces",
+      "title": "Pararoid retains an off-center contact point on descent",
+      "game": "X2",
+      "scope": "Opening terrain",
+      "evidence": "native-code/x2/x2-shared-01c8b7.md",
+      "tests": {
+        "test_x2_bank01_handoffs": [
+          "test_opening_fixture_on_original_terrain_and_first_attachment"
+        ],
+        "test_native_pararoid_surfaces": [
+          "test_asymmetric_solid_cells"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Opening.cs",
+        "XSharp.Tests/PararoidS38OpeningTests.cs"
+      ],
+      "setup": "Use the stage 1 camera at X 2816, player X 2890 and the existing opening. Vary two adjacent cells only on 2417 at (2928,336) or 2475 at (3008,448). Mask bit zero selects the left cell and bit one the right.",
+      "observed": "At 2417 the left ceiling cell stops ascent and the right can move the body 15 pixels left. On 2438 the last tested offset (+13,+5) remains in +$29,+$2A. On 2475 the $01:C8F5 call to $08:CB5C tests (3030,448), so masks 2 and 3 post phase 8 and wait 60.",
+      "implementation": "The [eight surface cases](../native-pararoid-surfaces/README.md) agree before each substitution. At 2417 the measured center probe is (2945,343). With mask 1 the native phase changes to 6 while the managed phase stays 4. At 2475 the managed point (3017,448) admits masks 1 and 3.",
+      "limitations": "The terrain substitutions affect isolated visits in a RAM copy. Normal play on the measured opening does not require these two asymmetric obstructions.",
+      "nextCheck": "Preserve the last original probe pair when ascent ends. Test the full opening, both single-cell masks, both clear and both solid.",
+      "targets": {}
+    },
+    {
+      "id": "frog-swim",
+      "title": "Frog renewal waits for downward speed and retains the stroke acceleration",
+      "game": "X3",
+      "scope": "Ride Armor movement",
+      "evidence": "native-code/x3/x3-shared-039815.md",
+      "tests": {
+        "test_x3_frog_motion": [
+          "test_swim_pulse_window_and_gravity_when_crossing_the_surface",
+          "test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives"
+        ],
+        "test_native_frog_swim": [
+          "test_pulse_eligibility_and_stored_acceleration"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+        "XSharp/Engine/Entities/Objects/X3RideArmorMotion.cs",
+        "XSharp/Engine/X3Water.cs"
+      ],
+      "setup": "Place a right-facing Frog on the stage 4 foreground with $1F53=1. Board for 22 visits. Apply Dash on the first occupied idle visit. At (384,1759) probe a second edge at 27 through 46. At (6080,991) allow the first stroke to leave the water.",
+      "observed": "The zero speed at the end of 27 keeps the BPL branch at $03:98A7 on 28. The window stays at 16. Renewals on 29 through 44 reach $03:98C1 without movement. Without renewal falling begins at 46. The surface case is dry on 8, keeps acceleration 32 through 29 and begins falling on 29.",
+      "implementation": "In the [managed histories](../native-frog-swim/README.md), Swim consumes a tick on 28 at zero speed and accepts 28 through 43. The deep control falls on 45. On surface visit 8 the gravity candidate is 64, downward VY is −576 against −608 and falling begins on 18.",
+      "limitations": "The managed fixture supplies the level type, support, pilot and animation frames and invokes rider input, think and physics. The native case supplies water enable. No full-stage replay is claimed.",
+      "nextCheck": "Test the sign before renewing. Preserve stroke acceleration separately from the current wet flag. Check the first dry visit, zero-speed apex and the visit after the last eligible edge.",
+      "targets": {}
+    },
+    {
+      "id": "compact-giga",
+      "title": "Wire Sponge and Bubble Crab supply compact Giga windows",
+      "game": "X2",
+      "scope": "Window selector",
+      "evidence": "native-code/x2/x2-shared-07c34d.md",
+      "tests": {
+        "test_x2_compact_windows": [
+          "test_wire_sponge_hold_and_overdrive_exception_through_register_publication",
+          "test_wire_sponge_admission_edges_and_clearing_in_the_outer_band",
+          "test_bubble_crab_linked_shield_and_body_clear_in_both_rooms",
+          "test_gator_scenery_sets_the_hold_but_still_uses_extended_windows"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Entities/PlayerGigaCrush.cs",
+        "XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs"
+      ],
+      "setup": "Use stage 02 shutter records 32 and 33. Keep X in [2128,2704) and Y below 1024 at the band change. After $00:CF3C and $00:DEDC on pass 35, $00:E011 writes $1EAA=$0C. Use $08:B711 with selection $12 and gauge $DC00.",
+      "observed": "On step 32, $C5,$C6,$C8 become 03 03 20. At 109 the values become 0B 0B A0, at 123 they return to 03 03 20 and at 137 they restore the prior selectors. Stages 07 and 08 retain 33 33 20 at 32. Bubble Crab supplies $0A and clears it on the lethal branch.",
+      "implementation": "PlayerGigaCrush passes true to Step on the pre-update snapshot in this checkout. The first affected field is $C5 on step 32. Use the [register sequence](engine-replies.md#2-x2-room-effects) to test local changes.",
+      "limitations": "The NMI excerpt verifies publication order to $2123–2125. The controlled player and pose boundaries do not measure final composition.",
+      "nextCheck": "Sample the current room hold at each selector change, including a release during the attack and both wide stage exceptions.",
+      "targets": {}
+    },
+    {
+      "id": "sigma-virus-handoff",
+      "title": "The final X2 form observes defeat status four",
+      "game": "X2",
+      "scope": "Defeat task",
+      "evidence": "native-code/x2/x2-shared-2ad674.md",
+      "tests": {
+        "test_x2_room_effects": [
+          "test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff",
+          "test_neo_sigma_load_and_capacity_gates"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+        "XSharp.Bosses.X2/Module.cs",
+        "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs"
+      ],
+      "setup": "Start at stage 05 variant 4, with the $67 replacement at $2A:E57B, $0040=0 and a free body slot. Run the lethal path to $2A:D674. Close message $36, then follow task $00:93A8 counting waits at $00:816B.",
+      "observed": "The $2A:DCB4 store leaves $1F72=$FF. At wait 246 status $58 passes through 3 to 4 in the same dispatch. $2A:D8C9 consumes 4, sets +$39=63 and enters $22. On the 63rd further visit +$02 becomes $24, $1F36 increments and $1FAE becomes 5.",
+      "implementation": "The checked X2 boss module does not register this encounter. The generic defeat clock cannot establish the status handoff. Check $1F72 before the final walk and the observable status immediately afterward.",
+      "limitations": "Controlled CPU chain with supplied device displacement and message completion. This does not establish a full fight or a Cx4 arithmetic model.",
+      "nextCheck": "Keep status 3 as an intermediate write, sample 4 on the next actor visit and retain the ordinary hold to status 5 as a separate control.",
+      "targets": {}
+    },
+    {
+      "id": "chimera-fragments",
+      "title": "The release requests seven independently allocated fragments",
+      "game": "X3",
+      "scope": "Ride Armor effects",
+      "evidence": "native-code/x3/x3-shared-03a4d0.md",
+      "tests": {
+        "test_x3_ejection": [
+          "test_full_scheduler_orders_release_and_all_requests_before_first_effect_scan",
+          "test_sparse_holes_with_every_capacity_and_tail_failure_carry",
+          "test_motion_masks_and_first_removal_for_all_seven_fragments",
+          "test_pending_child_claims_low_byte_and_participates_in_later_rng_order"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs",
+        "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs"
+      ],
+      "setup": "Use chassis model zero at (112,80), seed $1234, $1F24=$1F2B=1 and $1F27=$1F29=0. Run $00:D957 through dismount, $03:A63D, seven $02:D9C0 calls and the $00:DB07 effect scan.",
+      "observed": "The first available record at $1818 becomes active with ID $2B. Selectors $13–19 use images $AF–B5. Age zero installs marker $80 and timer $FF without submitting. Seven successful initializations leave seed $5C9B. A failed attempt still permits later calls. Only the last carry survives.",
+      "implementation": "The reference UpdateWarning releases the rider and enters Exploding without the seven attempts. Check the first activity word before the later UpdateExplosion burst path. The [request table](engine-replies.md#3-chimera--what-the-seven-ejection-requests-do) records poses and lifetimes.",
+      "limitations": "Positions start at an already updated chassis. Submission masks cover requests to the queue. The display can differ under pressure.",
+      "nextCheck": "Preserve the destination fractions. At rest slot zero moves to (28288,19248) in 1/256 units on age one. Exercise sparse holes, held scans and the child interleaving.",
+      "targets": {}
+    },
+    {
+      "id": "drill-projectile-full",
+      "title": "A failed launch consumes the drill marker without setting readiness",
+      "game": "X3",
+      "scope": "Projectile admission",
+      "evidence": "native-code/x3/x3-shared-3ca8e1.md",
+      "tests": {
+        "test_x3_drill_capacity": [
+          "test_full_projectile_bank_no_retry_and_raised_arm_exception",
+          "test_drill_marker_rows_have_one_visit_and_wait_rows_loop_to_themselves",
+          "test_failed_request_preserves_both_links_with_active_or_reserved_slots"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+        "XSharp.Enemies.X3/Enemies/Functional/HellCrusherDrill.cs",
+        "XSharp.Tests/X3HellCrusherTests.cs"
+      ],
+      "setup": "Set stage 07 camera (4096,1280), player X 4160 and Y 1415 or 1350. Reserve all eight projectile records but leave all 40 effect slots free. Run $00:DC59, $00:DCC0 and $00:DB07 in order.",
+      "observed": "On visits 20 or 34 the $3C:A8E1 call fails. $3C:A8E7 branches on Z clear. Marker 01 becomes 80 with image $8F or $89. The next image is $90 or $8A. Freeing the final slot on the next visit does not trigger another request or a successful signal through 640.",
+      "implementation": "HellCrusher.Launch calls Signal on failure in this checkout. The readiness flag is the first discrepancy. The CPU leaves the links unmodified. A raised arm with a successful vertical drill has a separate route back to idle at 616.",
+      "limitations": "The 640-visit bound excludes a quick retry. It cannot exclude later retirement or outside intervention. Projectile and effect exhaustion are independent.",
+      "nextCheck": "Free the projectile on the request itself as a positive control. Track the arm, body signal and both links separately during the raised attack.",
+      "targets": {}
     }
   ],
   "measurements": {
