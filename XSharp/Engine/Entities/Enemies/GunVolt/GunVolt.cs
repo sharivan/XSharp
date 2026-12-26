@@ -30,6 +30,25 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
             ? Direction.RIGHT : Direction.LEFT;
         return (SpawnOnlyOnDirection & side) != 0;
     }
+
+    // X1 $80:DD66 claims a slot before $82:DA58 checks the approach.
+    // An entry rejected later can still block the next event in this scan.
+    internal override bool CanReserveCameraEvent() => UseX1CameraEventSlot || base.CanReserveCameraEvent();
+
+    protected override void OnFrame()
+    {
+        // Sample player X on the first actor update, before contacts and combat.
+        // $82:DA69 reopens the placement and releases the slot via $82:8387.
+        if (FrameCounter == 0 && Alive && !MarkedToRemove && CameraEventSlotAddress != 0 &&
+            UseX1CameraEventSlot && !CanSpawnFromProximity())
+        {
+            RetireForProximity();
+            return;
+        }
+
+        base.OnFrame();
+    }
+
     protected override bool AutomaticallyRetireOffscreen => false;
 
     public override void Place(bool respawnable = false, Direction spawnOnlyOnDirection = Direction.BOTH)

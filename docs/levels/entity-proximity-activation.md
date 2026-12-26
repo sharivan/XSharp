@@ -81,8 +81,15 @@ placement returning after the camera leaves its column.
 | X1 Gun Volt | `$82:DA58..DA6C` rejects event X below player X unless native bit80 is set; equal X is admitted | Existing `SpawnOnlyOnDirection`, interpreted against player X by `CanSpawnFromProximity` |
 | X1 Gun Volt | `$82:DA13..DA24` skips distance removal for bit80; ordinary removal uses8387; destruction jumps8398 | Existing `KillOnOffscreen`, native64-pixel retirement margins, existing `Respawnable=false` for combat removal |
 
-Gun Volt's approach test is a native controller initialization rule. It is not a
-universal interpretation of every enemy's subtype. Aclanda's facing40 is likewise
+With original X1 slots enabled, Gun Volt reserves an enemy record during the
+camera scan. The first actor update checks the player's integer X before
+contacts and combat. A rejected approach releases the slot and rearms the
+placement. An event that missed the last slot during that scan still waits for
+another entering band. Ordinary unlimited placements keep their scan-time
+approach check. See the [X1 proximity review](../parity/native-code/x1/x1-proximity.md)
+and [slot and restoration tests](../../XSharp.Tests/X1GunVoltProximityTests.cs).
+
+Approach restrictions are specific to each actor. Aclanda's facing40 is likewise
 an actor-specific rule. The imported supported body placements use only00/40;
 the linked head is created by its controller, not exposed as a packed subtype.
 

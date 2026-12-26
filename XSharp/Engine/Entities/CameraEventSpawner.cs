@@ -172,7 +172,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             // Placement, not the last moving/death position, identifies the original event.
             var position = entity.ProximitySpawnOrigin;
             entity.Origin = position;
-            if (!entity.CanSpawnFromProximity())
+            if (!entity.CanReserveCameraEvent())
                 continue;
             if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
                 entity is Triggers.CameraLockTrigger { X1RegionIndex: not null } or Triggers.ChangeDynamicPropertyTrigger
