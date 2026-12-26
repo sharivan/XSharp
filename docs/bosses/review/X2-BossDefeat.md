@@ -143,5 +143,26 @@ and PCM boundaries for 0.323 and 5.651 seconds. A one-shot cue or a
 different loop on the channel survives. A custom use matching every
 one of those fields is indistinguishable in that format.
 
-The special `$1F72` branch through `$2A:D8B2` and actors outside the
-eight registered Maverick encounters are outside this review.
+## Alternate palette exit and the missing final encounter
+
+The final form requests the same task at `$2A:D8B2` after message `$36`
+closes. Its lethal path at `$2A:DCB4` leaves `$1F72 = $FF`. With a stable
+nonzero byte, `$00:93E4` and `$00:9442` skip the actor ramps. Both palette
+ranges still flash for two counts starting at 70, 80, 90, 162, 172 and 182.
+At wait count 246, `$00:945D` writes status 3 and `$00:948C` writes 4 in
+the same dispatch. The task retires at `$00:9494`. The tiles stay white
+and the actor range retains its original values.
+
+[X2DefeatPaletteTests](../../../XSharp.Tests/X2DefeatPaletteTests.cs)
+checks the observable status and both ranges. The optional `stableControl`
+argument models a fixed `$1F72` throughout the task. The eight Mavericks
+use zero. Changing the byte during a wait would require retaining prior
+ramp operations and is outside this calculation.
+
+The [controlled CPU test](https://github.com/sharivan/XSharp/blob/0a765feaa011032142526dee3451b7541b53c01c/tools/parity/test_x2_room_effects.py)
+observes `$2A:D8C9` accept exactly 4 on the next body visit, set `+$39`
+to 63 and enter phase `$22`. On the 63rd subsequent visit, `$2A:D8DD`
+increments `$1F36`, `$2A:D8E2` writes 5 to `$1FAE` and the body enters
+phase `$24`. That test supplies the Cx4 displacement and dialogue close.
+The X2 module has no controller for `$67` or its replacement `$5E`.
+No managed encounter consumes this short exit or publishes that victory.

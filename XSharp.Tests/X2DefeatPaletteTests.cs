@@ -79,6 +79,39 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(12, flashes);
     }
 
+    [Theory]
+    [InlineData((byte)0x01)]
+    [InlineData((byte)0x80)]
+    [InlineData((byte)0xFF)]
+    public void X2DefeatPaletteRetiresAtFourWithANonzeroControl(byte control)
+    {
+        // $00:945D writes 3, then $00:948C writes 4 without another wait.
+        // No later task visit writes 5 or FF on this route.
+        for (int count = 0; count <= 521; count++)
+        {
+            byte expected = count switch { < 62 => 0, < 154 => 1, < 246 => 2, _ => 4 };
+            Assert.Equal(expected, X2DefeatPalette.Status(count, control));
+        }
+    }
+
+    [Theory]
+    [InlineData((byte)0x01)]
+    [InlineData((byte)0x80)]
+    [InlineData((byte)0xFF)]
+    public void X2DefeatPaletteFlashesBothRangesButOnlyRampsTilesWithANonzeroControl(byte control)
+    {
+        int[] pulses = [70, 80, 90, 162, 172, 182];
+        var white = new X2DefeatPalette(31, 31, 31);
+        for (int count = 0; count <= 521; count++)
+        {
+            var (tiles, actors) = X2DefeatPalette.At(count, control);
+            bool flash = pulses.Any(start => count - start is 0 or 1);
+            // The ordinary test checks each channel of the shared tile ramp.
+            Assert.Equal(count < 246 ? X2DefeatPalette.At(count).Tiles : white, tiles);
+            Assert.Equal(flash ? white : default, actors);
+        }
+    }
+
     [Fact]
     public void X2DefeatPaletteReusesItsSnapshotUntilTheNextDefeat()
     {
