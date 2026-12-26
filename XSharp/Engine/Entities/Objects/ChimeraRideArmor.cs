@@ -33,6 +33,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     public Vector CameraShakeOffset => new(0, landingShake.Offset);
     public bool Flooded => motion.Flooded;
     private bool release, move, horizontalOnly;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool swimFallPending;
     private int ticks, airShotTicks, dashShotTicks;
     private bool Ranged => Model is RideArmorModels.Hawk or RideArmorModels.Frog;
     private int dashRemaining, tapTimer;
@@ -130,13 +131,15 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     private void Enter(ChimeraState phase)
     {
         SelectPunch(phase);
+        // $03:989C queues fall without touching the active stroke's registers.
+        swimFallPending = phase == ChimeraState.Falling && Phase == ChimeraState.Swimming;
         Phase = phase;
         if (phase is ChimeraState.Suspended or ChimeraState.Opening or ChimeraState.Dismounting or ChimeraState.Exploding)
             drillCharge = 0;
         if (phase is not (ChimeraState.Jumping or ChimeraState.Falling or ChimeraState.FrogHop))
             airShotTicks = 0;
         if (phase != ChimeraState.Dashing) dashShotTicks = 0;
-        if (phase == ChimeraState.Falling) motion.BeginFall();
+        if (phase == ChimeraState.Falling && !swimFallPending) motion.BeginFall();
         if (phase is ChimeraState.Landing or ChimeraState.Idle or ChimeraState.DashEnd or ChimeraState.Opening)
             dashMomentum = false;
         ticks = 0;
@@ -382,6 +385,14 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     private void UpdateVehicle()
     {
         int age = ticks++;
+        if (swimFallPending)
+        {
+            // $03:9D85-$03:9D98 initializes ordinary fall on its first dispatch.
+            swimFallPending = false;
+            Velocity = Vector.NULL_VECTOR;
+            motion.BeginFall();
+            ShowPose(RidePose.Fall);
+        }
         // $03:9A6E runs on first dispatch of the occupied landing action.
         if (Phase == ChimeraState.Landing && age == 0) landingShake.Begin(10, 2, 1);
         bool busy = airShotTicks > 0;
@@ -621,59 +632,72 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             ShowPose(swim ? RidePose.Swim : RidePose.Jump);
             return;
         }
-        if (swim) ShowPose(RidePose.Swim, age);
-        else if (age < 8) ShowPose(RidePose.Jump, age);
-        else ShowAirPose();
-        // Selector 03 has two four-tick poses before flag 01. The swim
-        // action bypasses this delay and integrates on its second dispatch.
-        if (!swim && age < 8) return;
-        if (Landed && Velocity.Y >= 0)
-        {
-            Enter(ChimeraState.Landing);
-            Velocity = Vector.NULL_VECTOR;
-            PlayCue(0x32);
-            return;
-        }
         var next = Velocity;
-        if (BlockedUp && next.Y < 0) next = (next.X, 0);
         if (swim)
         {
-            bool descending = next.Y >= 0;
+            // $03:988B checks the ceiling before the support bit, even
+            // when both contacts are set. The sign test sees the cleared Y.
+            if (BlockedUp) next = (next.X, 0);
+            else if (Landed || HasContact(Direction.DOWN))
+            {
+                Enter(ChimeraState.Landing);
+                PlayCue(0x32);
+                return;
+            }
+            bool descending = next.Y > 0;
             if (!motion.Swim(Direction.GetHorizontalSignal(), pressed.HasDash(), ref next))
             {
-                Velocity = Vector.NULL_VECTOR;
                 Enter(ChimeraState.Falling);
                 return;
             }
             if (descending && next.Y < 0)
             {
-                // $03:98C1 jumps back to impulse setup and returns before integration.
+                // $03:98C1 skips both integration and the script advance.
+                ticks--;
                 Velocity = next;
                 return;
             }
+            ShowPose(RidePose.Swim, age);
+            Velocity = (next.X, next.Y + VehicleGravity);
         }
         else
         {
+            // Selector 03 has two four-tick poses before flag 01.
+            if (age < 8)
+            {
+                ShowPose(RidePose.Jump, age);
+                return;
+            }
+            ShowAirPose();
+            if (Landed && next.Y >= 0)
+            {
+                Enter(ChimeraState.Landing);
+                Velocity = Vector.NULL_VECTOR;
+                PlayCue(0x32);
+                return;
+            }
+            if (BlockedUp && next.Y < 0) next = (next.X, 0);
             if (motion.Submerged && horizontal != 0)
                 Direction = horizontal < 0 ? Direction.LEFT : Direction.RIGHT;
-            next = (motion.Steer(next.X, horizontal), next.Y);
+            Velocity = (motion.Steer(next.X, horizontal), FallStep(next.Y));
         }
-        Velocity = (next.X, FallStep(next.Y));
         move = true;
     }
 
     private void UpdateSubmersion()
     {
         var sample = Origin.RoundToFloor() + (0, -16);
-        int? surface = X3Water.Surface(Engine.CurrentStage, Engine.Camera?.Left.Floor() ?? 0,
-            Engine.CurrentGame == OriginalGame.X3);
-        bool wet = InDynamicWater(sample) || (surface.HasValue ? sample.Y >= surface.Value : Underwater);
+        bool wet = InDynamicWater(sample) || (Engine.UsesX3WaterReference
+            ? sample.Y.Floor() >= Engine.CurrentX3WaterReference : Underwater);
         if (!motion.UpdateWater(Model, wet, Overheating)) return;
         // Short-circuit damage bypasses enemy contact cooldown and recoil.
         if (Health <= 8) BeginOverheat();
         Health = Health > 8 ? Health - 8 : 0;
     }
 
-    private FixedSingle VehicleGravity => FixedSingle.FromSubpixels(motion.Submerged ? 0x20 : 0x40);
+    // $03:985A samples gravity only on the wet launch or a wet renewal.
+    // Crossing the surface cannot change it until the next action runs.
+    private FixedSingle VehicleGravity => FixedSingle.FromSubpixels(
+        motion.Submerged || Phase == ChimeraState.Swimming || swimFallPending ? 0x20 : 0x40);
     private void PlayCue(byte cue) => Engine.PlayNativeSound(OriginalGame.X3, cue, "Chimera", nameof(ChimeraRideArmor));
 }

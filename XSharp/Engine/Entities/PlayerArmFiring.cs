@@ -187,7 +187,7 @@ public partial class Player
                     Direction = Direction.RIGHT;
                 }
             }
-            var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, Underwater ? Physics.WaterGravity : Physics.Gravity,
+            var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, MovementGravity(),
                 Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, false, BlockedUp, false);
             Velocity = (horizontal, step.Velocity);
             nativeArmMotion = Velocity;

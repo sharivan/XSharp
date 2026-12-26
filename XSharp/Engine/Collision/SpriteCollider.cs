@@ -234,7 +234,10 @@ public class SpriteCollider
 
     public bool Underwater => (InnerMaskFlags & CollisionFlags.WATER) != 0;
 
-    public bool TouchingWaterSurface => (InnerMaskFlags & CollisionFlags.WATER_SURFACE) != 0;
+    // SHIFT1 is shared by top ladders, nonlethal spikes and conveyors.
+    // When placements are available, require the two bits on one material.
+    public bool TouchingWaterSurface => InnerMaskFlags.IsWaterSurface() &&
+        (!UseCollisionPlacements || innerCollisionChecker.HasPlacement(CollisionData.WATER_SURFACE));
 
     public SpriteCollider(Sprite owner, Box box, bool useCollisionPlacements = false)
         : this(owner, box, 0, 0, useCollisionPlacements)

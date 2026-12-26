@@ -1498,6 +1498,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         supportMomentumX = 0;
         carriedBySupport = false;
         waterMarker = false;
+        hasWaterSample = false;
+        x2LineWaterGravity = null;
+        WaterReference = 0;
+        X2WaterActive = false;
+        X2WaterFirstFixedVisit = false;
+        DisplayedWaterScroll = SubmittedWaterScroll = null;
+        DisplayedWaterWindow = SubmittedWaterWindow = null;
+        X3WaterMarker = 0;
+        X3WaterOffset = 0;
+        WaterDescent = null;
         sprayTicks = breathTicks = 0;
         encounterHoldOwner = null;
         updraftSource = null;
@@ -1555,7 +1565,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Lives = Engine.GameManager?.Context.Lives ?? X_INITIAL_LIVES;
         Health = Engine.HealthCapacity;
         Freezed = false;
-        resumeDoorIdle = doorFloorReached = doorLanding = false;
+        waterIdlePending = resumeDoorIdle = doorFloorReached = doorLanding = false;
         CrossingBossDoor = false;
         ScriptedWalking = false;
         CanGoOutOfCameraBounds = false;
@@ -1840,6 +1850,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             resumeDoorIdle = false;
             Velocity = Vector.NULL_VECTOR;
+            if (waterIdlePending)
+            {
+                // $04:D1EF was called after the previous player pass.
+                // Consume idle before accepting another movement request.
+                waterIdlePending = false;
+                base.OnThink();
+                return;
+            }
         }
         if (EncounterHeld || HoldDoorLanding || CrossingBossDoor && doorLanding)
         {
@@ -1852,6 +1870,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         hadoukenMotionPrepared = false;
         sceneControlPrepared = false;
         shoryukenMotionPrepared=false;
+        AdvanceWaterMarker();
         RefreshSolidContacts();
         ApplyMagneticContacts(MagneticDrain);
         armorHeadMotionStopped = false;
@@ -3803,9 +3822,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return 0;
         if (spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor)
             return 0;
-        if (Underwater) return Physics.WaterGravity;
-        int gravity = FieldGravity;
-        return gravity > 0 ? FixedSingle.FromSubpixels(gravity) : Physics.Gravity;
+        return MovementGravity(FieldGravity);
+    }
+
+    private FixedSingle MovementGravity(int fieldGravity = 0)
+    {
+        // The X2 moving surface writes $20, one subpixel below the shared
+        // tile-water value. Respect an explicitly customized profile.
+        if (x2LineWaterGravity == true && Physics.WaterGravity == UNDERWATER_GRAVITY)
+            return FixedSingle.FromSubpixels(32);
+        if (x2LineWaterGravity ?? Underwater)
+            return Physics.WaterGravity;
+        return fieldGravity > 0 ? FixedSingle.FromSubpixels(fieldGravity) : Physics.Gravity;
     }
 
     private void PrepareOriginalWallSlideSpeeds()
@@ -4224,7 +4252,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         PrepareNativeArmFallMotion();
         bool grounded = landed && !(immediateWalkingJump && jumping && jumpingFrames == 1);
         Vector motion;
-        if (Falling && Physics is MegaManX2PhysicsProfile && FieldGravity > 0 && !Underwater)
+        if (Falling && Physics is MegaManX2PhysicsProfile && FieldGravity > 0 && !(x2LineWaterGravity ?? Underwater))
         {
             // X2 $08:98B5 loads state $08 from $06:AE75 before the field
             // runs. The next update adds the field to the full signed speed.
@@ -4376,6 +4404,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // A boss may explicitly take over movement after the door closes.
     private bool HoldDoorLanding => !CrossingBossDoor && !ScriptedWalking && doorFloorReached && InputLocked && Engine.BossIntroducing;
     private bool resumeDoorIdle;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool waterIdlePending;
 
     internal void AdvanceRoomDoorCrossing(bool horizontalMotion)
     {
@@ -4472,14 +4501,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         DoorMotion = Vector.NULL_VECTOR;
     }
 
-    internal void RestoreRoomExitSpeed(FixedSingle entrySpeed)
+    internal void RestoreRoomExitSpeed(FixedSingle entrySpeed, bool waterRelease = false)
     {
         DoorHoldsCameraTriggers = false;
         Velocity = (entrySpeed, Velocity.Y);
         // A delayed release happens in the door controller. The pending player
         // physics pass must not turn the saved speed into an extra walking step.
         if (!CrossingBossDoor && Standing)
+        {
             resumeDoorIdle = true;
+            waterIdlePending = waterRelease;
+        }
     }
 
     internal void StopBossDoorCrossing()

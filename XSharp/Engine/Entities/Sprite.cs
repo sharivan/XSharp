@@ -540,8 +540,7 @@ public abstract partial class Sprite : Entity, IRenderable
 
     public RightTriangle LandedSlope => CheckCollisionWithWorld && WorldCollider.LandedOnSlope ? WorldCollider.LandedSlope : CheckCollisionWithSolidSprites && SpriteCollider.LandedOnSlope ? SpriteCollider.LandedSlope : RightTriangle.EMPTY;
 
-    protected static IDynamicWaterSource DynamicWater =>
-        Engine?.Boss is { Alive: true, MarkedToRemove: false } and IDynamicWaterSource source ? source : null;
+    protected static IDynamicWaterSource DynamicWater => Engine?.DynamicWaterSource;
 
     protected static bool InDynamicWater(Vector position) => DynamicWater?.IsSubmerged(position) == true;
 

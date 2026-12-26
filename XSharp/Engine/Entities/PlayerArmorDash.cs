@@ -62,7 +62,7 @@ public partial class Player
         ArmorAirDash.Advance(!InputLocked && (commandDashActive ? HoldingCommandDash : Keys.HasFlag(Keys.DASH)),
             !commandDashActive && !InputLocked && Keys.HasFlag(right ? Keys.LEFT : Keys.RIGHT),
             !InputLocked && (Keys.HasLeft() || Keys.HasRight()), right ? BlockedRight : BlockedLeft,
-            Underwater ? Physics.WaterGravity : Physics.Gravity,
+            MovementGravity(),
             Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, BlockedUp);
         if (ArmorAirDash.SoundRequested && !Engine.PlayNativeSound(ArmorAirDash.Game, 0x0A, "Armor air dash", "Player", channelIndex: 0))
             PlaySound("X Dash");

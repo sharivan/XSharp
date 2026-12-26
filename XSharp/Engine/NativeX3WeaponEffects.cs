@@ -10,7 +10,11 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     // The 40 small-effect slots retain the fractional position of the previous occupant.
-    public T CreateX3SmallEffect<T>(Vector point) where T : SpriteEffect, new()
+    public T CreateX3SmallEffect<T>(Vector point) where T : SpriteEffect, new() =>
+        CreateSmallPoolEffect<T>(point);
+
+    // X2 $00:DA97 and X3 $02:D859 scan the same $1818..$1D17 range.
+    internal T CreateSmallPoolEffect<T>(Vector point) where T : SpriteEffect, new()
     {
         if (Entities.Count >= Consts.MAX_ENTITIES) return null;
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
@@ -19,7 +23,7 @@ public abstract partial class BaseEngine
         if (slots != null)
         {
             if (!slots.TryReserveUntilDeath(effect, out var slot))
-                throw new InvalidOperationException("X3 small-effect slot changed during allocation.");
+                throw new InvalidOperationException("Small-effect slot changed during allocation.");
             point = slot.ApplyFractions(point);
         }
         effect.Origin = point;
@@ -35,6 +39,17 @@ public abstract partial class BaseEngine
         // $04:D6E0 and $02:DED5 queue cue $23 even when allocation fails.
         if (!PlayCommonSound(CommonAudioAction.EnemyExplosion, OriginalGame.X3, "Enemy explosion", owner))
             PlaySound(2, "Enemy Die (1)");
+    }
+
+    // X2 $2A:C734 writes only the two integer words. The short slot
+    // supplies both fractions, then effect $0C/03 performs its own wet probe.
+    public void EmitX2WaterBubble(Vector point, int layer)
+    {
+        var bubble = CreateSmallPoolEffect<X3WaterSplash>(point.RoundToFloor());
+        if (bubble == null) return;
+        bubble.Selector = 3;
+        bubble.Layer = layer;
+        bubble.Spawn();
     }
 
     public bool TryEmitX3WaterSplash(Vector point, int layer)

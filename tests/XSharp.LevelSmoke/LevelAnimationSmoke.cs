@@ -1213,6 +1213,7 @@ internal static class LevelAnimationSmoke
         engine.NoCameraConstraints = true;
         var player = engine.Player;
         player.GodMode = player.NoClip = true;
+        VisitX3WaterMarker(engine, surface);
         for (int cx = x - 304; cx <= x - 64; cx += 8)
         {
             engine.Camera.SetOrigin((cx, y), false);
@@ -1287,6 +1288,27 @@ internal static class LevelAnimationSmoke
         return CheckTwoLemonDefeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
     }
 
+    // Visit the native type 2 $08 marker before relocating a probe into a
+    // pool. Teleporting directly to the destination bypasses its admission.
+    internal static void VisitX3WaterMarker(BaseEngine engine, int surface)
+    {
+        Vector origin = surface switch
+        {
+            960 => (2560, 640),   // row 0 at (2688,640)
+            2096 => (1536, 1920), // row 1 at (1664,1920)
+            512 => (4224, 384),   // row 2 at (4256,384)
+            _ => throw new ArgumentOutOfRangeException(nameof(surface))
+        };
+        bool noClip = engine.Player.NoClip;
+        engine.Player.NoClip = true;
+        engine.Player.Origin = origin;
+        engine.Camera.SetOrigin(origin, false);
+        BaseEngine.RunSingleFrame();
+        engine.Player.NoClip = noClip;
+        Require(engine.CurrentX3WaterReference == surface && engine.CurrentWaterSurface == surface,
+            $"Missing water marker at {origin} for X3/{engine.CurrentStage:D2}.");
+    }
+
     internal static int RunPlayerWater(BaseEngine engine)
     {
         // Pick an exposed surface in each of the packaged foreground layouts.
@@ -1306,6 +1328,7 @@ internal static class LevelAnimationSmoke
         player.GodMode = true;
         engine.NoCameraConstraints = true;
         engine.Camera.FocusOn = null!;
+        if (engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3) VisitX3WaterMarker(engine, y);
         engine.Camera.SetOrigin((x, y), false);
         player.Origin = (x, y - 24);
         player.Velocity = (0, 2);
@@ -1321,6 +1344,8 @@ internal static class LevelAnimationSmoke
                 spray |= effect.CurrentAnimationName == "Bubble" && effect.Velocity.Y == -2;
             }
         }
+        if (engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
+            Require(engine.CurrentWaterSurfaceAt(x) == y && engine.CurrentX3WaterReference == y, "Lost water marker.");
         Require(splash && spray, $"Water at {x},{y} splash={splash} spray={spray} player={player.Origin}");
         Console.WriteLine($"PASS {engine.CurrentGame}/{engine.CurrentStage} player splash and entry bubbles");
         return 0;

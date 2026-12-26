@@ -20,6 +20,12 @@ namespace XSharp.Engine.IO;
 internal sealed class JsonLevelLoader
 {
     private readonly LevelPackage package;
+    internal bool NativeWaterControllersEnabled => package.NativeControllersEnabled;
+    internal bool HasWaterDisplay { get; }
+    internal List<WaterMarker> X2WaterMarkers { get; } = [];
+    internal List<WaterMarker> X3WaterMarkers { get; } = [];
+    internal bool HasWaterFollower { get; }
+    internal bool HasWaterDescent { get; }
     private readonly LevelSoundDefinition music;
     private readonly byte? nativeMusic;
     private readonly byte? customTimedTrack;
@@ -198,6 +204,36 @@ internal sealed class JsonLevelLoader
                         usedMaps.Add(blocks[blockId.GetInt32()].GetProperty("tilemap").GetString());
             }
             atlases.Add(layout.GetProperty("name").GetString(), new LevelAtlas(package, usedMaps.OrderBy(name => name, StringComparer.Ordinal)));
+        }
+        // These are display and controller permissions, independent of the
+        // live collision material a custom level uses for player interaction.
+        if (package.NativeControllersEnabled && package.Entries.TryGetValue("events/native.json", out var nativeEvents))
+        {
+            foreach (var record in nativeEvents.EnumerateArray())
+            {
+                if (!record.TryGetProperty("type", out var family) || !record.TryGetProperty("id", out var id)) continue;
+                switch (Game, Stage, family.GetInt32(), id.GetInt32())
+                {
+                    case (Content.OriginalGame.X1, 1, 1, 0x19):
+                        HasWaterDisplay = true;
+                        break;
+                    case (Content.OriginalGame.X2, 3 or 10 or 12, 1, 0x20):
+                        X2WaterMarkers.Add(new(0, record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
+                        HasWaterDisplay = true;
+                        break;
+                    case (Content.OriginalGame.X3, 4 or 11, 2, 8) when
+                        record.TryGetProperty("subtype", out var parameter) && parameter.GetInt32() is >= 0 and <= 2:
+                        X3WaterMarkers.Add(new(parameter.GetInt32(), record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
+                        HasWaterDisplay = true;
+                        break;
+                    case (Content.OriginalGame.X1, 1 or 2, 1, 0x18):
+                        HasWaterFollower = true;
+                        break;
+                    case (Content.OriginalGame.X2, 3, 0, 0x10):
+                        HasWaterDescent = true;
+                        break;
+                }
+            }
         }
         if (package.Entries.TryGetValue("layouts/variants.json", out var variants))
             ReadForegroundVariants(variants);

@@ -171,9 +171,8 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
         }
         if (!flight.Hawk)
         {
-            int? surface = X3Water.Surface(Engine.CurrentStage, Engine.Camera?.Left.Floor() ?? 0,
-                Engine.CurrentGame == OriginalGame.X3);
-            bool wet = InDynamicWater(Origin) || surface.HasValue && Origin.Y >= surface.Value;
+            // $01:CA09 samples the integer Y before integration.
+            bool wet = InDynamicWater(Origin) || Origin.Y.Floor() >= Engine.CurrentX3WaterReference;
             var target = wet && flight.NeedsTarget ? FindTarget() : null;
             flight.Step(wet, Origin, target);
             if (target.HasValue && Engine.X3WeaponPool()?.Pool is { } pool && pool.TryGetOwnedSlot(Index, out _))

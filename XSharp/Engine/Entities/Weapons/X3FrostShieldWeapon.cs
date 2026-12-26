@@ -102,7 +102,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     {
         var camera = Engine.Camera;
         int x = camera.Left.Floor();
-        int? water = X3ChargedFrostShieldControl.WaterSurface(Engine.CurrentStage, x, Engine.CurrentGame == OriginalGame.X3);
+        int? water = Engine.CurrentX3WaterReference;
         // $01:BD2A waits on $0A82. Shared across the parent and detached ice.
         bool hold = charge.Routine == 10 && charge.Phase == 0 && HasIceFragments();
         sampledPlayerOrigin = player.ArmAttachmentOrigin;

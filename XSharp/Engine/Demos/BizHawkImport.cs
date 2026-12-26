@@ -501,6 +501,9 @@ namespace XSharp.Engine.Entities
                 RestoreWalkingPresentation(slot);
             if (start.Game == OriginalGame.X1)
             {
+                // Preserve the X1/01 adjustment across ordinary visits. $1F2E
+                // belongs to a transient camera pointer cleared at $80:D57F.
+                WaterReference = start.Stage == 1 ? ram[0x1F2D] : 0;
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
                 RestoreX1StandPresentation(slot);

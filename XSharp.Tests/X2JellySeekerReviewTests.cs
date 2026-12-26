@@ -1,5 +1,10 @@
 using XSharp.Enemies.Common.Native;
 using XSharp.Enemies.X2;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -73,5 +78,56 @@ public sealed class X2JellySeekerReviewTests
         Assert.Equal(15, control.Animation.Remaining);
         Assert.Equal(new Vector(100, 100), control.Origin);
         Assert.Equal(new Vector(1, 0), control.Velocity);
+    }
+}
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    public void X2JellySeekerDeathBubbleUsesTheShortPoolOnlyOnDestruction(bool destroy, bool full, bool emitted)
+    {
+        Floor();
+        PrepareX2CameraPool(true);
+        Prepare(typeof(JellySeeker));
+        PrepareEnemyExplosion();
+        var type = typeof(X3WaterSplash);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.World.ForegroundLayout.AddMap((96, 96), CollisionData.WATER);
+        var body = (JellySeeker)Spawn(typeof(JellySeeker));
+        body.Origin = (100.75, 104.125);
+        body.SmallHealthDropOdd = body.SmallAmmoDropOdd = body.BigHealthDropOdd = body.BigAmmoDropOdd = body.LifeUpDropOdd = 0;
+        body.NothingDropOdd = 100;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(3000 + i, out _));
+        if (!full) pool.Release(3000, new Vector(0.25, 0.5));
+        var seed = engine.RNG.Value;
+
+        if (destroy) body.Break();
+        else body.Kill();
+
+        Assert.True(body.MarkedToRemove);
+        Assert.Equal(destroy, engine.Entities.OfType<ExplosionEffect>().Any());
+        Assert.Equal(seed, engine.RNG.Value);
+        var bubbles = engine.Entities.OfType<X3WaterSplash>();
+        if (!emitted)
+        {
+            Assert.Empty(bubbles);
+            Assert.Equal(!full, pool.HasFree);
+            return;
+        }
+        var bubble = Assert.Single(bubbles);
+        Assert.Equal(3, bubble.Selector);
+        Assert.Equal(body.Layer, bubble.Layer);
+        Assert.Equal(new Vector(100.25, 104.5), bubble.Origin);
+        Assert.False(pool.HasFree);
+        FinishSpawn(bubble);
+        Assert.False(bubble.MarkedToRemove);
+        Assert.Equal(new Vector(100.25, 103.25), bubble.Origin);
+        bubble.Kill();
+        FinishRemoval(bubble);
+        Assert.True(pool.IsVacant(0));
     }
 }

@@ -37,6 +37,13 @@ public sealed class JellySeeker : OriginalAnimatedEnemy
         if (cue is { } command)
             PlayNativeSound(command, "Jelly Seeker electric discharge", context: "Song-15");
     }
+    protected override void OnExplode()
+    {
+        base.OnExplode();
+        // $2A:C5C7 requests one bubble before the drop, never on culling.
+        if (Engine.CurrentGame == OriginalGame.X2)
+            Engine.EmitX2WaterBubble(Origin, Layer);
+    }
     protected override Box GetHitbox()
     {
         return control.Phase == JellySeekerPhase.Discharging

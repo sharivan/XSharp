@@ -31,6 +31,7 @@ internal static class FrostShieldSmoke
             var player = engine.Player;
             engine.NoCameraConstraints = true;
             engine.Camera.FocusOn = null!;
+            LevelAnimationSmoke.VisitX3WaterMarker(engine, 960);
             engine.Camera.SetOrigin((3100, 1024), false);
             player.Origin = (3040, 1040);
             player.Static = true;

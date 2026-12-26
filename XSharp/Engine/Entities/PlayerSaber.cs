@@ -110,7 +110,7 @@ public partial class Player
             FixedSingle vx = 0;
             if (PressingLeft) { vx = -baseHSpeed; Direction = Direction.LEFT; }
             else if (PressingRight) { vx = baseHSpeed; Direction = Direction.RIGHT; }
-            var vertical = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, Underwater ? Physics.WaterGravity : Physics.Gravity,
+            var vertical = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, MovementGravity(),
                 Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, false, BlockedUp, false);
             Velocity = (vx, vertical.Velocity); saberMotion = Velocity; SetState(PlayerState.FALL, Direction, -1);
         }

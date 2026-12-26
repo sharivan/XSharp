@@ -11,13 +11,12 @@ using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Body = XSharp.Bosses.X2.BubbleCrabControl;
 using Phase = XSharp.Bosses.X2.BubbleCrabControl.Phase;
-using XSharp.Graphics;
 using Event = XSharp.Bosses.X2.BubbleCrabControl.Event;
 using Contact = XSharp.Bosses.X2.BubbleCrabContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamicWaterSource
+public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource
 {
     private const string Overlay = "Overlay-5D";
     private EntityReference<BubbleCrabBarrier>? barrier;
@@ -126,7 +125,7 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
         if (!Exploding)
         {
             Visible = true;
-            PaletteName = Control.HitTimer > 0 && (Engine.FrameCounter & 2) != 0
+            PaletteName = Control.State == Phase.Battle && Control.HitTimer > 0 && (Engine.FrameCounter & 2) != 0
                 ? "flashingPalette" : Control.BarrierActive ? BubbleCrabAtlas.Shielded : BubbleCrabAtlas.Sheet;
         }
     }
@@ -218,22 +217,12 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
         }
     }
 
+    // The stage's BG3 pass samples the same moving line as the actors.
     public int? GetSurfaceY(Vector position) =>
         water != null && Waterline != 0 && position.Y < Engine.Camera.LeftTop.Y + 256 &&
         position.X >= Engine.Camera.LeftTop.X && position.X < Engine.Camera.LeftTop.X + 256 ? Waterline : null;
 
     public bool IsSubmerged(Vector position) => GetSurfaceY(position) is int line && position.Y.Floor() > line;
-
-    public void RenderSceneOverlay(IRenderTarget target)
-    {
-        if (water == null) return;
-        var camera = Engine.Camera;
-        int left = camera.LeftTop.X.Floor();
-        int height = camera.LeftTop.Y.Floor() + camera.Height.Floor() - Waterline;
-        if (height <= 0) return;
-        Engine.FillRectangle(new Box(left, Waterline, 256, height), new Color(0, 80, 168, 54));
-        Engine.FillRectangle(new Box(left, Waterline, 256, 1), new Color(144, 224, 255, 164));
-    }
 
     internal static byte Column(Sprite attacker) =>
         attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true,

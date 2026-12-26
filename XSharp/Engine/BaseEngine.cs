@@ -2128,6 +2128,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void NotifyCameraUpdated()
     {
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2)
+            AdvanceX2WaterGate();
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
+            AdvanceX3WaterGate();
         // A stable snapshot permits observers to allocate the following update's actors.
         var participants = CameraParticipants();
         if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
@@ -3424,6 +3428,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 NotifyCameraUpdated();
                 AdvanceAfterCameraControllers(FreezingSprites);
+                SubmitWaterScroll();
                 FinishX1HighwayGraphics();
                 foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
                     if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
@@ -3453,6 +3458,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!BeginScene())
             return;
         bool nextFrame = !presentationOnly && OnFrame();
+        if (nextFrame && !Paused && !Freezing && !loadingLevel && Player is { Freezed: false })
+            LatchWaterDisplay();
 
         bool completeBeforeDrawing = UpdatePlayerPhysicsBeforeActors;
         if (completeBeforeDrawing)
@@ -3476,6 +3483,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         RefreshEntityCameraShake();
         renderingShakenWorld = !Editing;
+        bool drawWater = false;
+        Palette waterPalette = null;
         try
         {
             if (!RenderGigaColorWorld())
@@ -3505,7 +3514,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     RenderMapPlanes(1, false, upper, priorityBackground, false, scroll, Color.Transparent);
                 }
                 if (actors) DrawWorldActors(1);
-
+                drawWater = true;
+                waterPalette = RenderForegroundPalette ?? ForegroundPalette;
             }
         }
         finally
@@ -3540,6 +3550,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             else if (second is { Enabled: true } x2) ReadyHUD.RenderOpening(this, x2.Image);
             else if (third is { Enabled: true } ready) ReadyHUD.RenderOpening(this, ready.Image);
         }
+        // The original life meter and ready banner are objects under BG3.
+        // Application UI such as the pause menu is not part of that pass.
+        if (drawWater) RenderWaterColors(waterPalette);
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
         int? openingBrightness = opening?.Brightness ?? second?.Brightness ?? third?.Brightness;
