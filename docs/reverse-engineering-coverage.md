@@ -3,7 +3,7 @@
 <!-- native-review-coverage:begin -->
 ## Current audit of the three USA revisions
 
-The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates frame pointers from shared records and excludes the unresolved bank tails. The dated audits below this section are historical snapshots.
+The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates frame pointers from shared records and excludes the unresolved bank tails. See the [screen transfer inventory](parity/native-screen-transfers/README.md) for inline words, externally addressed data, aliased suffixes and queue sizes. The dated audits below this section are historical snapshots.
 
 ### Verified offsets
 
@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,354,733 | 86.132% | +1,159,792 | 1,360,349 | 86.489% | +1,159,134 |
-| X2 | 1,572,864 | 1,366,591 | 86.886% | +1,138,085 | 1,381,641 | 87.842% | +1,136,812 |
-| X3 | 2,097,152 | 1,805,155 | 86.076% | +1,572,949 | 1,808,202 | 86.222% | +1,572,802 |
-| Total | 5,242,880 | 4,526,479 | 86.336% | +3,870,826 | 4,550,192 | 86.788% | +3,868,748 |
+| X1 | 1,572,864 | 1,372,215 | 87.243% | +1,177,274 | 1,377,831 | 87.600% | +1,176,616 |
+| X2 | 1,572,864 | 1,378,886 | 87.667% | +1,150,380 | 1,393,936 | 88.624% | +1,149,107 |
+| X3 | 2,097,152 | 1,822,575 | 86.907% | +1,590,369 | 1,825,622 | 87.052% | +1,590,222 |
+| Total | 5,242,880 | 4,573,676 | 87.236% | +3,918,023 | 4,597,389 | 87.688% | +3,915,945 |
 
 ### Staging streams within the documented bytes
 

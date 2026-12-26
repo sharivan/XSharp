@@ -292,6 +292,8 @@ def coverage(games):
         "The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor "
         "handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates "
         "frame pointers from shared records and excludes the unresolved bank tails. "
+        "See the [screen transfer inventory](parity/native-screen-transfers/README.md) for "
+        "inline words, externally addressed data, aliased suffixes and queue sizes. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "

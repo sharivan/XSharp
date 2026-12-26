@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tests": 648,
+  "tests": 656,
   "tracked": [
     "x1-boot-scheduler",
     "x1-pool-f6a5-00",
@@ -84,12 +84,14 @@
     "x2-service-07fe93",
     "x2-service-08c9b8",
     "x2-service-08cb60",
+    "x2-service-7e219d",
     "x2-service-7e23c0",
     "x2-service-7e2686",
     "x2-shared-0081bd",
     "x2-shared-0084e3",
     "x2-shared-0084f5",
     "x2-shared-00859d",
+    "x2-shared-008707",
     "x2-shared-0087af",
     "x2-shared-00885b",
     "x2-shared-008a5d",
@@ -168,6 +170,7 @@
     "x2-terrain-slopes",
     "x3-boot-scheduler",
     "x3-resource-worker",
+    "x3-service-00872f",
     "x3-service-00b1dc",
     "x3-service-04bca2",
     "x3-service-04c0f7",
@@ -214,6 +217,7 @@
     "x3-shared-02d5da",
     "x3-shared-02dff7",
     "x3-shared-02e572",
+    "x3-shared-03807d",
     "x3-shared-03822d",
     "x3-shared-039005",
     "x3-shared-03a25c",
@@ -11076,7 +11080,7 @@
       "matchingWidths": 10478,
       "conditionals": 8091,
       "observed": 775,
-      "bothDirections": 550,
+      "bothDirections": 551,
       "openStarts": 78,
       "candidateRuns": [
         {
@@ -11300,14 +11304,6 @@
           "condition": "BCC",
           "unseenOutcome": "not taken",
           "canonicalNext": "00:8799",
-          "review": "x3-service-00872f"
-        },
-        {
-          "fileOffset": "0007B9",
-          "canonicalSite": "00:87B9",
-          "condition": "BEQ",
-          "unseenOutcome": "taken",
-          "canonicalNext": "00:87CB",
           "review": "x3-service-00872f"
         },
         {
@@ -14934,7 +14930,7 @@
           "matchingWidths": 69,
           "conditionals": 9,
           "observed": 5,
-          "bothDirections": 2
+          "bothDirections": 3
         },
         "x3-service-00b1dc": {
           "instructions": 303,

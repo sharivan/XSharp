@@ -525,5 +525,16 @@
       "X2 07:F477": "x2-shared-07f4f9",
       "X2 07:F498": "x2-shared-07f4f9"
     }
+  },
+  {
+    "title": "Screen list and inline queue boundaries",
+    "tests": "test_native_screen_transfers",
+    "targets": {
+      "X1 80:8A7B": "x1-shared-808aea",
+      "X2 00:8707": "x2-shared-008707",
+      "X3 00:872F": "x3-service-00872f",
+      "X2 00:8669": "x2-service-7e219d",
+      "X3 00:8691": "x3-shared-03807d"
+    }
   }
 ]

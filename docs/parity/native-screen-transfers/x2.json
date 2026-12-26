@@ -1,0 +1,2205 @@
+{
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "inline": {
+    "directory": "06:8C6F",
+    "first": "06:8D59",
+    "end": "06:9664",
+    "slots": [
+      "06:8D59",
+      "06:8D59",
+      "06:8D7E",
+      "06:8D8F",
+      "06:8DAE",
+      "06:8DBB",
+      "06:8DEC",
+      "06:8E41",
+      "06:8E41",
+      "06:8E4E",
+      "06:8E4E",
+      "06:8E7B",
+      "06:8E86",
+      "06:8E91",
+      "06:8E9C",
+      null,
+      "06:8EA7",
+      "06:8ED3",
+      "06:8EFF",
+      "06:8F2B",
+      "06:8F74",
+      "06:8FBF",
+      "06:902B",
+      "06:9060",
+      "06:9083",
+      "06:90D4",
+      "06:90F3",
+      "06:9116",
+      "06:9167",
+      "06:9186",
+      "06:91A9",
+      "06:91C8",
+      "06:91E7",
+      "06:920A",
+      "06:9229",
+      "06:9248",
+      "06:9251",
+      "06:925A",
+      "06:9263",
+      "06:926C",
+      "06:9275",
+      "06:927E",
+      "06:928B",
+      "06:9298",
+      "06:92A5",
+      "06:92B2",
+      "06:92BB",
+      "06:92C4",
+      "06:92CD",
+      "06:92D6",
+      "06:92E3",
+      "06:92F0",
+      "06:92FD",
+      "06:930A",
+      "06:930A",
+      "06:9397",
+      "06:9397",
+      "06:93B4",
+      "06:93D3",
+      "06:93F2",
+      "06:940F",
+      "06:9436",
+      "06:9459",
+      "06:9484",
+      "06:94A3",
+      "06:94B0",
+      "06:94BD",
+      "06:94CA",
+      "06:94D7",
+      "06:94FA",
+      "06:951D",
+      "06:9540",
+      "06:9563",
+      "06:957C",
+      "06:958D",
+      "06:95BE",
+      "06:95CB",
+      "06:95E2",
+      "06:95F4",
+      "06:9601",
+      "06:960B",
+      "06:9619",
+      "06:9622",
+      "06:9639",
+      "06:964B",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "commands": 180,
+    "streams": {
+      "06:8D59": {
+        "records": [
+          {
+            "header": "06:8D59",
+            "words": 2,
+            "destination": "399D"
+          },
+          {
+            "header": "06:8D5F",
+            "words": 2,
+            "destination": "39BD"
+          },
+          {
+            "header": "06:8D65",
+            "words": 8,
+            "destination": "52EC"
+          },
+          {
+            "header": "06:8D71",
+            "words": 8,
+            "destination": "530C"
+          }
+        ],
+        "terminator": "06:8D7D"
+      },
+      "06:8D7E": {
+        "records": [
+          {
+            "header": "06:8D7E",
+            "words": 12,
+            "destination": "09CA"
+          }
+        ],
+        "terminator": "06:8D8E"
+      },
+      "06:8D8F": {
+        "records": [
+          {
+            "header": "06:8D8F",
+            "words": 11,
+            "destination": "09CC"
+          },
+          {
+            "header": "06:8D9E",
+            "words": 11,
+            "destination": "09EC"
+          }
+        ],
+        "terminator": "06:8DAD"
+      },
+      "06:8DAE": {
+        "records": [
+          {
+            "header": "06:8DAE",
+            "words": 2,
+            "destination": "099D"
+          },
+          {
+            "header": "06:8DB4",
+            "words": 2,
+            "destination": "09BD"
+          }
+        ],
+        "terminator": "06:8DBA"
+      },
+      "06:8DBB": {
+        "records": [
+          {
+            "header": "06:8DBB",
+            "words": 12,
+            "destination": "518A"
+          },
+          {
+            "header": "06:8DCB",
+            "words": 12,
+            "destination": "51AA"
+          },
+          {
+            "header": "06:8DDB",
+            "words": 12,
+            "destination": "51CA"
+          }
+        ],
+        "terminator": "06:8DEB"
+      },
+      "06:8DEC": {
+        "records": [
+          {
+            "header": "06:8DEC",
+            "words": 21,
+            "destination": "0986"
+          },
+          {
+            "header": "06:8E05",
+            "words": 1,
+            "destination": "0986"
+          },
+          {
+            "header": "06:8E0A",
+            "words": 21,
+            "destination": "09C6"
+          },
+          {
+            "header": "06:8E23",
+            "words": 1,
+            "destination": "09C6"
+          },
+          {
+            "header": "06:8E28",
+            "words": 20,
+            "destination": "0A06"
+          }
+        ],
+        "terminator": "06:8E40"
+      },
+      "06:8E41": {
+        "records": [
+          {
+            "header": "06:8E41",
+            "words": 8,
+            "destination": "08CF"
+          }
+        ],
+        "terminator": "06:8E4D"
+      },
+      "06:8E4E": {
+        "records": [
+          {
+            "header": "06:8E4E",
+            "words": 10,
+            "destination": "0C88"
+          },
+          {
+            "header": "06:8E5C",
+            "words": 7,
+            "destination": "0CC8"
+          },
+          {
+            "header": "06:8E67",
+            "words": 16,
+            "destination": "0D08"
+          },
+          {
+            "header": "06:8E7B",
+            "words": 6,
+            "destination": "0C4C"
+          }
+        ],
+        "terminator": "06:8E85"
+      },
+      "06:8E7B": {
+        "records": [
+          {
+            "header": "06:8E7B",
+            "words": 6,
+            "destination": "0C4C"
+          }
+        ],
+        "terminator": "06:8E85"
+      },
+      "06:8E86": {
+        "records": [
+          {
+            "header": "06:8E86",
+            "words": 6,
+            "destination": "0C4C"
+          }
+        ],
+        "terminator": "06:8E90"
+      },
+      "06:8E91": {
+        "records": [
+          {
+            "header": "06:8E91",
+            "words": 6,
+            "destination": "0C4C"
+          }
+        ],
+        "terminator": "06:8E9B"
+      },
+      "06:8E9C": {
+        "records": [
+          {
+            "header": "06:8E9C",
+            "words": 6,
+            "destination": "0C4C"
+          }
+        ],
+        "terminator": "06:8EA6"
+      },
+      "06:8EA7": {
+        "records": [
+          {
+            "header": "06:8EA7",
+            "words": 11,
+            "destination": "0A8A"
+          },
+          {
+            "header": "06:8EB6",
+            "words": 9,
+            "destination": "0ACA"
+          },
+          {
+            "header": "06:8EC3",
+            "words": 11,
+            "destination": "0B0A"
+          }
+        ],
+        "terminator": "06:8ED2"
+      },
+      "06:8ED3": {
+        "records": [
+          {
+            "header": "06:8ED3",
+            "words": 11,
+            "destination": "0A8A"
+          },
+          {
+            "header": "06:8EE2",
+            "words": 9,
+            "destination": "0ACA"
+          },
+          {
+            "header": "06:8EEF",
+            "words": 11,
+            "destination": "0B0A"
+          }
+        ],
+        "terminator": "06:8EFE"
+      },
+      "06:8EFF": {
+        "records": [
+          {
+            "header": "06:8EFF",
+            "words": 11,
+            "destination": "0A8A"
+          },
+          {
+            "header": "06:8F0E",
+            "words": 9,
+            "destination": "0ACA"
+          },
+          {
+            "header": "06:8F1B",
+            "words": 11,
+            "destination": "0B0A"
+          }
+        ],
+        "terminator": "06:8F2A"
+      },
+      "06:8F2B": {
+        "records": [
+          {
+            "header": "06:8F2B",
+            "words": 14,
+            "destination": "0842"
+          },
+          {
+            "header": "06:8F3D",
+            "words": 14,
+            "destination": "0862"
+          },
+          {
+            "header": "06:8F4F",
+            "words": 14,
+            "destination": "0882"
+          },
+          {
+            "header": "06:8F61",
+            "words": 14,
+            "destination": "08A2"
+          }
+        ],
+        "terminator": "06:8F73"
+      },
+      "06:8F74": {
+        "records": [
+          {
+            "header": "06:8F74",
+            "words": 14,
+            "destination": "08C2"
+          },
+          {
+            "header": "06:8F86",
+            "words": 14,
+            "destination": "08E2"
+          },
+          {
+            "header": "06:8F98",
+            "words": 15,
+            "destination": "0B30"
+          },
+          {
+            "header": "06:8FAB",
+            "words": 15,
+            "destination": "0B50"
+          }
+        ],
+        "terminator": "06:8FBE"
+      },
+      "06:8FBF": {
+        "records": [
+          {
+            "header": "06:8FBF",
+            "words": 21,
+            "destination": "0925"
+          },
+          {
+            "header": "06:8FD8",
+            "words": 21,
+            "destination": "0965"
+          },
+          {
+            "header": "06:8FF1",
+            "words": 19,
+            "destination": "09A5"
+          },
+          {
+            "header": "06:9008",
+            "words": 21,
+            "destination": "09E5"
+          },
+          {
+            "header": "06:9021",
+            "words": 5,
+            "destination": "0A25"
+          }
+        ],
+        "terminator": "06:902A"
+      },
+      "06:902B": {
+        "records": [
+          {
+            "header": "06:902B",
+            "words": 22,
+            "destination": "5065"
+          },
+          {
+            "header": "06:9045",
+            "words": 22,
+            "destination": "5085"
+          }
+        ],
+        "terminator": "06:905F"
+      },
+      "06:9060": {
+        "records": [
+          {
+            "header": "06:9060",
+            "words": 6,
+            "destination": "08E5"
+          },
+          {
+            "header": "06:906A",
+            "words": 10,
+            "destination": "08EB"
+          },
+          {
+            "header": "06:9078",
+            "words": 6,
+            "destination": "08F5"
+          }
+        ],
+        "terminator": "06:9082"
+      },
+      "06:9083": {
+        "records": [
+          {
+            "header": "06:9083",
+            "words": 1,
+            "destination": "0905"
+          },
+          {
+            "header": "06:9088",
+            "words": 1,
+            "destination": "091A"
+          },
+          {
+            "header": "06:908D",
+            "words": 1,
+            "destination": "0925"
+          },
+          {
+            "header": "06:9092",
+            "words": 1,
+            "destination": "093A"
+          },
+          {
+            "header": "06:9097",
+            "words": 1,
+            "destination": "0945"
+          },
+          {
+            "header": "06:909C",
+            "words": 1,
+            "destination": "095A"
+          },
+          {
+            "header": "06:90A1",
+            "words": 1,
+            "destination": "0965"
+          },
+          {
+            "header": "06:90A6",
+            "words": 1,
+            "destination": "097A"
+          },
+          {
+            "header": "06:90AB",
+            "words": 1,
+            "destination": "0985"
+          },
+          {
+            "header": "06:90B0",
+            "words": 1,
+            "destination": "099A"
+          },
+          {
+            "header": "06:90B5",
+            "words": 1,
+            "destination": "09A5"
+          },
+          {
+            "header": "06:90BA",
+            "words": 1,
+            "destination": "09BA"
+          },
+          {
+            "header": "06:90BF",
+            "words": 1,
+            "destination": "09C5"
+          },
+          {
+            "header": "06:90C4",
+            "words": 1,
+            "destination": "09DA"
+          },
+          {
+            "header": "06:90C9",
+            "words": 1,
+            "destination": "09E5"
+          },
+          {
+            "header": "06:90CE",
+            "words": 1,
+            "destination": "09FA"
+          }
+        ],
+        "terminator": "06:90D3"
+      },
+      "06:90D4": {
+        "records": [
+          {
+            "header": "06:90D4",
+            "words": 21,
+            "destination": "0A05"
+          },
+          {
+            "header": "06:90ED",
+            "words": 1,
+            "destination": "0A1A"
+          }
+        ],
+        "terminator": "06:90F2"
+      },
+      "06:90F3": {
+        "records": [
+          {
+            "header": "06:90F3",
+            "words": 6,
+            "destination": "08E5"
+          },
+          {
+            "header": "06:90FD",
+            "words": 10,
+            "destination": "08EB"
+          },
+          {
+            "header": "06:910B",
+            "words": 6,
+            "destination": "08F5"
+          }
+        ],
+        "terminator": "06:9115"
+      },
+      "06:9116": {
+        "records": [
+          {
+            "header": "06:9116",
+            "words": 1,
+            "destination": "0905"
+          },
+          {
+            "header": "06:911B",
+            "words": 1,
+            "destination": "091A"
+          },
+          {
+            "header": "06:9120",
+            "words": 1,
+            "destination": "0925"
+          },
+          {
+            "header": "06:9125",
+            "words": 1,
+            "destination": "093A"
+          },
+          {
+            "header": "06:912A",
+            "words": 1,
+            "destination": "0945"
+          },
+          {
+            "header": "06:912F",
+            "words": 1,
+            "destination": "095A"
+          },
+          {
+            "header": "06:9134",
+            "words": 1,
+            "destination": "0965"
+          },
+          {
+            "header": "06:9139",
+            "words": 1,
+            "destination": "097A"
+          },
+          {
+            "header": "06:913E",
+            "words": 1,
+            "destination": "0985"
+          },
+          {
+            "header": "06:9143",
+            "words": 1,
+            "destination": "099A"
+          },
+          {
+            "header": "06:9148",
+            "words": 1,
+            "destination": "09A5"
+          },
+          {
+            "header": "06:914D",
+            "words": 1,
+            "destination": "09BA"
+          },
+          {
+            "header": "06:9152",
+            "words": 1,
+            "destination": "09C5"
+          },
+          {
+            "header": "06:9157",
+            "words": 1,
+            "destination": "09DA"
+          },
+          {
+            "header": "06:915C",
+            "words": 1,
+            "destination": "09E5"
+          },
+          {
+            "header": "06:9161",
+            "words": 1,
+            "destination": "09FA"
+          }
+        ],
+        "terminator": "06:9166"
+      },
+      "06:9167": {
+        "records": [
+          {
+            "header": "06:9167",
+            "words": 21,
+            "destination": "0A05"
+          },
+          {
+            "header": "06:9180",
+            "words": 1,
+            "destination": "0A1A"
+          }
+        ],
+        "terminator": "06:9185"
+      },
+      "06:9186": {
+        "records": [
+          {
+            "header": "06:9186",
+            "words": 6,
+            "destination": "0A65"
+          },
+          {
+            "header": "06:9190",
+            "words": 10,
+            "destination": "0A6B"
+          },
+          {
+            "header": "06:919E",
+            "words": 6,
+            "destination": "0A75"
+          }
+        ],
+        "terminator": "06:91A8"
+      },
+      "06:91A9": {
+        "records": [
+          {
+            "header": "06:91A9",
+            "words": 1,
+            "destination": "0A85"
+          },
+          {
+            "header": "06:91AE",
+            "words": 1,
+            "destination": "0A9A"
+          },
+          {
+            "header": "06:91B3",
+            "words": 1,
+            "destination": "0AA5"
+          },
+          {
+            "header": "06:91B8",
+            "words": 1,
+            "destination": "0ABA"
+          },
+          {
+            "header": "06:91BD",
+            "words": 1,
+            "destination": "0AC5"
+          },
+          {
+            "header": "06:91C2",
+            "words": 1,
+            "destination": "0ADA"
+          }
+        ],
+        "terminator": "06:91C7"
+      },
+      "06:91C8": {
+        "records": [
+          {
+            "header": "06:91C8",
+            "words": 21,
+            "destination": "0AE5"
+          },
+          {
+            "header": "06:91E1",
+            "words": 1,
+            "destination": "0AFA"
+          }
+        ],
+        "terminator": "06:91E6"
+      },
+      "06:91E7": {
+        "records": [
+          {
+            "header": "06:91E7",
+            "words": 6,
+            "destination": "0A65"
+          },
+          {
+            "header": "06:91F1",
+            "words": 10,
+            "destination": "0A6B"
+          },
+          {
+            "header": "06:91FF",
+            "words": 6,
+            "destination": "0A75"
+          }
+        ],
+        "terminator": "06:9209"
+      },
+      "06:920A": {
+        "records": [
+          {
+            "header": "06:920A",
+            "words": 1,
+            "destination": "0A85"
+          },
+          {
+            "header": "06:920F",
+            "words": 1,
+            "destination": "0A9A"
+          },
+          {
+            "header": "06:9214",
+            "words": 1,
+            "destination": "0AA5"
+          },
+          {
+            "header": "06:9219",
+            "words": 1,
+            "destination": "0ABA"
+          },
+          {
+            "header": "06:921E",
+            "words": 1,
+            "destination": "0AC5"
+          },
+          {
+            "header": "06:9223",
+            "words": 1,
+            "destination": "0ADA"
+          }
+        ],
+        "terminator": "06:9228"
+      },
+      "06:9229": {
+        "records": [
+          {
+            "header": "06:9229",
+            "words": 21,
+            "destination": "0AE5"
+          },
+          {
+            "header": "06:9242",
+            "words": 1,
+            "destination": "0AFA"
+          }
+        ],
+        "terminator": "06:9247"
+      },
+      "06:9248": {
+        "records": [
+          {
+            "header": "06:9248",
+            "words": 4,
+            "destination": "0929"
+          }
+        ],
+        "terminator": "06:9250"
+      },
+      "06:9251": {
+        "records": [
+          {
+            "header": "06:9251",
+            "words": 4,
+            "destination": "0929"
+          }
+        ],
+        "terminator": "06:9259"
+      },
+      "06:925A": {
+        "records": [
+          {
+            "header": "06:925A",
+            "words": 4,
+            "destination": "0949"
+          }
+        ],
+        "terminator": "06:9262"
+      },
+      "06:9263": {
+        "records": [
+          {
+            "header": "06:9263",
+            "words": 4,
+            "destination": "0949"
+          }
+        ],
+        "terminator": "06:926B"
+      },
+      "06:926C": {
+        "records": [
+          {
+            "header": "06:926C",
+            "words": 4,
+            "destination": "0969"
+          }
+        ],
+        "terminator": "06:9274"
+      },
+      "06:9275": {
+        "records": [
+          {
+            "header": "06:9275",
+            "words": 4,
+            "destination": "0969"
+          }
+        ],
+        "terminator": "06:927D"
+      },
+      "06:927E": {
+        "records": [
+          {
+            "header": "06:927E",
+            "words": 8,
+            "destination": "0987"
+          }
+        ],
+        "terminator": "06:928A"
+      },
+      "06:928B": {
+        "records": [
+          {
+            "header": "06:928B",
+            "words": 8,
+            "destination": "0987"
+          }
+        ],
+        "terminator": "06:9297"
+      },
+      "06:9298": {
+        "records": [
+          {
+            "header": "06:9298",
+            "words": 8,
+            "destination": "09A7"
+          }
+        ],
+        "terminator": "06:92A4"
+      },
+      "06:92A5": {
+        "records": [
+          {
+            "header": "06:92A5",
+            "words": 8,
+            "destination": "09A7"
+          }
+        ],
+        "terminator": "06:92B1"
+      },
+      "06:92B2": {
+        "records": [
+          {
+            "header": "06:92B2",
+            "words": 4,
+            "destination": "09C9"
+          }
+        ],
+        "terminator": "06:92BA"
+      },
+      "06:92BB": {
+        "records": [
+          {
+            "header": "06:92BB",
+            "words": 4,
+            "destination": "09C9"
+          }
+        ],
+        "terminator": "06:92C3"
+      },
+      "06:92C4": {
+        "records": [
+          {
+            "header": "06:92C4",
+            "words": 4,
+            "destination": "0B4E"
+          }
+        ],
+        "terminator": "06:92CC"
+      },
+      "06:92CD": {
+        "records": [
+          {
+            "header": "06:92CD",
+            "words": 4,
+            "destination": "0B4E"
+          }
+        ],
+        "terminator": "06:92D5"
+      },
+      "06:92D6": {
+        "records": [
+          {
+            "header": "06:92D6",
+            "words": 8,
+            "destination": "0AAC"
+          }
+        ],
+        "terminator": "06:92E2"
+      },
+      "06:92E3": {
+        "records": [
+          {
+            "header": "06:92E3",
+            "words": 8,
+            "destination": "0AAC"
+          }
+        ],
+        "terminator": "06:92EF"
+      },
+      "06:92F0": {
+        "records": [
+          {
+            "header": "06:92F0",
+            "words": 8,
+            "destination": "0AAC"
+          }
+        ],
+        "terminator": "06:92FC"
+      },
+      "06:92FD": {
+        "records": [
+          {
+            "header": "06:92FD",
+            "words": 8,
+            "destination": "0AAC"
+          }
+        ],
+        "terminator": "06:9309"
+      },
+      "06:930A": {
+        "records": [
+          {
+            "header": "06:930A",
+            "words": 10,
+            "destination": "092B"
+          },
+          {
+            "header": "06:9318",
+            "words": 10,
+            "destination": "094B"
+          },
+          {
+            "header": "06:9326",
+            "words": 10,
+            "destination": "096B"
+          },
+          {
+            "header": "06:9334",
+            "words": 10,
+            "destination": "098B"
+          },
+          {
+            "header": "06:9342",
+            "words": 10,
+            "destination": "09AB"
+          },
+          {
+            "header": "06:9350",
+            "words": 10,
+            "destination": "09CB"
+          },
+          {
+            "header": "06:935E",
+            "words": 10,
+            "destination": "09EB"
+          },
+          {
+            "header": "06:936C",
+            "words": 10,
+            "destination": "0A0B"
+          },
+          {
+            "header": "06:937A",
+            "words": 10,
+            "destination": "0A2B"
+          },
+          {
+            "header": "06:9388",
+            "words": 10,
+            "destination": "0A4B"
+          }
+        ],
+        "terminator": "06:9396"
+      },
+      "06:9397": {
+        "records": [
+          {
+            "header": "06:9397",
+            "words": 10,
+            "destination": "0ACB"
+          },
+          {
+            "header": "06:93A5",
+            "words": 10,
+            "destination": "0AEB"
+          }
+        ],
+        "terminator": "06:93B3"
+      },
+      "06:93B4": {
+        "records": [
+          {
+            "header": "06:93B4",
+            "words": 11,
+            "destination": "0ACB"
+          },
+          {
+            "header": "06:93C3",
+            "words": 11,
+            "destination": "0AEB"
+          }
+        ],
+        "terminator": "06:93D2"
+      },
+      "06:93D3": {
+        "records": [
+          {
+            "header": "06:93D3",
+            "words": 11,
+            "destination": "0ACB"
+          },
+          {
+            "header": "06:93E2",
+            "words": 11,
+            "destination": "0AEB"
+          }
+        ],
+        "terminator": "06:93F1"
+      },
+      "06:93F2": {
+        "records": [
+          {
+            "header": "06:93F2",
+            "words": 10,
+            "destination": "0ACB"
+          },
+          {
+            "header": "06:9400",
+            "words": 10,
+            "destination": "0AEB"
+          }
+        ],
+        "terminator": "06:940E"
+      },
+      "06:940F": {
+        "records": [
+          {
+            "header": "06:940F",
+            "words": 15,
+            "destination": "0AC9"
+          },
+          {
+            "header": "06:9422",
+            "words": 15,
+            "destination": "0AE9"
+          }
+        ],
+        "terminator": "06:9435"
+      },
+      "06:9436": {
+        "records": [
+          {
+            "header": "06:9436",
+            "words": 13,
+            "destination": "0ACA"
+          },
+          {
+            "header": "06:9447",
+            "words": 13,
+            "destination": "0AEA"
+          }
+        ],
+        "terminator": "06:9458"
+      },
+      "06:9459": {
+        "records": [
+          {
+            "header": "06:9459",
+            "words": 17,
+            "destination": "0AC8"
+          },
+          {
+            "header": "06:946E",
+            "words": 17,
+            "destination": "0AE8"
+          }
+        ],
+        "terminator": "06:9483"
+      },
+      "06:9484": {
+        "records": [
+          {
+            "header": "06:9484",
+            "words": 11,
+            "destination": "0ACB"
+          },
+          {
+            "header": "06:9493",
+            "words": 11,
+            "destination": "0AEB"
+          }
+        ],
+        "terminator": "06:94A2"
+      },
+      "06:94A3": {
+        "records": [
+          {
+            "header": "06:94A3",
+            "words": 8,
+            "destination": "0A8C"
+          }
+        ],
+        "terminator": "06:94AF"
+      },
+      "06:94B0": {
+        "records": [
+          {
+            "header": "06:94B0",
+            "words": 8,
+            "destination": "0A8C"
+          }
+        ],
+        "terminator": "06:94BC"
+      },
+      "06:94BD": {
+        "records": [
+          {
+            "header": "06:94BD",
+            "words": 8,
+            "destination": "0A8C"
+          }
+        ],
+        "terminator": "06:94C9"
+      },
+      "06:94CA": {
+        "records": [
+          {
+            "header": "06:94CA",
+            "words": 8,
+            "destination": "0A8C"
+          }
+        ],
+        "terminator": "06:94D6"
+      },
+      "06:94D7": {
+        "records": [
+          {
+            "header": "06:94D7",
+            "words": 30,
+            "destination": "0961"
+          }
+        ],
+        "terminator": "06:94F9"
+      },
+      "06:94FA": {
+        "records": [
+          {
+            "header": "06:94FA",
+            "words": 30,
+            "destination": "09A1"
+          }
+        ],
+        "terminator": "06:951C"
+      },
+      "06:951D": {
+        "records": [
+          {
+            "header": "06:951D",
+            "words": 30,
+            "destination": "09E1"
+          }
+        ],
+        "terminator": "06:953F"
+      },
+      "06:9540": {
+        "records": [
+          {
+            "header": "06:9540",
+            "words": 30,
+            "destination": "0A21"
+          }
+        ],
+        "terminator": "06:9562"
+      },
+      "06:9563": {
+        "records": [
+          {
+            "header": "06:9563",
+            "words": 20,
+            "destination": "08E6"
+          }
+        ],
+        "terminator": "06:957B"
+      },
+      "06:957C": {
+        "records": [
+          {
+            "header": "06:957C",
+            "words": 12,
+            "destination": "09AA"
+          }
+        ],
+        "terminator": "06:958C"
+      },
+      "06:958D": {
+        "records": [
+          {
+            "header": "06:958D",
+            "words": 12,
+            "destination": "51EA"
+          },
+          {
+            "header": "06:959D",
+            "words": 12,
+            "destination": "520A"
+          },
+          {
+            "header": "06:95AD",
+            "words": 12,
+            "destination": "522A"
+          }
+        ],
+        "terminator": "06:95BD"
+      },
+      "06:95BE": {
+        "records": [
+          {
+            "header": "06:95BE",
+            "words": 8,
+            "destination": "086C"
+          }
+        ],
+        "terminator": "06:95CA"
+      },
+      "06:95CB": {
+        "records": [
+          {
+            "header": "06:95CB",
+            "words": 18,
+            "destination": "08E4"
+          }
+        ],
+        "terminator": "06:95E1"
+      },
+      "06:95E2": {
+        "records": [
+          {
+            "header": "06:95E2",
+            "words": 13,
+            "destination": "0924"
+          }
+        ],
+        "terminator": "06:95F3"
+      },
+      "06:95F4": {
+        "records": [
+          {
+            "header": "06:95F4",
+            "words": 8,
+            "destination": "0964"
+          }
+        ],
+        "terminator": "06:9600"
+      },
+      "06:9601": {
+        "records": [
+          {
+            "header": "06:9601",
+            "words": 5,
+            "destination": "09A4"
+          }
+        ],
+        "terminator": "06:960A"
+      },
+      "06:960B": {
+        "records": [
+          {
+            "header": "06:960B",
+            "words": 9,
+            "destination": "09E4"
+          }
+        ],
+        "terminator": "06:9618"
+      },
+      "06:9619": {
+        "records": [
+          {
+            "header": "06:9619",
+            "words": 4,
+            "destination": "0A24"
+          }
+        ],
+        "terminator": "06:9621"
+      },
+      "06:9622": {
+        "records": [
+          {
+            "header": "06:9622",
+            "words": 18,
+            "destination": "0A64"
+          }
+        ],
+        "terminator": "06:9638"
+      },
+      "06:9639": {
+        "records": [
+          {
+            "header": "06:9639",
+            "words": 13,
+            "destination": "0AA4"
+          }
+        ],
+        "terminator": "06:964A"
+      },
+      "06:964B": {
+        "records": [
+          {
+            "header": "06:964B",
+            "words": 20,
+            "destination": "0B26"
+          }
+        ],
+        "terminator": "06:9663"
+      }
+    }
+  },
+  "direct": {
+    "directory": "06:9664",
+    "first": "06:970E",
+    "end": "06:987B",
+    "slots": [
+      "06:970E",
+      "06:9716",
+      "06:9717",
+      "06:9727",
+      "06:972F",
+      "06:9730",
+      "06:9726",
+      "06:9738",
+      "06:9740",
+      "06:9748",
+      "06:9750",
+      "06:9758",
+      "06:9767",
+      "06:976F",
+      "06:977E",
+      "06:977E",
+      "06:977F",
+      "06:9787",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:9788",
+      "06:97A5",
+      "06:97B4",
+      "06:97C3",
+      "06:97D2",
+      "06:97E1",
+      "06:97F0",
+      "06:980D",
+      "06:9823",
+      "06:9840",
+      "06:984F",
+      "06:984F",
+      "06:9850",
+      "06:9850",
+      "06:9850",
+      "06:9850",
+      "06:9850",
+      "06:9850",
+      "06:9850",
+      "06:9850",
+      "06:9850",
+      "06:9851",
+      "06:9852",
+      "06:9852",
+      "06:9852",
+      "06:9852",
+      "06:9852",
+      "06:9852",
+      "06:9852",
+      "06:9852",
+      "06:9852",
+      "06:9852",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:9853",
+      "06:985B",
+      "06:9863",
+      "06:986B",
+      "06:9873"
+    ],
+    "commands": 47,
+    "streams": {
+      "06:970E": {
+        "records": [
+          {
+            "header": "06:970E",
+            "size": 11776,
+            "destination": "1100",
+            "source": "7F:0000",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9715"
+      },
+      "06:9716": {
+        "records": [],
+        "terminator": "06:9716"
+      },
+      "06:9717": {
+        "records": [
+          {
+            "header": "06:9717",
+            "size": 320,
+            "destination": "6000",
+            "source": "2F:8000",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:971E",
+            "size": 256,
+            "destination": "6100",
+            "source": "2F:8140",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9725"
+      },
+      "06:9726": {
+        "records": [],
+        "terminator": "06:9726"
+      },
+      "06:9727": {
+        "records": [
+          {
+            "header": "06:9727",
+            "size": 2048,
+            "destination": "0800",
+            "source": "7F:D000",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:972E"
+      },
+      "06:972F": {
+        "records": [],
+        "terminator": "06:972F"
+      },
+      "06:9730": {
+        "records": [
+          {
+            "header": "06:9730",
+            "size": 2048,
+            "destination": "5800",
+            "source": "7F:0000",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9737"
+      },
+      "06:9738": {
+        "records": [
+          {
+            "header": "06:9738",
+            "size": 2304,
+            "destination": "0000",
+            "source": "2B:C1A0",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:973F"
+      },
+      "06:9740": {
+        "records": [
+          {
+            "header": "06:9740",
+            "size": 4096,
+            "destination": "5000",
+            "source": "7F:D000",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9747"
+      },
+      "06:9748": {
+        "records": [
+          {
+            "header": "06:9748",
+            "size": 2048,
+            "destination": "5800",
+            "source": "2B:D2A0",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:974F"
+      },
+      "06:9750": {
+        "records": [
+          {
+            "header": "06:9750",
+            "size": 1024,
+            "destination": "7E00",
+            "source": "2D:8000",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9757"
+      },
+      "06:9758": {
+        "records": [
+          {
+            "header": "06:9758",
+            "size": 256,
+            "destination": "6300",
+            "source": "2C:BAA0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:975F",
+            "size": 64,
+            "destination": "6400",
+            "source": "2C:BBA0",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9766"
+      },
+      "06:9767": {
+        "records": [
+          {
+            "header": "06:9767",
+            "size": 2048,
+            "destination": "0800",
+            "source": "7F:0000",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:976E"
+      },
+      "06:976F": {
+        "records": [
+          {
+            "header": "06:976F",
+            "size": 320,
+            "destination": "6280",
+            "source": "2C:BBE0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:9776",
+            "size": 256,
+            "destination": "6380",
+            "source": "2C:BD20",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:977D"
+      },
+      "06:977E": {
+        "records": [],
+        "terminator": "06:977E"
+      },
+      "06:977F": {
+        "records": [
+          {
+            "header": "06:977F",
+            "size": 2048,
+            "destination": "5800",
+            "source": "AF:E000",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9786"
+      },
+      "06:9787": {
+        "records": [],
+        "terminator": "06:9787"
+      },
+      "06:9788": {
+        "records": [
+          {
+            "header": "06:9788",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:C000",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:978F",
+            "size": 288,
+            "destination": "62F0",
+            "source": "2C:C040",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:9796",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:C160",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:979D",
+            "size": 384,
+            "destination": "63C0",
+            "source": "2C:C1A0",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:97A4"
+      },
+      "06:97A5": {
+        "records": [
+          {
+            "header": "06:97A5",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:C5E0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:97AC",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:C620",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:97B3"
+      },
+      "06:97B4": {
+        "records": [
+          {
+            "header": "06:97B4",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:E540",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:97BB",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:E580",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:97C2"
+      },
+      "06:97C3": {
+        "records": [
+          {
+            "header": "06:97C3",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:D5E0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:97CA",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:D620",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:97D1"
+      },
+      "06:97D2": {
+        "records": [
+          {
+            "header": "06:97D2",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:DDC0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:97D9",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:DE00",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:97E0"
+      },
+      "06:97E1": {
+        "records": [
+          {
+            "header": "06:97E1",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:ECA0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:97E8",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:ECE0",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:97EF"
+      },
+      "06:97F0": {
+        "records": [
+          {
+            "header": "06:97F0",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:F260",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:97F7",
+            "size": 288,
+            "destination": "62A0",
+            "source": "2C:F2A0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:97FE",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:F3C0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:9805",
+            "size": 288,
+            "destination": "63A0",
+            "source": "2C:F400",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:980C"
+      },
+      "06:980D": {
+        "records": [
+          {
+            "header": "06:980D",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:FC60",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:9814",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:FCA0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:981B",
+            "size": 192,
+            "destination": "6420",
+            "source": "2B:8000",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9822"
+      },
+      "06:9823": {
+        "records": [
+          {
+            "header": "06:9823",
+            "size": 64,
+            "destination": "6280",
+            "source": "2C:FBE0",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:982A",
+            "size": 64,
+            "destination": "6380",
+            "source": "2C:FC20",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:9831",
+            "size": 448,
+            "destination": "62A0",
+            "source": "2B:8F80",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:9838",
+            "size": 448,
+            "destination": "63A0",
+            "source": "2B:9140",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:983F"
+      },
+      "06:9840": {
+        "records": [
+          {
+            "header": "06:9840",
+            "size": 384,
+            "destination": "6280",
+            "source": "2B:9300",
+            "role": "ROM",
+            "exactEnd": false
+          },
+          {
+            "header": "06:9847",
+            "size": 64,
+            "destination": "6380",
+            "source": "2B:9480",
+            "role": "ROM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:984E"
+      },
+      "06:984F": {
+        "records": [],
+        "terminator": "06:984F"
+      },
+      "06:9850": {
+        "records": [],
+        "terminator": "06:9850"
+      },
+      "06:9851": {
+        "records": [],
+        "terminator": "06:9851"
+      },
+      "06:9852": {
+        "records": [],
+        "terminator": "06:9852"
+      },
+      "06:9853": {
+        "records": [
+          {
+            "header": "06:9853",
+            "size": 2560,
+            "destination": "0000",
+            "source": "00:6000",
+            "role": "Cx4 window",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:985A"
+      },
+      "06:985B": {
+        "records": [
+          {
+            "header": "06:985B",
+            "size": 2048,
+            "destination": "0800",
+            "source": "7F:D000",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9862"
+      },
+      "06:9863": {
+        "records": [
+          {
+            "header": "06:9863",
+            "size": 2048,
+            "destination": "0C00",
+            "source": "7F:D800",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:986A"
+      },
+      "06:986B": {
+        "records": [
+          {
+            "header": "06:986B",
+            "size": 2048,
+            "destination": "3000",
+            "source": "7F:D000",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:9872"
+      },
+      "06:9873": {
+        "records": [
+          {
+            "header": "06:9873",
+            "size": 2048,
+            "destination": "3400",
+            "source": "7F:D800",
+            "role": "WRAM",
+            "exactEnd": false
+          }
+        ],
+        "terminator": "06:987A"
+      }
+    }
+  },
+  "rectangles": null,
+  "controlBytes": 1387,
+  "inlineBytes": 1697,
+  "opaqueBytes": 12832,
+  "spans": [
+    {
+      "address": "06:8C6F",
+      "length": 2549,
+      "sha256": "6e7a228ca645e2018a67c431dafa73f92613bd8e628a13d5856b6f8bf019668c",
+      "fileOffset": "030C6F",
+      "role": "structure"
+    },
+    {
+      "address": "06:9664",
+      "length": 535,
+      "sha256": "966ba5ec366cfb26a890b3c506ad0b4ca3c5231e5929f36f8df8761bf197e5e3",
+      "fileOffset": "031664",
+      "role": "structure"
+    },
+    {
+      "address": "2B:8000",
+      "length": 192,
+      "sha256": "0a1e593fc0dbd3dfa84cb7df6302d997bd8a5a9ed114385d584524dea2475011",
+      "fileOffset": "158000",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2B:8F80",
+      "length": 1344,
+      "sha256": "5fbd5558ff283d876b2a7d3a2c4356a26a7fab6cba6a92f1aa6a36b65e81dec9",
+      "fileOffset": "158F80",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2B:C1A0",
+      "length": 2304,
+      "sha256": "9fcef31033637805b1edea9c9a8712b56d76d848c27bf0bb4f000332fe2a4250",
+      "fileOffset": "15C1A0",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2B:D2A0",
+      "length": 2048,
+      "sha256": "50f4ef8697012469154317d99c532ca36e850045935a39e5b1a71a8757ce7928",
+      "fileOffset": "15D2A0",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:BAA0",
+      "length": 896,
+      "sha256": "3ac9db1eaed3a353c91089c721eaad66c62a5f812273a88bec577c7da7fc5b1b",
+      "fileOffset": "163AA0",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:C000",
+      "length": 800,
+      "sha256": "1a4842f98940642e7ee4ac68a81035d4a071b15c17d78ea5c8b3f0c859fc8391",
+      "fileOffset": "164000",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:C5E0",
+      "length": 128,
+      "sha256": "2b45e89f77a46c0effd6fe3afadb7dcc052067a2f18a82d1bf830236934e5635",
+      "fileOffset": "1645E0",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:D5E0",
+      "length": 128,
+      "sha256": "7bd38aa4e87e5b3c534535241cb1641fdf48c89e713e402bf08f9969fa215fa9",
+      "fileOffset": "1655E0",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:DDC0",
+      "length": 128,
+      "sha256": "8c2f2d4e4f64c8c960833ddcd03477fe50588f48e7a5499acd02dee2ad68d476",
+      "fileOffset": "165DC0",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:E540",
+      "length": 128,
+      "sha256": "2a808003989ec9e4162c114a0fe5032dc34a10039ec08a8af2ad1434b4b85626",
+      "fileOffset": "166540",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:ECA0",
+      "length": 128,
+      "sha256": "3602ac21e0ed2101c5a5818f6a97e52e7a8f229ac9446fc54d6a4be70149b2ad",
+      "fileOffset": "166CA0",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:F260",
+      "length": 704,
+      "sha256": "4f2f54d3eac8e6cce749a766bfe167328a29af9c4aacebfadfd57315f65ecf9e",
+      "fileOffset": "167260",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2C:FBE0",
+      "length": 256,
+      "sha256": "eb201c5928c84ad67be775650a172ea217c915e2308496f7a1b4307893a72893",
+      "fileOffset": "167BE0",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2D:8000",
+      "length": 1024,
+      "sha256": "b5e44fd205dcb9683bcde1b381e9dfbaac1cb41f31a2bf9ef2514ac61dfe8707",
+      "fileOffset": "168000",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "2F:8000",
+      "length": 576,
+      "sha256": "e7215b3d197d5fecd541684f93665695487f5dc7561453ef401b0bcf11a078ac",
+      "fileOffset": "178000",
+      "role": "opaque ROM input"
+    },
+    {
+      "address": "AF:E000",
+      "length": 2048,
+      "sha256": "b51608030c8b9fd013f30c4959e5214ad6726eb14be67919fd7f0d5161cd5cab",
+      "fileOffset": "17E000",
+      "role": "opaque ROM input"
+    }
+  ]
+}

@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 170227,
-        "otherDocumented": 1184506,
+        "otherDocumented": 1201988,
         "localOnly": 5616,
-        "unaccounted": 212515
+        "unaccounted": 195033
       },
       "banks": [
         {
@@ -313,37 +313,13 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 15569,
+          "otherDocumented": 17856,
           "localOnly": 380,
-          "unaccounted": 16745,
+          "unaccounted": 14458,
           "unaccountedFileRanges": [
             "030075..030132",
             "030878..0308BF",
             "0308D6..030D1B",
-            "031193..0318C4",
-            "031945..03198A",
-            "03198E..0319A2",
-            "0319A6..0319AE",
-            "0319BF..031AB3",
-            "031ADC..031AF7",
-            "031AFB..031AFE",
-            "031B02..031B05",
-            "031B09..031B0C",
-            "031B10..031B13",
-            "031B17..031B1A",
-            "031B1E..031B21",
-            "031B25..031B28",
-            "031B2C..031B2F",
-            "031B33..031B36",
-            "031B3A..031B3D",
-            "031B41..031B44",
-            "031B48..031B4B",
-            "031B4F..031B52",
-            "031B56..031B59",
-            "031B5D..031B60",
-            "031B64..031B67",
-            "031B6B..031B6E",
-            "031B72..031B75",
             "031B79..031B92",
             "031BA3..031C16",
             "031C27..03203E",
@@ -1371,22 +1347,24 @@
           "bank": "AB",
           "fileOffset": "158000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 3872,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 28896,
           "unaccountedFileRanges": [
-            "158000..15FFFF"
+            "158000..15F0DF"
           ]
         },
         {
           "bank": "AC",
           "fileOffset": "160000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 8184,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 24584,
           "unaccountedFileRanges": [
-            "160000..167FFF"
+            "160000..164B9F",
+            "165C20..165C9F",
+            "166C18..167FFF"
           ]
         },
         {
@@ -1404,26 +1382,20 @@
           "bank": "AE",
           "fileOffset": "170000",
           "instructions": 0,
-          "otherDocumented": 32128,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 640,
-          "unaccountedFileRanges": [
-            "174B20..174B9F",
-            "175B80..175BFF",
-            "176640..1766BF",
-            "176E20..176E9F",
-            "177A00..177A7F"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "AF",
           "fileOffset": "178000",
           "instructions": 0,
-          "otherDocumented": 8830,
+          "otherDocumented": 11329,
           "localOnly": 0,
-          "unaccounted": 23938,
+          "unaccounted": 21439,
           "unaccountedFileRanges": [
-            "178000..1783FF",
+            "178240..1783FF",
             "17A003..17A011",
             "17A015..17A02C",
             "17A030..17A044",
@@ -1475,9 +1447,8 @@
             "17D8F4..17DA03",
             "17DA55..17DAE7",
             "17DB1B..17DC45",
-            "17DC93..17E341",
-            "17E3AE..17E737",
-            "17E749..17FFFF"
+            "17DC93..17DFFF",
+            "17E800..17FFFF"
           ]
         }
       ],
@@ -2823,9 +2794,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 194351,
-        "otherDocumented": 1172240,
+        "otherDocumented": 1184535,
         "localOnly": 15050,
-        "unaccounted": 191223
+        "unaccounted": 178928
       },
       "banks": [
         {
@@ -3179,26 +3150,15 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 11429,
+          "otherDocumented": 14348,
           "localOnly": 1185,
-          "unaccounted": 20142,
+          "unaccounted": 17223,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
             "03074B..030839",
             "03083C..03087F",
-            "030C6F..030CD2",
-            "030CD5..030CD6",
-            "030CD9..031663",
-            "03168A..0316A1",
-            "0316BE..0316CB",
-            "0316D2..0316E1",
-            "0316E6..031703",
-            "03170E..031737",
-            "031740..03176E",
-            "03177F..031787",
-            "0317A5..03180C",
-            "031823..0318D6",
+            "03187B..0318D6",
             "0318E7..031975",
             "03197F..031B9B",
             "031D6A..031E99",
@@ -4206,32 +4166,24 @@
           "bank": "AB",
           "fileOffset": "158000",
           "instructions": 0,
-          "otherDocumented": 19488,
+          "otherDocumented": 23840,
           "localOnly": 0,
-          "unaccounted": 13280,
+          "unaccounted": 8928,
           "unaccountedFileRanges": [
             "1594C0..1594FF",
             "159F80..15BE9F",
-            "15C1A0..15CA9F",
-            "15CF20..15DA9F"
+            "15CF20..15D29F"
           ]
         },
         {
           "bank": "AC",
           "fileOffset": "160000",
           "instructions": 0,
-          "otherDocumented": 29600,
+          "otherDocumented": 32000,
           "localOnly": 0,
-          "unaccounted": 3168,
+          "unaccounted": 768,
           "unaccountedFileRanges": [
-            "163E20..16431F",
-            "1645E0..16465F",
-            "1655E0..16565F",
-            "165DC0..165E3F",
-            "166540..1665BF",
-            "166CA0..166D1F",
-            "167260..16751F",
-            "167BE0..167CDF",
+            "163E20..163FFF",
             "167EE0..167FFF"
           ]
         },
@@ -4259,11 +4211,11 @@
           "bank": "AF",
           "fileOffset": "178000",
           "instructions": 732,
-          "otherDocumented": 7836,
+          "otherDocumented": 10460,
           "localOnly": 0,
-          "unaccounted": 24200,
+          "unaccounted": 21576,
           "unaccountedFileRanges": [
-            "178000..1783FF",
+            "178240..1783FF",
             "179F40..179FFF",
             "17A003..17A017",
             "17A01E..17A020",
@@ -4309,7 +4261,8 @@
             "17D79D..17D7A4",
             "17D811..17D824",
             "17D89F..17D988",
-            "17D9A8..17EEF3",
+            "17D9A8..17DFFF",
+            "17E800..17EEF3",
             "17EF0A..17F34F",
             "17F358..17F647",
             "17F88E..17F88F",
@@ -7191,9 +7144,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 198673,
-        "otherDocumented": 1606482,
+        "otherDocumented": 1623902,
         "localOnly": 3047,
-        "unaccounted": 288950
+        "unaccounted": 271530
       },
       "banks": [
         {
@@ -7705,25 +7658,15 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 8956,
+          "otherDocumented": 12264,
           "localOnly": 469,
-          "unaccounted": 23331,
+          "unaccounted": 20023,
           "unaccountedFileRanges": [
             "030081..03017F",
             "0307F8..03083A",
             "030856..030934",
             "030952..0309AA",
-            "030D9A..0317BA",
-            "0317BD..0317BE",
-            "0317C1..0317C2",
-            "0317C5..0317D2",
-            "0317D5..0317FA",
-            "031807..03180E",
-            "031815..031880",
-            "031889..031894",
-            "031898..0318A0",
-            "0318B1..031A2D",
-            "031A9D..031CB1",
+            "031B2A..031CB1",
             "031CC4..031F64",
             "032085..032110",
             "032114..032171",
@@ -8680,18 +8623,12 @@
           "bank": "AC",
           "fileOffset": "160000",
           "instructions": 0,
-          "otherDocumented": 21888,
+          "otherDocumented": 30752,
           "localOnly": 0,
-          "unaccounted": 10880,
+          "unaccounted": 2016,
           "unaccountedFileRanges": [
-            "160000..160F1F",
-            "161020..16111F",
-            "161220..1615BF",
-            "162700..162E3F",
-            "163B20..163B5F",
-            "163F20..16451F",
-            "164640..1646BF",
-            "167740..167FFF"
+            "160000..16079F",
+            "163B20..163B5F"
           ]
         },
         {
@@ -8928,12 +8865,11 @@
           "bank": "BA",
           "fileOffset": "1D0000",
           "instructions": 276,
-          "otherDocumented": 30634,
+          "otherDocumented": 30954,
           "localOnly": 0,
-          "unaccounted": 1858,
+          "unaccounted": 1538,
           "unaccountedFileRanges": [
             "1D5F40..1D5FFF",
-            "1D6AA0..1D6BDF",
             "1D7ABE..1D7FFF"
           ]
         },
@@ -8953,11 +8889,11 @@
           "bank": "BC",
           "fileOffset": "1E0000",
           "instructions": 9939,
-          "otherDocumented": 19408,
+          "otherDocumented": 19984,
           "localOnly": 0,
-          "unaccounted": 3421,
+          "unaccounted": 2845,
           "unaccountedFileRanges": [
-            "1E0000..1E03FF",
+            "1E0240..1E03FF",
             "1E1DE0..1E1FFF",
             "1E200E..1E2013",
             "1E201E..1E2021",
@@ -9003,11 +8939,10 @@
           "bank": "BE",
           "fileOffset": "1F0000",
           "instructions": 0,
-          "otherDocumented": 15136,
+          "otherDocumented": 19488,
           "localOnly": 0,
-          "unaccounted": 17632,
+          "unaccounted": 13280,
           "unaccountedFileRanges": [
-            "1F0000..1F10FF",
             "1F12E0..1F12FF",
             "1F14E0..1F14FF",
             "1F16E0..1F16FF",
@@ -12202,7 +12137,7 @@
       ]
     }
   },
-  "probeTests": 552,
+  "probeTests": 560,
   "followUps": [
     {
       "game": "X2",
@@ -20997,6 +20932,112 @@
         "JSL 00:D9AF",
         "JSR 07:F4F9"
       ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:8A7B",
+      "source": "80:8A7B",
+      "fileOffset": "000A7B",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-808aea",
+      "group": "Screen list and inline queue boundaries",
+      "title": "Seven-byte transfer parser and the exact bank-end exception",
+      "tests": [
+        "test_native_screen_transfers.ScreenPrograms.test_x1_alias_and_cursor_wrap_on_final_write"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTL 80:8A86"
+      ],
+      "calls": [
+        "JSR 80:8A87"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:8707",
+      "source": "00:8707",
+      "fileOffset": "000707",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008707",
+      "group": "Screen list and inline queue boundaries",
+      "title": "X2 shared transfer requests, seven-byte source lists and the $0500 queue",
+      "tests": [
+        "test_native_screen_transfers.ScreenPrograms.test_x2_and_x3_all_programs_and_both_packet_modes"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTL 00:8712"
+      ],
+      "calls": [
+        "JSR 00:8713"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:872F",
+      "source": "00:872F",
+      "fileOffset": "00072F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-service-00872f",
+      "group": "Screen list and inline queue boundaries",
+      "title": "X3 VRAM request queue and bank boundary handling",
+      "tests": [
+        "test_native_screen_transfers.ScreenPrograms.test_x2_and_x3_all_programs_and_both_packet_modes"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTL 00:873A"
+      ],
+      "calls": [
+        "JSR 00:873B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:8669",
+      "source": "00:8669",
+      "fileOffset": "000669",
+      "m": 8,
+      "x": 8,
+      "review": "x2-service-7e219d",
+      "group": "Screen list and inline queue boundaries",
+      "title": "NMI fixed fills and three VRAM transfer queues",
+      "tests": [
+        "test_native_screen_transfers.ScreenPrograms.test_x2_and_x3_all_programs_and_both_packet_modes"
+      ],
+      "localInstructions": 54,
+      "missing": [],
+      "exits": [
+        "RTS 00:86CC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8691",
+      "source": "00:8691",
+      "fileOffset": "000691",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03807d",
+      "group": "Screen list and inline queue boundaries",
+      "title": "Stage Select transfer requests from weapon ownership flags",
+      "tests": [
+        "test_native_screen_transfers.ScreenPrograms.test_x2_and_x3_all_programs_and_both_packet_modes"
+      ],
+      "localInstructions": 54,
+      "missing": [],
+      "exits": [
+        "RTS 00:86F4"
+      ],
+      "calls": []
     }
   ]
 }

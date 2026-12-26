@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 552 additional test methods exercise the 377 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 560 additional test methods exercise the 382 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -505,5 +505,15 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`07:F423`](../native-code/x2/x2-shared-07f4f9.md) | `07:F423` | `03F423` | 8/8 | 1 | — | Opening group four horizontal thresholds and the fall decision |
 | X2 | [`07:F477`](../native-code/x2/x2-shared-07f4f9.md) | `07:F477` | `03F477` | 8/8 | 1 | — | Opening group four horizontal thresholds and the fall decision |
 | X2 | [`07:F498`](../native-code/x2/x2-shared-07f4f9.md) | `07:F498` | `03F498` | 8/8 | 1 | — | Opening group four horizontal thresholds and the fall decision |
+
+## Screen list and inline queue boundaries
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:8A7B`](../native-code/x1/x1-shared-808aea.md) | `80:8A7B` | `000A7B` | 8/8 | 1 | — | Seven-byte transfer parser and the exact bank-end exception |
+| X2 | [`00:8707`](../native-code/x2/x2-shared-008707.md) | `00:8707` | `000707` | 8/8 | 1 | — | X2 shared transfer requests, seven-byte source lists and the $0500 queue |
+| X3 | [`00:872F`](../native-code/x3/x3-service-00872f.md) | `00:872F` | `00072F` | 8/8 | 1 | — | X3 VRAM request queue and bank boundary handling |
+| X2 | [`00:8669`](../native-code/x2/x2-service-7e219d.md) | `00:8669` | `000669` | 8/8 | 1 | — | NMI fixed fills and three VRAM transfer queues |
+| X3 | [`00:8691`](../native-code/x3/x3-shared-03807d.md) | `00:8691` | `000691` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.
