@@ -1,0 +1,462 @@
+{
+  "id": "x2-shared-13f800",
+  "title": "Boot Cx4 diagnostic, second-controller selector and completion gate",
+  "game": "X2",
+  "summary": "Entry `$13:F800` at file offset `$09F800` in the unheadered image. The slot-zero path at $00:CE5B reinitializes the cartridge registers and calls here with D=0, DBR=$06, M8/X8 and decimal clear. The first pass wipes nine result bytes. Held B on controller two selects checks 0,1,2,3,4,5,6,7,0. Otherwise it runs 0,1,2,6,7,0. Both paths finish via a separate terminal handler. Each main dispatch yields once, including initialization and completion. The main loop alone requests 11 and 8 scheduler counts respectively. The nine detailed labels add one each before their checks. Detailed mode always requests acknowledgement. Ordinary mode needs it when any of eight checked status bytes is nonzero. One rising edge on either controller releases the gate. Cleanup leaves the status bytes for inspection and clears the local dispatch state. RTL returns M8/X8. N and Z depend on the final $D6 read or input OR. The caller resets X and Y to one before fading.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "XSharp/Engine/Demos/Bk2MovieFile.cs",
+    "XSharp.Tests/DemoMovieTests.cs",
+    "tools/parity/test_x2_bank00_boot.py"
+  ],
+  "gaps": [
+    "Regression checks the first dispatch with both held words varied independently, all 17 secondary pointer selections and the 2-byte stack-depth difference. A separate terminal probe accepts an edge in each of the four bytes, checks failure slots zero and seven and shows that slot eight alone has no effect. The outer return test advances to the short terminal state at the first simulated yield. Handler timings and compounded scheduler latency are outside this test.",
+    "Bk2MovieFile.Schema permits unused P2 columns, but ReadInput rejects an active P2 control. DemoMovieTests.ActiveSecondPlayerIsRejectedExplicitly verifies the intended restriction with P2 A. The ROM probe independently uses P2 B, bit 15 at $00AE. A player-one BK2 stream cannot select this detailed route or reproduce a P2-only acknowledgement.",
+    "The main dispatch offsets and flag order apply to this X2 revision. Verify the pad sample seen on the first visit and the duration of diagnostic waits on hardware. X1 and X3 do not inherit these offsets by assumption."
+  ],
+  "blocks": [
+    {
+      "at": "00CE5B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Between the two custom ramps in $00:CE54.",
+      "notes": {
+        "00CE5B": "Rewrite the ten register bytes later checked against $06:A2F6, plus $7F4C.",
+        "00CE5F": "Wait for the diagnostic to return. $CE63 then selects a one-count, one-level descending ramp."
+      }
+    },
+    {
+      "at": "13F800",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize local state and poll the status after every dispatch.",
+      "notes": {
+        "13F800": "Primary byte offset begins at zero.",
+        "13F802": "Secondary byte offset begins at zero.",
+        "13F808": "Detailed report flag is clear until the pad test.",
+        "13F80C": "Read a byte displacement. Table words use program bank $13.",
+        "13F80E": "JSR adds a two-byte return frame for the selected state.",
+        "13F813": "Request a single scheduler count regardless of completion.",
+        "13F817": "Read the completion flag after resumption.",
+        "13F819": "Zero repeats the dispatch.",
+        "13F81B": "Positive goes directly to cleanup. Negative requests acknowledgement."
+      }
+    },
+    {
+      "at": "13F81D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Detailed result or detected error.",
+      "notes": {
+        "13F81F": "Select text command $54 once.",
+        "13F823": "Combine both bytes of controller one rising edges.",
+        "13F827": "Include both bytes of controller two rising edges.",
+        "13F82B": "Any nonzero combined byte releases the wait.",
+        "13F82F": "No edge. Request one more count.",
+        "13F833": "Retry the OR without redisplaying the label."
+      }
+    },
+    {
+      "at": "13F835",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release local diagnostic state.",
+      "notes": {
+        "13F835": "Clear $D0..D5, including scratch bytes also owned by following scenes.",
+        "13F841": "Clear current test, detailed flag and completion.",
+        "13F847": "Return to the caller with result bytes intact. STZ has left condition flags unchanged."
+      }
+    },
+    {
+      "at": "13F84E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First visit, selected by the first primary pointer.",
+      "notes": {
+        "13F84E": "Count down through indices eight to zero.",
+        "13F850": "Clear one additional byte beyond the eight result fields.",
+        "13F856": "Port two held high byte. Its producer is the interrupt poll at $08:85C2 in the source image.",
+        "13F859": "Immediate BIT sets Z from held B, bit 15 of the complete word.",
+        "13F85B": "Clear selects the short route.",
+        "13F85D": "Flag detailed reporting before text setup.",
+        "13F861": "Select the diagnostic heading.",
+        "13F867": "Choose detailed state at displacement two."
+      }
+    },
+    {
+      "at": "13F869",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next primary state.",
+      "notes": {
+        "13F869": "Short sequence displacement four.",
+        "13F86B": "Store the displacement and return to the mandatory yield."
+      }
+    },
+    {
+      "at": "13F86E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Detailed sequence.",
+      "notes": {
+        "13F86E": "Even displacement 0..18.",
+        "13F870": "Tail jump through bank $13. The selected handler returns to $F811."
+      }
+    },
+    {
+      "at": "13F887",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Short sequence.",
+      "notes": {
+        "13F887": "Even displacement 0..12.",
+        "13F889": "Second near-call frame. The selected handler returns to $F88C.",
+        "13F88C": "Pop the original primary dispatch frame too."
+      }
+    },
+    {
+      "at": "13F89B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Detailed terminal state.",
+      "notes": {
+        "13F89B": "Test the flag saved at initialization.",
+        "13F89D": "The short route must inspect results first.",
+        "13F8A1": "Any detailed run terminates with a negative request."
+      }
+    },
+    {
+      "at": "13F8A4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Short terminal state.",
+      "notes": {
+        "13F8A6": "Start with positive completion.",
+        "13F8AA": "Scan $1F5A down to $1F53.",
+        "13F8B1": "A nonzero byte changes the request to $FF. Later zeroes leave it set.",
+        "13F8B4": "Always check all eight bytes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 2,
+      "meaning": "Port one rising input bits sampled after the result display.",
+      "refs": [
+        "13F823",
+        "13F825"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AE",
+      "size": 2,
+      "meaning": "Port two held word. Only bit 15 selects detailed checks.",
+      "refs": [
+        "13F856",
+        "13F859"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B2",
+      "size": 2,
+      "meaning": "Port two rising input bits. Both words can acknowledge the result independently.",
+      "refs": [
+        "13F827",
+        "13F829"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$D0",
+      "size": 1,
+      "meaning": "Primary table byte offset in bank $13. Values zero, two and four.",
+      "refs": [
+        "13F800",
+        "13F80C",
+        "13F86B",
+        "13F835"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$D1",
+      "size": 1,
+      "meaning": "Secondary table byte offset. Each completed test advances by two.",
+      "refs": [
+        "13F802",
+        "13F86E",
+        "13F887",
+        "13F837"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$D6",
+      "size": 1,
+      "meaning": "Zero continues, one returns, $FF requests acknowledgement.",
+      "refs": [
+        "13F80A",
+        "13F817",
+        "13F8A1",
+        "13F8A6",
+        "13F8B1",
+        "13F845"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$D8",
+      "size": 1,
+      "meaning": "Current test identifier for the report writer.",
+      "refs": [
+        "13F806",
+        "13F841"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$DA",
+      "size": 1,
+      "meaning": "Detailed display and test selection.",
+      "refs": [
+        "13F808",
+        "13F85D",
+        "13F89B",
+        "13F843"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 9,
+      "meaning": "Cleared on initialization. The terminal loop consumes the first eight bytes only.",
+      "refs": [
+        "13F850",
+        "13F8AA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13F848",
+      "width": 2,
+      "bank": "13",
+      "target": "13F84E",
+      "use": "13F80E",
+      "meaning": "Initialize and select a route."
+    },
+    {
+      "at": "13F84A",
+      "width": 2,
+      "bank": "13",
+      "target": "13F86E",
+      "use": "13F80E",
+      "meaning": "Detailed route with a tail dispatch."
+    },
+    {
+      "at": "13F84C",
+      "width": 2,
+      "bank": "13",
+      "target": "13F887",
+      "use": "13F80E",
+      "meaning": "Short route with a nested call."
+    },
+    {
+      "at": "13F873",
+      "width": 2,
+      "bank": "13",
+      "target": "13F8B7",
+      "use": "13F870",
+      "meaning": "Test 0 at displacement 0."
+    },
+    {
+      "at": "13F875",
+      "width": 2,
+      "bank": "13",
+      "target": "13F8E9",
+      "use": "13F870",
+      "meaning": "Test 1 at displacement 2."
+    },
+    {
+      "at": "13F877",
+      "width": 2,
+      "bank": "13",
+      "target": "13F92F",
+      "use": "13F870",
+      "meaning": "Test 2 at displacement 4."
+    },
+    {
+      "at": "13F879",
+      "width": 2,
+      "bank": "13",
+      "target": "13F96E",
+      "use": "13F870",
+      "meaning": "Test 3 at displacement 6."
+    },
+    {
+      "at": "13F87B",
+      "width": 2,
+      "bank": "13",
+      "target": "13F985",
+      "use": "13F870",
+      "meaning": "Test 4 at displacement 8."
+    },
+    {
+      "at": "13F87D",
+      "width": 2,
+      "bank": "13",
+      "target": "13F99C",
+      "use": "13F870",
+      "meaning": "Test 5 at displacement 10."
+    },
+    {
+      "at": "13F87F",
+      "width": 2,
+      "bank": "13",
+      "target": "13F9EF",
+      "use": "13F870",
+      "meaning": "Test 6 at displacement 12."
+    },
+    {
+      "at": "13F881",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA1F",
+      "use": "13F870",
+      "meaning": "Test 7 at displacement 14."
+    },
+    {
+      "at": "13F883",
+      "width": 2,
+      "bank": "13",
+      "target": "13F8B7",
+      "use": "13F870",
+      "meaning": "Test 0 at displacement 16."
+    },
+    {
+      "at": "13F885",
+      "width": 2,
+      "bank": "13",
+      "target": "13F89B",
+      "use": "13F870",
+      "meaning": "Finalize the sequence."
+    },
+    {
+      "at": "13F88D",
+      "width": 2,
+      "bank": "13",
+      "target": "13F8B7",
+      "use": "13F889",
+      "meaning": "Test 0 at displacement 0."
+    },
+    {
+      "at": "13F88F",
+      "width": 2,
+      "bank": "13",
+      "target": "13F8E9",
+      "use": "13F889",
+      "meaning": "Test 1 at displacement 2."
+    },
+    {
+      "at": "13F891",
+      "width": 2,
+      "bank": "13",
+      "target": "13F92F",
+      "use": "13F889",
+      "meaning": "Test 2 at displacement 4."
+    },
+    {
+      "at": "13F893",
+      "width": 2,
+      "bank": "13",
+      "target": "13F9EF",
+      "use": "13F889",
+      "meaning": "Test 6 at displacement 6."
+    },
+    {
+      "at": "13F895",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA1F",
+      "use": "13F889",
+      "meaning": "Test 7 at displacement 8."
+    },
+    {
+      "at": "13F897",
+      "width": 2,
+      "bank": "13",
+      "target": "13F8B7",
+      "use": "13F889",
+      "meaning": "Test 0 at displacement 10."
+    },
+    {
+      "at": "13F899",
+      "width": 2,
+      "bank": "13",
+      "target": "13F89B",
+      "use": "13F889",
+      "meaning": "Finalize the sequence."
+    },
+    {
+      "at": "00CE5C",
+      "width": 3,
+      "target": "0080BE",
+      "use": "00CE5B",
+      "meaning": "Rewrite the ten register bytes later checked against $06:A2F6, plus $7F4C."
+    },
+    {
+      "at": "00CE60",
+      "width": 3,
+      "target": "13F800",
+      "use": "00CE5F",
+      "meaning": "Wait for the diagnostic to return. $CE63 then selects a one-count, one-level descending ramp."
+    },
+    {
+      "at": "13F814",
+      "width": 3,
+      "target": "008180",
+      "use": "13F813",
+      "meaning": "Request a single scheduler count regardless of completion."
+    },
+    {
+      "at": "13F820",
+      "width": 3,
+      "target": "008665",
+      "use": "13F81F",
+      "meaning": "Select text command $54 once."
+    },
+    {
+      "at": "13F830",
+      "width": 3,
+      "target": "008180",
+      "use": "13F82F",
+      "meaning": "No edge. Request one more count."
+    },
+    {
+      "at": "13F862",
+      "width": 3,
+      "target": "008665",
+      "use": "13F861",
+      "meaning": "Select the diagnostic heading."
+    }
+  ]
+}

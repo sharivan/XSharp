@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 907 additional test methods exercise the 657 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 939 additional test methods exercise the 699 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -875,5 +875,57 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`2A:E5E4`](../native-code/x2/x2-shared-2ae5e4.md) | `2A:E5E4` | `1565E4` | 16/8 | 3 | — | Neo Sigma approach limits the stored rightward speed after moving |
 | X2 | [`2A:F4F3`](../native-code/x2/x2-shared-2af4f3.md) | `2A:F4F3` | `1574F3` | 8/8 | 5 | — | Opening actor $43 periodic children and the linked phase-six request |
 | X2 | [`2A:F514`](../native-code/x2/x2-shared-2af4f3.md) | `2A:F514` | `157514` | 8/8 | 5 | — | Opening actor $43 periodic children and the linked phase-six request |
+
+## X1 player exits and strict wall dash reservation
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:8167`](../native-code/x1/x1-shared-818167.md) | `81:8167` | `008167` | 8/8 | 1 | — | Player post-action sample, breath, image request and facing publication |
+| X1 | [`81:8185`](../native-code/x1/x1-shared-818167.md) | `81:8185` | `008185` | 8/8 | 2 | — | Player post-action sample, breath, image request and facing publication |
+| X1 | [`81:81D4`](../native-code/x1/x1-shared-8181d4.md) | `81:81D4` | `0081D4` | 8/8 | 1 | — | Player initialization, checkpoint reselection and initial request fields |
+| X1 | [`81:8220`](../native-code/x1/x1-shared-8181d4.md) | `81:8220` | `008220` | 16/8 | 1 | — | Player initialization, checkpoint reselection and initial request fields |
+| X1 | [`81:8239`](../native-code/x1/x1-shared-8181d4.md) | `81:8239` | `008239` | 8/8 | 1 | — | Player initialization, checkpoint reselection and initial request fields |
+| X1 | [`81:83C4`](../native-code/x1/x1-shared-8183c4.md) | `81:83C4` | `0083C4` | 8/8 | 2 | — | Jump requests from pre-walk, full walk and a four-column contact |
+| X1 | [`81:8438`](../native-code/x1/x1-shared-8183c4.md) | `81:8438` | `008438` | 8/8 | 2 | — | Jump requests from pre-walk, full walk and a four-column contact |
+| X1 | [`81:85AD`](../native-code/x1/x1-shared-8183c4.md) | `81:85AD` | `0085AD` | 8/8 | 1 | — | Jump requests from pre-walk, full walk and a four-column contact |
+| X1 | [`81:9602`](../native-code/x1/x1-shared-8183c4.md) | `81:9602` | `009602` | 16/8 | 2 | — | Jump requests from pre-walk, full walk and a four-column contact |
+| X1 | [`81:873C`](../native-code/x1/x1-shared-81873c.md) | `81:873C` | `00873C` | 8/8 | 7 | — | Wall-kick preparation, ten-update Dash reservation and release |
+| X1 | [`81:87FC`](../native-code/x1/x1-shared-81873c.md) | `81:87FC` | `0087FC` | 8/8 | 7 | — | Wall-kick preparation, ten-update Dash reservation and release |
+
+## X2 startup returns, diagnostic dispatch and cartridge accounting
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:81DF`](../native-code/x2/x2-shared-0081df.md) | `00:81DF` | `0001DF` | 8/8 | 1 | — | Startup region test and the two reads of the cold-start marker |
+| X2 | [`00:81FE`](../native-code/x2/x2-shared-0081df.md) | `00:81FE` | `0001FE` | 8/8 | 2 | — | Startup region test and the two reads of the cold-start marker |
+| X2 | [`00:8224`](../native-code/x2/x2-shared-0081df.md) | `00:8224` | `000224` | 8/8 | 2 | — | Startup region test and the two reads of the cold-start marker |
+| X2 | [`00:8246`](../native-code/x2/x2-shared-0081df.md) | `00:8246` | `000246` | 8/8 | 2 | — | Startup region test and the two reads of the cold-start marker |
+| X2 | [`00:82B4`](../native-code/x2/x2-shared-0082b4.md) | `00:82B4` | `0002B4` | 8/8 | 1 | — | Header-dependent delay and three holds around the startup input polls |
+| X2 | [`00:82B9`](../native-code/x2/x2-shared-0082b4.md) | `00:82B9` | `0002B9` | 8/8 | 1 | — | Header-dependent delay and three holds around the startup input polls |
+| X2 | [`00:82CD`](../native-code/x2/x2-shared-0082b4.md) | `00:82CD` | `0002CD` | 8/8 | 2 | — | Header-dependent delay and three holds around the startup input polls |
+| X2 | [`00:82F4`](../native-code/x2/x2-shared-0082b4.md) | `00:82F4` | `0002F4` | 8/8 | 1 | — | Header-dependent delay and three holds around the startup input polls |
+| X2 | [`00:8326`](../native-code/x2/x2-shared-0082b4.md) | `00:8326` | `000326` | 8/8 | 1 | — | Header-dependent delay and three holds around the startup input polls |
+| X2 | [`00:CE5B`](../native-code/x2/x2-shared-13f800.md) | `00:CE5B` | `004E5B` | 8/8 | 2 | — | Boot Cx4 diagnostic, second-controller selector and completion gate |
+| X2 | [`13:F800`](../native-code/x2/x2-shared-13f800.md) | `13:F800` | `09F800` | 8/8 | 2 | — | Boot Cx4 diagnostic, second-controller selector and completion gate |
+| X2 | [`13:F84E`](../native-code/x2/x2-shared-13f800.md) | `13:F84E` | `09F84E` | 8/8 | 2 | — | Boot Cx4 diagnostic, second-controller selector and completion gate |
+| X2 | [`13:F86E`](../native-code/x2/x2-shared-13f800.md) | `13:F86E` | `09F86E` | 8/8 | 3 | — | Boot Cx4 diagnostic, second-controller selector and completion gate |
+| X2 | [`13:F887`](../native-code/x2/x2-shared-13f800.md) | `13:F887` | `09F887` | 8/8 | 4 | — | Boot Cx4 diagnostic, second-controller selector and completion gate |
+| X2 | [`13:F89B`](../native-code/x2/x2-shared-13f800.md) | `13:F89B` | `09F89B` | 8/8 | 2 | — | Boot Cx4 diagnostic, second-controller selector and completion gate |
+| X2 | [`13:F8B7`](../native-code/x2/x2-shared-13f8b7.md) | `13:F8B7` | `09F8B7` | 8/8 | 1 | — | Cx4 register readback, triplet pattern and descending RAM checks |
+| X2 | [`13:F8E9`](../native-code/x2/x2-shared-13f8b7.md) | `13:F8E9` | `09F8E9` | 8/8 | 1 | — | Cx4 register readback, triplet pattern and descending RAM checks |
+| X2 | [`13:F92F`](../native-code/x2/x2-shared-13f8b7.md) | `13:F92F` | `09F92F` | 8/8 | 1 | — | Cx4 register readback, triplet pattern and descending RAM checks |
+| X2 | [`13:F96E`](../native-code/x2/x2-shared-13f96e.md) | `13:F96E` | `09F96E` | 8/8 | 1 | — | Detailed check three and the mirrored internal ROM sum |
+| X2 | [`13:FAE0`](../native-code/x2/x2-shared-13f96e.md) | `13:FAE0` | `09FAE0` | 8/8 | 1 | — | Detailed check three and the mirrored internal ROM sum |
+| X2 | [`13:FBAD`](../native-code/x2/x2-shared-13f96e.md) | `13:FBAD` | `09FBAD` | 8/8 | 1 | — | Detailed check three and the mirrored internal ROM sum |
+| X2 | [`13:F985`](../native-code/x2/x2-shared-13f985.md) | `13:F985` | `09F985` | 8/8 | 1 | — | Detailed checks four and five, command stepping and signed squares |
+| X2 | [`13:FB6D`](../native-code/x2/x2-shared-13f985.md) | `13:FB6D` | `09FB6D` | 8/8 | 1 | — | Detailed checks four and five, command stepping and signed squares |
+| X2 | [`13:F99C`](../native-code/x2/x2-shared-13f985.md) | `13:F99C` | `09F99C` | 8/8 | 1 | — | Detailed checks four and five, command stepping and signed squares |
+| X2 | [`13:F9EF`](../native-code/x2/x2-shared-13f9ef.md) | `13:F9EF` | `09F9EF` | 8/8 | 1 | — | Shared Cx4 checks six and seven, full-span comparison and signature |
+| X2 | [`13:FA1F`](../native-code/x2/x2-shared-13f9ef.md) | `13:FA1F` | `09FA1F` | 8/8 | 1 | — | Shared Cx4 checks six and seven, full-span comparison and signature |
+| X2 | [`13:FA57`](../native-code/x2/x2-shared-13fa57.md) | `13:FA57` | `09FA57` | 8/8 | 8 | — | Cx4 check labels, status records and NMI gates |
+| X2 | [`13:FA6F`](../native-code/x2/x2-shared-13fa57.md) | `13:FA6F` | `09FA6F` | 8/8 | 8 | — | Cx4 check labels, status records and NMI gates |
+| X2 | [`13:FA8F`](../native-code/x2/x2-shared-13fa57.md) | `13:FA8F` | `09FA8F` | 8/8 | 7 | — | Cx4 check labels, status records and NMI gates |
+| X2 | [`13:FACE`](../native-code/x2/x2-shared-13fa57.md) | `13:FACE` | `09FACE` | 8/8 | 8 | — | Cx4 check labels, status records and NMI gates |
+| X2 | [`13:FAD7`](../native-code/x2/x2-shared-13fa57.md) | `13:FAD7` | `09FAD7` | 8/8 | 8 | — | Cx4 check labels, status records and NMI gates |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

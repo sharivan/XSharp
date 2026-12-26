@@ -1,0 +1,297 @@
+{
+  "id": "x2-shared-13f96e",
+  "title": "Detailed check three and the mirrored internal ROM sum",
+  "game": "X2",
+  "summary": "Entry `$13:F96E` at file offset `$09F96E` in the unheadered image. The detailed route enters at primary displacement two and secondary displacement six. D=0, DBR=$06, binary mode and byte widths are required. The worker $13:FAE0 uses 48 outer iterations of 16 requests. Each stages an $0800-byte transfer from a high half-bank to $6000, then calls command $40 with alternating X=0 and X=1. The low response word contributes to a running 16-bit total. Starting at source bank $20, a second word accumulates the same responses. The final sum therefore counts the last sixteen of 48 physical banks twice and compares with $00:FFDE. The handler enables NMI and advances $D1 by two before the status writer. The worker returns M8/X8. Z is set by equality or updated by INC on mismatch.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "tools/parity/native_cartridge.py",
+    "tools/parity/test_native_cartridge.py",
+    "tools/parity/test_x2_bank00_boot.py"
+  ],
+  "gaps": [
+    "Regression runs the real loader, both WRAM calls, all 768 address advances and the full CPU accumulation. The first two simulated status reads are busy. Every response is supplied explicitly as a 2048-byte sum from the matching source range. The first accumulator ends at $1052 and the second at $F965. Their low word $09B7 matches both the header and native_cartridge.checksum(image,11). Incrementing only the scratch total selects the error path.",
+    "The physical extent remains $180000 bytes. The second addition matches the 2 MiB logical mirroring model used by the offline cartridge verifier. No extra file bytes are counted or stored. The register and cursor trace verifies the CPU-side algorithm. The actual command calculation, completion delay and device access arbitration still need a hardware trace.",
+    "X2Cx4Geometry implements heading and velocity. It supplies neither these device requests nor the boot result state. A host cartridge validator can compare the right total without modeling the command sequence. This is independent of in-game geometry parity."
+  ],
+  "blocks": [
+    {
+      "at": "13F96E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Detailed test three wrapper.",
+      "notes": {
+        "13F970": "Select label three.",
+        "13F973": "Mask NMI.",
+        "13F976": "Check the mirrored total against the header.",
+        "13F979": "Enable NMI.",
+        "13F97C": "Advance the secondary displacement by two.",
+        "13F982": "Report result three."
+      }
+    },
+    {
+      "at": "13FAE0",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize source cursor, two totals and counters. Submit the next transfer.",
+      "notes": {
+        "13FAE0": "Clear the cartridge register before the scan.",
+        "13FAE3": "First command uses X=0.",
+        "13FAE6": "Zero both 16-bit totals as four byte stores.",
+        "13FAF4": "Low source byte stays at zero.",
+        "13FAF9": "Middle byte starts at $80.",
+        "13FAFE": "Bank starts at zero.",
+        "13FB03": "48 outer iterations.",
+        "13FB08": "Sixteen 2048-byte units per bank.",
+        "13FB0B": "Stage a Cx4 transfer and wait for the helper.",
+        "13FB13": "Command $40 with selector from $0889.",
+        "13FB15": "Real relocated command wrapper. Polls busy before returning.",
+        "13FB1C": "Flip the selector for the next call."
+      }
+    },
+    {
+      "at": "13FB21",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Add the returned word and advance the source.",
+      "notes": {
+        "13FB21": "REP #$21 widens A and clears carry.",
+        "13FB26": "Add the response to the total for all physical banks.",
+        "13FB2F": "Cursor word is bank shifted by eight plus the middle address byte.",
+        "13FB32": "No second contribution below bank $20.",
+        "13FB34": "Do not carry overflow from either comparison or first addition.",
+        "13FB38": "Include the same response in the mirrored-tail subtotal.",
+        "13FB3E": "Discard prior carry before updating the cursor.",
+        "13FB42": "Eight units of $100 bytes. A transition from $F8 to zero also increments the bank.",
+        "13FB4D": "Repeat until all 16 blocks have been submitted.",
+        "13FB51": "Restore $80 as middle address for the next high half-bank.",
+        "13FB57": "After the terminal decrement the stored source is $30:8000."
+      }
+    },
+    {
+      "at": "13FB59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Combine totals and compare with the stored word.",
+      "notes": {
+        "13FB59": "Clear carry and widen A only.",
+        "13FB5E": "Add the mirrored-tail subtotal modulo 65536.",
+        "13FB61": "Read the internal header through a long operand.",
+        "13FB67": "SEP preserves the comparison zero flag.",
+        "13FB69": "Mismatch increments result three."
+      }
+    },
+    {
+      "at": "13FBAD",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the CPU-side copy request and wait for submission.",
+      "notes": {
+        "13FBAD": "Memory BIT loads V from bit six of status.",
+        "13FBB0": "Poll again while busy, with no local timeout.",
+        "13FBB5": "Low source address byte.",
+        "13FBBB": "Middle address byte.",
+        "13FBC1": "Bank byte.",
+        "13FBC4": "Length low byte zero.",
+        "13FBC9": "Length high byte eight.",
+        "13FBCC": "Destination low byte zero.",
+        "13FBD1": "Destination high byte $60.",
+        "13FBD6": "A=0 to the $7E:2689 vector, which publishes $7F47."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0880",
+      "size": 3,
+      "meaning": "Source long pointer. Middle and high bytes form the advancing cursor word.",
+      "refs": [
+        "13FAF4",
+        "13FAF9",
+        "13FAFE",
+        "13FB2C",
+        "13FB45",
+        "13FB51",
+        "13FBB2",
+        "13FBB8",
+        "13FBBE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0883",
+      "size": 2,
+      "meaning": "Remaining banks and remaining blocks in the current bank, both bytes.",
+      "refs": [
+        "13FB03",
+        "13FB08",
+        "13FB4A",
+        "13FB54"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0885",
+      "size": 2,
+      "meaning": "Running total of all responses modulo 65536.",
+      "refs": [
+        "13FAE6",
+        "13FB23",
+        "13FB29",
+        "13FB5B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0887",
+      "size": 2,
+      "meaning": "Running total for banks $20..2F only.",
+      "refs": [
+        "13FAEC",
+        "13FB35",
+        "13FB3B",
+        "13FB5E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0889",
+      "size": 1,
+      "meaning": "Alternating command parameter.",
+      "refs": [
+        "13FAE3",
+        "13FB10",
+        "13FB19",
+        "13FB1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Mismatch count for the final header comparison.",
+      "refs": [
+        "13FB69"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F40",
+      "size": 7,
+      "meaning": "Source pointer, length word $0800 and destination word $6000.",
+      "refs": [
+        "13FBB5",
+        "13FBBB",
+        "13FBC1",
+        "13FBC4",
+        "13FBC9",
+        "13FBCC",
+        "13FBD1"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F5E",
+      "size": 1,
+      "meaning": "Busy indicator, bit six.",
+      "refs": [
+        "13FBAD",
+        "13FBB0"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F80",
+      "size": 2,
+      "meaning": "Low response word, read a second time for each of the final 256 blocks.",
+      "refs": [
+        "13FB26",
+        "13FB38"
+      ]
+    },
+    {
+      "base": "LoROM header",
+      "offset": "$00:FFDE",
+      "size": 2,
+      "meaning": "Stored sum, compared as little-endian word.",
+      "refs": [
+        "13FB61"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13F971",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA57",
+      "use": "13F970",
+      "meaning": "Select label three."
+    },
+    {
+      "at": "13F974",
+      "width": 2,
+      "bank": "13",
+      "target": "13FAD7",
+      "use": "13F973",
+      "meaning": "Mask NMI."
+    },
+    {
+      "at": "13F977",
+      "width": 2,
+      "bank": "13",
+      "target": "13FAE0",
+      "use": "13F976",
+      "meaning": "Check the mirrored total against the header."
+    },
+    {
+      "at": "13F97A",
+      "width": 2,
+      "bank": "13",
+      "target": "13FACE",
+      "use": "13F979",
+      "meaning": "Enable NMI."
+    },
+    {
+      "at": "13F983",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA6F",
+      "use": "13F982",
+      "meaning": "Report result three."
+    },
+    {
+      "at": "13FB0C",
+      "width": 2,
+      "bank": "13",
+      "target": "13FBAD",
+      "use": "13FB0B",
+      "meaning": "Stage a Cx4 transfer and wait for the helper."
+    },
+    {
+      "at": "13FB16",
+      "width": 3,
+      "target": "7E2680",
+      "use": "13FB15",
+      "meaning": "Real relocated command wrapper. Polls busy before returning."
+    },
+    {
+      "at": "13FBD7",
+      "width": 3,
+      "target": "7E2689",
+      "use": "13FBD6",
+      "meaning": "A=0 to the $7E:2689 vector, which publishes $7F47."
+    }
+  ]
+}

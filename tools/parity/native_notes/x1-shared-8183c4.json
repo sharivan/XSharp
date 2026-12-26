@@ -1,0 +1,545 @@
+{
+  "id": "x1-shared-8183c4",
+  "game": "X1",
+  "title": "Jump requests from pre-walk, full walk and a four-column contact",
+  "summary": "X1 USA v1.0, $81:83C4 at headerless file offset $0083C4. A fresh Jump checks headroom after the shot decision. Pre-walk prepares the impulse. Full walking at $81:8438 (file $008438) instead dispatches the jump immediately. During descent, the fallback at $81:85AD (file $0085AD) can prepare the same jump after a failed wall lookup. Its input is the separate player byte $0BE4 written by the stage one short controller $16. $81:9602 (file $009602) completes the ordinary preparation path.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-service-849a24.md",
+    "docs/parity/native-code/x1/x1-service-819e97.md",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f793-1a.md",
+    "docs/parity/native-code/x1/x1-shared-819ffa.md",
+    "docs/parity/native-code/x1/x1-shared-849ff2.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Physics/VerticalPhysics.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharpShared/Engine/StrictMegaManXPhysicsProfile.cs",
+    "tools/parity/extract_x1_ground_jump_source.py",
+    "docs/parity/iceless/ground-jump-source.json",
+    "tools/parity/test_x1_bank81_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "818398",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player D=$0BA8, DBR $86, binary arithmetic, M8/X8. Action two from x1-player-states.",
+      "notes": {
+        "81839A": "Offset two enters pre-walk continuation."
+      }
+    },
+    {
+      "at": "8183B5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-walk shot and jump.",
+      "notes": {
+        "8183B7": "A pending release takes the shot path.",
+        "8183BD": "Otherwise skip the shot on zero.",
+        "8183C1": "Try firing with base $1C.",
+        "8183C4": "Read the mapped presses again on both paths.",
+        "8183C8": "Without a fresh Jump continue with the side test.",
+        "8183CA": "Check overhead clearance.",
+        "8183CE": "Carry set rejects this jump.",
+        "8183D0": "Tail-call the jump preparer. Its short return ends this controller update."
+      }
+    },
+    {
+      "at": "818403",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action four.",
+      "notes": {
+        "818405": "Offset two enters full walking continuation."
+      }
+    },
+    {
+      "at": "818425",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walking shot and jump.",
+      "notes": {
+        "81842F": "Another firing base.",
+        "818431": "Variable-pose shot request.",
+        "818436": "Z from bit seven of mapped fresh input.",
+        "818438": "Without it continue walking.",
+        "81843A": "Same clearance test.",
+        "81843E": "Carry set resumes the support checks.",
+        "818440": "Call and retain the return address. Preparation can preserve the incoming horizontal magnitude.",
+        "818443": "On return, start the jump immediately."
+      }
+    },
+    {
+      "at": "818481",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump dispatch from x1-airborne-movement.",
+      "notes": {
+        "818483": "Offset zero initializes and falls through to the active controller."
+      }
+    },
+    {
+      "at": "81851D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight.",
+      "notes": {
+        "81851F": "Offset two enters active fall, bypassing the separate fall initializer."
+      }
+    },
+    {
+      "at": "81856D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Falling with no prior floor support, from x1-service-849a24.",
+      "notes": {
+        "818571": "No fresh edge continues falling.",
+        "818575": "Nonnegative temporary contact reaches headroom. A negative byte directly requests a kick.",
+        "81857E": "Request a wall kick."
+      }
+    },
+    {
+      "at": "818581",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "No supplied wall contact.",
+      "notes": {
+        "818581": "Test headroom first.",
+        "818585": "A blocked head resumes fall without testing the contact byte at +$3C.",
+        "818587": "Test positive and negative sides.",
+        "81858B": "No wall reaches a separate jump gate."
+      }
+    },
+    {
+      "at": "8185AD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "No wall.",
+      "notes": {
+        "8185AD": "Read the whole byte at $0BE4. This is immediately after the mapped press word.",
+        "8185AF": "Zero resumes fall and movement.",
+        "8185B1": "Nonzero prepares jump and returns without integrating."
+      }
+    },
+    {
+      "at": "8195E2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Jump preparer from x1-airborne-movement.",
+      "notes": {
+        "8195E6": "Mark airborne.",
+        "8195EC": "Full walk takes priority over the dash marker.",
+        "8195F0": "Other actions check the marker.",
+        "8195F4": "Set action six.",
+        "8195F6": "Next substep zero.",
+        "8195F8": "Load the standard jump vector.",
+        "819600": "Remember horizontal magnitude 376 before the final word read.",
+        "819602": "Read an embedded word of the pinned image. This is a ROM data access, with no execution transfer.",
+        "819609": "The pinned word compares equal. Z and C remain set on this path.",
+        "81960E": "Conditional word flag update.",
+        "819611": "Restore byte A. No integrator here."
+      }
+    },
+    {
+      "at": "819614",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Walk-specific setup.",
+      "notes": {
+        "819618": "Jump substep zero.",
+        "81961E": "Select magnitude by the sign of incoming VX.",
+        "819624": "Retain that magnitude even on an ordinary jump.",
+        "819629": "456 subpixels selects the stronger slope impulse.",
+        "81962E": "408 selects the other slope impulse.",
+        "819632": "Other values share the standard vector."
+      }
+    },
+    {
+      "at": "819635",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "First exact comparison.",
+      "notes": {
+        "819635": "Upward impulse 1569."
+      }
+    },
+    {
+      "at": "81963A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Second comparison and shared slope tail.",
+      "notes": {
+        "81963A": "Upward impulse 1481.",
+        "81963D": "Store either word without changing VX.",
+        "819643": "Gravity 64."
+      }
+    },
+    {
+      "at": "819646",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Nonwalking dash case.",
+      "notes": {
+        "819651": "Air magnitude 885.",
+        "819655": "Use the standard vertical impulse."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Table reader with DBR $86 as in x1-shared-849ff2.",
+      "notes": {
+        "819931": "Triple the even action byte.",
+        "819937": "Read horizontal speed.",
+        "81993C": "V from +$69 bit six chooses sign.",
+        "819944": "Read upward-positive impulse.",
+        "81994B": "Read gravity byte. No read of the sixth record byte here.",
+        "819950": "Pinned ROM byte comparison follows the last vector write."
+      }
+    },
+    {
+      "at": "81F5A4",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Producer in x1-pool-f3cf-16. D on an independent short slot, X16. This path is reached after overlap succeeds.",
+      "notes": {
+        "81F5AB": "Discard a downward rate.",
+        "81F5B4": "Unsigned overlap below five skips Y adjustment.",
+        "81F5BD": "Otherwise move player up one pixel.",
+        "81F5C8": "Average the current and saved integer X after word wrapping.",
+        "81F5CF": "Publish one to the byte later tested in fall.",
+        "81F5D4": "Also mark airborne.",
+        "81F5D7": "Stop scanning other columns."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substep.",
+      "refs": [
+        "8195E8",
+        "8195F4",
+        "8195F6",
+        "819616",
+        "819618"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal rate.",
+      "refs": [
+        "81961C",
+        "819942"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive velocity.",
+      "refs": [
+        "81963D",
+        "819947",
+        "81F5AB"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity.",
+      "refs": [
+        "819643",
+        "81994E"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Temporary contact can preempt the terrain probes.",
+      "refs": [
+        "818573",
+        "818575"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne flag.",
+      "refs": [
+        "8195E6",
+        "81F5D4"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh Jump bit seven and shot bit six.",
+      "refs": [
+        "8183B9",
+        "8183C4",
+        "818434",
+        "81856D"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Column contact at $0BE4, independently of mapped input.",
+      "refs": [
+        "8185AD",
+        "81F5CF"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Dash marker.",
+      "refs": [
+        "8195EE"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Unsigned air speed.",
+      "refs": [
+        "819600",
+        "819624",
+        "819651"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81839D",
+      "width": 2,
+      "bank": "81",
+      "target": "8183A1",
+      "use": "81839A",
+      "meaning": "Offset $00. Pre-walk initialization."
+    },
+    {
+      "at": "81839F",
+      "width": 2,
+      "bank": "81",
+      "target": "8183B5",
+      "use": "81839A",
+      "meaning": "Offset $02. Pre-walk continuation."
+    },
+    {
+      "at": "818408",
+      "width": 2,
+      "bank": "81",
+      "target": "81840C",
+      "use": "818405",
+      "meaning": "Offset $00. Walk initialization."
+    },
+    {
+      "at": "81840A",
+      "width": 2,
+      "bank": "81",
+      "target": "818425",
+      "use": "818405",
+      "meaning": "Offset $02. Walk continuation."
+    },
+    {
+      "at": "818486",
+      "width": 2,
+      "bank": "81",
+      "target": "81848C",
+      "use": "818483",
+      "meaning": "Offset $00. Jump initialization."
+    },
+    {
+      "at": "818488",
+      "width": 2,
+      "bank": "81",
+      "target": "8184A2",
+      "use": "818483",
+      "meaning": "Offset $02. Jump continuation."
+    },
+    {
+      "at": "81848A",
+      "width": 2,
+      "bank": "81",
+      "target": "818514",
+      "use": "818483",
+      "meaning": "Offset $04. Ceiling hold."
+    },
+    {
+      "at": "818522",
+      "width": 2,
+      "bank": "81",
+      "target": "818526",
+      "use": "81851F",
+      "meaning": "Offset $00. Fall initialization."
+    },
+    {
+      "at": "818524",
+      "width": 2,
+      "bank": "81",
+      "target": "818552",
+      "use": "81851F",
+      "meaning": "Offset $02. Fall continuation."
+    },
+    {
+      "at": "8183C2",
+      "width": 2,
+      "bank": "81",
+      "target": "81942B",
+      "use": "8183C1",
+      "meaning": "Try firing with base $1C."
+    },
+    {
+      "at": "8183CB",
+      "width": 3,
+      "target": "849958",
+      "use": "8183CA",
+      "meaning": "Check overhead clearance."
+    },
+    {
+      "at": "8183D1",
+      "width": 2,
+      "bank": "81",
+      "target": "8195E2",
+      "use": "8183D0",
+      "meaning": "Tail-call the jump preparer. Its short return ends this controller update."
+    },
+    {
+      "at": "818432",
+      "width": 2,
+      "bank": "81",
+      "target": "8193A8",
+      "use": "818431",
+      "meaning": "Variable-pose shot request."
+    },
+    {
+      "at": "81843B",
+      "width": 3,
+      "target": "849958",
+      "use": "81843A",
+      "meaning": "Same clearance test."
+    },
+    {
+      "at": "818441",
+      "width": 2,
+      "bank": "81",
+      "target": "8195E2",
+      "use": "818440",
+      "meaning": "Call and retain the return address. Preparation can preserve the incoming horizontal magnitude."
+    },
+    {
+      "at": "818444",
+      "width": 2,
+      "bank": "81",
+      "target": "818481",
+      "use": "818443",
+      "meaning": "On return, start the jump immediately."
+    },
+    {
+      "at": "81857F",
+      "width": 2,
+      "bank": "81",
+      "target": "819687",
+      "use": "81857E",
+      "meaning": "Request a wall kick."
+    },
+    {
+      "at": "818582",
+      "width": 3,
+      "target": "849958",
+      "use": "818581",
+      "meaning": "Test headroom first."
+    },
+    {
+      "at": "818588",
+      "width": 3,
+      "target": "849A24",
+      "use": "818587",
+      "meaning": "Test positive and negative sides."
+    },
+    {
+      "at": "8185B2",
+      "width": 2,
+      "bank": "81",
+      "target": "8195E2",
+      "use": "8185B1",
+      "meaning": "Nonzero prepares jump and returns without integrating."
+    },
+    {
+      "at": "8195F9",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "8195F8",
+      "meaning": "Load the standard jump vector."
+    },
+    {
+      "at": "819633",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "819632",
+      "meaning": "Other values share the standard vector."
+    },
+    {
+      "at": "819656",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "819655",
+      "meaning": "Use the standard vertical impulse."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start with pre-walk and an optional isolated firing request. Player coordinates stay fixed through jump preparation. Then compare full walking with input speeds 375, 376, 408, 409, 455 and 456. The first upward displacements are 1299, 1299, 1417, 1299, 1299 and 1505 subpixels. In a separate fixture, run $81:F567 under short-slot D before the falling controller. Contact at ($1650,$0238) permits a jump with no wall. The noncontact case at X=$1700 continues falling.",
+    "StrictMegaManXPhysicsProfile and GroundJumpPhysics.GetAction distinguish immediate walking from prepared jumps. The constants reproduce both exact slope impulses, but Player.GetInitialJumpSpeed checks baseHSpeed where this walking path reads the magnitude of stored VX. Compare transitions with unequal stored and requested speeds. Player's jump admission also tests TouchingWaterSurface when no wall is available. The four-column byte has a verified producer distinct from a tile-only surface predicate.",
+    "The column fixture starts inside the active controller and transfers its WRAM result directly to a later player call. It does not establish contact persistence over skipped slots or the equivalent authored geometry. The airborne code is from USA 1.0. The ground-jump extraction records the separate relocation of the long read in Rev 1. No X2 or X3 slope constants are inferred."
+  ],
+  "dataReads": [
+    {
+      "at": "86B9B1",
+      "uses": [
+        "819937",
+        "819944",
+        "81994B"
+      ],
+      "firstIndex": 18,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Five bytes read from the six-byte action-six record. VX zero, VY 1363, gravity 64."
+    }
+  ]
+}

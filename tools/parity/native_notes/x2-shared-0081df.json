@@ -1,0 +1,213 @@
+{
+  "id": "x2-shared-0081df",
+  "title": "Startup region test and the two reads of the cold-start marker",
+  "game": "X2",
+  "summary": "Entry `$00:81DF` at file offset `$0001DF` in the unheadered image. Slot zero resumes here after submitting list $20 and yielding at $00:81DC. The second list, palette load and both VRAM clears precede the STAT78 read. Bit 4 adds a screen with a 120-count hold and falls through to the same palette load as the clear case. Both routes run the cartridge diagnostic. The first $7E:FFFF check can skip the second screen. The second check always runs and can suppress three transfer requests even after that screen has run. On reset $00:800E clears the marker. The code uses M8/X8, D=0, DBR=$06 and binary arithmetic. The slot and called services must return in those widths. No branch here consumes entry flags.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-0087af.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Demos/Bk2MovieFile.cs",
+    "tools/parity/test_x2_bank00_boot.py"
+  ],
+  "gaps": [
+    "Regression varies all bits of STAT78 around the region bit and tracks both palette requests. It uses the real VRAM clear pair and the real rising ramp with calls for waits, text, palette load, descending ramp and external transfers intercepted. For a cold start, Y=1 from the ramp accompanies selector zero. The two following calls each receive Y=$F9. Injecting a marker change while the second screen holds suppresses all three calls. This checks sensitivity to a change without assuming an interrupt actually makes it.",
+    "BizHawkStart uses an NTSC timing signature and extracts the first 8192 WRAM bytes on its BSNES X2 path. These omit the high marker and cannot by themselves distinguish the two $8246 outcomes. Bk2MovieFile.ReadStartup can label a recording PowerOn. Confirm startup playback and any additional state source before mapping a recording to this point.",
+    "The count of physical display intervals, screen contents, handshake outcome and any other source of a nonzero marker remain unmeasured. The upload calls are control boundaries. No transferred data is needed."
+  ],
+  "blocks": [
+    {
+      "at": "0081DF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Slot-zero continuation after the first list.",
+      "notes": {
+        "0081DF": "Select the second list by byte displacement in the DBR table at $F831.",
+        "0081E1": "Submit the list. Its terminator restores M8 at $B036.",
+        "0081E4": "One scheduler count before requesting the palette.",
+        "0081E9": "Select a descriptor with Y=$5E. The two $87AF clears follow."
+      }
+    },
+    {
+      "at": "0081FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "After TM=$17 and the object refresh at $81FB.",
+      "notes": {
+        "0081FE": "Explicit extra one-count suspension.",
+        "008201": "Read STAT78 through DBR $06.",
+        "008204": "Immediate BIT sets Z from A & $10. Other status bits cannot select this path.",
+        "008206": "The clear path skips the $15 text command and both ramps around the first hold.",
+        "00820A": "Load descriptor $12. $820E selects text $15 before the upward ramp."
+      }
+    },
+    {
+      "at": "008224",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Join both region paths, run the diagnostic, then read the long marker.",
+      "notes": {
+        "008226": "Load descriptor $12 even after the conditional request.",
+        "00822A": "Custom rising ramp, Cx4 setup, $13:F800 diagnostic and descending ramp.",
+        "00822D": "Full-byte read of the marker at the last byte of bank $7E.",
+        "008231": "Any nonzero byte skips the refresh and the text $06 screen.",
+        "008233": "Clear object staging and request the refresh.",
+        "008236": "Yield again before the screen at $8239."
+      }
+    },
+    {
+      "at": "008246",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Second read, followed on zero by three CPU-side requests.",
+      "notes": {
+        "008246": "Sample again after the potential hold. The branch tests fresh Z.",
+        "00824A": "Nonzero continues with the common fade at $8271.",
+        "00824C": "A=0 comes from the long load. Y is inherited. A completed $85F7 ramp leaves one.",
+        "008251": "Clear the high WRAM byte before setting the marker.",
+        "008257": "Publish one before calling the service with selector one.",
+        "00825D": "Selector one and Y=$F9. Reload both registers for the last transfer.",
+        "008264": "Selector two and Y=$F9. On return $8267 writes $FF to both $7E:FFFC and $7E:FFFD."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "SNES I/O",
+      "offset": "$213F",
+      "size": 1,
+      "meaning": "STAT78, region indication in bit four.",
+      "refs": [
+        "008201",
+        "008204",
+        "008206"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:FFFF",
+      "size": 1,
+      "meaning": "Marker shared by the optional screen and initial request group. A change to nonzero at either read takes effect immediately.",
+      "refs": [
+        "00822D",
+        "008231",
+        "008246",
+        "00824A",
+        "008257"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:FFC7",
+      "size": 1,
+      "meaning": "Cleared between requests zero and one. Its later value can change during the header-dependent default copy.",
+      "refs": [
+        "008251"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0081E2",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "0081E1",
+      "meaning": "Submit the list. Its terminator restores M8 at $B036."
+    },
+    {
+      "at": "0081E5",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "0081E4",
+      "meaning": "One scheduler count before requesting the palette."
+    },
+    {
+      "at": "0081EA",
+      "width": 3,
+      "target": "018011",
+      "use": "0081E9",
+      "meaning": "Select a descriptor with Y=$5E. The two $87AF clears follow."
+    },
+    {
+      "at": "0081FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "0081FE",
+      "meaning": "Explicit extra one-count suspension."
+    },
+    {
+      "at": "00820B",
+      "width": 3,
+      "target": "018011",
+      "use": "00820A",
+      "meaning": "Load descriptor $12. $820E selects text $15 before the upward ramp."
+    },
+    {
+      "at": "008227",
+      "width": 3,
+      "target": "018011",
+      "use": "008226",
+      "meaning": "Load descriptor $12 even after the conditional request."
+    },
+    {
+      "at": "00822B",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE54",
+      "use": "00822A",
+      "meaning": "Custom rising ramp, Cx4 setup, $13:F800 diagnostic and descending ramp."
+    },
+    {
+      "at": "008234",
+      "width": 2,
+      "bank": "00",
+      "target": "0086CD",
+      "use": "008233",
+      "meaning": "Clear object staging and request the refresh."
+    },
+    {
+      "at": "008237",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "008236",
+      "meaning": "Yield again before the screen at $8239."
+    },
+    {
+      "at": "00824D",
+      "width": 2,
+      "bank": "00",
+      "target": "00837B",
+      "use": "00824C",
+      "meaning": "A=0 comes from the long load. Y is inherited. A completed $85F7 ramp leaves one."
+    },
+    {
+      "at": "00825E",
+      "width": 2,
+      "bank": "00",
+      "target": "00837B",
+      "use": "00825D",
+      "meaning": "Selector one and Y=$F9. Reload both registers for the last transfer."
+    },
+    {
+      "at": "008265",
+      "width": 2,
+      "bank": "00",
+      "target": "00837B",
+      "use": "008264",
+      "meaning": "Selector two and Y=$F9. On return $8267 writes $FF to both $7E:FFFC and $7E:FFFD."
+    }
+  ]
+}

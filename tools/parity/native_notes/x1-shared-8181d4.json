@@ -1,0 +1,355 @@
+{
+  "id": "x1-shared-8181d4",
+  "game": "X1",
+  "title": "Player initialization, checkpoint reselection and initial request fields",
+  "summary": "X1 USA v1.0, $81:81D4 at headerless file offset $0081D4. Player phase zero selects an action and then loads the stage-specific flags. It resolves the checkpoint a second time after the preload in x1-shared-809a07, synchronizes both previous coordinates and seeds the camera thresholds. $81:8220 (file $008220) installs the image table. $81:8239 (file $008239) marks the player airborne and advances the random word. Both are continuations of the same initialization.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-shared-809a07.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-shared-819fd7.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Demos/BizHawkImport.cs",
+    "XSharp/Engine/Demos/X1StageOpening.cs",
+    "tools/parity/test_x1_bank81_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "818160",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player D=$0BA8, DBR $86, byte widths and binary arithmetic after the input helpers.",
+      "notes": {
+        "818162": "Primary phase zero."
+      }
+    },
+    {
+      "at": "81819E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Preparatory fields from x1-shared-819fd7 and x1-player-states.",
+      "notes": {
+        "8181A0": "Resource ID $FF.",
+        "8181A8": "Default to requested right facing.",
+        "8181AF": "Any special route selects left.",
+        "8181B5": "Clear the local selector before reloading it from the checkpoint.",
+        "8181B9": "Repeat delay four.",
+        "8181BD": "Both position fractions start at zero.",
+        "8181C1": "Ordinary pose base adjustment.",
+        "8181C5": "Mark active before the remainder of initialization.",
+        "8181C9": "Action $22.",
+        "8181D2": "Special route uses $44."
+      }
+    },
+    {
+      "at": "8181D4",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh per-stage values.",
+      "notes": {
+        "8181D9": "OR one byte in DBR $86 with two.",
+        "8181DC": "Stage one uses $32. Other stages zero through twelve use $22. The facing bit is still absent.",
+        "8181DE": "Clear charge counters.",
+        "8181E4": "Seed previous sample $FF, later overwritten by the wrapper.",
+        "8181ED": "Stage times four. The helper subsequently computes its own index.",
+        "8181F0": "Resolve the checkpoint again. Copy record byte 28 and integer X/Y from offsets three and five. Status restored to M16/X8.",
+        "8181F4": "Clear signed support velocity.",
+        "8181F8": "Previous X equals freshly loaded X.",
+        "8181FC": "Previous Y equals freshly loaded Y.",
+        "818201": "Collision record pointer under DBR $86.",
+        "818206": "Signed upward-positive velocity threshold -1408, before gravity.",
+        "81820B": "Set first camera threshold to 96.",
+        "81821D": "Other three thresholds are 128."
+      }
+    },
+    {
+      "at": "818220",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "After the fourth threshold.",
+      "notes": {
+        "818223": "Install relative image directory in bank $85. The request service switches data banks explicitly.",
+        "818227": "Increment status in place.",
+        "818229": "Clear +$30 only after returning to byte mode. Keep both pointer bytes.",
+        "81822F": "Clear local flags, including the combined protection byte.",
+        "818237": "Initial shot limit three."
+      }
+    },
+    {
+      "at": "818239",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First random draw and boundary.",
+      "notes": {
+        "81823B": "Airborne marker eight.",
+        "81823D": "Advance $0BA6 once, preserving processor widths.",
+        "818241": "Index is the byte returned by the generator.",
+        "818242": "Probe stops here. The following reads depend on cartridge mapping.",
+        "81824C": "The equipment byte can be affected by the hardware-dependent interval.",
+        "818251": "Pose selector $47.",
+        "818255": "Tail-call armor setup as in x1-service-819588."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0BA8",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Primary phase and action.",
+      "refs": [
+        "818160",
+        "8181C5",
+        "8181C9",
+        "8181D2"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "Two 16.8 positions with fraction first.",
+      "refs": [
+        "8181BB",
+        "8181BD",
+        "8181F0",
+        "8181F6",
+        "8181FA"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Stage-based sprite flags before facing publication.",
+      "refs": [
+        "8181DC"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision pointer.",
+      "refs": [
+        "818201"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer position.",
+      "refs": [
+        "8181F8",
+        "8181FC"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne marker.",
+      "refs": [
+        "81823B"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Relative image table base.",
+      "refs": [
+        "818223"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$5A",
+      "size": 2,
+      "meaning": "Charge counters.",
+      "refs": [
+        "8181DE",
+        "8181E0"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Fall clamp threshold.",
+      "refs": [
+        "818206"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Checkpoint-dependent byte.",
+      "refs": [
+        "8181B5",
+        "8181F0"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$66",
+      "size": 2,
+      "meaning": "Sample sentinel followed by shot limit.",
+      "refs": [
+        "8181E4",
+        "818237"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Requested orientation.",
+      "refs": [
+        "8181A8",
+        "8181AF"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Support contribution.",
+      "refs": [
+        "8181F4"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$88",
+      "size": 3,
+      "meaning": "Local protection fields.",
+      "refs": [
+        "81822B",
+        "81822D",
+        "81822F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Random state.",
+      "refs": [
+        "81823D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 8,
+      "meaning": "Four camera thresholds.",
+      "refs": [
+        "81820B",
+        "818211",
+        "818217",
+        "81821D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage.",
+      "refs": [
+        "8181D4",
+        "8181E8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7F",
+      "size": 1,
+      "meaning": "Route byte.",
+      "refs": [
+        "8181AA",
+        "8181CB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81819A",
+      "width": 2,
+      "bank": "81",
+      "target": "81819E",
+      "use": "818162",
+      "meaning": "First player dispatch."
+    },
+    {
+      "at": "8181FF",
+      "width": 2,
+      "bank": "86",
+      "target": "86A552",
+      "use": "8181FE",
+      "meaning": "Player collision record."
+    },
+    {
+      "at": "818221",
+      "width": 2,
+      "bank": "85",
+      "target": "85A597",
+      "use": "818220",
+      "meaning": "Image directory for x1-service-848fca."
+    },
+    {
+      "at": "8181F1",
+      "width": 3,
+      "target": "80E689",
+      "use": "8181F0",
+      "meaning": "Resolve the checkpoint again. Copy record byte 28 and integer X/Y from offsets three and five. Status restored to M16/X8."
+    },
+    {
+      "at": "81823E",
+      "width": 3,
+      "target": "849086",
+      "use": "81823D",
+      "meaning": "Advance $0BA6 once, preserving processor widths."
+    },
+    {
+      "at": "818252",
+      "width": 3,
+      "target": "848F07",
+      "use": "818251",
+      "meaning": "Pose selector $47."
+    },
+    {
+      "at": "818256",
+      "width": 2,
+      "bank": "81",
+      "target": "819D7E",
+      "use": "818255",
+      "meaning": "Tail-call armor setup as in x1-service-819588."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start at $81:812E with non-player D and word widths, then inspect all 44 checkpoint choices at the boundary before the cartridge reads. Include special stage zero point three. Verify position fractions, previous positions, status fields, camera limits and the advance from random state $1234 to $366A with X=$6A.",
+    "BizHawkStart.PlayerInitialized recognizes phase two and its constructor reads both fractional positions. Phase two alone is insufficient to identify a completed action update. Even normal action $22 enters with +$69 right and +$11 still lacking its facing bit. ApplyBizHawkPlayer reads +$11. Check the import boundary before treating an early setup capture as a fully published player.",
+    "A probe reaching the boundary is evidence for the state up to that point. It does not measure the cartridge-mapping result, subsequent armor effects, active display timing or the ability to capture a live snapshot in this interval. The X2 and X3 player page used by BizHawkStart is $09D8."
+  ],
+  "dataReads": [
+    {
+      "at": "86BAC2",
+      "use": "8181D9",
+      "count": 13,
+      "stride": 1,
+      "meaning": "Per-stage sprite priority bits for the ordinary stage range."
+    }
+  ]
+}

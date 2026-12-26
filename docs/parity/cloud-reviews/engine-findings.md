@@ -18,6 +18,7 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X3 | [Wreck transfer waits for both color ranges](#vile-wreck) | Vile Mk-II | Separate tool |
 | X3 | [Escape effects and foreground writes reach the same cells in a different order](#vile-passage) | Vile Mk-II | Separate tool |
 | X3 | [The tens digit can initialize a scan after its owner](#vile-digits) | Vile Mk-II | Separate tool |
+| X1 | [Held Dash outlives the original wall-kick reservation](#wall-dash) | Strict player physics | Separate tool |
 
 ## Run from the XSharp root
 
@@ -501,3 +502,40 @@ Determine the two actual slot addresses when the deadline begins. Record the fir
 - `test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order`
 - `test_x3_bank05.X3Bank05Tests.test_timer_initialization_copies_target_words_twice_if_later_free`
 - `test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent`
+
+<a id="wall-dash"></a>
+
+## X1 · Held Dash outlives the original wall-kick reservation
+
+[Native evidence](../native-wall-dash/README.md)
+
+**Setup**
+
+Stand a right wall at X=240. Begin falling at (230,250) with X1 boots. Press Dash once, wait three or four updates, then hold Jump for six. Maintain or release Dash from just after the initial edge.
+
+**Native result**
+
+At $81:873C the prepared impulse on wall update six uses the remaining reservation. Three idle visits leave one and give horizontal velocity -885. Four leave zero and give -376 in both button modes. Vertical velocity is -1363 in every case. All rates use subpixels per update.
+
+**XSharp**
+
+In the strict profile the held input still satisfies PressingDash || commandWallDashRemaining != 0. The executable player fixture gives -885 when Dash stays down across the four-visit delay. The other three cases agree. Of 42 paired records the sole difference is vx at tick 11 in that case.
+
+**Scope**
+
+Both fixtures track position, velocity and remaining time through impulse preparation beside a fixed right wall. The C# run uses a device-free test player. Subsequent displacement, other profiles, left-wall symmetry and new presses during the jump need separate checks.
+
+**Next check**
+
+Run native_wall_dash_comparison.py --compare-managed and inspect the reported ticks. Retain the released-button and equipment checks. Verify a fresh edge during preparation separately from a continuous hold.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/Player.cs`
+- `XSharp.Tests/CommandDashTests.cs`
+- `XSharp.Tests/LadderGapPhysicsTests.cs`
+- `test_x1_bank81_successors.X1PlayerSuccessors.test_873c_delay_3_dash_held`
+- `test_x1_bank81_successors.X1PlayerSuccessors.test_873c_delay_3_dash_released`
+- `test_x1_bank81_successors.X1PlayerSuccessors.test_873c_delay_4_dash_held`
+- `test_x1_bank81_successors.X1PlayerSuccessors.test_873c_delay_4_dash_released`
+- `test_native_wall_dash_comparison.WallChecks.test_native_ticks_and_recorded_comparison`

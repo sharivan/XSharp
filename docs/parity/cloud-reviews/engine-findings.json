@@ -428,6 +428,35 @@
       "limitations": "The reversed order is a controlled allocation. A natural encounter with an earlier vacancy remains unconfirmed. After two complete scans only the two actions run.",
       "nextCheck": "Determine the two actual slot addresses when the deadline begins. Record the first upload order and compare the queue at 541, 540 and 539 remaining before changing the default.",
       "targets": {}
+    },
+    {
+      "id": "wall-dash",
+      "title": "Held Dash outlives the original wall-kick reservation",
+      "game": "X1",
+      "scope": "Strict player physics",
+      "evidence": "native-wall-dash/README.md",
+      "tests": {
+        "test_x1_bank81_successors": [
+          "test_873c_delay_3_dash_held",
+          "test_873c_delay_3_dash_released",
+          "test_873c_delay_4_dash_held",
+          "test_873c_delay_4_dash_released"
+        ],
+        "test_native_wall_dash_comparison": [
+          "test_native_ticks_and_recorded_comparison"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Entities/Player.cs",
+        "XSharp.Tests/CommandDashTests.cs",
+        "XSharp.Tests/LadderGapPhysicsTests.cs"
+      ],
+      "setup": "Stand a right wall at X=240. Begin falling at (230,250) with X1 boots. Press Dash once, wait three or four updates, then hold Jump for six. Maintain or release Dash from just after the initial edge.",
+      "observed": "At $81:873C the prepared impulse on wall update six uses the remaining reservation. Three idle visits leave one and give horizontal velocity -885. Four leave zero and give -376 in both button modes. Vertical velocity is -1363 in every case. All rates use subpixels per update.",
+      "implementation": "In the strict profile the held input still satisfies PressingDash || commandWallDashRemaining != 0. The executable player fixture gives -885 when Dash stays down across the four-visit delay. The other three cases agree. Of 42 paired records the sole difference is vx at tick 11 in that case.",
+      "limitations": "Both fixtures track position, velocity and remaining time through impulse preparation beside a fixed right wall. The C# run uses a device-free test player. Subsequent displacement, other profiles, left-wall symmetry and new presses during the jump need separate checks.",
+      "nextCheck": "Run native_wall_dash_comparison.py --compare-managed and inspect the reported ticks. Retain the released-button and equipment checks. Verify a fresh edge during preparation separately from a continuous hold.",
+      "targets": {}
     }
   ],
   "measurements": {

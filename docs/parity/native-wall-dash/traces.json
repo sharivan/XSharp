@@ -1,0 +1,769 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "cases": [
+    {
+      "delay": 3,
+      "held": false,
+      "original": [
+        {
+          "x": 58880,
+          "y": 64320,
+          "vx": 0,
+          "vy": 320,
+          "remaining": 10
+        },
+        {
+          "x": 58880,
+          "y": 64704,
+          "vx": 0,
+          "vy": 384,
+          "remaining": 9
+        },
+        {
+          "x": 58880,
+          "y": 65152,
+          "vx": 0,
+          "vy": 448,
+          "remaining": 8
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 7
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 6
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 5
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 4
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 3
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 2
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": -885,
+          "vy": -1363,
+          "remaining": 1
+        }
+      ],
+      "player": [
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 10,
+          "x": 58880,
+          "y": 64320,
+          "vx": 0,
+          "vy": 320
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": false,
+          "remaining": 9,
+          "x": 58880,
+          "y": 64704,
+          "vx": 0,
+          "vy": 384
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": false,
+          "remaining": 8,
+          "x": 58880,
+          "y": 65152,
+          "vx": 0,
+          "vy": 448
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": false,
+          "remaining": 7,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 1,
+          "wall": true,
+          "dash": false,
+          "remaining": 6,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 2,
+          "wall": true,
+          "dash": false,
+          "remaining": 5,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 3,
+          "wall": true,
+          "dash": false,
+          "remaining": 4,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 4,
+          "wall": true,
+          "dash": false,
+          "remaining": 3,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 5,
+          "wall": true,
+          "dash": false,
+          "remaining": 2,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 6,
+          "wall": true,
+          "dash": false,
+          "remaining": 1,
+          "x": 58880,
+          "y": 65664,
+          "vx": -885,
+          "vy": -1363
+        }
+      ],
+      "differences": []
+    },
+    {
+      "delay": 3,
+      "held": true,
+      "original": [
+        {
+          "x": 58880,
+          "y": 64320,
+          "vx": 0,
+          "vy": 320,
+          "remaining": 10
+        },
+        {
+          "x": 58880,
+          "y": 64704,
+          "vx": 0,
+          "vy": 384,
+          "remaining": 9
+        },
+        {
+          "x": 58880,
+          "y": 65152,
+          "vx": 0,
+          "vy": 448,
+          "remaining": 8
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 7
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 6
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 5
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 4
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 3
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 2
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": -885,
+          "vy": -1363,
+          "remaining": 1
+        }
+      ],
+      "player": [
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 10,
+          "x": 58880,
+          "y": 64320,
+          "vx": 0,
+          "vy": 320
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 9,
+          "x": 58880,
+          "y": 64704,
+          "vx": 0,
+          "vy": 384
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 8,
+          "x": 58880,
+          "y": 65152,
+          "vx": 0,
+          "vy": 448
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 7,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 1,
+          "wall": true,
+          "dash": true,
+          "remaining": 6,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 2,
+          "wall": true,
+          "dash": true,
+          "remaining": 5,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 3,
+          "wall": true,
+          "dash": true,
+          "remaining": 4,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 4,
+          "wall": true,
+          "dash": true,
+          "remaining": 3,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 5,
+          "wall": true,
+          "dash": true,
+          "remaining": 2,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 6,
+          "wall": true,
+          "dash": true,
+          "remaining": 1,
+          "x": 58880,
+          "y": 65664,
+          "vx": -885,
+          "vy": -1363
+        }
+      ],
+      "differences": []
+    },
+    {
+      "delay": 4,
+      "held": false,
+      "original": [
+        {
+          "x": 58880,
+          "y": 64320,
+          "vx": 0,
+          "vy": 320,
+          "remaining": 10
+        },
+        {
+          "x": 58880,
+          "y": 64704,
+          "vx": 0,
+          "vy": 384,
+          "remaining": 9
+        },
+        {
+          "x": 58880,
+          "y": 65152,
+          "vx": 0,
+          "vy": 448,
+          "remaining": 8
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 7
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 6
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 5
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 4
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 3
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 2
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 1
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": -376,
+          "vy": -1363,
+          "remaining": 0
+        }
+      ],
+      "player": [
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 10,
+          "x": 58880,
+          "y": 64320,
+          "vx": 0,
+          "vy": 320
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": false,
+          "remaining": 9,
+          "x": 58880,
+          "y": 64704,
+          "vx": 0,
+          "vy": 384
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": false,
+          "remaining": 8,
+          "x": 58880,
+          "y": 65152,
+          "vx": 0,
+          "vy": 448
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": false,
+          "remaining": 7,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": false,
+          "remaining": 6,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 1,
+          "wall": true,
+          "dash": false,
+          "remaining": 5,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 2,
+          "wall": true,
+          "dash": false,
+          "remaining": 4,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 3,
+          "wall": true,
+          "dash": false,
+          "remaining": 3,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 4,
+          "wall": true,
+          "dash": false,
+          "remaining": 2,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 5,
+          "wall": true,
+          "dash": false,
+          "remaining": 1,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 6,
+          "wall": true,
+          "dash": false,
+          "remaining": 0,
+          "x": 58880,
+          "y": 66240,
+          "vx": -376,
+          "vy": -1363
+        }
+      ],
+      "differences": []
+    },
+    {
+      "delay": 4,
+      "held": true,
+      "original": [
+        {
+          "x": 58880,
+          "y": 64320,
+          "vx": 0,
+          "vy": 320,
+          "remaining": 10
+        },
+        {
+          "x": 58880,
+          "y": 64704,
+          "vx": 0,
+          "vy": 384,
+          "remaining": 9
+        },
+        {
+          "x": 58880,
+          "y": 65152,
+          "vx": 0,
+          "vy": 448,
+          "remaining": 8
+        },
+        {
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512,
+          "remaining": 7
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 6
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 5
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 4
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 3
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 2
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576,
+          "remaining": 1
+        },
+        {
+          "x": 58880,
+          "y": 66240,
+          "vx": -376,
+          "vy": -1363,
+          "remaining": 0
+        }
+      ],
+      "player": [
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 10,
+          "x": 58880,
+          "y": 64320,
+          "vx": 0,
+          "vy": 320
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 9,
+          "x": 58880,
+          "y": 64704,
+          "vx": 0,
+          "vy": 384
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 8,
+          "x": 58880,
+          "y": 65152,
+          "vx": 0,
+          "vy": 448
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 7,
+          "x": 58880,
+          "y": 65664,
+          "vx": 0,
+          "vy": 512
+        },
+        {
+          "age": 0,
+          "wall": false,
+          "dash": true,
+          "remaining": 6,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 1,
+          "wall": true,
+          "dash": true,
+          "remaining": 5,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 2,
+          "wall": true,
+          "dash": true,
+          "remaining": 4,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 3,
+          "wall": true,
+          "dash": true,
+          "remaining": 3,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 4,
+          "wall": true,
+          "dash": true,
+          "remaining": 2,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 5,
+          "wall": true,
+          "dash": true,
+          "remaining": 1,
+          "x": 58880,
+          "y": 66240,
+          "vx": 0,
+          "vy": 576
+        },
+        {
+          "age": 6,
+          "wall": true,
+          "dash": true,
+          "remaining": 0,
+          "x": 58880,
+          "y": 66240,
+          "vx": -885,
+          "vy": -1363
+        }
+      ],
+      "differences": [
+        {
+          "tick": 11,
+          "field": "vx",
+          "native": -376,
+          "managed": -885
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp.Tests/CommandDashTests.cs": "9e50097592bc30c8e565865b3c579504b2737c190b9a25744bbfba2a1024fe17",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "tools/parity/native_wall_dash_comparison.py": "787535f3d811a7063537770a133d4d2c3205d7e2361746a03c192becd0220fd6"
+  }
+}

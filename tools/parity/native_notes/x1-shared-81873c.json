@@ -1,0 +1,699 @@
+{
+  "id": "x1-shared-81873c",
+  "game": "X1",
+  "title": "Wall-kick preparation, ten-update Dash reservation and release",
+  "summary": "X1 USA v1.0, $81:873C at headerless file offset $00873C. Wall kick action $10 reads the remaining Dash reservation on update six. With a right wall and a fresh Dash before the kick, three intervening updates permit VX=-885. Four yield VX=-376, even with Dash still held. The kick then moves seven times. At $81:87FC (file $0087FC) ordinary expiry reads held Jump and selects either the rise cell or pending fall without moving. Update counts include the initial request as number one.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "docs/parity/native-code/x1/x1-service-849a24.md",
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-service-819e97.md",
+    "docs/parity/native-code/x1/x1-service-819536.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCommandDash.cs",
+    "XSharp/Engine/Entities/PlayerX1AirPresentation.cs",
+    "XSharpShared/Engine/StrictMegaManXPhysicsProfile.cs",
+    "XSharp.Tests/CommandDashTests.cs",
+    "XSharp.Tests/X1PlayerAirPresentationTests.cs",
+    "tools/parity/test_x1_bank81_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "818287",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Active player dispatcher. D=$0BA8, DBR $86, byte widths, binary arithmetic.",
+      "notes": {
+        "81828B": "Decrement a nonzero reservation before any new input can refresh it.",
+        "81828D": "Prior player helper.",
+        "818290": "Charge processing.",
+        "818293": "Directional command path.",
+        "818296": "Fresh Dash path.",
+        "818299": "Health check.",
+        "81829E": "Dispatch the resulting action."
+      }
+    },
+    {
+      "at": "819789",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Button path from x1-dash-command.",
+      "notes": {
+        "81978E": "Equipment bit three must be set.",
+        "819793": "Global lock rejects the request.",
+        "819799": "The press byte decides. A held bit alone does not refresh the timer.",
+        "8197A3": "Fall is eligible.",
+        "8197A7": "So is a kick already in progress.",
+        "8197AF": "An existing contact can avoid the geometry probe.",
+        "8197B1": "Otherwise test both sides.",
+        "8197B9": "Set ten on this update, with no further decrement until the next visit."
+      }
+    },
+    {
+      "at": "819687",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted kick, counted as update one.",
+      "notes": {
+        "819689": "Reset dash marker.",
+        "81968B": "Clear speed inhibitor.",
+        "81968E": "Invert side in Y to retain the wall-facing orientation.",
+        "819690": "Store in the same byte used for walking resumption.",
+        "819694": "Select action $10.",
+        "819696": "Offset zero for the next update. No displacement."
+      }
+    },
+    {
+      "at": "81870E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Kick action.",
+      "notes": {
+        "818710": "Four word addresses selected by byte offset."
+      }
+    },
+    {
+      "at": "81871B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero. Update two.",
+      "notes": {
+        "81871D": "Advance to offset two.",
+        "818721": "Seed four before the immediate decrement.",
+        "818725": "Queue CPU request six.",
+        "81872B": "Face the wall.",
+        "81872F": "Remove both bytes of support momentum.",
+        "818737": "Commit sprite orientation.",
+        "818739": "Try to place a wall effect using the probe ordinal. See x1-service-849a24.",
+        "81873F": "Add the current pose adjustment to $1A.",
+        "818741": "Select the pose. With adjustment $22 the initial cell has four ticks."
+      }
+    },
+    {
+      "at": "818745",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two, also reached by fallthrough on update two.",
+      "notes": {
+        "818745": "Write three, two, one and zero on updates two through five.",
+        "818747": "Only the negative result on update six prepares the impulse.",
+        "818755": "Fire from the fixed kick pose when requested.",
+        "81875A": "Maintain the kick pose. The first visit spends one initial tick."
+      }
+    },
+    {
+      "at": "81875D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Update six.",
+      "notes": {
+        "81875F": "Select offset four.",
+        "818763": "Eight countdown visits remain.",
+        "818765": "Temporarily reverse the wall-facing bit.",
+        "818768": "Load movement record for action $10. The vertical impulse is $0553.",
+        "818770": "Check reservation after this update's decrement.",
+        "818772": "Zero keeps ordinary magnitude $0178.",
+        "818776": "A nonzero inhibitor also keeps ordinary magnitude.",
+        "81877A": "Mark dash speed.",
+        "81877F": "Store 885 or 376 independently of held Dash.",
+        "818783": "Use the temporary direction for velocity.",
+        "818789": "Signed horizontal launch rate.",
+        "81878D": "Restore wall-facing orientation and return without displacement."
+      }
+    },
+    {
+      "at": "818790",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four. Shot processing and ceiling contact precede attempts to kick again.",
+      "notes": {
+        "81879C": "Use current pose for firing.",
+        "8187A3": "No ceiling bit reaches the fresh Jump test.",
+        "8187A5": "Test the helmet interaction.",
+        "8187A8": "Failure requests fall.",
+        "8187AE": "Successful break selects offset six.",
+        "8187B0": "Set two independent wait updates.",
+        "8187B4": "Camera response."
+      }
+    },
+    {
+      "at": "8187B9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ceiling rejection.",
+      "notes": {
+        "8187B9": "Prepare fall."
+      }
+    },
+    {
+      "at": "8187BC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh Jump from x1-service-849a24.",
+      "notes": {
+        "8187C0": "No new edge reaches the ordinary countdown.",
+        "8187C4": "A supplied contact skips both probes.",
+        "8187CB": "Use the middle ordinal.",
+        "8187CD": "Request another kick before decrementing the current timer."
+      }
+    },
+    {
+      "at": "8187D0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "No supplied contact.",
+      "notes": {
+        "8187D0": "Check headroom.",
+        "8187D4": "Blocked consumes one ordinary tick.",
+        "8187D6": "Then test the two sides.",
+        "8187DA": "No side also consumes one ordinary tick. A hit follows the existing material-specific branches."
+      }
+    },
+    {
+      "at": "8187FC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Common countdown.",
+      "notes": {
+        "8187FE": "Remaining values seven through one move. Expiry does not.",
+        "818804": "Held Jump decides only on the final ordinary tick.",
+        "818808": "Action six.",
+        "81880C": "Substep two, skipping the normal jump initialization.",
+        "818813": "Pose three plus adjustment. With adjustment $22, the four ticks at $AF:A3C4 are intact on return."
+      }
+    },
+    {
+      "at": "818818",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release.",
+      "notes": {
+        "818818": "Select fall substep zero and leave rates intact."
+      }
+    },
+    {
+      "at": "81881B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero wait.",
+      "notes": {
+        "81881B": "Apply gravity and move.",
+        "818821": "Maintain kick pose after displacement."
+      }
+    },
+    {
+      "at": "818824",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six.",
+      "notes": {
+        "818826": "Skip movement on both wait visits.",
+        "81882A": "Resume offset four on the next call."
+      }
+    },
+    {
+      "at": "81882D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Orientation toggle.",
+      "notes": {
+        "81882F": "Change only bit six."
+      }
+    },
+    {
+      "at": "819658",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare fall.",
+      "notes": {
+        "81965C": "Action eight.",
+        "81965E": "Select fall initialization.",
+        "819662": "Mark airborne."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Movement row in x1-airborne-movement.",
+      "notes": {
+        "819931": "Triple action $10 to get byte offset 48.",
+        "819937": "Horizontal magnitude. The kick overwrites it after testing reservation.",
+        "819944": "Upward impulse.",
+        "81994E": "Gravity 64."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substep.",
+      "refs": [
+        "819694",
+        "819696",
+        "81870E",
+        "81871D",
+        "81875F",
+        "818808",
+        "81880C"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed kick VX.",
+      "refs": [
+        "818789",
+        "819942"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive VY.",
+      "refs": [
+        "819947",
+        "81881B"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held Jump bit seven.",
+      "refs": [
+        "818800"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Fresh Dash and Jump in respective high bits.",
+      "refs": [
+        "819795",
+        "8187BC"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Four-count preparation and eight-count motion window.",
+      "refs": [
+        "818721",
+        "818745",
+        "818763",
+        "8187FC"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Retained wall orientation.",
+      "refs": [
+        "819690",
+        "818729"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$55",
+      "size": 2,
+      "meaning": "Speed marker followed by separate reservation countdown.",
+      "refs": [
+        "819689",
+        "81877A",
+        "818287",
+        "81828B",
+        "8197B9",
+        "818770"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Air magnitude.",
+      "refs": [
+        "81877F"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Requested orientation. Temporary reversal for the launch.",
+      "refs": [
+        "81872B",
+        "81882D",
+        "818831",
+        "818781"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$6C",
+      "size": 1,
+      "meaning": "Additional speed gate cleared on admission.",
+      "refs": [
+        "81968B",
+        "818774"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Pose adjustment.",
+      "refs": [
+        "81873F",
+        "818811"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Support momentum.",
+      "refs": [
+        "81872D",
+        "81872F"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$84",
+      "size": 1,
+      "meaning": "Ceiling wait.",
+      "refs": [
+        "8187B0",
+        "818824"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$0078",
+      "size": 2,
+      "meaning": "Selector $3C. Add the word to the group base for $AF:A495. Initial duration 4, marker $00 and image $2A.",
+      "refs": [
+        "818741"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$004A",
+      "size": 2,
+      "meaning": "Selector $25. Add the word to the group base for $AF:A3C4. Initial duration 4, marker $82 and image $19.",
+      "refs": [
+        "818813"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182B1",
+      "width": 2,
+      "bank": "81",
+      "target": "81870E",
+      "use": "81829E",
+      "meaning": "Player action $10."
+    },
+    {
+      "at": "818713",
+      "width": 2,
+      "bank": "81",
+      "target": "81871B",
+      "use": "818710",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "818715",
+      "width": 2,
+      "bank": "81",
+      "target": "818745",
+      "use": "818710",
+      "meaning": "Offset $02. Prepare."
+    },
+    {
+      "at": "818717",
+      "width": 2,
+      "bank": "81",
+      "target": "818790",
+      "use": "818710",
+      "meaning": "Offset $04. Move or expire."
+    },
+    {
+      "at": "818719",
+      "width": 2,
+      "bank": "81",
+      "target": "818824",
+      "use": "818710",
+      "meaning": "Offset $06. Ceiling wait."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "target": "AFA210",
+      "use": "818741",
+      "meaning": "Group $00. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "81828E",
+      "width": 2,
+      "bank": "81",
+      "target": "81A058",
+      "use": "81828D",
+      "meaning": "Prior player helper."
+    },
+    {
+      "at": "818291",
+      "width": 2,
+      "bank": "81",
+      "target": "8197C8",
+      "use": "818290",
+      "meaning": "Charge processing."
+    },
+    {
+      "at": "818294",
+      "width": 2,
+      "bank": "81",
+      "target": "819712",
+      "use": "818293",
+      "meaning": "Directional command path."
+    },
+    {
+      "at": "818297",
+      "width": 2,
+      "bank": "81",
+      "target": "819789",
+      "use": "818296",
+      "meaning": "Fresh Dash path."
+    },
+    {
+      "at": "81829A",
+      "width": 2,
+      "bank": "81",
+      "target": "819A66",
+      "use": "818299",
+      "meaning": "Health check."
+    },
+    {
+      "at": "8197B2",
+      "width": 3,
+      "target": "849A24",
+      "use": "8197B1",
+      "meaning": "Otherwise test both sides."
+    },
+    {
+      "at": "818726",
+      "width": 3,
+      "target": "8088CD",
+      "use": "818725",
+      "meaning": "Queue CPU request six."
+    },
+    {
+      "at": "81873A",
+      "width": 2,
+      "bank": "81",
+      "target": "819DBE",
+      "use": "818739",
+      "meaning": "Try to place a wall effect using the probe ordinal. See x1-service-849a24."
+    },
+    {
+      "at": "818742",
+      "width": 3,
+      "target": "848F07",
+      "use": "818741",
+      "meaning": "Select the pose. With adjustment $22 the initial cell has four ticks."
+    },
+    {
+      "at": "818756",
+      "width": 2,
+      "bank": "81",
+      "target": "81942B",
+      "use": "818755",
+      "meaning": "Fire from the fixed kick pose when requested."
+    },
+    {
+      "at": "81875B",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "81875A",
+      "meaning": "Maintain the kick pose. The first visit spends one initial tick."
+    },
+    {
+      "at": "818766",
+      "width": 2,
+      "bank": "81",
+      "target": "81882D",
+      "use": "818765",
+      "meaning": "Temporarily reverse the wall-facing bit."
+    },
+    {
+      "at": "818769",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "818768",
+      "meaning": "Load movement record for action $10. The vertical impulse is $0553."
+    },
+    {
+      "at": "81878E",
+      "width": 2,
+      "bank": "81",
+      "target": "81882D",
+      "use": "81878D",
+      "meaning": "Restore wall-facing orientation and return without displacement."
+    },
+    {
+      "at": "81879D",
+      "width": 2,
+      "bank": "81",
+      "target": "8193A8",
+      "use": "81879C",
+      "meaning": "Use current pose for firing."
+    },
+    {
+      "at": "8187A6",
+      "width": 2,
+      "bank": "81",
+      "target": "819E97",
+      "use": "8187A5",
+      "meaning": "Test the helmet interaction."
+    },
+    {
+      "at": "8187B5",
+      "width": 3,
+      "target": "84A333",
+      "use": "8187B4",
+      "meaning": "Camera response."
+    },
+    {
+      "at": "8187BA",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "8187B9",
+      "meaning": "Prepare fall."
+    },
+    {
+      "at": "8187CE",
+      "width": 2,
+      "bank": "81",
+      "target": "819687",
+      "use": "8187CD",
+      "meaning": "Request another kick before decrementing the current timer."
+    },
+    {
+      "at": "8187D1",
+      "width": 3,
+      "target": "849958",
+      "use": "8187D0",
+      "meaning": "Check headroom."
+    },
+    {
+      "at": "8187D7",
+      "width": 3,
+      "target": "849A24",
+      "use": "8187D6",
+      "meaning": "Then test the two sides."
+    },
+    {
+      "at": "818814",
+      "width": 3,
+      "target": "848F07",
+      "use": "818813",
+      "meaning": "Pose three plus adjustment. With adjustment $22, the four ticks at $AF:A3C4 are intact on return."
+    },
+    {
+      "at": "818819",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "818818",
+      "meaning": "Select fall substep zero and leave rates intact."
+    },
+    {
+      "at": "81881C",
+      "width": 3,
+      "target": "828174",
+      "use": "81881B",
+      "meaning": "Apply gravity and move."
+    },
+    {
+      "at": "818822",
+      "width": 2,
+      "bank": "81",
+      "target": "819536",
+      "use": "818821",
+      "meaning": "Maintain kick pose after displacement."
+    }
+  ],
+  "gaps": [
+    "Regression case. Match CommandDashTests.ReserveStrictX1WallDash with X=230, Y=250, initial downward speed one and a wall at X=240 from Y=208 through 320. Press Dash once. Wait three or four updates before pressing Jump. Run each delay with Dash held and released. At kick age six the three-update pair has X=58880, Y=65664 subpixels, one reserved update and VX=-885. The four-update pair has X=58880, Y=66240, no reservation and VX=-376. All four have upward speed 1363.",
+    "The strict XSharp profile agrees on the stationary impulse, seven movement visits and the held-Jump pose at age fourteen. In the same four-way measurement the managed player still has VX=-885 with four intervening updates and Dash held. Its countdown is already zero. Player.cs chooses dash speed on PressingDash or a remaining reservation. The native path tests the reservation and inhibitor only. The released cases in CommandDashTests do not expose this difference.",
+    "The native tests execute the input mapper and active player controller against synthetic WRAM geometry, omitting the surrounding scheduler and contact pass. They also cover failed retries, successful immediate retries and Jump release at expiry. Use tools/parity/native_wall_dash_comparison.py for the managed comparison. X2 preparation tests on their own cannot validate X1's speed gate."
+  ],
+  "dataReads": [
+    {
+      "at": "86B9B1",
+      "uses": [
+        "819937",
+        "819944",
+        "81994B"
+      ],
+      "firstIndex": 48,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Five bytes read from the six-byte kick record. Horizontal magnitude 376, vertical impulse 1363, gravity 64."
+    }
+  ]
+}

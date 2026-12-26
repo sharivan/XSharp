@@ -1,0 +1,272 @@
+{
+  "id": "x2-shared-13f985",
+  "title": "Detailed checks four and five, command stepping and signed squares",
+  "game": "X2",
+  "summary": "Entry `$13:F985` at file offset `$09F985` in the unheadered image. Secondary displacements eight and ten in the detailed route check the result register for 16 commands, then compare 16 six-byte results. The first issues Y=0,4,…,$3C and alternates X=0,1 while expecting successive bytes 0..15. A mismatch exits immediately. The second submits a repeated byte to all three input registers and calls Y=$54, X=0. Six response bytes are compared from high to low, continuing after a mismatch. All 96 reference bytes at $13:FF00..FF5F agree with little-endian squares of sign-extended 24-bit inputs. These routines use D=0, DBR=$06, binary mode and byte widths throughout. Each wrapper advances the secondary displacement by two before reporting the result.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "tools/parity/test_x2_bank00_boot.py"
+  ],
+  "gaps": [
+    "Regression checks every step and a changed response at steps zero, fourteen and fifteen. The square test drives the native $7E:2680 call, uses independent signed integer arithmetic for the responses and injects errors in the first and last reference bytes. All variants execute 96 comparisons. The $FFFFFF input has a square of one, distinguishing signed and unsigned interpretations.",
+    "X2Cx4Geometry works with signed deltas and trigonometric tables for gameplay. The 24-bit inputs here are register tests, independent of the heading helper. This is a comparison against ROM expectations, with the device values supplied by a fixture. Confirm command semantics outside the sixteen repetitions before generalizing.",
+    "The tests do not time Cx4 responses or establish how this diagnostic affects gameplay. Polling delays and non-repeated input bytes remain unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "13F985",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wrapper for check four.",
+      "notes": {
+        "13F987": "Select label four.",
+        "13F98A": "Mask NMI.",
+        "13F98D": "Visit up to sixteen command displacements.",
+        "13F990": "Enable NMI.",
+        "13F993": "Advance the secondary displacement by two.",
+        "13F999": "Report slot four."
+      }
+    },
+    {
+      "at": "13FB6D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Check four, count ascending response bytes.",
+      "notes": {
+        "13FB6D": "First X selector zero.",
+        "13FB70": "Expected first result zero.",
+        "13FB75": "Sixteen comparisons unless one fails.",
+        "13FB78": "First command displacement zero.",
+        "13FB83": "Issue selector A=$0E, X alternating, Y=current displacement.",
+        "13FB8B": "Advance Y source by four before comparing.",
+        "13FB93": "Toggle X source even on the failing visit.",
+        "13FB9B": "Compare expected byte against $7F80.",
+        "13FB9E": "First mismatch exits without advancing the expected byte.",
+        "13FBA0": "Next expected byte.",
+        "13FBA6": "Repeat until 16 successful comparisons."
+      }
+    },
+    {
+      "at": "13FBA9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First mismatch.",
+      "notes": {
+        "13FBA9": "Increment result four and return early."
+      }
+    },
+    {
+      "at": "13F99C",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Check five, full signed-square comparison.",
+      "notes": {
+        "13F99E": "Select label five.",
+        "13F9A1": "Mask NMI.",
+        "13F9A6": "First repeated byte $FF.",
+        "13F9AA": "Last reference byte at displacement $5F.",
+        "13F9AE": "Write the repeated input as a three-byte value.",
+        "13F9BD": "Submit $0E, X=0, Y=$54 through WRAM.",
+        "13F9C3": "Start at the high byte of each six-byte response.",
+        "13F9C8": "Compare against ROM in descending order. X persists across groups through $02.",
+        "13F9D0": "Any mismatch latches one, without ending the loop.",
+        "13F9D5": "Continue through response byte zero.",
+        "13F9DA": "Subtract $11 using SEC, ending with the all-zero input.",
+        "13F9DE": "Save next high-byte displacement.",
+        "13F9E1": "TXA sets N on X=$FF after the last comparison.",
+        "13F9E3": "Enable NMI.",
+        "13F9E6": "Advance the secondary displacement by two.",
+        "13F9EC": "Report slot five."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0883",
+      "size": 1,
+      "meaning": "Steps remaining, decremented only after matching the expected byte.",
+      "refs": [
+        "13FB75",
+        "13FBA3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0889",
+      "size": 3,
+      "meaning": "Three bytes for alternating X, expected result and command displacement.",
+      "refs": [
+        "13FB6D",
+        "13FB70",
+        "13FB78",
+        "13FB7D",
+        "13FB80",
+        "13FB8D",
+        "13FB95",
+        "13FB98",
+        "13FBA0"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Repeated input byte decreases from $FF through zero.",
+      "refs": [
+        "13F9A6",
+        "13F9AC",
+        "13F9D7",
+        "13F9DC"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Reference index $5F, $59, …, $05. Final saved value $FF ends the scan.",
+      "refs": [
+        "13F9AA",
+        "13F9C1",
+        "13F9DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 2,
+      "meaning": "Slot four increments on early mismatch. Slot five is set to one on any mismatch.",
+      "refs": [
+        "13FBA9",
+        "13F9D0"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "Low response byte in check four, then a three-byte repeated input in check five.",
+      "refs": [
+        "13FB9B",
+        "13F9AE",
+        "13F9B1",
+        "13F9B4"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F83",
+      "size": 6,
+      "meaning": "Six response bytes in little-endian order.",
+      "refs": [
+        "13F9C5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13F988",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA57",
+      "use": "13F987",
+      "meaning": "Select label four."
+    },
+    {
+      "at": "13F98B",
+      "width": 2,
+      "bank": "13",
+      "target": "13FAD7",
+      "use": "13F98A",
+      "meaning": "Mask NMI."
+    },
+    {
+      "at": "13F98E",
+      "width": 2,
+      "bank": "13",
+      "target": "13FB6D",
+      "use": "13F98D",
+      "meaning": "Visit up to sixteen command displacements."
+    },
+    {
+      "at": "13F991",
+      "width": 2,
+      "bank": "13",
+      "target": "13FACE",
+      "use": "13F990",
+      "meaning": "Enable NMI."
+    },
+    {
+      "at": "13F99A",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA6F",
+      "use": "13F999",
+      "meaning": "Report slot four."
+    },
+    {
+      "at": "13FB84",
+      "width": 3,
+      "target": "7E2680",
+      "use": "13FB83",
+      "meaning": "Issue selector A=$0E, X alternating, Y=current displacement."
+    },
+    {
+      "at": "13F99F",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA57",
+      "use": "13F99E",
+      "meaning": "Select label five."
+    },
+    {
+      "at": "13F9A2",
+      "width": 2,
+      "bank": "13",
+      "target": "13FAD7",
+      "use": "13F9A1",
+      "meaning": "Mask NMI."
+    },
+    {
+      "at": "13F9BE",
+      "width": 3,
+      "target": "7E2680",
+      "use": "13F9BD",
+      "meaning": "Submit $0E, X=0, Y=$54 through WRAM."
+    },
+    {
+      "at": "13F9E4",
+      "width": 2,
+      "bank": "13",
+      "target": "13FACE",
+      "use": "13F9E3",
+      "meaning": "Enable NMI."
+    },
+    {
+      "at": "13F9ED",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA6F",
+      "use": "13F9EC",
+      "meaning": "Report slot five."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "13FF00",
+      "use": "13F9C8",
+      "count": 96,
+      "stride": 1,
+      "meaning": "Sixteen signed-square results, six bytes apiece. Both group and byte index descend."
+    }
+  ]
+}

@@ -913,5 +913,59 @@
       "X2 2A:F4F3": "x2-shared-2af4f3",
       "X2 2A:F514": "x2-shared-2af4f3"
     }
+  },
+  {
+    "title": "X1 player exits and strict wall dash reservation",
+    "tests": "test_x1_bank81_successors",
+    "targets": {
+      "X1 81:8167": "x1-shared-818167",
+      "X1 81:8185": "x1-shared-818167",
+      "X1 81:81D4": "x1-shared-8181d4",
+      "X1 81:8220": "x1-shared-8181d4",
+      "X1 81:8239": "x1-shared-8181d4",
+      "X1 81:83C4": "x1-shared-8183c4",
+      "X1 81:8438": "x1-shared-8183c4",
+      "X1 81:85AD": "x1-shared-8183c4",
+      "X1 81:9602": "x1-shared-8183c4",
+      "X1 81:873C": "x1-shared-81873c",
+      "X1 81:87FC": "x1-shared-81873c"
+    }
+  },
+  {
+    "title": "X2 startup returns, diagnostic dispatch and cartridge accounting",
+    "tests": "test_x2_bank00_boot",
+    "targets": {
+      "X2 00:81DF": "x2-shared-0081df",
+      "X2 00:81FE": "x2-shared-0081df",
+      "X2 00:8224": "x2-shared-0081df",
+      "X2 00:8246": "x2-shared-0081df",
+      "X2 00:82B4": "x2-shared-0082b4",
+      "X2 00:82B9": "x2-shared-0082b4",
+      "X2 00:82CD": "x2-shared-0082b4",
+      "X2 00:82F4": "x2-shared-0082b4",
+      "X2 00:8326": "x2-shared-0082b4",
+      "X2 00:CE5B": "x2-shared-13f800",
+      "X2 13:F800": "x2-shared-13f800",
+      "X2 13:F84E": "x2-shared-13f800",
+      "X2 13:F86E": "x2-shared-13f800",
+      "X2 13:F887": "x2-shared-13f800",
+      "X2 13:F89B": "x2-shared-13f800",
+      "X2 13:F8B7": "x2-shared-13f8b7",
+      "X2 13:F8E9": "x2-shared-13f8b7",
+      "X2 13:F92F": "x2-shared-13f8b7",
+      "X2 13:F96E": "x2-shared-13f96e",
+      "X2 13:FAE0": "x2-shared-13f96e",
+      "X2 13:FBAD": "x2-shared-13f96e",
+      "X2 13:F985": "x2-shared-13f985",
+      "X2 13:FB6D": "x2-shared-13f985",
+      "X2 13:F99C": "x2-shared-13f985",
+      "X2 13:F9EF": "x2-shared-13f9ef",
+      "X2 13:FA1F": "x2-shared-13f9ef",
+      "X2 13:FA57": "x2-shared-13fa57",
+      "X2 13:FA6F": "x2-shared-13fa57",
+      "X2 13:FA8F": "x2-shared-13fa57",
+      "X2 13:FACE": "x2-shared-13fa57",
+      "X2 13:FAD7": "x2-shared-13fa57"
+    }
   }
 ]

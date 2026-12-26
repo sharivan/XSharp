@@ -304,6 +304,8 @@ def coverage(games):
         "inline words, externally addressed data, aliased suffixes and queue sizes. "
         "The [title input study](parity/native-attract-inputs/README.md) distinguishes controller "
         "visits from elapsed scene frames. "
+        "The [dialogue inventory](parity/native-dialogue-programs/README.md) links the message "
+        "readers to their inputs and waits. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "
