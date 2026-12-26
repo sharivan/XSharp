@@ -375,3 +375,58 @@ The [difference records](../native-stage-palettes/differences.json) and
 `ChangeDynamicPropertyTrigger`, `SetPackageResources` and `SelectGraphics`.
 Only the CPU paths and exported data have been measured here. Live
 managed dispatch, palette upload and screen output still need checking.
+
+## Receipt of `c92ca0dc4085e7a5623286672fd3555ff6ffaa75`
+
+Read the Windows results through `8bb057cc`. The full drill allocation
+failure, contact and reflection checks are now reported as covered on
+Windows. The comparison files still describe the measured checkout.
+All four new questions are in progress. These first controls use the
+same USA hashes listed at the top of this file.
+
+### 1. Water and the X2 sub screen
+
+Start with [small effect 20](../native-code/x2/x2-pool-f653-20.md).
+On the surviving initializer at `$02:E39F`, the shadows `$C1,$C2,$C9,$CA`
+become `17 13 02 5F`. Compare BG3 on the main screen with BG1, BG2 and
+OBJ available on both screens. The sub screen excludes BG3. On its own
+this register setup does not establish a particular sprite's final
+color. Check `$1F40` and the effective vertical scroll after initialization.
+The Sea Canthller searchlight can also change color math. Separate it
+from the water before taking a color sample.
+
+### 2. X3 stage 01
+
+Separate slot admission from the [palette write gate](../native-code/x3/x3-map-animation.md).
+At `$02:FEEF`, health bits 0–6 must be nonzero and `$1F5F` bit 7 must
+be clear. The word comparisons at `$02:FF08` and `$02:FF15` use player
+coordinates `$09DD,$09E0`. Hold the player fixed when moving only
+the camera to test admission. The [checkpoint marker](../native-code/x3/x3-event-0b.md)
+at (2944,1408) first writes `$1FB5=1` via `$3D:FF59` at integer
+X 2945. X 2944 remains a separate control for palette changes. The
+marker itself performs no reload. Door persistence and the first
+visible difference still require comparison.
+
+### 3. Defeat timing
+
+The [Sigma Virus handoff](../native-code/x2/x2-shared-2ad674.md)
+is one confirmed exception. Use stage 05 variant 4, `$1F72=$FF`, and
+measure the 246 waits from entry to `$00:93A8` after dialogue closes.
+Status 3 and 4 occur in one dispatch. The following 63 visits are body
+updates. This distinguishes a terminal palette task from a player
+victory action. Do not count those waits from the lethal hit. A
+cross-boss timeline including the first submitted pose is pending.
+
+### 4. X1 stage 06 and Hotarion
+
+The [room effect](../native-code/x1/x1-event-21.md) at `$87:F61C` sets
+`$2123,$2124,$2125` to `00 00 A0`, `$212A,$212B` to zero, clears the
+window masks `$212E,$212F` and sets `$2131=$AF`. The [actor](../native-code/x1/x1-actor-hotarion.md)
+sets `$2130=$20` at `$87:A749` after storing the same value to `$C9`.
+Test the union of the two inclusive color windows. Inside, color math
+is inhibited. Outside, full fixed-color subtraction is enabled for the
+backgrounds and backdrop. The OBJ enable bit is clear. At an identical
+screen coordinate, check a winning OBJ pixel separately from a
+transparent sprite pixel exposing the backdrop. These are predictions
+from register writes. The final pixel and the one- and two-actor edge
+cases are being checked separately.
