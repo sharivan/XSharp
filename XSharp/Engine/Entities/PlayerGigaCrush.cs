@@ -48,6 +48,10 @@ public partial class Player
         GigaCrush.Begin(Origin, Direction == Direction.RIGHT);
         return true;
     }
+    // Native cameras keep X inside the viewport. In a wider or scripted view
+    // a center at 0 or 255 would keep even a radius of 255 from passing both edges.
+    internal static ushort GigaWindowCenter(int offset) => (ushort) System.Math.Clamp(offset, 1, 254);
+
     private bool UpdateGigaCrush()
     {
         gigaMotionPrepared = false;
@@ -75,11 +79,16 @@ public partial class Player
         // Consume the PRE-update native state. HDMA changes are simulation
         // state, never advanced by Render; this also keeps saves deterministic.
         var native = GigaCrush.Snapshot;
-        GigaWindow?.Step(native.Phase, GigaCrush.Origin,
-            Engine.Camera.Left.Floor() + (Engine.Camera.Width.Floor() - 256) / 2,
-            Engine.Camera.Top.Floor() + (Engine.Camera.Height.Floor() - 224) / 2,
+        int cameraX = Engine.Camera.Left.Floor() + (Engine.Camera.Width.Floor() - 256) / 2;
+        int cameraY = Engine.Camera.Top.Floor() + (Engine.Camera.Height.Floor() - 224) / 2;
+        if (native.Phase == 14 || native.Phase == 16 && !native.CenterX.HasValue)
+        {
+            int px = GigaCrush.Origin.X.Floor();
+            cameraX = px - GigaWindowCenter(px - cameraX);
+        }
+        GigaWindow?.Step(native.Phase, GigaCrush.Origin, cameraX, cameraY,
             native.Radius, native.Inner, native.Timer, true);
-        GigaCrush.Step(Engine.Camera.Left.Floor());
+        GigaCrush.Step(cameraX);
         gigaMotionPrepared = true;
         if (entering)
         {

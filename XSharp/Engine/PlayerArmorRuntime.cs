@@ -63,7 +63,17 @@ public abstract partial class BaseEngine
             new X1ArmorTerrainControl().Restore(state.Terrain);
             new X1HeadImpactShakeControl().Restore(state.HeadShake);
             if (state.PillarShakeRemaining > 32) throw new ArgumentException("Invalid X1 pillar shake duration.");
-            new X2GigaCrushControl().Restore(state.Giga);
+            var giga = state.Giga;
+            if (giga.Phase == 16 && state.GigaWindow != null)
+            {
+                // Older saves stored +$91 only in the raster state.
+                if (giga.CenterX.HasValue && giga.CenterX != state.GigaWindow.CenterX)
+                    throw new ArgumentException("Giga Crush window and clock have different centers.");
+                ushort center = Player.GigaWindowCenter(unchecked((short) state.GigaWindow.CenterX));
+                giga = giga with { CenterX = center };
+                state = state with { GigaWindow = state.GigaWindow with { CenterX = center } };
+            }
+            new X2GigaCrushControl().Restore(giga);
             new CommandDashControl().Restore(state.CommandDash.Parser);
             if (state.CommandDash.WallRemaining > 10 || state.CommandDash.Upward && !state.CommandDash.Active || state.CommandDash.Started && !state.CommandDash.Active)
                 throw new ArgumentException("Invalid player command dash state.");
@@ -84,7 +94,7 @@ public abstract partial class BaseEngine
             Player.RestoreArmorTerrain(state.Terrain);
             headImpactShake.Restore(state.HeadShake);
             pillarShake.Restore(state.PillarShakeRemaining, 6, 1, 1, (state.PillarShakeRemaining & 1) != 0);
-            Player.RestoreGigaCrush(state.Giga, state.GigaFreeze);
+            Player.RestoreGigaCrush(giga, state.GigaFreeze);
             Player.RestoreGigaWindow(window);
         }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor runtime state.", error); }

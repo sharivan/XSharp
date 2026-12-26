@@ -306,6 +306,71 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(expected, engine.GetWeaponEnergy(BaseEngine.GigaCrushWeaponId)); // hurt recovery rejects this contact.
     }
 
+    [Theory]
+    [InlineData(256, 128, 128, 14, false, false)]
+    [InlineData(320, 128, 128, 14, false, false)]
+    [InlineData(320, 128, 128, 14, true, false)]
+    [InlineData(320, 128, 128, 14, true, true)]
+    [InlineData(320, -8, 1, 21, false, false)]
+    [InlineData(320, -8, 1, 21, true, true)]
+    [InlineData(320, 0, 1, 21, false, false)]
+    [InlineData(320, 255, 254, 21, false, false)]
+    [InlineData(320, 270, 254, 21, false, false)]
+    public void GigaWindowAndWorldReleaseOnTheSameVisit(int width, int relativeX, int expectedX,
+        int visits, bool move, bool legacySave)
+    {
+        var player = PrepareGigaPlayer();
+        engine.Camera.Size = (width, 224);
+        Assert.True(engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId));
+        engine.TrySetWeaponEnergy(BaseEngine.GigaCrushWeaponId, 7168);
+        player.Tick(Keys.SHOT);
+        for (int i = 0; i < 180 && player.GigaCrushState.Phase != 14; i++)
+            player.Tick(Keys.NONE);
+        Assert.Equal(14, player.GigaCrushState.Phase);
+        int center = player.Origin.X.Floor();
+        engine.Camera.SetOrigin((center + 128 - relativeX, 168), false);
+        player.Tick(Keys.NONE);
+        var window = player.GigaWindow!;
+        Assert.Equal(expectedX, window.Snapshot.CenterX);
+        if (move)
+            engine.Camera.SetOrigin((center + 81, 168), false);
+        for (int visit = 1; visit <= visits; visit++)
+        {
+            if (visit == 6)
+            {
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var capture = typeof(BaseEngine).GetMethod("CapturePlayerArmorRuntime", flags)!;
+                var restore = typeof(BaseEngine).GetMethod("RestorePlayerArmorRuntime", flags)!;
+                var saved = JsonNode.Parse((string) capture.Invoke(engine, null)!)!;
+                if (legacySave)
+                {
+                    Assert.True(saved["Giga"]!.AsObject().Remove("CenterX"));
+                    saved["GigaWindow"]!["CenterX"] = unchecked((ushort) relativeX);
+                }
+                else
+                {
+                    var invalid = saved.DeepClone();
+                    invalid["Giga"]!["CenterX"] = expectedX + 1;
+                    var before = player.GigaCrushState;
+                    Assert.IsType<InvalidDataException>(Assert.Throws<TargetInvocationException>(() =>
+                        restore.Invoke(engine, [invalid.ToJsonString()])).InnerException);
+                    Assert.Equal(before, player.GigaCrushState);
+                }
+                restore.Invoke(engine, [saved.ToJsonString()]);
+                window = player.GigaWindow!;
+                Assert.Equal((ushort) expectedX, player.GigaCrushState.CenterX);
+            }
+            var radius = player.GigaCrushState.Radius;
+            player.Tick(Keys.NONE);
+            Assert.Equal(System.Math.Max(0, expectedX - radius), window.Tables[1]);
+            Assert.Equal(System.Math.Min(255, expectedX + radius), window.Tables[2]);
+            Assert.Equal(visit < visits, window.Active);
+            Assert.Equal(window.Active, engine.FreezingSprites);
+            Assert.Equal(window.Active, player.GigaOwnsFreeze);
+        }
+        Assert.Equal(18, player.GigaCrushState.Phase);
+    }
+
     [Fact]
     public void GigaArmorExtensionRestoresTheSequenceAndRejectsCorruptionBeforeMutatingItsLiveClock()
     {
