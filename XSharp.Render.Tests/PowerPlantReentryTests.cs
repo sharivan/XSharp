@@ -96,7 +96,15 @@ public sealed class PowerPlantReentryTests
         BaseEngine.RunSingleFrame();
         var body = engine.Entities.Create<Firefly>(new { Origin = new Vector(1220, 580), KillOnOffscreen = false }).Target;
         body.Spawn();
-        for (int i = 0; i < 32; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 31; i++) BaseEngine.RunSingleFrame();
+        // The NMI delivers the last completed window. During the next
+        // update the actor already prepares a different pair for the next frame.
+        var deliveredLeft = body.OriginalControl.Left.ToArray();
+        var deliveredRight = body.OriginalControl.RightEdge.ToArray();
+        BaseEngine.RunSingleFrame();
+        Assert.True(!deliveredLeft.SequenceEqual(body.OriginalControl.Left) ||
+            !deliveredRight.SequenceEqual(body.OriginalControl.RightEdge),
+            "The sample must distinguish the displayed window from the next one.");
         Assert.True(marker.Subtraction > 0 && body.OriginalControl.LightingActive && body.Visible);
         Assert.Single(engine.Entities.OfType<LightMask>(), mask => mask.Alive && !mask.MarkedToRemove);
 
@@ -120,7 +128,7 @@ public sealed class PowerPlantReentryTests
             bool InWindow(int index)
             {
                 int x = index % width * 256 / width, y = index / width * 224 / height;
-                return body.OriginalControl.Left[y] <= x && x <= body.OriginalControl.RightEdge[y];
+                return deliveredLeft[y] <= x && x <= deliveredRight[y];
             }
 
             int changed = 0, lit = 0;

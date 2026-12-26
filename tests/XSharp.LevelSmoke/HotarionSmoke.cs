@@ -46,6 +46,8 @@ internal static class HotarionSmoke
         Require(engine.Entities.OfType<Trail>().Any(t=>t.Alive && t.CurrentAnimation.CurrentFrame is >=3 and <=7),"Cosmetic native trail images were not used.");
         Require(!engine.Entities.OfType<XSharp.Enemies.Common.EnemyShot>().Any(e=>e.Alive || e.Spawning),"Firefly emitted a hostile generic projectile.");
         using var saved=new MemoryStream();using(var w=new BinaryWriter(saved,Encoding.UTF8,true))engine.Serialize(w);
+        byte[] displayedLeft=[],displayedRight=[];
+        int displayedSubtraction=0;
         string[] first=Observe(20);saved.Position=0;using(var r=new BinaryReader(saved,Encoding.UTF8,true))engine.Deserialize(r);
         string[] second=Observe(20);Require(first.SequenceEqual(second),"Body/window/trail/slot/RNG continuation changed across save/resume.");
         body=Live();int changedPixels=0,playerPixels=0,enemyPixels=0,hudPixels=0,windowPixels=0;
@@ -71,6 +73,7 @@ internal static class HotarionSmoke
             try
             {
                 var shaded=Sample();
+                Require(shaded.SequenceEqual(Sample()),"A redraw advanced the power plant lighting.");
                 // Suppress the provider itself, independently of its implementation.
                 // The old scene overlay stayed opaque even with the circuit disabled.
                 alive.SetValue(mask,false);
@@ -92,7 +95,7 @@ internal static class HotarionSmoke
                 for(int i=0;i<clear.Length;i++)
                 {
                     int x=i%(256*scale)/scale,y=i/(256*scale)/scale;
-                    bool inside=body.OriginalControl.Left[y]<=x && x<=body.OriginalControl.RightEdge[y];
+                    bool inside=displayedLeft[y]<=x && x<=displayedRight[y];
                     if(clear[i]!=withoutPlayer[i])
                     {
                         Require(clear[i]==shaded[i],"Hotarion darkened an X pixel.");
@@ -140,13 +143,13 @@ internal static class HotarionSmoke
                     foreach(var field in layers.Keys)field.SetValue(engine,false);
                     const uint source=0xFFFFB563;
                     engine.BackgroundColor=XSharp.Graphics.Color.FromBgra(source);
-                    int amount=marker.Subtraction;
+                    int amount=displayedSubtraction;
                     int dark=(int)(SnesTileRenderer.SubtractFixedColor(source,amount,amount,amount)&0xffffff);
                     var backdrop=Sample();
                     for(int i=0;i<backdrop.Length;i++)
                     {
                         int x=i%(256*scale)/scale,y=i/(256*scale)/scale;
-                        bool inside=body.OriginalControl.Left[y]<=x && x<=body.OriginalControl.RightEdge[y];
+                        bool inside=displayedLeft[y]<=x && x<=displayedRight[y];
                         int expected=inside?(int)(source&0xffffff):dark;
                         if((backdrop[i]&0xffffff)!=expected)
                             throw new InvalidOperationException($"Backdrop at ({x},{y}): {backdrop[i]:X8}, expected RGB {expected:X6}.");
@@ -191,6 +194,14 @@ internal static class HotarionSmoke
             var rows=new List<string>();
             for(int i=0;i<count;i++)
             {
+                // NMI transfers the previous simulation update's edge tables and fixed RGB.
+                if(i==count-1)
+                {
+                    var submitted=Live().OriginalControl;
+                    displayedLeft=submitted.Left.ToArray();
+                    displayedRight=submitted.RightEdge.ToArray();
+                    displayedSubtraction=engine.Entities.OfType<PowerPlantLight>().Single(m=>m.Subtraction>0).Subtraction;
+                }
                 Tick();var b=Live();var c=b.OriginalControl;
                 rows.Add(JsonSerializer.Serialize(new{rng=engine.RNG.Value,x=b.Origin.X.RawValue,y=b.Origin.Y.RawValue,
                     vx=b.Velocity.X.RawValue,vy=b.Velocity.Y.RawValue,b.Visible,c.LightPhase,c.Closing,c.Animation.Frame,c.Animation.Remaining,

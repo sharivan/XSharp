@@ -15,8 +15,9 @@ public abstract partial class BaseEngine
         plantWindows.Begin(0);
         foreach (var light in plantLights)
         {
-            if (light.Subtraction == 0) continue;
-            plantWindows.Begin(light.Subtraction);
+            int subtraction = light.DisplayedSubtraction;
+            if (subtraction == 0) continue;
+            plantWindows.Begin(subtraction);
             if (!Editing && snesPass != null)
                 foreach (var entity in aliveEntities)
                     if (entity is IPowerPlantWindowSource source && entity.Alive &&

@@ -60,6 +60,22 @@ the effect holds for 96 updates at either end of the cycle and brightens
 to 15 between peaks. Leaving the inner range permits recovery to zero.
 $87:F785 clears the effect on death.
 
+### Timing of the color window
+
+The NMI at `$80:8270/8277/827E` publishes the previous fixed color.
+The HDMA window pairs also describe the previous actor update. Opening
+the gate is different. The direct write to `$2130` at `$87:A749`
+can expose both pairs immediately, while `$87:A970` clears the shadow
+on exit. The final pair survives the update that removes its owner.
+
+The live register and layer controls in `da44bd2a` distinguish the
+displayed rows from the CPU buffers. At update 2718, row 56 begins at
+102 while the next buffer already begins at 96. At 2758 the last lit
+range still covers x=0 through 39 on row 42. `HotarionDisplayTimingTests`
+checks these cases, repeated drawing, save and resume, and a second
+window sharing the gate. The stored masks are unscaled so resizing
+does not require advancing the actors.
+
 ## Regression boundary
 
 Use `python tools/levels/regenerate_levels.py --game X1 --stage 6 --check`
