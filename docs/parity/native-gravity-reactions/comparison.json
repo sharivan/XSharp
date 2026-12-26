@@ -1,0 +1,643 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Enemies/EnemyGravityWell.cs": "c9561c5eeb41c38ea3841e1bca518b0f03b71ffff93f24a389a7281723fc415b",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/Entities/Weapons/X3GravityWellWeapon.cs": "cf8df62c529c5f3ed4cc18154bc61dda31728e1d18ed9639a9d1fd0b4c9a0aa5",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Players/X3GravityReaction.cs": "2ae9dbce63641ea68ebc5b08c5d8685fe40cb65de3f88d4e3261075330bddff8",
+    "XSharp/Engine/Players/X3GravityWellData.g.cs": "d0eacdc21d8efc21372a3af2e3ebf298bdce0ed40c2c1ddf40ba78e9dec981d3",
+    "XSharp/Engine/RNG.cs": "0fea700817be2eabcb9b31568f1b5d5c6fec35175033fd953ec2f8f27205891b",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs": "954c2cc05c89518a52898edc29d098e350704a54d0f929d371863d055e96cde7",
+    "XSharp/Engine/Entities/EntityFactory.cs": "9a1462f326376a06b676a6b3d4ec1fa25a7e87e9975822ef717aaa6362196a9b",
+    "XSharp.Tests/GravityWellReceiverTests.cs": "37f9199d2ab235cd944e24f3476ca31339c7de3f8d7328222ea366b9265b467c",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs": "19188da38eabd1ca34236d458621730414391ccb634c43f25f4d9348e4110b92",
+    "tools/parity/test_x3_gravity_reactions.py": "5e97123dee8ea03b879fd41dc3b15bae60769130348d9f034715601a0cf6b252",
+    "tools/parity/native_gravity_reactions.py": "df0429b96bb5bb8d9fbc93cfdda28781cad5d9f76a2d747e42c6b96f3c8f5894",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "pullRight": {
+      "visits": 61,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 23,
+        "first": {
+          "t": 38,
+          "native": [
+            1,
+            891
+          ],
+          "managed": [
+            0,
+            22136
+          ]
+        }
+      },
+      "parts": {
+        "different": 2,
+        "first": {
+          "t": 38,
+          "native": [
+            1
+          ],
+          "managed": [
+            0
+          ]
+        }
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 0,
+        "first": null
+      },
+      "native": {
+        "draws": [
+          38,
+          46
+        ],
+        "parts": [
+          38,
+          46
+        ],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      }
+    },
+    "pullLeft": {
+      "visits": 61,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 23,
+        "first": {
+          "t": 38,
+          "native": [
+            1,
+            891
+          ],
+          "managed": [
+            0,
+            22136
+          ]
+        }
+      },
+      "parts": {
+        "different": 2,
+        "first": {
+          "t": 38,
+          "native": [
+            1
+          ],
+          "managed": [
+            0
+          ]
+        }
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 0,
+        "first": null
+      },
+      "native": {
+        "draws": [
+          38,
+          46
+        ],
+        "parts": [
+          38,
+          46
+        ],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      }
+    },
+    "pullNoParts": {
+      "visits": 61,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 23,
+        "first": {
+          "t": 38,
+          "native": [
+            1,
+            891
+          ],
+          "managed": [
+            0,
+            22136
+          ]
+        }
+      },
+      "parts": {
+        "different": 0,
+        "first": null
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 0,
+        "first": null
+      },
+      "native": {
+        "draws": [
+          38,
+          46
+        ],
+        "parts": [],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      }
+    },
+    "shake": {
+      "visits": 61,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 53,
+        "first": {
+          "t": 8,
+          "native": [
+            1,
+            891
+          ],
+          "managed": [
+            0,
+            22136
+          ]
+        }
+      },
+      "parts": {
+        "different": 0,
+        "first": null
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 0,
+        "first": null
+      },
+      "native": {
+        "draws": [
+          8,
+          16
+        ],
+        "parts": [],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      }
+    },
+    "shakeParts": {
+      "visits": 61,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 53,
+        "first": {
+          "t": 8,
+          "native": [
+            1,
+            891
+          ],
+          "managed": [
+            0,
+            22136
+          ]
+        }
+      },
+      "parts": {
+        "different": 2,
+        "first": {
+          "t": 8,
+          "native": [
+            1
+          ],
+          "managed": [
+            0
+          ]
+        }
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 0,
+        "first": null
+      },
+      "native": {
+        "draws": [
+          8,
+          16
+        ],
+        "parts": [
+          8,
+          16
+        ],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      }
+    },
+    "lift": {
+      "visits": 67,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 59,
+        "first": {
+          "t": 8,
+          "native": [
+            1,
+            891
+          ],
+          "managed": [
+            0,
+            22136
+          ]
+        }
+      },
+      "parts": {
+        "different": 2,
+        "first": {
+          "t": 8,
+          "native": [
+            1
+          ],
+          "managed": [
+            0
+          ]
+        }
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 0,
+        "first": null
+      },
+      "native": {
+        "draws": [
+          8,
+          16
+        ],
+        "parts": [
+          8,
+          16
+        ],
+        "defeat": [
+          66
+        ],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [
+          66
+        ],
+        "normal": []
+      }
+    },
+    "pullLost": {
+      "visits": 2,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 0,
+        "first": null
+      },
+      "parts": {
+        "different": 0,
+        "first": null
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 1,
+        "first": {
+          "t": 1,
+          "native": [
+            0
+          ],
+          "managed": [
+            1
+          ]
+        }
+      },
+      "native": {
+        "draws": [],
+        "parts": [],
+        "defeat": [],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [],
+        "normal": [
+          1
+        ]
+      }
+    },
+    "liftLost": {
+      "visits": 2,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 0,
+        "first": null
+      },
+      "parts": {
+        "different": 0,
+        "first": null
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 1,
+        "first": {
+          "t": 1,
+          "native": [
+            0
+          ],
+          "managed": [
+            1
+          ]
+        }
+      },
+      "native": {
+        "draws": [],
+        "parts": [],
+        "defeat": [],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [],
+        "normal": [
+          1
+        ]
+      }
+    },
+    "shakeLost": {
+      "visits": 2,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 0,
+        "first": null
+      },
+      "parts": {
+        "different": 0,
+        "first": null
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 1,
+        "first": {
+          "t": 1,
+          "native": [
+            0
+          ],
+          "managed": [
+            1
+          ]
+        }
+      },
+      "native": {
+        "draws": [],
+        "parts": [],
+        "defeat": [],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [],
+        "normal": [
+          1
+        ]
+      }
+    },
+    "pullLate": {
+      "visits": 61,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 23,
+        "first": {
+          "t": 38,
+          "native": [
+            1,
+            891
+          ],
+          "managed": [
+            0,
+            22136
+          ]
+        }
+      },
+      "parts": {
+        "different": 2,
+        "first": {
+          "t": 38,
+          "native": [
+            1
+          ],
+          "managed": [
+            0
+          ]
+        }
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 0,
+        "first": null
+      },
+      "native": {
+        "draws": [
+          38,
+          46
+        ],
+        "parts": [
+          38,
+          46
+        ],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [
+          60
+        ],
+        "normal": []
+      }
+    },
+    "liftLate": {
+      "visits": 67,
+      "motion": {
+        "different": 0,
+        "first": null
+      },
+      "rng": {
+        "different": 59,
+        "first": {
+          "t": 8,
+          "native": [
+            1,
+            891
+          ],
+          "managed": [
+            0,
+            22136
+          ]
+        }
+      },
+      "parts": {
+        "different": 2,
+        "first": {
+          "t": 8,
+          "native": [
+            1
+          ],
+          "managed": [
+            0
+          ]
+        }
+      },
+      "defeat": {
+        "different": 0,
+        "first": null
+      },
+      "normal": {
+        "different": 0,
+        "first": null
+      },
+      "native": {
+        "draws": [
+          8,
+          16
+        ],
+        "parts": [
+          8,
+          16
+        ],
+        "defeat": [
+          66
+        ],
+        "normal": []
+      },
+      "managed": {
+        "draws": [],
+        "parts": [],
+        "defeat": [
+          66
+        ],
+        "normal": []
+      }
+    }
+  }
+}

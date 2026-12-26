@@ -1,0 +1,119 @@
+{
+  "id": "x2-shared-29a86f",
+  "title": "Violen, player ground gate and fortress clear after common victory",
+  "game": "X2",
+  "summary": "Entry `$29:A86F` at file offset `$14A86F` in the unheadered image. D addresses the defeated $5A body in stage 09 with DBR=$06 and byte registers. Outer action ten uses the word table at $29:A857. Its initial step sends phase six to the attachment and immediately falls into $29:A86F. Steps zero and two both require player contact bit two before the existing message $39 route. On acknowledgement outer action eight enters $29:A83E, which tail-calls the common defeat routine until +$33 becomes negative. Only the following actor pass increments the stage-clear flag, installs room index one and releases the body.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-shared-29ae6d.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-04bcd1.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank00_defeat.py",
+    "tools/parity/test_x2_bank29_violen.py"
+  ],
+  "gaps": [
+    "Controlled clock starts at zero on the supplied lethal buster in the first vulnerable pass, visit 173 from the stage 09 intro. Player contact clears on one and returns on 65. The gate first runs on 62 and the message sets $1F3F=$81 on 65. Clearing $1F3F on 69 enters outer eight and zeros +$02, +$03 and +$33. Common freeze starts on 70, releases on 130 and registers the palette task on 131. The first burst and smoke occur on 132 and 135.",
+    "The harness visits the actor pools via $00:CE8C and $00:CF2F with a stationary target and controls the resource queues. It services pending player commands before the next actor pass. $09CB is 173 plus the relative visit modulo 256. After registration the test supplies the independently measured task status at age zero on 132 and at ages 62, 154, 246, 368, 488 and 520. The body sees five at 620 and $FF at 652, then the shared sixty-visit wait writes +$33=$FF at 712.",
+    "On 713 the body vanishes with $1F36=$1FAE=1. Calling $00:9929 next gives $D2=8 and $D6=480. The player consumer at $08:9428 then reports action $1A. This isolates the handoff from the real text duration, task scheduling and PPU. The X2 boss module has no Violen registration. A future controller needs the player floor gate, the separate conversation completion visit and the pass after the common completion marker."
+  ],
+  "blocks": [
+    {
+      "at": "29A86F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the existing fortress conversation on player contact",
+      "notes": {
+        "29A86F": "Read contact flags on the player instead of the boss.",
+        "29A872": "Test floor contact bit two.",
+        "29A874": "If clear, join the existing draw return and retry next visit."
+      }
+    },
+    {
+      "at": "29A83E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the previous common result before releasing the body",
+      "notes": {
+        "29A83E": "Read the shared completion byte.",
+        "29A840": "A negative result takes the stage-clear path.",
+        "29A842": "Continue common victory as a long tail call."
+      }
+    },
+    {
+      "at": "29A846",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Deliver the fortress outcome",
+      "notes": {
+        "29A846": "Increment the stage-clear request.",
+        "29A849": "Select room index one.",
+        "29A84B": "Publish the room byte.",
+        "29A84E": "Release the body through the shared slot clearer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Common completion sign checked on the following body visit.",
+      "refs": [
+        "29A83E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player floor contact in bit two.",
+      "refs": [
+        "29A86F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Stage-clear request observed by the stage logic.",
+      "refs": [
+        "29A846"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Room byte set to one before slot release.",
+      "refs": [
+        "29A84B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A843",
+      "width": 3,
+      "target": "2ABFCB",
+      "use": "29A842",
+      "meaning": "Continue common victory as a long tail call."
+    },
+    {
+      "at": "29A84F",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "29A84E",
+      "meaning": "Release the body through the shared slot clearer."
+    }
+  ]
+}

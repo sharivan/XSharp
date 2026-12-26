@@ -1,0 +1,126 @@
+{
+  "id": "x3-shared-02dc4d",
+  "game": "X3",
+  "title": "Gravity Well fragment requests, RNG order and velocity assignment",
+  "summary": "$02:DC4D (headerless file offset $015C4D). Continue the milestone calls from $02:DC37 and $02:DCBA. A captured enemy tries two fragments during a complete response. A projectile takes an earlier exit. The enemy path consumes a draw before checking either the actor’s fragment table or available capacity. Only a successful allocation recomputes the direction and installs the fragment velocity.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-02df64.md",
+    "docs/parity/native-code/x3/x3-actor-blady.md",
+    "docs/parity/native-code/x3/x3-actor-tombort.md",
+    "docs/parity/native-code/x3/x3-actor-wall-cancer.md",
+    "docs/parity/native-code/x3/x3-actor-helit.md",
+    "XSharp/Engine/Players/X3GravityReaction.cs",
+    "XSharp/Engine/Entities/Enemies/EnemyGravityWell.cs",
+    "XSharp/Engine/Players/X3GravityWellData.g.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.GravityWell.cs",
+    "XSharp.Tests/GravityWellReceiverTests.cs",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-shared-07afba.md",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Blady.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02DC4D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Filter by pool before asking the existing fragment allocator.",
+      "notes": {
+        "02DC4D": "Shake and lift enter M8/X8. Pull enters M16/X16. The width-independent REP widens A on both paths. DBR $06 and D = target.",
+        "02DC50": "TDC gives the absolute slot base. For the captured pools the sign of D − $1318 distinguishes enemies from projectiles.",
+        "02DC53": "Projectiles at $1318 and above take RTS before the draw.",
+        "02DC57": "Low two bits select part one or two. The caller chooses the order.",
+        "02DC5A": "Retain bit seven on the output subtype when the table supplies a part.",
+        "02DC5C": "$02:D96D draws at $02:D991 before $06:A69F + 4 × ID + index. Negative values stop. Otherwise $02:D859 scans 40 slots of 32 bytes at $1818.",
+        "02DC60": "Carry set means no allocation. A is byte-sized here. The two callers each restore the widths they require."
+      }
+    },
+    {
+      "at": "02DC62",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Assign the spawned type $2B slot a constant velocity.",
+      "notes": {
+        "02DC64": "Allocator left the new small-slot address in $0002.",
+        "02DC67": "Save that address while the direction helper reuses scratch.",
+        "02DC68": "X becomes the four-byte displacement for the direction from actor to field.",
+        "02DC6B": "Restore the destination in Y.",
+        "02DC6C": "Double both signed components of the first direction table.",
+        "02DC71": "Fragment +$1A is horizontal velocity, without changing the captured actor’s stored velocity.",
+        "02DC79": "Fragment +$1C is positive upward.",
+        "02DC7F": "Clear both acceleration bytes.",
+        "02DC82": "Success returns wide A and indexes with Z set. The failure and projectile paths join at this RTS with their own widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Selector written by the capture phase. The high bit is added to A here.",
+      "refs": [
+        "02DC57",
+        "02DC5A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "First free address on allocator success. Saved before aiming.",
+      "refs": [
+        "02DC64",
+        "02DC67",
+        "02DC6B"
+      ]
+    },
+    {
+      "base": "Small effect Y, stride $20",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Two signed 8.8 components and two zero acceleration bytes.",
+      "refs": [
+        "02DC71",
+        "02DC79",
+        "02DC7F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02DC5D",
+      "width": 3,
+      "target": "02D96D",
+      "use": "02DC5C",
+      "meaning": "Randomize attributes, select a part and allocate."
+    },
+    {
+      "at": "02DC69",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD5C",
+      "use": "02DC68",
+      "meaning": "Recompute the field direction using the body coordinates."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_gravity_reactions checks order and allocation. Pull calls after movement at t38 and t46 with indices two then one. Shake and lift call before movement at t8 and t16 with indices one then two. ID $03 produces $88 twice. ID $0E produces $8D and $90. IDs $06 and $1F take the negative-entry exit. A prefilled pool suppresses the effect but still consumes the draw.",
+    "The isolated CPU cases seed $09D6 with $5678 and obtain $037B then $0A85 without other consumers. XSharp’s managed receiver in docs/parity/native-gravity-reactions makes no corresponding requests or draws. Separate engine death effects, global clocks and rendering are excluded. No shared seed claim is made for a full level."
+  ],
+  "dataReads": [
+    {
+      "at": "06E10E",
+      "uses": [
+        "02DC6C",
+        "02DC74"
+      ],
+      "count": 32,
+      "stride": 4,
+      "meaning": "Signed component pairs. An axial direction gives ±768 subpixels after doubling."
+    }
+  ]
+}

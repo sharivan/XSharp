@@ -188,6 +188,42 @@ def check_additional(prefix, names, series, delta=None, *, apply=changed_shots, 
     return expected
 
 
+def scene_controls(series):
+    names = {
+        "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
+        "traffic_reentry": ("X1", "Traffic at a second crossing"),
+        "violen_particles": ("X2", "Violen impact fragments"),
+        "hologram_window": ("X2", "Hologram transfer and dialogue"),
+        "victoroid_drop": ("X3", "Last attacking weapon before a drop"),
+        "gravity_reactions": ("X3", "Gravity Well reactions and release"),
+    }
+    report = check_additional("scene", tuple(names), series, extra=2)
+    counts = []
+    for tag in REVISIONS:
+        actual = read("scene-"+tag)
+        if actual["inputs"] != read("switch-"+tag)["inputs"]:
+            raise ValueError(f"Unexpected compilation inputs for scene controls on {tag}")
+        counts.append(actual["cases"])
+    if counts != [78, 78]:
+        raise ValueError("Review the six control studies")
+    lines = ["", "## Actor reservations, delayed outcomes and dialogue", "",
+             "The [historical](scene-historical.json) and [later](scene-current.json) builds "
+             "each ran 68 .NET tests for 78 outputs. Each group includes two extra Bosses.X1 "
+             "inputs for the Bee Blader test. The final column counts changes between the "
+             "two managed builds. Follow the individual studies for the comparison with the SNES. "
+             "A single output can contain several scenarios.", "",
+             "| Game | Study | Outputs | Changed |", "| --- | --- | ---: | ---: |"]
+    for k, (game, title) in names.items():
+        result = report["families"][k]
+        target = "../native-"+k.replace("_", "-")+"/README.md"
+        lines.append(f"| {game} | [{title}]({target}) | {result['cases']} | {result['changed']} |")
+    lines.extend(["", "For the X2 capsule, the [private replay measurements]"
+                  "(../native-hologram-window/movie.md) locate the first busy check on frame 493. "
+                  "The immediate and delayed .NET trials isolate one resource input. "
+                  "They do not reproduce the whole managed scene."])
+    return lines
+
+
 def switch_table(series):
     import csv
     import native_charge_switch as charge
@@ -294,6 +330,7 @@ def guide():
                   "The table below counts only the first group of studies."])
     lines.extend(shot_table(series))
     lines.extend(switch_table(series))
+    lines.extend(scene_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "
                   "visibility argument of `Touches` to the two signatures. Its results stayed equal. "
@@ -349,11 +386,13 @@ def guide():
         "python -B tools/parity/native_managed_replay.py --check $d/contact-historical.json",
         "python -B tools/parity/native_managed_replay.py --check $d/secondary-historical.json",
         "python -B tools/parity/native_managed_replay.py --check $d/switch-historical.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/scene-historical.json",
         "# In the second worktree",
         "python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json",
         "python -B tools/parity/native_managed_replay.py --check $d/contact-current.json",
         "python -B tools/parity/native_managed_replay.py --check $d/secondary-current.json",
         "python -B tools/parity/native_managed_replay.py --check $d/switch-current.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/scene-current.json",
         "```", "",
         "The stored reference selects the original set of families even if new ones have been added. "
         "To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names "

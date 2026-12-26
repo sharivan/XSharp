@@ -1,0 +1,501 @@
+{
+  "id": "x3-shared-008c65",
+  "game": "X3",
+  "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+  "summary": "On X3 USA, the title loader at $00:89EC copies the selector-zero header. The first $00:8BE1 visit installs checkpoint 1 for stage 0 and the following visits enter this note through the two near words at $00:8C1F and $00:8C21. Enter bank zero with M8/X8, D=0 and DBR=$06. The outer caller supplies the RTS frame. A/X/Y and arithmetic flags are scratch. The long calls balance RTL against their own return addresses. The phase-zero setup across $00:8C65 (file $000C65) yields to the scheduler, optionally clears the event buffer and moves the camera back by 256 pixels. Eight more visits scan down to and including the saved row. Only the next positive difference installs X. Phase two starts a separate READY object and waits for its active byte to clear before enabling phase four. The first input read happens on the next visit. All visit numbers below count from zero at $00:8BE1.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-0089f3.md",
+    "docs/parity/native-code/x3/x3-shared-008641.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-shared-39b89f.md",
+    "docs/parity/native-code/x3/x3-shared-00b67a.md",
+    "docs/parity/native-code/x3/x3-service-0588b2.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x1/x1-shared-80e3df.md",
+    "docs/parity/native-code/x2/x2-shared-00e4d5.md",
+    "tools/parity/test_x3_attract_entry.py",
+    "XSharp/Engine/Demos/DemoController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008C27",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero. First admission goes through the reset and staging calls already reviewed at $8C3A.",
+      "notes": {
+        "008C27": "Use the substate as a byte test.",
+        "008C29": "Any nonzero value selects the vertical sweep.",
+        "008C2B": "Supply accumulator 2 to the installed CX4 service.",
+        "008C2D": "Supply X zero.",
+        "008C2F": "Call vector 2 in WRAM, copied from $00:D776.",
+        "008C33": "Load constant one without reading back the previous value.",
+        "008C35": "Replace the CX4 register byte at DBR:$7F4C.",
+        "008C38": "Advance from zero to one before staging."
+      }
+    },
+    {
+      "at": "008C65",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume after the $8C62 transfer. $8C68 checks whether to clear the event buffer.",
+      "notes": {
+        "008C65": "Yield before even reading the skip byte."
+      }
+    },
+    {
+      "at": "008C70",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin both $1FB6 paths, run scene setup, then back up the view for eight scans.",
+      "notes": {
+        "008C70": "Run scene setup including the two workers at $A2CD.",
+        "008C73": "Take 16-bit camera coordinates. Leave X and Y narrow.",
+        "008C75": "Read the restored camera top, 1024 here.",
+        "008C78": "Keep the destination in low WRAM.",
+        "008C7A": "Start an exact subtraction without borrow.",
+        "008C7B": "Move back 256 pixels, modulo 65536.",
+        "008C7E": "Set the first camera top to 768.",
+        "008C81": "Discard any borrow from the first subtraction.",
+        "008C82": "Go one 32-pixel band farther back.",
+        "008C85": "Set the previous value to 736.",
+        "008C88": "Resume byte accumulator mode.",
+        "008C8A": "Return without running a scan or spawning X."
+      }
+    },
+    {
+      "at": "008C8B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Later phase-zero visits. Compare the 16-bit difference by Z then N. V does not participate.",
+      "notes": {
+        "008C8B": "Clear C and widen A before the addition.",
+        "008C8D": "Read the current top.",
+        "008C90": "Advance by exactly 32 modulo 65536.",
+        "008C93": "Commit even a provisional overshoot.",
+        "008C96": "Subtract the saved goal into flags only.",
+        "008C98": "Include the exact goal in the last scan.",
+        "008C9A": "Positive nonzero difference with bit 15 clear ends the sweep.",
+        "008C9C": "Restore M8 for the scan path including negative differences.",
+        "008C9E": "Tail to the event scan with the existing caller return address."
+      }
+    },
+    {
+      "at": "008CA1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Clamp the first overshoot and call the player with D pointing into the actor record.",
+      "notes": {
+        "008CA1": "Reload the destination while A is still wide.",
+        "008CA3": "Discard the provisional top.",
+        "008CA6": "Synchronize the previous value here, after the last scan.",
+        "008CA9": "Pass an eight-bit accumulator to the player.",
+        "008CAB": "Save D zero.",
+        "008CAC": "Stage the direct-page base on the stack.",
+        "008CAF": "Select the X record.",
+        "008CB0": "Run the player once at the restored camera position.",
+        "008CB4": "Restore the scheduler direct page.",
+        "008CB5": "Select phase two.",
+        "008CB7": "Change the near table offset.",
+        "008CB9": "Reset the substate for that phase.",
+        "008CBB": "Return before READY is initialized."
+      }
+    },
+    {
+      "at": "008CBC",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two acquires a fresh READY record. The stage-zero path can run one additional object pass.",
+      "notes": {
+        "008CBC": "Read the substate after the previous return.",
+        "008CBE": "A nonzero value reuses the existing record.",
+        "008CC0": "Enter the waiting substate before calling out.",
+        "008CC2": "Prepare value four.",
+        "008CC4": "Replace the control byte.",
+        "008CC7": "Publish through the bank-three wrapper.",
+        "008CCA": "Increment the active byte, which is initially zero here.",
+        "008CCD": "Choose object ten.",
+        "008CCF": "Write offset ten at base $1CF8.",
+        "008CD2": "Read the current stage.",
+        "008CD5": "Combine it with the alternate scene flag.",
+        "008CD8": "Any bit set selects the optional suppression test.",
+        "008CDA": "Save status in the zero case.",
+        "008CDB": "Save D across the separate pass.",
+        "008CDC": "Run the pass once before setting the camera parameters.",
+        "008CDF": "Reinstate D.",
+        "008CE0": "Restore the entry widths and flags from the combined test."
+      }
+    },
+    {
+      "at": "008CE1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Only stage zero with a zero alternate flag receives this camera setup.",
+      "notes": {
+        "008CE1": "Set the mode to five.",
+        "008CE3": "Write the mode byte.",
+        "008CE6": "Select four.",
+        "008CE8": "Write the second parameter.",
+        "008CEB": "Reload the same constant.",
+        "008CED": "Write the first parameter.",
+        "008CF0": "Bypass the suppression read even when $1FB3 is nonzero."
+      }
+    },
+    {
+      "at": "008CF2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Other cases can suppress READY. Both paths share the thresholds and light task at $8CFA.",
+      "notes": {
+        "008CF2": "Read the suppression byte.",
+        "008CF5": "Zero retains the new record.",
+        "008CF7": "Deactivate it without erasing its ID."
+      }
+    },
+    {
+      "at": "008D1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait with the ordinary three passes under saved status and direct page.",
+      "notes": {
+        "008D1E": "Save widths and flags.",
+        "008D1F": "Preserve the original D.",
+        "008D20": "Start the first pass.",
+        "008D23": "Run the second pass.",
+        "008D26": "Run the last pass before restoring D.",
+        "008D29": "Return to the caller direct page.",
+        "008D2A": "Restore the saved status."
+      }
+    },
+    {
+      "at": "008D2B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End phase two only after publication and the final active-byte read.",
+      "notes": {
+        "008D2B": "Call the same bank-three wrapper used during setup.",
+        "008D2E": "Sample READY after its update.",
+        "008D31": "An active record leaves both state bytes untouched.",
+        "008D33": "Select ordinary playback.",
+        "008D35": "Use offset four on the next visit.",
+        "008D37": "Reset that phase's substate.",
+        "008D39": "Increment the transition byte modulo 256.",
+        "008D3C": "Return in either case. The reader cannot execute here."
+      }
+    },
+    {
+      "at": "00A2CD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Two worker launches inside $A1C9. The next wait at $A2DE tests $0050.",
+      "notes": {
+        "00A2CD": "Yield before installing the first job.",
+        "00A2D0": "Start $B1FC in the slot based at $0040.",
+        "00A2D3": "Yield at least once even if that job retired immediately.",
+        "00A2D6": "Read its live byte in the low WRAM mirror.",
+        "00A2D9": "Keep yielding until the byte becomes zero.",
+        "00A2DB": "Only then install $B5CC in the slot based at $0050."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D zero",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Even phase offset. State zero starts the sweep. Two waits for READY. Four admits normal playback.",
+      "refs": [
+        "008CB7",
+        "008D35"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$3C",
+      "size": 1,
+      "meaning": "Nonzero bypasses initialization in the current phase. Both transitions reset it.",
+      "refs": [
+        "008C27",
+        "008C38",
+        "008CB9",
+        "008CBC",
+        "008CC0",
+        "008D37"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$D6",
+      "size": 2,
+      "meaning": "Target camera top from the checkpoint.",
+      "refs": [
+        "008C78",
+        "008C96",
+        "008CA1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "First worker active byte. Wait at least once before sampling it.",
+      "refs": [
+        "00A2D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top. Scan 800, 832, 864, 896, 928, 960, 992 and 1024. Discard 1056.",
+      "refs": [
+        "008C75",
+        "008C7E",
+        "008C8D",
+        "008C93",
+        "008CA3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7C",
+      "size": 2,
+      "meaning": "Previous top. In this path it holds 736 through the equality scan.",
+      "refs": [
+        "008C85",
+        "008CA6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1CF8",
+      "size": 1,
+      "meaning": "READY activation followed by repeated post-update reads. Absent or retired allows the phase change.",
+      "refs": [
+        "008CCA",
+        "008CF7",
+        "008D2E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1D02",
+      "size": 1,
+      "meaning": "READY object ID at +$0A. Written even if the active byte is immediately cleared.",
+      "refs": [
+        "008CCF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Set before the first publication of phase two.",
+      "refs": [
+        "008CC4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage index.",
+      "refs": [
+        "008CD2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Nonzero shares the nonzero-stage route.",
+      "refs": [
+        "008CD5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Suppress the newly acquired slot only on the alternate route.",
+      "refs": [
+        "008CF2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E62",
+      "size": 3,
+      "meaning": "First and third bytes receive 4. The middle byte is untouched by these two stores.",
+      "refs": [
+        "008CE8",
+        "008CED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6F",
+      "size": 1,
+      "meaning": "Stage-zero mode.",
+      "refs": [
+        "008CE3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Incremented after the object retires. One on the observed transfer to state four.",
+      "refs": [
+        "008D39"
+      ]
+    },
+    {
+      "base": "CX4",
+      "offset": "$7F4C",
+      "size": 1,
+      "meaning": "Byte write after the WRAM vector returns.",
+      "refs": [
+        "008C35"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008C30",
+      "width": 3,
+      "target": "7E26A6",
+      "use": "008C2F",
+      "meaning": "Reset copy vector 2."
+    },
+    {
+      "at": "008CB1",
+      "width": 3,
+      "target": "00E5CC",
+      "use": "008CB0",
+      "meaning": "Player dispatch with D=$09D8."
+    },
+    {
+      "at": "008C66",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008C65",
+      "meaning": "Staging yield."
+    },
+    {
+      "at": "008C71",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1C9",
+      "use": "008C70",
+      "meaning": "Restored scene setup."
+    },
+    {
+      "at": "008C9F",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE3A",
+      "use": "008C9E",
+      "meaning": "Scan the current band."
+    },
+    {
+      "at": "008CC8",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "008CC7",
+      "meaning": "First publication."
+    },
+    {
+      "at": "008CDD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFC6",
+      "use": "008CDC",
+      "meaning": "Stage-zero pass."
+    },
+    {
+      "at": "008D21",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB07",
+      "use": "008D20",
+      "meaning": "First waiting pass."
+    },
+    {
+      "at": "008D24",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFC6",
+      "use": "008D23",
+      "meaning": "Second waiting pass."
+    },
+    {
+      "at": "008D27",
+      "width": 2,
+      "bank": "00",
+      "target": "00E0C6",
+      "use": "008D26",
+      "meaning": "Third waiting pass."
+    },
+    {
+      "at": "008D2C",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "008D2B",
+      "meaning": "Publish before testing active."
+    },
+    {
+      "at": "00A2CE",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A2CD",
+      "meaning": "First yield."
+    },
+    {
+      "at": "00A2D1",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1E0",
+      "use": "00A2D0",
+      "meaning": "Start worker at $B1FC."
+    },
+    {
+      "at": "00A2D4",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A2D3",
+      "meaning": "Poll only after yielding."
+    },
+    {
+      "at": "00A2DC",
+      "width": 2,
+      "bank": "00",
+      "target": "00B5A9",
+      "use": "00A2DB",
+      "meaning": "Start the next job at $B5CC."
+    }
+  ],
+  "gaps": [
+    "The continuous CPU test follows visits 0 through 182. It supplies the title byte $09CC=$C8, the old seed $28EE and playback byte $50, observed at the loader. Visit 1 saves Y=1024 with left=2560. Visits 2 through 9 scan ten columns each. Visit 5 admits ID $02 at $0D18 (2720,1152) and two ID $33 records at $1818 and $1838 (2688,1152). Visit 10 spawns X at (2688,1024).",
+    "Visit 11 installs READY. The 164 waits on visits 12 through 175 end with $1F39=1 and the reader still idle. On visit 176 the first $05:88B2 call runs. The subsequent update finishes with reader state 2, logic clock $B6, input $4000 and seed $E80A. The seed during READY was $F822. The player action is $22 at visits 176 through 182. Y holds at 1024 for two visits before advancing by eight per visit through 1064.",
+    "The isolated controls vary $0040 for 0, 1, 2 and 255 busy reads, stage and alternate flags, suppression and the $7FFF/$8000 comparison boundary. They supply the worker completion, object and drawing callees. The continuous run executes the actual three workers in isolation with immediate grants, empty output queues, CX4 port readback and four command hooks. These logical visits cannot establish elapsed video time.",
+    "X1 and X2 use their own near-return input readers. The XSharp demo API controls external playback. Its presence does not establish an in-game equivalent for this title sequence. The separate BSNESv115+ trace reaches visit 176 at video frame 11930. At visit zero the probe has $0000 at $D6 while the title left $04FF there. Compare this scratch word as a camera goal only after its first write at $8C78. The complete managed title entry remains open."
+  ]
+}

@@ -1,0 +1,460 @@
+{
+  "id": "x2-shared-29a9dd",
+  "title": "Violen, arc sectors, reverse rate and contact priority",
+  "game": "X2",
+  "summary": "Entry `$29:A9DD` at file offset `$14A9DD` in the unheadered image. D is the weapon, DBR=$06 and byte registers. Actions $0A, $0C and $10 reach $A9CF, $AA56 and $A9BE through the table at $29:A8DE. The full and repeat tables at $A9D4 and $A9C3 share phases $A9F5 and $AA04. The full entry refreshes the attribute and a 30-visit delay, then clears the sector. The repeat entry delays one visit and preserves the sector. Rotation advances once per two movement visits. The reverse command changes direction and advances once per three visits. Both stop turning at sector sixteen while motion continues.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-shared-29ae4b.md",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-shared-07c021.md",
+    "tools/parity/test_x2_bank29_weapon.py"
+  ],
+  "gaps": [
+    "The stage 09 sequence begins the arc at visit 856, facing clear, with speed (0,+2048) in horizontal and upward subpixels. Visit 886 arms motion. The first floor hit at 918 places the weapon at (2610,176) with sector zero restored, body acknowledgement set and speed (0,-2048) still present. Reverse starts on 919 with period three and direction +1.",
+    "At 954 the combined left and ceiling flags $0A at (2735,31) trigger only the side path. Adding fifteen modulo 32 leaves sector twelve for the following reverse command. Visit 955 reads that sector and sets speeds (+1444,-1444). The test walks all 32 sector records in the shared $06:F324 table, steps both directions into the terminal sector and checks simultaneous side and floor contact with empty, partial and full particle capacity.",
+    "X2BossesModule has no Violen registration. Preserve the speed until the next command. The impact changes the sector but does not recalculate speed. The earlier sector-table reader at $07:C081 uses the same bank and layout. Here both signed components are scaled by four."
+  ],
+  "blocks": [
+    {
+      "at": "29A9BE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat arc directory",
+      "notes": {
+        "29A9BE": "Read the current phase.",
+        "29A9C0": "Dispatch through the near-word table."
+      }
+    },
+    {
+      "at": "29A9C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Abbreviated entry",
+      "notes": {
+        "29A9C9": "One visit.",
+        "29A9CB": "Store the short delay.",
+        "29A9CD": "Skip the sector reset."
+      }
+    },
+    {
+      "at": "29A9DD",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set the starting sector and direction",
+      "notes": {
+        "29A9DD": "Clear the sector only on full preparation.",
+        "29A9DF": "Select delay phase two.",
+        "29A9E1": "Store the phase.",
+        "29A9E3": "Default to incrementing the sector.",
+        "29A9E5": "V receives bit six of the attribute.",
+        "29A9E7": "Keep +1 for the set bit.",
+        "29A9E9": "Otherwise decrement.",
+        "29A9EB": "Store signed direction.",
+        "29A9ED": "Load scaled velocity for the current sector.",
+        "29A9F0": "Select pose nineteen.",
+        "29A9F2": "Set the animation through the existing selector."
+      }
+    },
+    {
+      "at": "29A9F5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Transition from preparation to turning",
+      "notes": {
+        "29A9F5": "Consume one delay visit.",
+        "29A9F7": "Return as long as the counter is nonzero.",
+        "29A9F9": "Select movement phase four.",
+        "29A9FB": "Store the phase.",
+        "29A9FD": "Set the outward period to two.",
+        "29A9FF": "Initialize the countdown.",
+        "29AA01": "Keep its reload value separately.",
+        "29AA03": "Return before the first motion."
+      }
+    },
+    {
+      "at": "29AA04",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Turn on expiration, move and prioritize side contact",
+      "notes": {
+        "29AA04": "Consume one turn visit.",
+        "29AA06": "Keep the current velocity until expiration.",
+        "29AA08": "Read the saved period.",
+        "29AA0A": "Reload even at the last sector.",
+        "29AA0C": "Read the current sector.",
+        "29AA0E": "Compare with the downward direction.",
+        "29AA10": "Stop rotating there without stopping motion.",
+        "29AA12": "Clear carry before applying the signed step.",
+        "29AA13": "Add one or minus one.",
+        "29AA15": "Wrap modulo 32.",
+        "29AA17": "Publish the new sector.",
+        "29AA19": "Refresh speed for the new sector.",
+        "29AA1C": "Apply current motion.",
+        "29AA20": "Resolve the terrain.",
+        "29AA24": "Run the weapon receiver scan.",
+        "29AA28": "Check player contact.",
+        "29AA2C": "Reload contact flags.",
+        "29AA2E": "Test both sides first.",
+        "29AA30": "Without a side continue to the floor test.",
+        "29AA32": "Load the impact command.",
+        "29AA34": "Submit that command.",
+        "29AA38": "Apply horizontal shake and request particles.",
+        "29AA3B": "Advance the sector by fifteen for the next leg.",
+        "29AA3E": "Acknowledge the body and bypass the floor test."
+      }
+    },
+    {
+      "at": "29AA41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Floor only",
+      "notes": {
+        "29AA41": "Reload the terrain flags.",
+        "29AA43": "Test floor contact alone.",
+        "29AA45": "Ignore an isolated ceiling.",
+        "29AA47": "Load the impact command.",
+        "29AA49": "Submit that command.",
+        "29AA4D": "Apply vertical shake and request particles.",
+        "29AA50": "Reset sector for the next leg without changing current speed.",
+        "29AA52": "Acknowledge the body."
+      }
+    },
+    {
+      "at": "29AA55",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue flight",
+      "notes": {
+        "29AA55": "Return with the current leg active."
+      }
+    },
+    {
+      "at": "29AA56",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the turning direction and slow its cadence",
+      "notes": {
+        "29AA56": "Read the latch.",
+        "29AA58": "Subsequent visits go straight to the motion phase.",
+        "29AA5A": "Mark this leg initialized.",
+        "29AA5C": "Select a three-visit period.",
+        "29AA5E": "Set the current timer.",
+        "29AA60": "Save its reload value.",
+        "29AA62": "Default to +1.",
+        "29AA64": "Copy attribute bit six into V.",
+        "29AA66": "Clear keeps +1, opposite to the outward case.",
+        "29AA68": "Set chooses minus one.",
+        "29AA6A": "Store signed direction.",
+        "29AA6C": "Refresh velocity from the retained sector and return."
+      }
+    },
+    {
+      "at": "29ADE5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Read a pair of signed components from the shared sector directory",
+      "notes": {
+        "29ADE5": "Widen accumulator only.",
+        "29ADE7": "Read sector with the adjacent direction byte.",
+        "29ADE9": "Discard the direction.",
+        "29ADEC": "Double the sector.",
+        "29ADED": "Convert to a four-byte record offset.",
+        "29ADEE": "Transfer the low byte into X.",
+        "29ADEF": "Fetch the first signed word from bank six.",
+        "29ADF2": "Double the horizontal component.",
+        "29ADF3": "Scale to four times the table value.",
+        "29ADF4": "Store signed horizontal speed.",
+        "29ADF6": "Fetch the upward component.",
+        "29ADF9": "Double it.",
+        "29ADFA": "Finish the same scaling.",
+        "29ADFB": "Store signed upward speed.",
+        "29ADFD": "Restore byte operations.",
+        "29ADFF": "Return to the motion command."
+      }
+    },
+    {
+      "at": "29AE00",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Redirect the next arc after a side impact",
+      "notes": {
+        "29AE00": "Read the old sector.",
+        "29AE02": "Clear carry.",
+        "29AE03": "Add fifteen.",
+        "29AE05": "Wrap into the 32-sector domain.",
+        "29AE07": "Store the next sector without a velocity lookup.",
+        "29AE09": "Return to the acknowledgement path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Arc phase offset or reverse latch.",
+      "refs": [
+        "29A9BE",
+        "29A9E1",
+        "29A9FB",
+        "29AA56",
+        "29AA5A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six selects opposite signs on outward and reverse arcs.",
+      "refs": [
+        "29A9E5",
+        "29AA64"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in subpixels per visit.",
+      "refs": [
+        "29ADF4"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed in subpixels per visit.",
+      "refs": [
+        "29ADFB"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bits zero and one take priority over floor bit two.",
+      "refs": [
+        "29AA2C",
+        "29AA41"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Preparation counter reused as the turn timer.",
+      "refs": [
+        "29A9CB",
+        "29A9F5",
+        "29A9FF",
+        "29AA04",
+        "29AA0A",
+        "29AA5E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Sector modulo 32, terminal value sixteen.",
+      "refs": [
+        "29A9DD",
+        "29AA0C",
+        "29AA17",
+        "29AA50",
+        "29ADE7",
+        "29AE00",
+        "29AE07"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Signed unit sector increment.",
+      "refs": [
+        "29A9EB",
+        "29AA13",
+        "29AA6A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Turn reload two or three.",
+      "refs": [
+        "29AA01",
+        "29AA08",
+        "29AA60"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A9C3",
+      "width": 2,
+      "bank": "29",
+      "target": "29A9C9",
+      "use": "29A9C0",
+      "meaning": "Offset $00. Retain the sector and use a single delay visit."
+    },
+    {
+      "at": "29A9C5",
+      "width": 2,
+      "bank": "29",
+      "target": "29A9F5",
+      "use": "29A9C0",
+      "meaning": "Offset $02. Count down."
+    },
+    {
+      "at": "29A9C7",
+      "width": 2,
+      "bank": "29",
+      "target": "29AA04",
+      "use": "29A9C0",
+      "meaning": "Offset $04. Advance and test contact."
+    },
+    {
+      "at": "29A9EE",
+      "width": 2,
+      "bank": "29",
+      "target": "29ADE5",
+      "use": "29A9ED",
+      "meaning": "Load scaled velocity for the current sector."
+    },
+    {
+      "at": "29A9F3",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC4F",
+      "use": "29A9F2",
+      "meaning": "Set the animation through the existing selector."
+    },
+    {
+      "at": "29AA1A",
+      "width": 2,
+      "bank": "29",
+      "target": "29ADE5",
+      "use": "29AA19",
+      "meaning": "Refresh speed for the new sector."
+    },
+    {
+      "at": "29AA1D",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29AA1C",
+      "meaning": "Apply current motion."
+    },
+    {
+      "at": "29AA21",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "29AA20",
+      "meaning": "Resolve the terrain."
+    },
+    {
+      "at": "29AA25",
+      "width": 3,
+      "target": "08D79A",
+      "use": "29AA24",
+      "meaning": "Run the weapon receiver scan."
+    },
+    {
+      "at": "29AA29",
+      "width": 3,
+      "target": "08D752",
+      "use": "29AA28",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "29AA35",
+      "width": 3,
+      "target": "00851E",
+      "use": "29AA34",
+      "meaning": "Submit that command."
+    },
+    {
+      "at": "29AA39",
+      "width": 2,
+      "bank": "29",
+      "target": "29AD03",
+      "use": "29AA38",
+      "meaning": "Apply horizontal shake and request particles."
+    },
+    {
+      "at": "29AA3C",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE00",
+      "use": "29AA3B",
+      "meaning": "Advance the sector by fifteen for the next leg."
+    },
+    {
+      "at": "29AA3F",
+      "width": 2,
+      "bank": "29",
+      "target": "29ACF4",
+      "use": "29AA3E",
+      "meaning": "Acknowledge the body and bypass the floor test."
+    },
+    {
+      "at": "29AA4A",
+      "width": 3,
+      "target": "00851E",
+      "use": "29AA49",
+      "meaning": "Submit that command."
+    },
+    {
+      "at": "29AA4E",
+      "width": 2,
+      "bank": "29",
+      "target": "29AD0B",
+      "use": "29AA4D",
+      "meaning": "Apply vertical shake and request particles."
+    },
+    {
+      "at": "29AA53",
+      "width": 2,
+      "bank": "29",
+      "target": "29ACF4",
+      "use": "29AA52",
+      "meaning": "Acknowledge the body."
+    },
+    {
+      "at": "29AA6D",
+      "width": 2,
+      "bank": "29",
+      "target": "29ADE5",
+      "use": "29AA6C",
+      "meaning": "Refresh velocity from the retained sector and return."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06F324",
+      "uses": [
+        "29ADEF",
+        "29ADF6"
+      ],
+      "stride": 4,
+      "count": 32,
+      "meaning": "Signed horizontal and upward velocity words for all 32 sectors. The weapon multiplies both components by four."
+    }
+  ]
+}

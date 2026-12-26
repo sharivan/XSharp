@@ -1,0 +1,489 @@
+{
+  "id": "x2-shared-29a75a",
+  "title": "Violen, sixty-visit freeze and roaming Hunter retirement",
+  "game": "X2",
+  "summary": "Entry `$29:A75A` at file offset `$14A75A` in the unheadered image. D points to body $5A, DBR=$06 and registers are byte sized. A lethal receiver result leaves outer action four with +$02=0. The word directory at $29:A74E selects $A75A, $A77F, $A7E7, $A7F9, $A801 or $A81F for even offsets zero to ten. Count the lethal actor pass as zero. Visit one sets the three gates and queues player freeze. Visits 2 through 61 decrement +$33. At zero the gates clear before the stage test. Stage 09 switches to outer $0A, while a roaming Hunter records the stage with $C0 set and resolves contact and recall before leaving.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-shared-29ae6d.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-04bcd1.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank29_violen.py"
+  ],
+  "gaps": [
+    "The regression starts stage 01 event 116 with the seen marker $21 and supplies a final buster at visit 123 after initialization. At relative 61 the pending byte is $81, $1FD8 is $C1 and +$02=8. A simulated acknowledgement at 65 starts the exit. At 104 the previous camera result permits +$01=6 and removal of the attachment on the same pass. The body retires at 105. ID $36 runs before it, so the selector first returns to state four, substep ten on 106. Neither $1F36 nor $1FAE changes.",
+    "From Y=640 with contact byte zero the fall reaches the original floor at 677 before requesting message $1D. The grounded control with +$38=$C0 clears bit six, sends attachment step six and waits with +$38=$80. Restoring bit six allows the message. Those gates converge at $29:AE0A. The already grounded direct route calls $04:BCBA before changing the pose. Both routes set +$34 bit six when the unsigned player X is greater than or equal to the body X, clearing it otherwise.",
+    "The trials control the player, weapon placement, loader completion and conversation acknowledgement. They do not time a real dialogue. X2BossesModule lacks a Violen registration. Keep the roaming selector alive after the body disappears, and do not route this outcome to the common fortress victory."
+  ],
+  "blocks": [
+    {
+      "at": "29A75A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Protect the defeated body and queue the first player command",
+      "notes": {
+        "29A75A": "Set up the countdown step.",
+        "29A75C": "The first decrement is on the next visit.",
+        "29A75E": "Fetch the saved attribute from long WRAM.",
+        "29A762": "Replace the body attribute after the hit.",
+        "29A764": "Sixty visits.",
+        "29A766": "Start the countdown.",
+        "29A768": "Select the high flag.",
+        "29A76A": "Keep the slot active through restricted scans.",
+        "29A76C": "Raise each gate to one.",
+        "29A76E": "Set the third gate first.",
+        "29A771": "Set the first gate.",
+        "29A774": "Set the second gate.",
+        "29A777": "Publish the player hold before invoking the command helper.",
+        "29A77A": "Request the saved-action freeze.",
+        "29A77E": "End this substep."
+      }
+    },
+    {
+      "at": "29A77F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Release the freeze and split on exact fortress stage",
+      "notes": {
+        "29A77F": "Decrement the byte in place.",
+        "29A781": "Nonzero returns through the existing RTS.",
+        "29A783": "Clear the third gate.",
+        "29A786": "Clear the first gate.",
+        "29A789": "Clear the second gate.",
+        "29A78C": "Process release before the next player request.",
+        "29A790": "Call the follow-up player helper.",
+        "29A794": "Fetch the current stage.",
+        "29A797": "Test exactly nine.",
+        "29A799": "All other values use the roaming path.",
+        "29A79B": "Select the fortress conversation action.",
+        "29A79D": "Install outer action ten.",
+        "29A79F": "Reset the substep for the attachment handoff.",
+        "29A7A1": "Yield to the next pass."
+      }
+    },
+    {
+      "at": "29A7A2",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Tag roaming outcome and select fall, weapon recall or conversation",
+      "notes": {
+        "29A7A2": "Reload the unmodified stage byte.",
+        "29A7A5": "Set the two upper bits.",
+        "29A7A7": "Publish the roaming outcome.",
+        "29A7AA": "Reload sixty.",
+        "29A7AC": "Reset the local counter.",
+        "29A7AE": "Select pose three.",
+        "29A7B0": "Reset attachment state and apply the pose.",
+        "29A7B3": "Default to the fall substep.",
+        "29A7B5": "Read body contact flags.",
+        "29A7B7": "Test floor contact.",
+        "29A7B9": "No floor writes step four via the existing common store.",
+        "29A7BB": "Check the weapon flags.",
+        "29A7BD": "Sign clear allows an immediate conversation.",
+        "29A7BF": "Select the completion bit.",
+        "29A7C1": "Withdraw previous acknowledgement.",
+        "29A7C3": "Pose eight.",
+        "29A7C5": "Request weapon recall step six.",
+        "29A7C7": "Pass pose and substep to the linked slot.",
+        "29A7CA": "Body now waits in step six.",
+        "29A7CC": "Use the common substep store."
+      }
+    },
+    {
+      "at": "29A7CE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request immediate conversation at ground contact",
+      "notes": {
+        "29A7CE": "Update facing from player X before selecting the new pose.",
+        "29A7D2": "Select pose eleven.",
+        "29A7D4": "Reset attachment state and fall through to the existing message request."
+      }
+    },
+    {
+      "at": "29A7E7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve airborne landing or wait for the completion bit",
+      "notes": {
+        "29A7E7": "Advance the falling body.",
+        "29A7EB": "Refresh the terrain flags.",
+        "29A7EF": "Reload the contact byte.",
+        "29A7F1": "Test the floor.",
+        "29A7F3": "Stay in step four while airborne.",
+        "29A7F5": "Join delayed conversation setup."
+      }
+    },
+    {
+      "at": "29A7F8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne wait",
+      "notes": {
+        "29A7F8": "Return without a message."
+      }
+    },
+    {
+      "at": "29A7F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for recall",
+      "notes": {
+        "29A7F9": "BIT copies bit six to V.",
+        "29A7FB": "V clear waits in step six.",
+        "29A7FD": "V set joins delayed conversation setup."
+      }
+    },
+    {
+      "at": "29A800",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for weapon acknowledgement",
+      "notes": {
+        "29A800": "Return without a message."
+      }
+    },
+    {
+      "at": "29A801",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Start the upward exit only once the pending sign clears",
+      "notes": {
+        "29A801": "Read the conversation flag.",
+        "29A804": "Negative waits and still advances animation.",
+        "29A806": "Select the movement substep.",
+        "29A808": "The next pass tests the previous camera result.",
+        "29A80A": "Select pose three.",
+        "29A80C": "Reset the linked attachment.",
+        "29A80F": "Use word accumulator and memory operations for movement.",
+        "29A811": "Clear horizontal speed.",
+        "29A813": "Clear vertical speed.",
+        "29A815": "Upward acceleration $40 and zero horizontal deceleration.",
+        "29A818": "Initialize the two adjacent bytes together.",
+        "29A81A": "Restore byte memory operations.",
+        "29A81C": "Advance animation via the shared local helper."
+      }
+    },
+    {
+      "at": "29AE0A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Join the two delayed approaches to message $1D",
+      "notes": {
+        "29AE0A": "Select the conversation substep.",
+        "29AE0C": "Store eight before calling the pose helper.",
+        "29AE0E": "Select pose eleven.",
+        "29AE10": "Update the linked pose.",
+        "29AE13": "Update facing from player X before the existing $1D request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot flags with the protected high bit.",
+      "refs": [
+        "29A76A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer action ten for the fortress conversation.",
+      "refs": [
+        "29A79D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset into the six-word defeat directory.",
+      "refs": [
+        "29A75C",
+        "29A79F",
+        "29A808",
+        "29AE0C"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Restored attribute.",
+      "refs": [
+        "29A762"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed.",
+      "refs": [
+        "29A811"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed.",
+      "refs": [
+        "29A813"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes in low and high positions.",
+      "refs": [
+        "29A818"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two is grounded.",
+      "refs": [
+        "29A7B5",
+        "29A7EF"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown during the freeze and reload on the roaming path.",
+      "refs": [
+        "29A766",
+        "29A77F",
+        "29A7AC"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Sign selects recall and bit six reports its completion.",
+      "refs": [
+        "29A7BB",
+        "29A7C1",
+        "29A7F9"
+      ]
+    },
+    {
+      "base": "High WRAM",
+      "offset": "$7F:834E",
+      "size": 1,
+      "meaning": "Saved attribute copied into the defeated body.",
+      "refs": [
+        "29A75E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "Player hold byte.",
+      "refs": [
+        "29A777"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "First shared gate.",
+      "refs": [
+        "29A771",
+        "29A786"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Second shared gate.",
+      "refs": [
+        "29A774",
+        "29A789"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Third shared gate.",
+      "refs": [
+        "29A76E",
+        "29A783"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Conversation pending sign.",
+      "refs": [
+        "29A801"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage index.",
+      "refs": [
+        "29A794",
+        "29A7A2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Roaming Hunter outcome with both high bits set.",
+      "refs": [
+        "29A7A7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A77B",
+      "width": 3,
+      "target": "08DC64",
+      "use": "29A77A",
+      "meaning": "Request the saved-action freeze."
+    },
+    {
+      "at": "29A78D",
+      "width": 3,
+      "target": "08DC9C",
+      "use": "29A78C",
+      "meaning": "Process release before the next player request."
+    },
+    {
+      "at": "29A791",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "29A790",
+      "meaning": "Call the follow-up player helper."
+    },
+    {
+      "at": "29A7B1",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC40",
+      "use": "29A7B0",
+      "meaning": "Reset attachment state and apply the pose."
+    },
+    {
+      "at": "29A7C8",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A7C7",
+      "meaning": "Pass pose and substep to the linked slot."
+    },
+    {
+      "at": "29A7CF",
+      "width": 3,
+      "target": "04BCBA",
+      "use": "29A7CE",
+      "meaning": "Update facing from player X before selecting the new pose."
+    },
+    {
+      "at": "29A7D5",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC40",
+      "use": "29A7D4",
+      "meaning": "Reset attachment state and fall through to the existing message request."
+    },
+    {
+      "at": "29A7E8",
+      "width": 3,
+      "target": "00D919",
+      "use": "29A7E7",
+      "meaning": "Advance the falling body."
+    },
+    {
+      "at": "29A7EC",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "29A7EB",
+      "meaning": "Refresh the terrain flags."
+    },
+    {
+      "at": "29A7F6",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE0A",
+      "use": "29A7F5",
+      "meaning": "Join delayed conversation setup."
+    },
+    {
+      "at": "29A7FE",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE0A",
+      "use": "29A7FD",
+      "meaning": "V set joins delayed conversation setup."
+    },
+    {
+      "at": "29A80D",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC40",
+      "use": "29A80C",
+      "meaning": "Reset the linked attachment."
+    },
+    {
+      "at": "29A81D",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC54",
+      "use": "29A81C",
+      "meaning": "Advance animation via the shared local helper."
+    },
+    {
+      "at": "29AE11",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC40",
+      "use": "29AE10",
+      "meaning": "Update the linked pose."
+    },
+    {
+      "at": "29AE14",
+      "width": 3,
+      "target": "04BCBA",
+      "use": "29AE13",
+      "meaning": "Update facing from player X before the existing $1D request."
+    }
+  ]
+}

@@ -16,7 +16,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X1
 
-[Call index](x1-calls.md). 84,938 distinct instruction addresses covering 192,090 bytes, 11,107 pointer locations and 10,939 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x1-calls.md). 84,938 distinct instruction addresses covering 192,090 bytes, 11,110 pointer locations and 10,940 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -192,7 +192,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Helmet ceiling probes, foreground mutation and redraw queue](x1/x1-service-819e97.md) | 335 | 27 | 17 |
 | [Helmet-dependent pose selectors and three armor records](x1/x1-service-819588.md) | 286 | 17 | 24 |
 | [Highway slab warning, support masks and release order](x1/x1-pool-f336-09.md) | 598 | 26 | 49 |
-| [Highway traffic admission, speed and exhaust order](x1/x1-pool-f3cf-21.md) | 218 | 18 | 18 |
+| [Highway traffic admission, speed and exhaust order](x1/x1-pool-f3cf-21.md) | 218 | 19 | 21 |
 | [Hoganmer shield loss and five-link spike ball](x1/x1-actor-01.md) | 995 | 43 | 85 |
 | [Hoganmer spike ball and five chain links, with projectile aliases $00 and $01](x1/x1-pool-f793-00.md) | 1068 | 36 | 65 |
 | [Hoganmer's breakable shield in the type 0 pool](x1/x1-pool-f336-03.md) | 334 | 18 | 49 |
@@ -503,7 +503,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 99,204 distinct instruction addresses covering 225,471 bytes, 13,073 pointer locations and 11,787 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 99,825 distinct instruction addresses covering 226,892 bytes, 13,192 pointer locations and 11,885 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -572,6 +572,8 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Capsule admission, stage 7 state and Shoryuken routing](x2/x2-actor-4d.md) | 654 | 27 | 88 |
 | [Capsule bursts, random velocity and delayed small-slot release](x2/x2-pool-f653-39.md) | 302 | 24 | 25 |
 | [Capsule celebration request, action $38 and crystal allocation](x2/x2-shared-08dd15.md) | 52 | 12 | 9 |
+| [Capsule hologram, mouth transition and idle text-slot latch](x2/x2-shared-29b4be.md) | 13 | 2 | 3 |
+| [Capsule hologram, three visible visits and one hidden transfer path](x2/x2-shared-29b41f.md) | 26 | 5 | 5 |
 | [Capsule portrait allocation, slot order and mouth changes](x2/x2-shared-29b571.md) | 71 | 13 | 12 |
 | [CF-0 defeat pulses override one row of the palette mirror](x2/x2-shared-07a3c4.md) | 77 | 9 | 11 |
 | [CF-0 linked type 1 $01 records, defeat pulses and release order](x2/x2-pool-f653-01.md) | 709 | 44 | 78 |
@@ -1103,6 +1105,17 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Violen projectile volleys and the eight-slot allocation limit](x2/x2-pool-fa37-28.md) | 546 | 43 | 106 |
 | [Violen receiver row and the rotating stage-nine recipe sequence](x2/x2-shared-29ae6d.md) | 106 | 9 | 22 |
 | [Violen weapon attachment refresh from the linked body](x2/x2-shared-29ae4b.md) | 18 | 5 | 6 |
+| [Violen, arc sectors, reverse rate and contact priority](x2/x2-shared-29a9dd.md) | 91 | 9 | 18 |
+| [Violen, contact order and the first accepted buster hit](x2/x2-shared-29a3be.md) | 30 | 7 | 8 |
+| [Violen, delayed floor test and stage-dependent opening](x2/x2-shared-29a316.md) | 56 | 7 | 11 |
+| [Violen, detached victory weapon on alternating display visits](x2/x2-shared-29aa97.md) | 6 | 1 | 2 |
+| [Violen, drop after a jump and the delayed landing cue](x2/x2-shared-29a4ac.md) | 28 | 5 | 7 |
+| [Violen, five impact particles and the deferred random draws](x2/x2-shared-29ad11.md) | 45 | 10 | 1 |
+| [Violen, linear throw velocity, floor reflection and side impact](x2/x2-shared-29a923.md) | 71 | 8 | 16 |
+| [Violen, one velocity solve and a distance check before each return step](x2/x2-shared-29a9a0.md) | 48 | 13 | 10 |
+| [Violen, player ground gate and fortress clear after common victory](x2/x2-shared-29a86f.md) | 10 | 4 | 2 |
+| [Violen, sixty-visit freeze and roaming Hunter retirement](x2/x2-shared-29a75a.md) | 81 | 18 | 15 |
+| [Violen, three round trips before calling the weapon back](x2/x2-shared-29a587.md) | 116 | 9 | 21 |
 | [Wall kick and death requests for type-one effect $10](x2/x2-shared-08c375.md) | 62 | 8 | 4 |
 | [Wall slide admission, kick priority and jump release](x2/x2-wall-contact.md) | 435 | 19 | 25 |
 | [Wall-slide dust • independent water gates, pool timing and particle origin](x2/x2-shared-08c182.md) | 32 | 11 | 3 |
@@ -1141,7 +1154,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 98,939 distinct instruction addresses covering 222,516 bytes, 13,020 pointer locations and 10,860 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 99,323 distinct instruction addresses covering 223,399 bytes, 13,079 pointer locations and 10,901 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1166,6 +1179,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Arm-buster cross shot, five-slot emission and trail lifetime](x3/x3-pool-f7a8-1f.md) | 661 | 39 | 43 |
 | [Atareeter paired trails, pass gate and partial pool admission](x3/x3-shared-07de18.md) | 75 | 9 | 8 |
 | [Atareeter state dispatch, linked weapon response and recovery](x3/x3-actor-atareeter.md) | 765 | 31 | 90 |
+| [Attract checkpoint preparation, vertical preload and READY handoff](x3/x3-shared-008c65.md) | 91 | 16 | 15 |
 | [Attract input state machine, progress restore and packed button transitions](x3/x3-service-0588b2.md) | 134 | 13 | 6 |
 | [Auxiliary ID $00, attached quadrants and upward motion](x3/x3-pool-f8a4-00.md) | 481 | 34 | 51 |
 | [Auxiliary IDs $02 and $03 and the Parasitic Bomb attachment](x3/x3-pool-f8a4-02.md) | 239 | 25 | 24 |
@@ -1244,6 +1258,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Dedicated pair of palette effects after the display grid](x3/x3-shared-00f3e4.md) | 102 | 9 | 11 |
 | [Deferred object loads and scatter transfers at boss transitions](x3/x3-service-00b1dc.md) | 303 | 31 | 23 |
 | [Delayed camera-center effect from player action $5A](x3/x3-pool-f527-0a.md) | 181 | 18 | 20 |
+| [Detached Frost Shield trail, following the slot through the terminal marker](x3/x3-shared-02f36f.md) | 14 | 4 | 4 |
 | [Diagonal scene particles consume a second draw only on allocation](x3/x3-shared-07fd20.md) | 123 | 7 | 18 |
 | [Dialogue departure, upward integration and the transition byte](x3/x3-shared-04a09e.md) | 41 | 10 | 12 |
 | [Dialogue task, banked reader, thirteen control handlers and transfer timing](x3/x3-shared-00e66f.md) | 375 | 25 | 57 |
@@ -1315,6 +1330,9 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Gravity Beetle stage falling platform segments](x3/x3-pool-f8d8-10.md) | 600 | 24 | 40 |
 | [Gravity Beetle window, dash trail and short-lived particles in the $23 effect slots](x3/x3-pool-f527-23.md) | 406 | 26 | 36 |
 | [Gravity Well conversion and tracking of family 1 objects, ID $07](x3/x3-pool-f527-07.md) | 250 | 30 | 14 |
+| [Gravity Well fragment requests, RNG order and velocity assignment](x3/x3-shared-02dc4d.md) | 23 | 3 | 2 |
+| [Gravity Well pull, capture window and four signed speed bands](x3/x3-shared-02db76.md) | 134 | 6 | 12 |
+| [Gravity Well shake, charged lift and Wall Cancer handoff](x3/x3-shared-02dc83.md) | 74 | 5 | 21 |
 | [Gravity Well, ordinary shot and field receivers](x3/x3-pool-f7a8-0c.md) | 712 | 54 | 84 |
 | [Ground jump speed selection and recovery input windows](x3/x3-service-04a6fe.md) | 148 | 15 | 15 |
 | [Ground ranged pose publishes the accumulator left by the water check](x3/x3-shared-0397f4.md) | 57 | 5 | 10 |
@@ -1500,6 +1518,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Scene character palette versus pause cursor preview](x3/x3-shared-048e49.md) | 69 | 6 | 19 |
 | [Scene handoff, working memory reset and task suspension](x3/x3-shared-00a52b.md) | 632 | 31 | 133 |
 | [Scene phase ten, conditional fixed-color setup and the 64-byte publication limit](x3/x3-shared-07fdd6.md) | 86 | 5 | 9 |
+| [Second ground arm shot, Jump priority and support-loss handoff](x3/x3-shared-0494a9.md) | 14 | 3 | 5 |
 | [Secondary scroll modes, word wrap and rise completion](x3/x3-shared-00e1a3.md) | 78 | 11 | 22 |
 | [Selected reserve slot, previous selection and pause transfer queue](x3/x3-shared-00c8e9.md) | 575 | 29 | 65 |
 | [Selective slot cleanup at doors, Ride Armor stations and capsules](x3/x3-service-04d4c9.md) | 163 | 20 | 7 |
@@ -1620,6 +1639,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Vertical dash input, movement and stop timing](x3/x3-vertical-dash.md) | 215 | 24 | 19 |
 | [Vertical drill links can abort the lift before Hell Crusher reaches the ceiling](x3/x3-shared-39b4d5.md) | 136 | 8 | 12 |
 | [Victoroid Customer armor link and grenade cycle](x3/x3-actor-victoroid-customer.md) | 534 | 38 | 43 |
+| [Victoroid destruction, late weapon-column choice and same-visit release](x3/x3-shared-07d508.md) | 45 | 4 | 3 |
 | [Victoroid horizontal shot, previous display flag and lifetime](x3/x3-shared-04fc91.md) | 28 | 8 | 5 |
 | [Victoroid subtype, evasion and horizontal shot records](x3/x3-actor-victoroid.md) | 555 | 28 | 34 |
 | [Vile escape floor release chain and fall speed](x3/x3-actor-39.md) | 572 | 24 | 31 |

@@ -46,6 +46,16 @@ The [Bee Blader controls](../native-bee-capacity/README.md) distinguish object p
 The [Serges helper comparison](../native-serges-slots/README.md) covers reused fractions in X2.
 The [X3 reward study](../native-drop-rows/README.md) separates reachable rows from injected controls.
 
+
+The [highway re-entry study](../native-traffic-reentry/README.md) follows the same X1 marker across a second crossing.
+[Bee Blader admission](../native-bee-admission/README.md) checks the first attempt to reserve its rotor.
+The [Violen comparison](../native-violen-particles/README.md) separates accepted and rejected X2 fragments.
+The [Victoroid drop comparison](../native-victoroid-drop/README.md) tests how X3 selects an item after defeat.
+[Gravity Well](../native-gravity-reactions/README.md) follows X3 enemies through attachment and release.
+The [X3 attract entry](../native-code/x3/x3-shared-008c65.md) follows the scene from checkpoint preparation to its first input.
+The [X2 dialogue timeline](../native-hologram-window/README.md) tests the queue state read at the capsule.
+The [capsule recording](../native-hologram-window/movie.md) dates the request and font transfer to separate frames.
+The [X3 cold boot](../native-attract-inputs/movie.md) identifies the first automatic input and the wait through READY.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

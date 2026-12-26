@@ -1,0 +1,135 @@
+{
+  "id": "x3-shared-02f36f",
+  "game": "X3",
+  "title": "Detached Frost Shield trail, following the slot through the terminal marker",
+  "summary": "$02:F36F (headerless file offset $01736F). Continue $01:BD65 and the active $02:F263 dispatch. A grounded detached shield requests effect $10 parameter zero at $01:BCCB when $09CC & 7 is zero. An available small slot receives header $88, +$02 = $12 and the weapon D in +$0C. The first walker pass initializes the animation. Later visits follow the emitter by address before deciding whether to draw or release. The test reproduces the eight final recorded effect positions from supplied weapon coordinates.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-01bad9.md",
+    "docs/parity/native-code/x3/x3-actor-20.md",
+    "docs/parity/native-code/x3/x3-shared-07fd20.md",
+    "docs/parity/native-code/x3/x3-frost-shield.md",
+    "XSharp/Engine/Players/X3FrostTrailControl.cs",
+    "XSharp/Engine/Players/X3ChargedFrostShieldControl.cs",
+    "XSharp/Engine/Entities/Effects/X3FrostTrail.cs",
+    "XSharp.Tests/X3MovieProjectileTests.cs",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs",
+    "docs/parity/x23-movies/frost-trail.csv"
+  ],
+  "blocks": [
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Revisit the active effect table to identify the pointer after substate $10.",
+      "notes": {
+        "02F2A7": "M8/X8. $02:F265 takes this edge when +$01 is already nonzero. Use the byte displacement directly.",
+        "02F2A9": "The word at $02:F2BE selects substate $12."
+      }
+    },
+    {
+      "at": "02F36F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Follow two integer words, then release on an already negative marker.",
+      "notes": {
+        "02F36F": "D is the effect slot. Widen both A and X/Y for the low-WRAM copy through DBR $06.",
+        "02F371": "Weapon slot address from the producer. No active, type or generation check.",
+        "02F373": "Read integer X, ignoring the emitter fraction at +$04.",
+        "02F376": "Leave the effect fraction unchanged.",
+        "02F378": "Do the same for integer Y.",
+        "02F37D": "Back to byte registers. This truncates X and Y.",
+        "02F37F": "N is bit seven of the marker from the previous advance.",
+        "02F383": "$02:D928 clears words +$00, +$02, +$0E. The terminal coordinate copy, pointer, frame and countdown remain in the released slot."
+      }
+    },
+    {
+      "at": "02F387",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Queue before advancing the script.",
+      "notes": {
+        "02F387": "The previously nonnegative marker admits this request even when advancement loads the last marker.",
+        "02F38B": "Tail transfer. RTL returns to the walker with M8/X8 in the tested sequence. D and DBR survive both paths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect D, stride $20",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset into the active effect callback table.",
+      "refs": [
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Effect D, stride $20",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Emitter slot address, $1118 in the frame comparison.",
+      "refs": [
+        "02F371"
+      ]
+    },
+    {
+      "base": "Effect D, stride $20",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "Two 16.8 little-endian positions, stored as a fraction byte then an integer word per axis. Only the integer words change here.",
+      "refs": [
+        "02F376",
+        "02F37B"
+      ]
+    },
+    {
+      "base": "Effect D, stride $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit seven releases before the next draw.",
+      "refs": [
+        "02F37F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02F2BE",
+      "width": 2,
+      "bank": "02",
+      "target": "02F36F",
+      "use": "02F2A9",
+      "meaning": "Substate $12 within effect family $10. The low word is resolved in program bank $02."
+    },
+    {
+      "at": "02F384",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F383",
+      "meaning": "Clear the local header without clearing the source."
+    },
+    {
+      "at": "02F388",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F387",
+      "meaning": "Queue this position."
+    },
+    {
+      "at": "02F38C",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F38B",
+      "meaning": "Advance the current animation."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_tail_dispatch uses the same recorded inputs as X3MovieProjectileTests. Block the first six slots and allocate $18D8 with fractions 64 and zero. Frame 5024 initializes, 5025..5030 request a draw and 5031 follows once more and releases. Integer X moves from 1901 through 1922, and the effect Y fraction remains zero despite changes in the source.",
+    "XSharp. X3FrostTrailControl.Step follows the same integer coordinates and checks the marker in that order. X3FrostTrail.OnPostThink falls back to its own position if the emitter is no longer alive. In an isolated CPU control an inactive or reassigned source address still supplies both integer words. Whether ordinary play can reuse the source during this short lifetime remains open.",
+    "The replay supplies source positions and tests the effect walker. Projectile motion and visible pixels remain outside this case. X1 Shotgun Ice and X2 Speed Burner use separate trail producers. No cross-game slot lifetime is inferred."
+  ]
+}

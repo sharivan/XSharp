@@ -1,0 +1,58 @@
+{
+  "inputs": {
+    "files": 3398,
+    "sha256": "feaf2eede890e57fbeeae0849ec16643b37b8c40d034d85a811e85e7773243b2"
+  },
+  "cases": 78,
+  "changed": 0,
+  "families": {
+    "victoroid_drop": {
+      "cases": 1,
+      "fixtureSha256": "22716089e401a700c6bf645a8b2ec1fdcd5c42664dcd2c994c096c64f1ef90fb",
+      "recordedSha256": "ce67b059d2e79d3915bde840909e37a405796b0c915dd38a2aa4e2c03c48dfcb",
+      "measuredSha256": "ce67b059d2e79d3915bde840909e37a405796b0c915dd38a2aa4e2c03c48dfcb",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "bee_admission": {
+      "cases": 32,
+      "fixtureSha256": "0da4d8a760989f09079e643b9e1d4055fc5a262f012039e80843def703cb46e0",
+      "recordedSha256": "7606481548f37aa729622ffe13964cdedab7f0876ca0219a41114ba98c19d512",
+      "measuredSha256": "7606481548f37aa729622ffe13964cdedab7f0876ca0219a41114ba98c19d512",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "violen_particles": {
+      "cases": 4,
+      "fixtureSha256": "6b6ffd08917531aae0f946af4f6720b4c4039a0b1baf799d8014f3c34591a825",
+      "recordedSha256": "c26bdd9706a282d3aa97c511f69c8b8da77a4c5d30464e1e3310811edcb4a125",
+      "measuredSha256": "c26bdd9706a282d3aa97c511f69c8b8da77a4c5d30464e1e3310811edcb4a125",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "gravity_reactions": {
+      "cases": 11,
+      "fixtureSha256": "5c50a93ac420478bb58e48ea53854c7e7107c9892285959ac84bf629a186768b",
+      "recordedSha256": "34df666854870a8bc4965ff235e29626ad56f37b43801b31f63766ba3554bc1e",
+      "measuredSha256": "34df666854870a8bc4965ff235e29626ad56f37b43801b31f63766ba3554bc1e",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "traffic_reentry": {
+      "cases": 18,
+      "fixtureSha256": "e5ce3300e39572218711b18eed76b0fafd19ab63baffd0be0b1c26573a848ddb",
+      "recordedSha256": "e1052452a2fe21f34644e93d81698465f7e476018cd9735e8beb91905490b7f5",
+      "measuredSha256": "e1052452a2fe21f34644e93d81698465f7e476018cd9735e8beb91905490b7f5",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "hologram_window": {
+      "cases": 12,
+      "fixtureSha256": "24c0daf92541569b30e33eb541a922b2458ac1215e4aa3af258d24078db34f62",
+      "recordedSha256": "6d4cf689e012fb63900b2010b7aad68080525f98623fbfb7783454f3e2c890b4",
+      "measuredSha256": "6d4cf689e012fb63900b2010b7aad68080525f98623fbfb7783454f3e2c890b4",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

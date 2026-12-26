@@ -1819,3 +1819,84 @@ eight bytes. The right pointer is still zero when the interrupt reads
 it. After an even copy it holds `$E100` through the next odd one.
 The checkpoint 5 route replaces both pointers. Rendering and device
 latency require separate checks.
+
+## December 26 · Admission flags, delayed rewards and two timing traces
+
+I reread [Windows feedback](engine-feedback.md) at
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` after synchronizing XSharp
+`a1649b1c` and HunterBaseStudio `d35a073`. No new requests were present.
+The four prior replies still apply. Use [these engine comparisons](../native-managed-replay/README.md#actor-reservations-delayed-outcomes-and-dialogue)
+to reproduce the six studies. On each of `62966228` and `cd6a24c2`, 68
+.NET tests produced 78 outputs. The two sets were identical. The
+differences below compare those outputs with the project USA images.
+
+### X2 · Check the resource count before the small actor
+
+The [stage 01 recording](../native-hologram-window/movie.md) confirms
+two writes at `$08:CA01` during frame 493. At `$02:E521` the small
+window reads 16 and returns through `$02:E530`. It requests the font
+at `$02:E52C` on frame 494. In the [five stage controls](../native-hologram-window/README.md)
+try setting `ResourceBusy` only at local visit 38. That delays the font
+to visit 39 and text to 130. `X2CapsuleDialogueHUD` passes `TextRunning`
+and defaults the resource input to false. Inspect the actual pending
+uploads between the world pass and the small pass. In the separate
+Start-at-221 trial, the world removal moves from 391 to 392. The
+synthetic Start control covers the text interval. The captured word
+falls back to zero at frame 788.
+
+The two BSNESv115+ processes agreed on all 968 images and five domain
+hashes per frame, all 50 callbacks and the older low-WRAM receipt.
+Each emitted one Waterbox hash warning and two X11 BadMatch warnings.
+This checks the original and isolates the input to the .NET helpers.
+It leaves full HUD scheduling and scene parity unverified.
+
+- [Violen impact](../native-violen-particles/README.md). With five
+  free destinations and seed `$7666`, ID `$37` with argument `$9D`
+  uses ten draws and finishes at `$6E54`. With two slots, four draws
+  finish at `$8A01`. `X2DebrisMotion.Initialize` rejects these records
+  before any draw. ID `$2B` with argument `$96` agrees in both controls.
+  This is a helper boundary. The original [weapon](../native-code/x2/x2-shared-29a587.md)
+  and [defeat paths](../native-code/x2/x2-shared-29a316.md) have separate tests.
+
+### X1 · Recheck admission at the first callback
+
+- [Highway car](../native-traffic-reentry/README.md). Start at camera
+  (95,256), move to X=96 with the player at 383, and let the car retire.
+  Return to 95 with the player at 382, then cross again. On the cartridge
+  `$82:8398` leaves `$7E:FA0C` set. In the managed trial the new request
+  reserves `$1928`. Repeat with camera X=384 to 383 or wait for natural
+  retirement after 192 or 49 calls. All 31 slots occupied on the first
+  scan is a different control. Freeing one allows a later reservation
+  on both sides. Ten of 18 trials differed at the second crossing.
+- [Bee Blader](../native-bee-admission/README.md). Check both markers
+  40 and 48. If the actor gets a slot and the rotor cannot, `$82:B8DC`
+  returns to phase zero. A later visit checks player X again before the
+  retry. The first failed managed attempt leaves phase two. Separate
+  player X at reservation from X at the body update. The two recorded
+  controls enter phase four on visits 14 and 15. Their recorded player
+  samples come from Rev 1. The CPU runs on the project's original revision.
+
+### X3 · Check the hit order and the READY transition
+
+- [Victoroid](../native-victoroid-drop/README.md). The lethal hit can
+  precede the deciding hit by 65 visits. `$07:D553` reads shared `$1F2F`
+  after the last burst check. Defeat `$0D58` with column 0 and hit
+  `$0D18` with column 13 on visit 65. At draw 128 the cartridge gives
+  big HP and the private `dropRow` gives small HP. Reverse the two slots
+  for a matching control. The item differed in 14 of 24 comparisons
+  despite equal draw counts and RNG words.
+- [Gravity Well](../native-gravity-reactions/README.md). Across 506
+  visits the matched position, velocity and defeat checks coexist with
+  16 native RNG draws and 12 allocated fragments. The synthetic managed
+  receiver made none. Compare the three early-release callbacks
+  separately. These results cannot establish the behavior of every
+  concrete receiver.
+- [Title entry](../native-attract-inputs/movie.md). No controller input
+  was injected. Stage 00 checkpoint 1 reaches `$05:88B2` on frame 11930,
+  visit 176 of `$00:8BE1`. The last equality scan still runs at Y=1024.
+  The following overshoot installs X. Both processes matched on 343
+  consecutive frames, five domain hashes per frame and 355 callbacks.
+  The isolated CPU agrees on 3,293 values. Scratch `$D6` before its first
+  camera write was zero there and `$04FF` on the console. Each process
+  logged two X11 BadMatch warnings. Further title playback and the
+  managed scene remain separate work.

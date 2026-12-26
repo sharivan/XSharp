@@ -1,0 +1,87 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp.Enemies.X3/Enemies/Functional/Victoroid.cs": "092e69374ab3b09975207121c04ca1f867c5f8ccdeba095ed598389e99883ec4",
+    "XSharp.Enemies.X3/Enemies/Functional/X3WeaponDrops.cs": "472dc15a0115a4c911005db9b2ea55b9e1e9ebeca528617adcb755dcae3cb38b",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs": "0c655a3a9bcd6dc05ee339e9d95637dd65c2f5d7875615987b913b0747a9be67",
+    "XSharp.Enemies.X3/X3EnemyDamage.cs": "12c2cbd7817963228ed59ed9bde75490f5f329442f18a74f9b8d47f3e84fa76d",
+    "XSharp.Enemies.X3/X3EnemyDamageData.g.cs": "29f1e5e5260a522aeeb08c4a8a512e4d1dc62c2f29edd98efe5de32651a84079",
+    "XSharp/Engine/RNG.cs": "0fea700817be2eabcb9b31568f1b5d5c6fec35175033fd953ec2f8f27205891b",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/EntityFactory.cs": "9a1462f326376a06b676a6b3d4ec1fa25a7e87e9975822ef717aaa6362196a9b",
+    "XSharp/Engine/Entities/Items/Item.cs": "0cbbbd7e8dd17c4273f902903813ede4ed3baa7e16703b05d40b7c8a5fa43169",
+    "XSharp/Engine/Entities/Items/SmallHealthRecover.cs": "bf5b841cb17965089de4b5da52290200651fa968bd80a82848a9b40a9b19f01d",
+    "XSharp/Engine/Entities/Items/BigHealthRecover.cs": "3cd35e989f551b376641614be4131f1fcee5dda06df2538b27273f69a5797469",
+    "XSharp/Engine/Entities/Items/SmallAmmoRecover.cs": "96928cde94b40d1bb2b2a79af28a22396b6cae23b85477e99c9b7600ae581937",
+    "XSharp/Engine/Entities/Items/BigAmmoRecover.cs": "2b079cad4a57bc8388afa4ded246a3e148d11ac44aea9c5e95ee511fb801c854",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/X3VictoroidCombatTests.cs": "28f7fd8f7231ad65c6cc4ff2bfb5efb99b9ce3de45a6ce03ef0e5e62f4fda2d7",
+    "XSharp.Tests/X3VictoroidReviewTests.cs": "9f0316eab1081c7575b3c8d28db72a0f306e69ab53c656156202e33fd7dc0ea0",
+    "XSharp.Tests/RayBitNativeDropTests.cs": "08358e113cde5f102399b290279aa933908f01720f949809d5083230fb5e07fd",
+    "tools/parity/test_x3_victoroid_drop.py": "a7ea76f37658c3201509ecfa3057c54f71a45ade942f3f05d82eb5089e6f0469",
+    "tools/parity/native_victoroid_drop.py": "f15781a2cbb47f7e0ee51cce2647f7fe1dcac02bc874a47f3daaba783e859126",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "remainingHP": {
+      "compared": 24,
+      "different": 0,
+      "first": null
+    },
+    "bodyPosts": {
+      "compared": 24,
+      "different": 0,
+      "first": null
+    },
+    "draws": {
+      "compared": 24,
+      "different": 0,
+      "first": null
+    },
+    "rngWord": {
+      "compared": 24,
+      "different": 0,
+      "first": null
+    },
+    "item": {
+      "compared": 24,
+      "different": 14,
+      "first": {
+        "inputs": [
+          0,
+          0,
+          13,
+          1,
+          126
+        ],
+        "native": 1,
+        "managed": 0
+      }
+    },
+    "release65": {
+      "compared": 24,
+      "different": 24,
+      "first": {
+        "inputs": [
+          0,
+          0,
+          -1,
+          0,
+          126
+        ],
+        "native": 1,
+        "managed": 0
+      }
+    },
+    "release66": {
+      "compared": 24,
+      "different": 0,
+      "first": null
+    }
+  }
+}

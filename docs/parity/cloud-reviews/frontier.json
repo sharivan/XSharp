@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 192090,
-        "otherDocumented": 1291783,
-        "localOnly": 2219,
-        "unaccounted": 86772
+        "otherDocumented": 1291973,
+        "localOnly": 2155,
+        "unaccounted": 86646
       },
       "banks": [
         {
@@ -159,9 +159,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 23550,
-          "localOnly": 368,
-          "unaccounted": 8776,
+          "otherDocumented": 23740,
+          "localOnly": 304,
+          "unaccounted": 8650,
           "unaccountedFileRanges": [
             "03007B..030132",
             "03087C..0308AF",
@@ -291,7 +291,8 @@
             "0358E9..0358EE",
             "035A03..035A0E",
             "035A27..035A30",
-            "035A39..035AA7",
+            "035A39..035A49",
+            "035A4D..035AA7",
             "035AAC..035AAC",
             "035B46..035B52",
             "035B57..035B57",
@@ -332,7 +333,7 @@
             "035DA1..035DA4",
             "035DC1..035DC4",
             "035DD9..035E02",
-            "035E2B..035F15",
+            "035E2B..035E9A",
             "035F9A..035F9C",
             "035FA0..036024",
             "036035..036044",
@@ -1352,7 +1353,7 @@
       "possibleSuccessors": [],
       "gapSurvey": {
         "uniformBytes": 70473,
-        "remainingBytes": 16299,
+        "remainingBytes": 16173,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -1802,12 +1803,6 @@
             "targets": []
           },
           {
-            "fileOffset": "035E2B",
-            "highMirror": "86:DE2B",
-            "size": 235,
-            "targets": []
-          },
-          {
             "fileOffset": "034D7A",
             "highMirror": "86:CD7A",
             "size": 231,
@@ -1976,9 +1971,9 @@
             "targets": []
           },
           {
-            "fileOffset": "035A39",
-            "highMirror": "86:DA39",
-            "size": 111,
+            "fileOffset": "035E2B",
+            "highMirror": "86:DE2B",
+            "size": 112,
             "targets": []
           },
           {
@@ -2027,6 +2022,12 @@
             "fileOffset": "0AAFE8",
             "highMirror": "95:AFE8",
             "size": 96,
+            "targets": []
+          },
+          {
+            "fileOffset": "035A4D",
+            "highMirror": "86:DA4D",
+            "size": 91,
             "targets": []
           },
           {
@@ -2692,6 +2693,12 @@
           {
             "fileOffset": "0003C8",
             "highMirror": "80:83C8",
+            "size": 17,
+            "targets": []
+          },
+          {
+            "fileOffset": "035A39",
+            "highMirror": "86:DA39",
             "size": 17,
             "targets": []
           },
@@ -6597,10 +6604,10 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 225471,
-        "otherDocumented": 1247068,
+        "instructions": 226892,
+        "otherDocumented": 1247009,
         "localOnly": 4844,
-        "unaccounted": 95481
+        "unaccounted": 94119
       },
       "banks": [
         {
@@ -7669,37 +7676,20 @@
         {
           "bank": "A9",
           "fileOffset": "148000",
-          "instructions": 17641,
-          "otherDocumented": 11640,
+          "instructions": 19062,
+          "otherDocumented": 11581,
           "localOnly": 0,
-          "unaccounted": 3487,
+          "unaccounted": 2125,
           "unaccountedFileRanges": [
             "149D7F..149DE6",
             "149DF7..149E08",
             "149E19..149E4C",
-            "14A316..14A35D",
-            "14A370..14A3AE",
-            "14A3BE..14A3C1",
-            "14A3C8..14A400",
-            "14A4AC..14A4F0",
-            "14A587..14A678",
             "14A74E..14A757",
-            "14A75A..14A7D6",
-            "14A7E7..14A81E",
-            "14A83E..14A851",
             "14A859..14A85C",
-            "14A86F..14A875",
             "14A8E2..14A8E7",
             "14A8EA..14A8EF",
-            "14A904..14A914",
             "14A91C..14A91F",
-            "14A923..14A9CE",
             "14A9D6..14A9D9",
-            "14A9DD..14AA6E",
-            "14AA97..14AAA5",
-            "14AC2C..14AC3F",
-            "14ACF4..14AD02",
-            "14AD11..14AE16",
             "14BAD6..14BB20",
             "14BC7C..14BCCE",
             "14BCF7..14BD39",
@@ -7869,99 +7859,6 @@
           "edges": {
             "fallthrough": [
               "00:EE98"
-            ]
-          }
-        },
-        {
-          "target": "29:A3BE",
-          "fileOffset": "14A3BE",
-          "edges": {
-            "return site": [
-              "29:A3BB"
-            ]
-          }
-        },
-        {
-          "target": "29:A3C8",
-          "fileOffset": "14A3C8",
-          "edges": {
-            "return site": [
-              "29:A3C4"
-            ]
-          }
-        },
-        {
-          "target": "29:A86F",
-          "fileOffset": "14A86F",
-          "edges": {
-            "fallthrough": [
-              "29:A86D"
-            ]
-          }
-        },
-        {
-          "target": "29:A923",
-          "fileOffset": "14A923",
-          "edges": {
-            "return site": [
-              "29:A920"
-            ]
-          }
-        },
-        {
-          "target": "29:A9DD",
-          "fileOffset": "14A9DD",
-          "edges": {
-            "return site": [
-              "29:A9DA"
-            ]
-          }
-        },
-        {
-          "target": "29:AA97",
-          "fileOffset": "14AA97",
-          "edges": {
-            "branch": [
-              "29:AA91"
-            ]
-          }
-        },
-        {
-          "target": "29:AD11",
-          "fileOffset": "14AD11",
-          "edges": {
-            "branch": [
-              "29:AD09"
-            ],
-            "return site": [
-              "29:AD0D"
-            ]
-          }
-        },
-        {
-          "target": "29:B41F",
-          "fileOffset": "14B41F",
-          "edges": {
-            "fallthrough": [
-              "29:B41D"
-            ]
-          }
-        },
-        {
-          "target": "29:B4BE",
-          "fileOffset": "14B4BE",
-          "edges": {
-            "fallthrough": [
-              "29:B4BB"
-            ]
-          }
-        },
-        {
-          "target": "29:B4D8",
-          "fileOffset": "14B4D8",
-          "edges": {
-            "branch": [
-              "29:B4B9"
             ]
           }
         },
@@ -8187,7 +8084,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 65537,
-        "remainingBytes": 29944,
+        "remainingBytes": 28582,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -8940,14 +8837,6 @@
             "targets": []
           },
           {
-            "fileOffset": "14AD11",
-            "highMirror": "A9:AD11",
-            "size": 262,
-            "targets": [
-              "29:AD11"
-            ]
-          },
-          {
             "fileOffset": "036D34",
             "highMirror": "86:ED34",
             "size": 260,
@@ -8999,12 +8888,6 @@
             "fileOffset": "030087",
             "highMirror": "86:8087",
             "size": 243,
-            "targets": []
-          },
-          {
-            "fileOffset": "14A587",
-            "highMirror": "A9:A587",
-            "size": 242,
             "targets": []
           },
           {
@@ -9130,14 +9013,6 @@
             "targets": []
           },
           {
-            "fileOffset": "14A923",
-            "highMirror": "A9:A923",
-            "size": 172,
-            "targets": [
-              "29:A923"
-            ]
-          },
-          {
             "fileOffset": "0CF600",
             "highMirror": "99:F600",
             "size": 168,
@@ -9178,14 +9053,6 @@
             "highMirror": "86:D4F9",
             "size": 146,
             "targets": []
-          },
-          {
-            "fileOffset": "14A9DD",
-            "highMirror": "A9:A9DD",
-            "size": 146,
-            "targets": [
-              "29:A9DD"
-            ]
           },
           {
             "fileOffset": "0330E0",
@@ -9245,12 +9112,6 @@
             "fileOffset": "02EA98",
             "highMirror": "85:EA98",
             "size": 128,
-            "targets": []
-          },
-          {
-            "fileOffset": "14A75A",
-            "highMirror": "A9:A75A",
-            "size": 125,
             "targets": []
           },
           {
@@ -9493,12 +9354,6 @@
             "targets": []
           },
           {
-            "fileOffset": "14A316",
-            "highMirror": "A9:A316",
-            "size": 72,
-            "targets": []
-          },
-          {
             "fileOffset": "0366EE",
             "highMirror": "86:E6EE",
             "size": 71,
@@ -9513,12 +9368,6 @@
           {
             "fileOffset": "032EDD",
             "highMirror": "86:AEDD",
-            "size": 69,
-            "targets": []
-          },
-          {
-            "fileOffset": "14A4AC",
-            "highMirror": "A9:A4AC",
             "size": 69,
             "targets": []
           },
@@ -9609,12 +9458,6 @@
             "targets": []
           },
           {
-            "fileOffset": "14A370",
-            "highMirror": "A9:A370",
-            "size": 63,
-            "targets": []
-          },
-          {
             "fileOffset": "152EFA",
             "highMirror": "AA:AEFA",
             "size": 62,
@@ -9653,14 +9496,6 @@
             "targets": []
           },
           {
-            "fileOffset": "14A3C8",
-            "highMirror": "A9:A3C8",
-            "size": 57,
-            "targets": [
-              "29:A3C8"
-            ]
-          },
-          {
             "fileOffset": "02CA28",
             "highMirror": "85:CA28",
             "size": 56,
@@ -9675,12 +9510,6 @@
           {
             "fileOffset": "0CE168",
             "highMirror": "99:E168",
-            "size": 56,
-            "targets": []
-          },
-          {
-            "fileOffset": "14A7E7",
-            "highMirror": "A9:A7E7",
             "size": 56,
             "targets": []
           },
@@ -10318,18 +10147,6 @@
             "targets": []
           },
           {
-            "fileOffset": "14A83E",
-            "highMirror": "A9:A83E",
-            "size": 20,
-            "targets": []
-          },
-          {
-            "fileOffset": "14AC2C",
-            "highMirror": "A9:AC2C",
-            "size": 20,
-            "targets": []
-          },
-          {
             "fileOffset": "004CDF",
             "highMirror": "80:CCDF",
             "size": 19,
@@ -10428,12 +10245,6 @@
           {
             "fileOffset": "0B6730",
             "highMirror": "96:E730",
-            "size": 17,
-            "targets": []
-          },
-          {
-            "fileOffset": "14A904",
-            "highMirror": "A9:A904",
             "size": 17,
             "targets": []
           },
@@ -10662,20 +10473,6 @@
           {
             "fileOffset": "0B7C22",
             "highMirror": "96:FC22",
-            "size": 15,
-            "targets": []
-          },
-          {
-            "fileOffset": "14AA97",
-            "highMirror": "A9:AA97",
-            "size": 15,
-            "targets": [
-              "29:AA97"
-            ]
-          },
-          {
-            "fileOffset": "14ACF4",
-            "highMirror": "A9:ACF4",
             "size": 15,
             "targets": []
           },
@@ -11588,14 +11385,6 @@
             "targets": []
           },
           {
-            "fileOffset": "14A86F",
-            "highMirror": "A9:A86F",
-            "size": 7,
-            "targets": [
-              "29:A86F"
-            ]
-          },
-          {
             "fileOffset": "154FDA",
             "highMirror": "AA:CFDA",
             "size": 7,
@@ -11992,14 +11781,6 @@
             "highMirror": "96:F28D",
             "size": 4,
             "targets": []
-          },
-          {
-            "fileOffset": "14A3BE",
-            "highMirror": "A9:A3BE",
-            "size": 4,
-            "targets": [
-              "29:A3BE"
-            ]
           },
           {
             "fileOffset": "14A859",
@@ -13191,27 +12972,23 @@
       "sha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "romBytes": 2097152,
       "totals": {
-        "instructions": 222516,
-        "otherDocumented": 1706453,
-        "localOnly": 2121,
-        "unaccounted": 166062
+        "instructions": 223399,
+        "otherDocumented": 1705948,
+        "localOnly": 2107,
+        "unaccounted": 165698
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 26789,
+          "instructions": 26997,
           "otherDocumented": 1343,
           "localOnly": 0,
-          "unaccounted": 4636,
+          "unaccounted": 4428,
           "unaccountedFileRanges": [
             "0003B9..0003BC",
             "000913..000968",
             "000A1C..000A2D",
-            "000C27..000C39",
-            "000C65..000C67",
-            "000C70..000CF9",
-            "000D1E..000D3C",
             "000DA7..000DB6",
             "001123..001126",
             "001129..00112C",
@@ -13244,7 +13021,6 @@
             "001E59..001E60",
             "001FCD..001FE4",
             "00217B..00217B",
-            "0022CD..0022DD",
             "002646..00269C",
             "0026B8..0026C6",
             "0026EA..002864",
@@ -13343,10 +13119,10 @@
         {
           "bank": "82",
           "fileOffset": "010000",
-          "instructions": 10163,
-          "otherDocumented": 19793,
-          "localOnly": 14,
-          "unaccounted": 2798,
+          "instructions": 10676,
+          "otherDocumented": 19312,
+          "localOnly": 0,
+          "unaccounted": 2780,
           "unaccountedFileRanges": [
             "0101DA..0101FF",
             "01036E..0103FF",
@@ -13371,7 +13147,7 @@
             "016A67..016A67",
             "016AFE..016AFE",
             "0172DE..01735A",
-            "01737D..017413",
+            "01738F..017413",
             "017456..017480",
             "017929..017929",
             "017D1E..017D22",
@@ -13438,8 +13214,8 @@
         {
           "bank": "84",
           "fileOffset": "020000",
-          "instructions": 29679,
-          "otherDocumented": 1346,
+          "instructions": 29707,
+          "otherDocumented": 1318,
           "localOnly": 0,
           "unaccounted": 1743,
           "unaccountedFileRanges": [
@@ -13702,15 +13478,13 @@
         {
           "bank": "87",
           "fileOffset": "038000",
-          "instructions": 30788,
-          "otherDocumented": 1092,
+          "instructions": 30922,
+          "otherDocumented": 1096,
           "localOnly": 0,
-          "unaccounted": 888,
+          "unaccounted": 750,
           "unaccountedFileRanges": [
             "038233..038269",
             "03839D..03839D",
-            "03ACCD..03ACD0",
-            "03AD11..03AD2D",
             "03B36E..03B398",
             "03B9D2..03B9D7",
             "03BA1F..03BA26",
@@ -13721,7 +13495,6 @@
             "03CFE8..03CFEA",
             "03D429..03D42E",
             "03D485..03D4A8",
-            "03D508..03D570",
             "03DA85..03DAA3",
             "03DB94..03DBAA",
             "03E356..03E362",
@@ -14930,27 +14703,6 @@
       "directGaps": [],
       "possibleSuccessors": [
         {
-          "target": "00:8C65",
-          "fileOffset": "000C65",
-          "edges": {
-            "return site": [
-              "00:8C62"
-            ]
-          }
-        },
-        {
-          "target": "00:8C70",
-          "fileOffset": "000C70",
-          "edges": {
-            "branch": [
-              "00:8C6B"
-            ],
-            "return site": [
-              "00:8C6D"
-            ]
-          }
-        },
-        {
           "target": "00:92F3",
           "fileOffset": "0012F3",
           "edges": {
@@ -15074,15 +14826,6 @@
           "edges": {
             "fallthrough": [
               "00:9FCB"
-            ]
-          }
-        },
-        {
-          "target": "00:A2CD",
-          "fileOffset": "0022CD",
-          "edges": {
-            "return site": [
-              "00:A2C9"
             ]
           }
         },
@@ -15523,15 +15266,6 @@
           }
         },
         {
-          "target": "04:94A9",
-          "fileOffset": "0214A9",
-          "edges": {
-            "fallthrough": [
-              "04:94A7"
-            ]
-          }
-        },
-        {
           "target": "04:AE9B",
           "fileOffset": "022E9B",
           "edges": {
@@ -15600,15 +15334,6 @@
           "edges": {
             "return site": [
               "05:9C99"
-            ]
-          }
-        },
-        {
-          "target": "07:D508",
-          "fileOffset": "03D508",
-          "edges": {
-            "fallthrough": [
-              "07:D506"
             ]
           }
         },
@@ -15768,7 +15493,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122987,
-        "remainingBytes": 43075,
+        "remainingBytes": 42711,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -17087,12 +16812,6 @@
             "targets": []
           },
           {
-            "fileOffset": "01737D",
-            "highMirror": "82:F37D",
-            "size": 151,
-            "targets": []
-          },
-          {
             "fileOffset": "01B590",
             "highMirror": "83:B590",
             "size": 149,
@@ -17147,14 +16866,6 @@
             "targets": []
           },
           {
-            "fileOffset": "000C70",
-            "highMirror": "80:8C70",
-            "size": 138,
-            "targets": [
-              "00:8C70"
-            ]
-          },
-          {
             "fileOffset": "03620E",
             "highMirror": "86:E20E",
             "size": 138,
@@ -17164,6 +16875,12 @@
             "fileOffset": "1FD98A",
             "highMirror": "BF:D98A",
             "size": 135,
+            "targets": []
+          },
+          {
+            "fileOffset": "01738F",
+            "highMirror": "82:F38F",
+            "size": 133,
             "targets": []
           },
           {
@@ -17289,14 +17006,6 @@
             "highMirror": "83:BA33",
             "size": 106,
             "targets": []
-          },
-          {
-            "fileOffset": "03D508",
-            "highMirror": "87:D508",
-            "size": 105,
-            "targets": [
-              "07:D508"
-            ]
           },
           {
             "fileOffset": "0096F9",
@@ -18237,12 +17946,6 @@
             "targets": []
           },
           {
-            "fileOffset": "000D1E",
-            "highMirror": "80:8D1E",
-            "size": 31,
-            "targets": []
-          },
-          {
             "fileOffset": "02D5ED",
             "highMirror": "85:D5ED",
             "size": 31,
@@ -18283,12 +17986,6 @@
           {
             "fileOffset": "025691",
             "highMirror": "84:D691",
-            "size": 29,
-            "targets": []
-          },
-          {
-            "fileOffset": "03AD11",
-            "highMirror": "87:AD11",
             "size": 29,
             "targets": []
           },
@@ -18685,12 +18382,6 @@
             "targets": []
           },
           {
-            "fileOffset": "000C27",
-            "highMirror": "80:8C27",
-            "size": 19,
-            "targets": []
-          },
-          {
             "fileOffset": "0333A1",
             "highMirror": "86:B3A1",
             "size": 19,
@@ -18754,14 +18445,6 @@
             "highMirror": "94:EEC7",
             "size": 18,
             "targets": []
-          },
-          {
-            "fileOffset": "0022CD",
-            "highMirror": "80:A2CD",
-            "size": 17,
-            "targets": [
-              "00:A2CD"
-            ]
           },
           {
             "fileOffset": "026BF9",
@@ -21129,12 +20812,6 @@
             "targets": []
           },
           {
-            "fileOffset": "03ACCD",
-            "highMirror": "87:ACCD",
-            "size": 4,
-            "targets": []
-          },
-          {
             "fileOffset": "0A5018",
             "highMirror": "94:D018",
             "size": 4,
@@ -21241,14 +20918,6 @@
             "highMirror": "BC:A242",
             "size": 4,
             "targets": []
-          },
-          {
-            "fileOffset": "000C65",
-            "highMirror": "80:8C65",
-            "size": 3,
-            "targets": [
-              "00:8C65"
-            ]
           },
           {
             "fileOffset": "001517",
@@ -22973,7 +22642,7 @@
       }
     }
   },
-  "probeTests": 2196,
+  "probeTests": 2254,
   "followUps": [
     {
       "game": "X2",
@@ -37207,13 +36876,16 @@
       "tests": [
         "test_native_attract_inputs.TitleChecks.test_phase_zero_seed_write_is_separate_from_the_reader"
       ],
-      "localInstructions": 4,
-      "missing": [
-        "00:8C65"
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 00:8C8A"
       ],
-      "exits": [],
       "calls": [
-        "JSR 00:B47A"
+        "JSR 00:8162",
+        "JSR 00:A1C9",
+        "JSR 00:B47A",
+        "JSR 00:DD5E"
       ]
     },
     {
@@ -57532,16 +57204,21 @@
       "tests": [
         "test_x3_boot_tail.X3BootTailTests.test_first_request_without_input_is_checkpoint_five"
       ],
-      "localInstructions": 21,
-      "missing": [
-        "00:A2CD"
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "JMP 00:8162"
       ],
-      "exits": [],
       "calls": [
         "JSL 01:804A",
         "JSL 01:805B",
         "JSR 00:8162",
-        "JSR 00:B47A"
+        "JSR 00:87D7",
+        "JSR 00:B1E0",
+        "JSR 00:B47A",
+        "JSR 00:B5A9",
+        "JSR 00:B684",
+        "JSR 00:DD75"
       ]
     },
     {
@@ -61512,20 +61189,24 @@
         "test_x3_stage01_checkpoint.X3Stage01CheckpointTests.test_restart_tracks_the_initial_eight_background_steps_before_control",
         "test_x3_stage01_checkpoint.X3Stage01CheckpointTests.test_running_gate_uses_player_and_reactivates_frozen_slots"
       ],
-      "localInstructions": 45,
-      "missing": [
-        "00:A2CD"
+      "localInstructions": 61,
+      "missing": [],
+      "exits": [
+        "JMP 00:8162"
       ],
-      "exits": [],
       "calls": [
         "JSL 01:804A",
         "JSL 01:805B",
         "JSR 00:8162",
         "JSR 00:87D7",
+        "JSR 00:B1E0",
         "JSR 00:B47A",
+        "JSR 00:B5A9",
+        "JSR 00:B684",
         "JSR 00:B819",
         "JSR 00:B822",
         "JSR 00:BD0C",
+        "JSR 00:DD75",
         "JSR 00:E552"
       ]
     },
@@ -85329,21 +85010,25 @@
       "tests": [
         "test_x3_title_player.X3TitlePlayerTests.test_checkpoint_workers_and_later_helmet_request_use_different_indexes"
       ],
-      "localInstructions": 70,
-      "missing": [
-        "00:A2CD"
+      "localInstructions": 86,
+      "missing": [],
+      "exits": [
+        "JMP 00:8162"
       ],
-      "exits": [],
       "calls": [
         "JSL 01:804A",
         "JSL 01:805B",
         "JSR 00:8162",
         "JSR 00:87D7",
         "JSR 00:A4BD",
+        "JSR 00:B1E0",
         "JSR 00:B47A",
+        "JSR 00:B5A9",
+        "JSR 00:B684",
         "JSR 00:B819",
         "JSR 00:B822",
         "JSR 00:BD0C",
+        "JSR 00:DD75",
         "JSR 00:E552"
       ]
     },
@@ -85361,20 +85046,24 @@
         "test_x3_title_player.X3TitlePlayerTests.test_checkpoint_workers_and_later_helmet_request_use_different_indexes",
         "test_x3_title_player.X3TitlePlayerTests.test_resource_gate_all_stage_bytes_and_inherited_y_at_the_latch"
       ],
-      "localInstructions": 50,
-      "missing": [
-        "00:A2CD"
+      "localInstructions": 66,
+      "missing": [],
+      "exits": [
+        "JMP 00:8162"
       ],
-      "exits": [],
       "calls": [
         "JSL 01:804A",
         "JSL 01:805B",
         "JSR 00:8162",
         "JSR 00:87D7",
+        "JSR 00:B1E0",
         "JSR 00:B47A",
+        "JSR 00:B5A9",
+        "JSR 00:B684",
         "JSR 00:B819",
         "JSR 00:B822",
         "JSR 00:BD0C",
+        "JSR 00:DD75",
         "JSR 00:E552"
       ]
     },
@@ -99690,6 +99379,3506 @@
         "JSL 02:D928",
         "JSL 04:D5E5"
       ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:D508",
+      "source": "07:D508",
+      "fileOffset": "03D508",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-07d508",
+      "group": "Victoroid delayed item draw and the last attacking weapon",
+      "title": "Victoroid destruction, late weapon-column choice and same-visit release",
+      "tests": [
+        "test_x3_victoroid_drop.VictoroidDropTests.test_countdown_posts_and_last_burst_precede_roll",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_direct_dispatch_exits_change_index_width_only_on_release",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_filtered_weapons_leave_fatal_column_intact",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_first_zero_uses_most_recent_accepted_column_in_slot_order"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "RTS 07:D570",
+        "RTS 07:D575"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 02:D917",
+        "JSL 04:D5E5",
+        "JSL 04:D6FB"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:D53D",
+      "source": "07:D53D",
+      "fileOffset": "03D53D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-07d508",
+      "group": "Victoroid delayed item draw and the last attacking weapon",
+      "title": "Victoroid destruction, late weapon-column choice and same-visit release",
+      "tests": [
+        "test_x3_victoroid_drop.VictoroidDropTests.test_countdown_posts_and_last_burst_precede_roll",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_direct_dispatch_exits_change_index_width_only_on_release",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_filtered_weapons_leave_fatal_column_intact",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_first_zero_uses_most_recent_accepted_column_in_slot_order"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 07:D570"
+      ],
+      "calls": [
+        "JSL 02:D636"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:D543",
+      "source": "07:D543",
+      "fileOffset": "03D543",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-07d508",
+      "group": "Victoroid delayed item draw and the last attacking weapon",
+      "title": "Victoroid destruction, late weapon-column choice and same-visit release",
+      "tests": [
+        "test_x3_victoroid_drop.VictoroidDropTests.test_countdown_posts_and_last_burst_precede_roll",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_direct_dispatch_exits_change_index_width_only_on_release",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_filtered_weapons_leave_fatal_column_intact",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_first_zero_uses_most_recent_accepted_column_in_slot_order"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 07:D570"
+      ],
+      "calls": [
+        "JSL 02:D636"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:D54D",
+      "source": "07:D54D",
+      "fileOffset": "03D54D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-07d508",
+      "group": "Victoroid delayed item draw and the last attacking weapon",
+      "title": "Victoroid destruction, late weapon-column choice and same-visit release",
+      "tests": [
+        "test_x3_victoroid_drop.VictoroidDropTests.test_countdown_posts_and_last_burst_precede_roll",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_direct_dispatch_exits_change_index_width_only_on_release",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_filtered_weapons_leave_fatal_column_intact",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_first_zero_uses_most_recent_accepted_column_in_slot_order"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 07:D575"
+      ],
+      "calls": [
+        "JSL 02:D917",
+        "JSL 04:D5E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:D562",
+      "source": "07:D562",
+      "fileOffset": "03D562",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-07d508",
+      "group": "Victoroid delayed item draw and the last attacking weapon",
+      "title": "Victoroid destruction, late weapon-column choice and same-visit release",
+      "tests": [
+        "test_x3_victoroid_drop.VictoroidDropTests.test_first_zero_uses_most_recent_accepted_column_in_slot_order"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 07:D575"
+      ],
+      "calls": [
+        "JSL 02:D917",
+        "JSL 04:D5E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:D566",
+      "source": "07:D566",
+      "fileOffset": "03D566",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-07d508",
+      "group": "Victoroid delayed item draw and the last attacking weapon",
+      "title": "Victoroid destruction, late weapon-column choice and same-visit release",
+      "tests": [
+        "test_x3_victoroid_drop.VictoroidDropTests.test_countdown_posts_and_last_burst_precede_roll",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_direct_dispatch_exits_change_index_width_only_on_release",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_first_zero_uses_most_recent_accepted_column_in_slot_order"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 07:D575"
+      ],
+      "calls": [
+        "JSL 02:D917",
+        "JSL 04:D5E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:D56E",
+      "source": "07:D56E",
+      "fileOffset": "03D56E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-07d508",
+      "group": "Victoroid delayed item draw and the last attacking weapon",
+      "title": "Victoroid destruction, late weapon-column choice and same-visit release",
+      "tests": [
+        "test_x3_victoroid_drop.VictoroidDropTests.test_countdown_posts_and_last_burst_precede_roll",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_direct_dispatch_exits_change_index_width_only_on_release",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_filtered_weapons_leave_fatal_column_intact",
+        "test_x3_victoroid_drop.VictoroidDropTests.test_first_zero_uses_most_recent_accepted_column_in_slot_order"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 07:D570"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:D546",
+      "source": "80:D546",
+      "fileOffset": "005546",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "JMP ($F8F3,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:F4E6",
+      "source": "80:F4E6",
+      "fileOffset": "0074E6",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 80:F4EA"
+      ],
+      "calls": [
+        "JSL 82:F45E"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:FA71",
+      "source": "80:FA71",
+      "fileOffset": "007A71",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 80:FA75"
+      ],
+      "calls": [
+        "JSL 82:B88F"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:82D3",
+      "source": "82:82D3",
+      "fileOffset": "0102D3",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTL 82:82EC",
+        "RTL 82:833D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:B88F",
+      "source": "82:B88F",
+      "fileOffset": "01388F",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "JML 82:8387",
+        "JMP ($B8CC,X)",
+        "RTL 82:B8CB"
+      ],
+      "calls": [
+        "JSL 82:806E"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:B8DC",
+      "source": "82:B8DC",
+      "fileOffset": "0138DC",
+      "m": 8,
+      "x": 16,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 82:B8DE"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:B8DF",
+      "source": "82:B8DF",
+      "fileOffset": "0138DF",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "JML 82:8387",
+        "JML 84:8F07",
+        "RTL 82:B8DE"
+      ],
+      "calls": [
+        "JSL 82:827D",
+        "JSL 82:82D3"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:B8F4",
+      "source": "82:B8F4",
+      "fileOffset": "0138F4",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "JML 84:8F07",
+        "RTL 82:B8DE"
+      ],
+      "calls": [
+        "JSL 82:82D3"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:B95D",
+      "source": "82:B95D",
+      "fileOffset": "01395D",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTL 82:B971"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:B972",
+      "source": "82:B972",
+      "fileOffset": "013972",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "JML 82:808F"
+      ],
+      "calls": [
+        "JSL 82:81FB",
+        "JSL 84:8EEA",
+        "JSL 84:91BE"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F45E",
+      "source": "82:F45E",
+      "fileOffset": "01745E",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP ($F479,X)"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 82:806E"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F47F",
+      "source": "82:F47F",
+      "fileOffset": "01747F",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JML 84:8F07"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:F499",
+      "source": "82:F499",
+      "fileOffset": "017499",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-1f",
+      "group": "Bee Blader reservation, position and first rotor attempt",
+      "title": "Bee Blader rotor allocation, following and upward launch",
+      "tests": [
+        "test_x1_bee_admission.Admission.test_empty_final_and_full_lanes_are_distinct",
+        "test_x1_bee_admission.Admission.test_native_wait_is_strict_and_frozen_beyond_the_visible_area",
+        "test_x1_bee_admission.Admission.test_recorded_approaches_reach_the_exact_first_descent_on_both_decks",
+        "test_x1_bee_admission.Admission.test_retries_require_the_whole_slot_word_to_clear",
+        "test_x1_bee_admission.Admission.test_whole_pass_visits_the_new_rotor_after_the_ship_with_no_other_actors",
+        "test_x1_bee_admission.Admission.test_x_is_checked_at_dispatch_and_again_on_retry_after_occupancy"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "JML 82:808F"
+      ],
+      "calls": [
+        "JSL 84:8EEA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A316",
+      "source": "29:A316",
+      "fileOffset": "14A316",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a316",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, delayed floor test and stage-dependent opening",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 00:D919",
+        "JSL 08:CD5E",
+        "JSL 08:DFA9",
+        "JSR 29:AC40"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A33F",
+      "source": "29:A33F",
+      "fileOffset": "14A33F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a316",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, delayed floor test and stage-dependent opening",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 02:E7B4",
+        "JSR 29:AC54"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A370",
+      "source": "29:A370",
+      "fileOffset": "14A370",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a316",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, delayed floor test and stage-dependent opening",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSR 29:AC40"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A382",
+      "source": "29:A382",
+      "fileOffset": "14A382",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a316",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, delayed floor test and stage-dependent opening",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSR 29:AC54"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A395",
+      "source": "29:A395",
+      "fileOffset": "14A395",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a316",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, delayed floor test and stage-dependent opening",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTL 29:A3AE"
+      ],
+      "calls": [
+        "JSL 00:8457",
+        "JSL 04:BE3C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A3BE",
+      "source": "29:A3BE",
+      "fileOffset": "14A3BE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a3be",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, contact order and the first accepted buster hit",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff",
+        "test_x2_bank29_violen.X2Bank29Violen.test_surviving_buster_contact_and_lethal_skip_at_both_edges"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "JML 00:851E",
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 04:BCD1",
+        "JSL 08:CD5E",
+        "JSL 08:D752",
+        "JSL 08:D79A"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A3C8",
+      "source": "29:A3C8",
+      "fileOffset": "14A3C8",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a3be",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, contact order and the first accepted buster hit",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff",
+        "test_x2_bank29_violen.X2Bank29Violen.test_surviving_buster_contact_and_lethal_skip_at_both_edges"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JML 00:851E",
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 08:D752",
+        "JSL 08:D79A"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A66B",
+      "source": "29:A66B",
+      "fileOffset": "14A66B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a3be",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, contact order and the first accepted buster hit",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC40",
+        "JMP 29:AC54"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A75A",
+      "source": "29:A75A",
+      "fileOffset": "14A75A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a75a",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, sixty-visit freeze and roaming Hunter retirement",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 29:A77E"
+      ],
+      "calls": [
+        "JSL 08:DC64"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A77F",
+      "source": "29:A77F",
+      "fileOffset": "14A77F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a75a",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, sixty-visit freeze and roaming Hunter retirement",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
+      ],
+      "localInstructions": 44,
+      "missing": [],
+      "exits": [
+        "RTS 29:A7A1",
+        "RTS 29:A7E6"
+      ],
+      "calls": [
+        "JSL 02:E7B4",
+        "JSL 04:BCBA",
+        "JSL 08:DC9C",
+        "JSL 08:DCDD",
+        "JSR 29:AC2C",
+        "JSR 29:AC40"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A7E7",
+      "source": "29:A7E7",
+      "fileOffset": "14A7E7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a75a",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, sixty-visit freeze and roaming Hunter retirement",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_airborne_death_lands_before_dialogue"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JMP 29:AE0A",
+        "RTS 29:A7F8"
+      ],
+      "calls": [
+        "JSL 00:D919",
+        "JSL 08:CD5E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A7F9",
+      "source": "29:A7F9",
+      "fileOffset": "14A7F9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a75a",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, sixty-visit freeze and roaming Hunter retirement",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_weapon_recall_delays_dialogue"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "JMP 29:AE0A",
+        "RTS 29:A800"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A801",
+      "source": "29:A801",
+      "fileOffset": "14A801",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a75a",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, sixty-visit freeze and roaming Hunter retirement",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC54"
+      ],
+      "calls": [
+        "JSR 29:AC40"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:AE0A",
+      "source": "29:AE0A",
+      "fileOffset": "14AE0A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a75a",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, sixty-visit freeze and roaming Hunter retirement",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_airborne_death_lands_before_dialogue",
+        "test_x2_bank29_violen.X2Bank29Violen.test_roaming_weapon_recall_delays_dialogue"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 29:AE22"
+      ],
+      "calls": [
+        "JSL 02:E7B4",
+        "JSL 04:BCBA",
+        "JSR 29:AC40"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A86F",
+      "source": "29:A86F",
+      "fileOffset": "14A86F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a86f",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, player ground gate and fortress clear after common victory",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 02:E7B4"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A83E",
+      "source": "29:A83E",
+      "fileOffset": "14A83E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a86f",
+      "group": "Violen defeat in the fortress and the roaming encounter",
+      "title": "Violen, player ground gate and fortress clear after common victory",
+      "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JML 00:DB5C",
+        "JML 2A:BFCB"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:F36F",
+      "source": "02:F36F",
+      "fileOffset": "01736F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-02f36f",
+      "group": "Frost effect and the jump edge during a second ground shot",
+      "title": "Detached Frost Shield trail, following the slot through the terminal marker",
+      "tests": [
+        "test_x3_tail_dispatch.WeaponContinuations.test_frost_substate_accepts_stale_source_address_before_retirement",
+        "test_x3_tail_dispatch.WeaponContinuations.test_frost_trail_follows_all_eight_recorded_positions_including_release"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "JML 02:D928",
+        "JML 04:B94A"
+      ],
+      "calls": [
+        "JSL 02:D636"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "02:F387",
+      "source": "02:F387",
+      "fileOffset": "017387",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-02f36f",
+      "group": "Frost effect and the jump edge during a second ground shot",
+      "title": "Detached Frost Shield trail, following the slot through the terminal marker",
+      "tests": [
+        "test_x3_tail_dispatch.WeaponContinuations.test_frost_substate_accepts_stale_source_address_before_retirement",
+        "test_x3_tail_dispatch.WeaponContinuations.test_frost_trail_follows_all_eight_recorded_positions_including_release"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JML 04:B94A"
+      ],
+      "calls": [
+        "JSL 02:D636"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:94A9",
+      "source": "04:94A9",
+      "fileOffset": "0214A9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0494a9",
+      "group": "Frost effect and the jump edge during a second ground shot",
+      "title": "Second ground arm shot, Jump priority and support-loss handoff",
+      "tests": [
+        "test_x3_tail_dispatch.WeaponContinuations.test_first_entry_can_inherit_a_non_player_group",
+        "test_x3_tail_dispatch.WeaponContinuations.test_jump_precedes_contact_emission_and_end_then_air_resumes_phase"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "JMP 04:A6EA",
+        "JMP 04:A88F",
+        "JMP 04:B8FB"
+      ],
+      "calls": [
+        "JSL 02:D8C4",
+        "JSR 04:986B",
+        "JSR 04:9CA6",
+        "JSR 04:9CF7"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:94B5",
+      "source": "04:94B5",
+      "fileOffset": "0214B5",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0494a9",
+      "group": "Frost effect and the jump edge during a second ground shot",
+      "title": "Second ground arm shot, Jump priority and support-loss handoff",
+      "tests": [
+        "test_x3_tail_dispatch.WeaponContinuations.test_jump_precedes_contact_emission_and_end_then_air_resumes_phase"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "JMP 04:A6EA",
+        "JMP 04:A88F",
+        "JMP 04:B8FB"
+      ],
+      "calls": [
+        "JSL 02:D8C4",
+        "JSR 04:986B",
+        "JSR 04:9CA6",
+        "JSR 04:9CF7"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A4AC",
+      "source": "29:A4AC",
+      "fileOffset": "14A4AC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a4ac",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, drop after a jump and the delayed landing cue",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_ceiling_branch_caps_after_motion_then_waits_for_the_marker"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($A4B1,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A4B7",
+      "source": "29:A4B7",
+      "fileOffset": "14A4B7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a4ac",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, drop after a jump and the delayed landing cue",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_ceiling_branch_caps_after_motion_then_waits_for_the_marker"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC40",
+        "RTS 29:A4E5"
+      ],
+      "calls": [
+        "JSL 00:D919",
+        "JSL 08:DFA9"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A4BF",
+      "source": "29:A4BF",
+      "fileOffset": "14A4BF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a4ac",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, drop after a jump and the delayed landing cue",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_ceiling_branch_caps_after_motion_then_waits_for_the_marker"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC40",
+        "RTS 29:A4E5"
+      ],
+      "calls": [
+        "JSL 00:D919",
+        "JSL 08:DFA9"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A4D4",
+      "source": "29:A4D4",
+      "fileOffset": "14A4D4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a4ac",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, drop after a jump and the delayed landing cue",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_ceiling_branch_caps_after_motion_then_waits_for_the_marker"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 29:A4E5"
+      ],
+      "calls": [
+        "JSL 00:D919"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A4E6",
+      "source": "29:A4E6",
+      "fileOffset": "14A4E6",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a4ac",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, drop after a jump and the delayed landing cue",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_ceiling_branch_caps_after_motion_then_waits_for_the_marker"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC54"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A587",
+      "source": "29:A587",
+      "fileOffset": "14A587",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($A58C,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A594",
+      "source": "29:A594",
+      "fileOffset": "14A594",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC2C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A5AB",
+      "source": "29:A5AB",
+      "fileOffset": "14A5AB",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC2C",
+        "JMP 29:AC54"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A5C1",
+      "source": "29:A5C1",
+      "fileOffset": "14A5C1",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC2C",
+        "JMP 29:AC54"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A5EA",
+      "source": "29:A5EA",
+      "fileOffset": "14A5EA",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 29:A5F6"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A5F7",
+      "source": "29:A5F7",
+      "fileOffset": "14A5F7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($A5FC,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A604",
+      "source": "29:A604",
+      "fileOffset": "14A604",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC2C"
+      ],
+      "calls": [
+        "JSL 04:BCBA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A61F",
+      "source": "29:A61F",
+      "fileOffset": "14A61F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC2C",
+        "JMP 29:AC54"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A635",
+      "source": "29:A635",
+      "fileOffset": "14A635",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC2C",
+        "JMP 29:AC54"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A65E",
+      "source": "29:A65E",
+      "fileOffset": "14A65E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 29:A66A"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:AC2C",
+      "source": "29:AC2C",
+      "fileOffset": "14AC2C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 29:AC53"
+      ],
+      "calls": [
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:ACF4",
+      "source": "29:ACF4",
+      "fileOffset": "14ACF4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a587",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, three round trips before calling the weapon back",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_combined_contact_double_linear_and_single_arc_impact",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_recall_distance_cutoff_and_residual_high_bytes"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 29:AD02"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A923",
+      "source": "29:A923",
+      "fileOffset": "14A923",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a923",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, linear throw velocity, floor reflection and side impact",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_linear_initial_sides_and_vertical_random_magnitudes"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC4F"
+      ],
+      "calls": [
+        "JSR 29:ADCA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A904",
+      "source": "29:A904",
+      "fileOffset": "14A904",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a923",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, linear throw velocity, floor reflection and side impact",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_linear_initial_sides_and_vertical_random_magnitudes"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($A909,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A90F",
+      "source": "29:A90F",
+      "fileOffset": "14A90F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a923",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, linear throw velocity, floor reflection and side impact",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_linear_initial_sides_and_vertical_random_magnitudes"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC4F"
+      ],
+      "calls": [
+        "JSR 29:ADCA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A93F",
+      "source": "29:A93F",
+      "fileOffset": "14A93F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a923",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, linear throw velocity, floor reflection and side impact",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_linear_initial_sides_and_vertical_random_magnitudes"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 29:A947"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A948",
+      "source": "29:A948",
+      "fileOffset": "14A948",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a923",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, linear throw velocity, floor reflection and side impact",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "JMP 29:ACF4",
+        "RTS 29:A985"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 00:D9AF",
+        "JSL 08:CD5E",
+        "JSL 08:D752",
+        "JSL 08:D79A",
+        "JSR 29:AD03",
+        "JSR 29:AD0B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A986",
+      "source": "29:A986",
+      "fileOffset": "14A986",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a923",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, linear throw velocity, floor reflection and side impact",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_linear_initial_sides_and_vertical_random_magnitudes"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "JMP 29:ACF4",
+        "RTS 29:A985",
+        "RTS 29:A99F"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 00:D9AF",
+        "JSL 08:CD5E",
+        "JSL 08:D752",
+        "JSL 08:D79A",
+        "JSR 29:AD03",
+        "JSR 29:AD0B",
+        "JSR 29:ADCA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:ADCA",
+      "source": "29:ADCA",
+      "fileOffset": "14ADCA",
+      "m": 16,
+      "x": 8,
+      "review": "x2-shared-29a923",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, linear throw velocity, floor reflection and side impact",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_linear_initial_sides_and_vertical_random_magnitudes"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 29:ADE4"
+      ],
+      "calls": [
+        "JSL 08:CB42"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A9DD",
+      "source": "29:A9DD",
+      "fileOffset": "14A9DD",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_arc_sector_exhaustion_and_stepping_in_both_directions",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC4F"
+      ],
+      "calls": [
+        "JSR 29:ADE5"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A9BE",
+      "source": "29:A9BE",
+      "fileOffset": "14A9BE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($A9C3,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A9C9",
+      "source": "29:A9C9",
+      "fileOffset": "14A9C9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC4F"
+      ],
+      "calls": [
+        "JSR 29:ADE5"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A9DF",
+      "source": "29:A9DF",
+      "fileOffset": "14A9DF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_arc_sector_exhaustion_and_stepping_in_both_directions",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JMP 29:AC4F"
+      ],
+      "calls": [
+        "JSR 29:ADE5"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:A9F5",
+      "source": "29:A9F5",
+      "fileOffset": "14A9F5",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 29:AA03"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:AA04",
+      "source": "29:AA04",
+      "fileOffset": "14AA04",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_arc_sector_exhaustion_and_stepping_in_both_directions",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "JMP 29:ACF4",
+        "RTS 29:AA55"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 00:D9AF",
+        "JSL 08:CD5E",
+        "JSL 08:D752",
+        "JSL 08:D79A",
+        "JSR 29:AD03",
+        "JSR 29:AD0B",
+        "JSR 29:ADE5",
+        "JSR 29:AE00"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:AA56",
+      "source": "29:AA56",
+      "fileOffset": "14AA56",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_arc_sector_exhaustion_and_stepping_in_both_directions",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "JMP 29:ACF4",
+        "JMP 29:ADE5",
+        "RTS 29:AA55"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 00:D9AF",
+        "JSL 08:CD5E",
+        "JSL 08:D752",
+        "JSL 08:D79A",
+        "JSR 29:AD03",
+        "JSR 29:AD0B",
+        "JSR 29:ADE5",
+        "JSR 29:AE00"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:ADE5",
+      "source": "29:ADE5",
+      "fileOffset": "14ADE5",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_arc_sector_exhaustion_and_stepping_in_both_directions",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 29:ADFF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:AE00",
+      "source": "29:AE00",
+      "fileOffset": "14AE00",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9dd",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, arc sectors, reverse rate and contact priority",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_combined_contact_double_linear_and_single_arc_impact",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 29:AE09"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:A9A0",
+      "source": "29:A9A0",
+      "fileOffset": "14A9A0",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9a0",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, one velocity solve and a distance check before each return step",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_recall_distance_cutoff_and_residual_high_bytes"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 29:ACF4",
+        "RTS 29:A9BD"
+      ],
+      "calls": [
+        "JSL 00:D9AF",
+        "JSL 08:D752",
+        "JSL 08:D79A",
+        "JSR 29:AD74",
+        "JSR 29:AD92"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:AD74",
+      "source": "29:AD74",
+      "fileOffset": "14AD74",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9a0",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, one velocity solve and a distance check before each return step",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_recall_distance_cutoff_and_residual_high_bytes"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 29:AD91"
+      ],
+      "calls": [
+        "JSL 7E:2683",
+        "JSR 29:ADA8"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:AD92",
+      "source": "29:AD92",
+      "fileOffset": "14AD92",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9a0",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, one velocity solve and a distance check before each return step",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_recall_distance_cutoff_and_residual_high_bytes"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 29:ADA7"
+      ],
+      "calls": [
+        "JSL 7E:2683",
+        "JSR 29:ADA8"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:ADA8",
+      "source": "29:ADA8",
+      "fileOffset": "14ADA8",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29a9a0",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, one velocity solve and a distance check before each return step",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_recall_distance_cutoff_and_residual_high_bytes"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 29:ADC9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:AD11",
+      "source": "29:AD11",
+      "fileOffset": "14AD11",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29ad11",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, five impact particles and the deferred random draws",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_combined_contact_double_linear_and_single_arc_impact",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_fortress_linear_and_arc_throws_from_room_entry",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_particle_capacity_and_random_consumption_belong_to_distinct_passes",
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_particles_use_both_coordinate_flags_and_first_available_slots"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "RTS 29:AD73"
+      ],
+      "calls": [
+        "JSL 00:DA97"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:AA97",
+      "source": "29:AA97",
+      "fileOffset": "14AA97",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29aa97",
+      "group": "Violen weapon launch, chain, floor and wall transitions",
+      "title": "Violen, detached victory weapon on alternating display visits",
+      "tests": [
+        "test_x2_bank29_weapon.X2Bank29Weapon.test_detached_victory_weapon_draws_only_on_odd_ticks"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTL 29:AAA5"
+      ],
+      "calls": [
+        "JSL 00:D859",
+        "JSL 00:D919"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "02:DB76",
+      "source": "02:DB76",
+      "fileOffset": "015B76",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-02db76",
+      "group": "Gravity Well attachment and enemy response tables",
+      "title": "Gravity Well pull, capture window and four signed speed bands",
+      "tests": [
+        "test_x3_gravity_reactions.GravityReactions.test_milestone_requests_before_and_after_motion_and_under_saturation",
+        "test_x3_gravity_reactions.GravityReactions.test_projectiles_skip_fragment_draw_and_lift_checks_camera_twice",
+        "test_x3_gravity_reactions.GravityReactions.test_real_scan_and_all_eight_reviewed_enemy_dispatchers",
+        "test_x3_gravity_reactions.GravityReactions.test_signed_24_bit_displacement_in_all_32_sectors_and_four_bands",
+        "test_x3_gravity_reactions.GravityReactions.test_source_gate_ends_after_thirty_steps",
+        "test_x3_gravity_reactions.GravityReactions.test_stage_03_blady_delay_and_first_ordinary_callback_after_release",
+        "test_x3_gravity_reactions.GravityReactions.test_three_motions_full_duration_release_and_debris_draws"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($DB7C,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:DC4D",
+      "source": "02:DC4D",
+      "fileOffset": "015C4D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-02dc4d",
+      "group": "Gravity Well attachment and enemy response tables",
+      "title": "Gravity Well fragment requests, RNG order and velocity assignment",
+      "tests": [
+        "test_x3_gravity_reactions.GravityReactions.test_milestone_requests_before_and_after_motion_and_under_saturation",
+        "test_x3_gravity_reactions.GravityReactions.test_projectiles_skip_fragment_draw_and_lift_checks_camera_twice",
+        "test_x3_gravity_reactions.GravityReactions.test_three_motions_full_duration_release_and_debris_draws"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "RTS 02:DC82"
+      ],
+      "calls": [
+        "JSL 02:D96D",
+        "JSR 02:DD5C"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "02:DC83",
+      "source": "02:DC83",
+      "fileOffset": "015C83",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-02dc83",
+      "group": "Gravity Well attachment and enemy response tables",
+      "title": "Gravity Well shake, charged lift and Wall Cancer handoff",
+      "tests": [
+        "test_x3_gravity_reactions.GravityReactions.test_milestone_requests_before_and_after_motion_and_under_saturation",
+        "test_x3_gravity_reactions.GravityReactions.test_real_scan_and_all_eight_reviewed_enemy_dispatchers",
+        "test_x3_gravity_reactions.GravityReactions.test_three_motions_full_duration_release_and_debris_draws",
+        "test_x3_gravity_reactions.GravityReactions.test_wall_cancer_ordinary_entry_and_vertical_shake_control"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($DC89,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:DD20",
+      "source": "02:DD20",
+      "fileOffset": "015D20",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-02dc83",
+      "group": "Gravity Well attachment and enemy response tables",
+      "title": "Gravity Well shake, charged lift and Wall Cancer handoff",
+      "tests": [
+        "test_x3_gravity_reactions.GravityReactions.test_milestone_requests_before_and_after_motion_and_under_saturation",
+        "test_x3_gravity_reactions.GravityReactions.test_projectiles_skip_fragment_draw_and_lift_checks_camera_twice",
+        "test_x3_gravity_reactions.GravityReactions.test_real_scan_and_all_eight_reviewed_enemy_dispatchers",
+        "test_x3_gravity_reactions.GravityReactions.test_three_motions_full_duration_release_and_debris_draws"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($DD26,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "07:AD11",
+      "source": "07:AD11",
+      "fileOffset": "03AD11",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-02dc83",
+      "group": "Gravity Well attachment and enemy response tables",
+      "title": "Gravity Well shake, charged lift and Wall Cancer handoff",
+      "tests": [
+        "test_x3_gravity_reactions.GravityReactions.test_real_scan_and_all_eight_reviewed_enemy_dispatchers",
+        "test_x3_gravity_reactions.GravityReactions.test_three_motions_full_duration_release_and_debris_draws",
+        "test_x3_gravity_reactions.GravityReactions.test_wall_cancer_ordinary_entry_and_vertical_shake_control"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "RTS 07:AD27",
+        "RTS 07:AD58",
+        "RTS 07:AD5F",
+        "RTS 07:AD66"
+      ],
+      "calls": [
+        "JSL 02:D58A",
+        "JSL 02:D636",
+        "JSL 02:DB3F",
+        "JSL 04:B94A",
+        "JSL 04:CB31",
+        "JSL 04:CB74",
+        "JSR ($AD67,X)"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "02:DD5C",
+      "source": "02:DD5C",
+      "fileOffset": "015D5C",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-02db76",
+      "group": "Gravity Well attachment and enemy response tables",
+      "title": "Gravity Well pull, capture window and four signed speed bands",
+      "tests": [
+        "test_x3_gravity_reactions.GravityReactions.test_milestone_requests_before_and_after_motion_and_under_saturation",
+        "test_x3_gravity_reactions.GravityReactions.test_projectiles_skip_fragment_draw_and_lift_checks_camera_twice",
+        "test_x3_gravity_reactions.GravityReactions.test_signed_24_bit_displacement_in_all_32_sectors_and_four_bands",
+        "test_x3_gravity_reactions.GravityReactions.test_source_gate_ends_after_thirty_steps",
+        "test_x3_gravity_reactions.GravityReactions.test_three_motions_full_duration_release_and_debris_draws"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 02:DD7C"
+      ],
+      "calls": [
+        "JSL 04:D323"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "02:DD7D",
+      "source": "02:DD7D",
+      "fileOffset": "015D7D",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-02db76",
+      "group": "Gravity Well attachment and enemy response tables",
+      "title": "Gravity Well pull, capture window and four signed speed bands",
+      "tests": [
+        "test_x3_gravity_reactions.GravityReactions.test_milestone_requests_before_and_after_motion_and_under_saturation",
+        "test_x3_gravity_reactions.GravityReactions.test_projectiles_skip_fragment_draw_and_lift_checks_camera_twice",
+        "test_x3_gravity_reactions.GravityReactions.test_signed_24_bit_displacement_in_all_32_sectors_and_four_bands",
+        "test_x3_gravity_reactions.GravityReactions.test_source_gate_ends_after_thirty_steps",
+        "test_x3_gravity_reactions.GravityReactions.test_three_motions_full_duration_release_and_debris_draws"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTS 02:DDD1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "07:AD28",
+      "source": "07:AD28",
+      "fileOffset": "03AD28",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-02dc83",
+      "group": "Gravity Well attachment and enemy response tables",
+      "title": "Gravity Well shake, charged lift and Wall Cancer handoff",
+      "tests": [
+        "test_x3_gravity_reactions.GravityReactions.test_wall_cancer_ordinary_entry_and_vertical_shake_control"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "RTS 07:AD58",
+        "RTS 07:AD5F",
+        "RTS 07:AD66"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B94A",
+        "JSL 04:CB31",
+        "JSL 04:CB74",
+        "JSR ($AD67,X)"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:D293",
+      "source": "80:D293",
+      "fileOffset": "005293",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 80:D2B2"
+      ],
+      "calls": [
+        "JSR 80:D2D3",
+        "JSR 80:D35B",
+        "JSR 80:D380",
+        "JSR 80:D3B1",
+        "JSR 80:D3D2"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:D35B",
+      "source": "80:D35B",
+      "fileOffset": "00535B",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 80:D37F"
+      ],
+      "calls": [
+        "JSR ($F3CF,X)"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:D380",
+      "source": "80:D380",
+      "fileOffset": "005380",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTS 80:D3B0"
+      ],
+      "calls": [
+        "JSL 82:80B4",
+        "JSR ($F3CF,X)"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:F4F0",
+      "source": "80:F4F0",
+      "fileOffset": "0074F0",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_entry_filter_precedes_reads_and_clears_only_the_slot_header",
+        "test_x1_highway_emitters.Traffic.test_equality_retires_without_rearming_on_either_camera_edge",
+        "test_x1_highway_emitters.Traffic.test_exhaust_allocates_before_two_draws_and_before_the_parent_steps",
+        "test_x1_highway_emitters.Traffic.test_real_markers_and_all_eight_speed_indexes",
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 80:F4F4"
+      ],
+      "calls": [
+        "JSL 82:F54D"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F54D",
+      "source": "82:F54D",
+      "fileOffset": "01754D",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_entry_filter_precedes_reads_and_clears_only_the_slot_header",
+        "test_x1_highway_emitters.Traffic.test_equality_retires_without_rearming_on_either_camera_edge",
+        "test_x1_highway_emitters.Traffic.test_exhaust_allocates_before_two_draws_and_before_the_parent_steps",
+        "test_x1_highway_emitters.Traffic.test_real_markers_and_all_eight_speed_indexes",
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "JML 82:8398",
+        "JML 84:8EEA"
+      ],
+      "calls": [
+        "JSL 82:808F",
+        "JSL 82:823E",
+        "JSL 84:8F07",
+        "JSR 82:F5C1"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F560",
+      "source": "82:F560",
+      "fileOffset": "017560",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_equality_retires_without_rearming_on_either_camera_edge",
+        "test_x1_highway_emitters.Traffic.test_exhaust_allocates_before_two_draws_and_before_the_parent_steps",
+        "test_x1_highway_emitters.Traffic.test_real_markers_and_all_eight_speed_indexes",
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 44,
+      "missing": [],
+      "exits": [
+        "JML 82:8398",
+        "JML 84:8EEA"
+      ],
+      "calls": [
+        "JSL 82:808F",
+        "JSL 82:823E",
+        "JSL 84:8F07",
+        "JSR 82:F5C1"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F5A2",
+      "source": "82:F5A2",
+      "fileOffset": "0175A2",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_equality_retires_without_rearming_on_either_camera_edge",
+        "test_x1_highway_emitters.Traffic.test_exhaust_allocates_before_two_draws_and_before_the_parent_steps",
+        "test_x1_highway_emitters.Traffic.test_real_markers_and_all_eight_speed_indexes",
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JML 82:8398",
+        "JML 84:8EEA"
+      ],
+      "calls": [
+        "JSL 82:808F",
+        "JSL 82:823E",
+        "JSR 82:F5C1"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F5C1",
+      "source": "82:F5C1",
+      "fileOffset": "0175C1",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_exhaust_allocates_before_two_draws_and_before_the_parent_steps",
+        "test_x1_highway_emitters.Traffic.test_real_markers_and_all_eight_speed_indexes",
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "RTS 82:F610"
+      ],
+      "calls": [
+        "JSL 82:82D3",
+        "JSL 84:9086"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:F484",
+      "source": "80:F484",
+      "fileOffset": "007484",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 80:F488"
+      ],
+      "calls": [
+        "JSL 81:EFF1"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:EFF1",
+      "source": "81:EFF1",
+      "fileOffset": "00EFF1",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-21",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Highway traffic admission, speed and exhaust order",
+      "tests": [
+        "test_x1_highway_emitters.Traffic.test_same_pass_child_order_and_frozen_dispatch"
+      ],
+      "localInstructions": 61,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4",
+        "JML 82:8398"
+      ],
+      "calls": [
+        "JSL 82:820A",
+        "JSL 84:8EEA",
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:F4FA",
+      "source": "80:F4FA",
+      "fileOffset": "0074FA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_hidden_drill_piece_moves_once_before_next_draw_turn_retires_it"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 80:F4FE"
+      ],
+      "calls": [
+        "JSL 82:F637"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F637",
+      "source": "82:F637",
+      "fileOffset": "017637",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_hidden_drill_piece_moves_once_before_next_draw_turn_retires_it"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "JML 82:8398",
+        "RTL 82:F684"
+      ],
+      "calls": [
+        "JSL 82:80B4",
+        "JSL 82:81E8",
+        "JSL 84:8EEA",
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F66C",
+      "source": "82:F66C",
+      "fileOffset": "01766C",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_hidden_drill_piece_moves_once_before_next_draw_turn_retires_it"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JML 82:8398",
+        "RTL 82:F684"
+      ],
+      "calls": [
+        "JSL 82:80B4",
+        "JSL 82:81E8",
+        "JSL 84:8EEA"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:F685",
+      "source": "82:F685",
+      "fileOffset": "017685",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_hidden_drill_piece_moves_once_before_next_draw_turn_retires_it"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 82:8398"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:E783",
+      "source": "82:E783",
+      "fileOffset": "016783",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_slab_parameter_selects_the_side_of_the_vertical_burst"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JML 82:8387",
+        "RTL 82:E78E"
+      ],
+      "calls": [
+        "JSL 82:806E",
+        "JSR 82:EA55"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:EA55",
+      "source": "82:EA55",
+      "fileOffset": "016A55",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_random_advance_belongs_to_the_burst_even_if_no_piece_fits",
+        "test_x1_highway_emitters.FallingPieces.test_slab_parameter_selects_the_side_of_the_vertical_burst"
+      ],
+      "localInstructions": 48,
+      "missing": [],
+      "exits": [
+        "RTS 82:EABC"
+      ],
+      "calls": [
+        "JSL 82:82D3",
+        "JSL 84:9086"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:EA82",
+      "source": "82:EA82",
+      "fileOffset": "016A82",
+      "m": 8,
+      "x": 16,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_random_advance_belongs_to_the_burst_even_if_no_piece_fits",
+        "test_x1_highway_emitters.FallingPieces.test_slab_parameter_selects_the_side_of_the_vertical_burst"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "RTS 82:EABC"
+      ],
+      "calls": [
+        "JSL 82:82D3"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:EA9B",
+      "source": "82:EA9B",
+      "fileOffset": "016A9B",
+      "m": 8,
+      "x": 16,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_random_advance_belongs_to_the_burst_even_if_no_piece_fits",
+        "test_x1_highway_emitters.FallingPieces.test_slab_parameter_selects_the_side_of_the_vertical_burst"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "RTS 82:EABC"
+      ],
+      "calls": [
+        "JSL 82:82D3"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:C1C9",
+      "source": "83:C1C9",
+      "fileOffset": "01C1C9",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_hidden_drill_piece_moves_once_before_next_draw_turn_retires_it",
+        "test_x1_highway_emitters.FallingPieces.test_random_advance_belongs_to_the_burst_even_if_no_piece_fits"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 83:C1D7"
+      ],
+      "calls": [
+        "JSR 83:C316"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:C316",
+      "source": "83:C316",
+      "fileOffset": "01C316",
+      "m": 8,
+      "x": 8,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_drill_snap_sign_extends_independent_offset_bytes",
+        "test_x1_highway_emitters.FallingPieces.test_hidden_drill_piece_moves_once_before_next_draw_turn_retires_it",
+        "test_x1_highway_emitters.FallingPieces.test_random_advance_belongs_to_the_burst_even_if_no_piece_fits"
+      ],
+      "localInstructions": 48,
+      "missing": [],
+      "exits": [
+        "RTS 83:C386"
+      ],
+      "calls": [
+        "JSL 82:82D3",
+        "JSL 84:9086"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:C326",
+      "source": "83:C326",
+      "fileOffset": "01C326",
+      "m": 8,
+      "x": 16,
+      "review": "x1-pool-f3cf-23",
+      "group": "Highway traffic reservation and debris on a second camera crossing",
+      "title": "Small-effect $23 debris from highway collapses and Mole Borer",
+      "tests": [
+        "test_x1_highway_emitters.FallingPieces.test_all_eight_highway_and_sixteen_drill_rows_drive_the_same_vectors",
+        "test_x1_highway_emitters.FallingPieces.test_drill_snap_sign_extends_independent_offset_bytes",
+        "test_x1_highway_emitters.FallingPieces.test_hidden_drill_piece_moves_once_before_next_draw_turn_retires_it",
+        "test_x1_highway_emitters.FallingPieces.test_random_advance_belongs_to_the_burst_even_if_no_piece_fits"
+      ],
+      "localInstructions": 43,
+      "missing": [],
+      "exits": [
+        "RTS 83:C386"
+      ],
+      "calls": [
+        "JSL 82:82D3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C65",
+      "source": "00:8C65",
+      "fileOffset": "000C65",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 00:8C8A"
+      ],
+      "calls": [
+        "JSR 00:8162",
+        "JSR 00:A1C9",
+        "JSR 00:DD5E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C27",
+      "source": "00:8C27",
+      "fileOffset": "000C27",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_preload_wrap_uses_the_subtraction_sign_and_includes_equality",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 62,
+      "missing": [],
+      "exits": [
+        "JMP 00:DE3A",
+        "RTS 00:8C8A",
+        "RTS 00:8CBB"
+      ],
+      "calls": [
+        "JSL 00:E5CC",
+        "JSL 7E:26A6",
+        "JSR 00:8162",
+        "JSR 00:86F5",
+        "JSR 00:87D7",
+        "JSR 00:A1C9",
+        "JSR 00:B47A",
+        "JSR 00:DD5E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C2F",
+      "source": "00:8C2F",
+      "fileOffset": "000C2F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "RTS 00:8C8A"
+      ],
+      "calls": [
+        "JSL 7E:26A6",
+        "JSR 00:8162",
+        "JSR 00:86F5",
+        "JSR 00:87D7",
+        "JSR 00:A1C9",
+        "JSR 00:B47A",
+        "JSR 00:DD5E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C35",
+      "source": "00:8C35",
+      "fileOffset": "000C35",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTS 00:8C8A"
+      ],
+      "calls": [
+        "JSR 00:8162",
+        "JSR 00:86F5",
+        "JSR 00:87D7",
+        "JSR 00:A1C9",
+        "JSR 00:B47A",
+        "JSR 00:DD5E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C70",
+      "source": "00:8C70",
+      "fileOffset": "000C70",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 00:8C8A"
+      ],
+      "calls": [
+        "JSR 00:A1C9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C73",
+      "source": "00:8C73",
+      "fileOffset": "000C73",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 00:8C8A"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C8B",
+      "source": "00:8C8B",
+      "fileOffset": "000C8B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_preload_wrap_uses_the_subtraction_sign_and_includes_equality",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "JMP 00:DE3A",
+        "RTS 00:8CBB"
+      ],
+      "calls": [
+        "JSL 00:E5CC"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C98",
+      "source": "00:8C98",
+      "fileOffset": "000C98",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_preload_wrap_uses_the_subtraction_sign_and_includes_equality",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JMP 00:DE3A",
+        "RTS 00:8CBB"
+      ],
+      "calls": [
+        "JSL 00:E5CC"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C9A",
+      "source": "00:8C9A",
+      "fileOffset": "000C9A",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_preload_wrap_uses_the_subtraction_sign_and_includes_equality",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JMP 00:DE3A",
+        "RTS 00:8CBB"
+      ],
+      "calls": [
+        "JSL 00:E5CC"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8C9E",
+      "source": "00:8C9E",
+      "fileOffset": "000C9E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_preload_wrap_uses_the_subtraction_sign_and_includes_equality",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JMP 00:DE3A"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CA1",
+      "source": "00:8CA1",
+      "fileOffset": "000CA1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_preload_wrap_uses_the_subtraction_sign_and_includes_equality",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 00:8CBB"
+      ],
+      "calls": [
+        "JSL 00:E5CC"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CB0",
+      "source": "00:8CB0",
+      "fileOffset": "000CB0",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_preload_wrap_uses_the_subtraction_sign_and_includes_equality",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 00:8CBB"
+      ],
+      "calls": [
+        "JSL 00:E5CC"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CBC",
+      "source": "00:8CBC",
+      "fileOffset": "000CBC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_setup_requires_zero_stage_and_zero_alternate_flag",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "JMP 00:8669",
+        "RTS 00:8D3C"
+      ],
+      "calls": [
+        "JSR 00:DB07",
+        "JSR 00:DD59",
+        "JSR 00:DFC6",
+        "JSR 00:E0C6"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CC7",
+      "source": "00:8CC7",
+      "fileOffset": "000CC7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_setup_requires_zero_stage_and_zero_alternate_flag",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "JMP 00:8669"
+      ],
+      "calls": [
+        "JSR 00:DD59",
+        "JSR 00:DFC6"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CCF",
+      "source": "00:8CCF",
+      "fileOffset": "000CCF",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_setup_requires_zero_stage_and_zero_alternate_flag",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "JMP 00:8669"
+      ],
+      "calls": [
+        "JSR 00:DFC6"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CDC",
+      "source": "00:8CDC",
+      "fileOffset": "000CDC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_setup_requires_zero_stage_and_zero_alternate_flag",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JMP 00:8669"
+      ],
+      "calls": [
+        "JSR 00:DFC6"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CE1",
+      "source": "00:8CE1",
+      "fileOffset": "000CE1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_setup_requires_zero_stage_and_zero_alternate_flag",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JMP 00:8669"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CF2",
+      "source": "00:8CF2",
+      "fileOffset": "000CF2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_setup_requires_zero_stage_and_zero_alternate_flag"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JMP 00:8669"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8CF7",
+      "source": "00:8CF7",
+      "fileOffset": "000CF7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_setup_requires_zero_stage_and_zero_alternate_flag"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP 00:8669"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8D1E",
+      "source": "00:8D1E",
+      "fileOffset": "000D1E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 00:8D3C"
+      ],
+      "calls": [
+        "JSR 00:DB07",
+        "JSR 00:DD59",
+        "JSR 00:DFC6",
+        "JSR 00:E0C6"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8D2B",
+      "source": "00:8D2B",
+      "fileOffset": "000D2B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 00:8D3C"
+      ],
+      "calls": [
+        "JSR 00:DD59"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8D31",
+      "source": "00:8D31",
+      "fileOffset": "000D31",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 00:8D3C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8D33",
+      "source": "00:8D33",
+      "fileOffset": "000D33",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 00:8D3C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8D39",
+      "source": "00:8D39",
+      "fileOffset": "000D39",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 00:8D3C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:A2CD",
+      "source": "00:A2CD",
+      "fileOffset": "0022CD",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_loader_waits_for_the_owner_even_if_the_second_slot_is_clear",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JMP 00:8162"
+      ],
+      "calls": [
+        "JSR 00:8162",
+        "JSR 00:87D7",
+        "JSR 00:B1E0",
+        "JSR 00:B5A9",
+        "JSR 00:B684",
+        "JSR 00:DD75"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:A2D3",
+      "source": "00:A2D3",
+      "fileOffset": "0022D3",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_loader_waits_for_the_owner_even_if_the_second_slot_is_clear",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP 00:8162"
+      ],
+      "calls": [
+        "JSR 00:8162",
+        "JSR 00:87D7",
+        "JSR 00:B5A9",
+        "JSR 00:B684",
+        "JSR 00:DD75"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:A2D9",
+      "source": "00:A2D9",
+      "fileOffset": "0022D9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_loader_waits_for_the_owner_even_if_the_second_slot_is_clear",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP 00:8162"
+      ],
+      "calls": [
+        "JSR 00:8162",
+        "JSR 00:87D7",
+        "JSR 00:B5A9",
+        "JSR 00:B684",
+        "JSR 00:DD75"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:A2DB",
+      "source": "00:A2DB",
+      "fileOffset": "0022DB",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-008c65",
+      "group": "Attract checkpoint preparation and the first input after READY",
+      "title": "Attract checkpoint preparation, vertical preload and READY handoff",
+      "tests": [
+        "test_x3_attract_entry.AttractEntry.test_loader_waits_for_the_owner_even_if_the_second_slot_is_clear",
+        "test_x3_attract_entry.AttractEntry.test_title_loader_workers_preload_and_first_input"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 00:8162"
+      ],
+      "calls": [
+        "JSR 00:8162",
+        "JSR 00:87D7",
+        "JSR 00:B5A9",
+        "JSR 00:B684",
+        "JSR 00:DD75"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:B41F",
+      "source": "29:B41F",
+      "fileOffset": "14B41F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29b41f",
+      "group": "Capsule requests, portrait handoff and the wait for the font transfer",
+      "title": "Capsule hologram, three visible visits and one hidden transfer path",
+      "tests": [
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_draining_the_request_visit_once_shifts_the_lifetime",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_late_start_keeps_the_one_visit_offset_across_mouth_changes",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_blink_does_not_block_transfers_or_the_portrait",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_transfer_reaches_first_window_gate_before_font"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "JML 08:C9B8"
+      ],
+      "calls": [
+        "JSL 00:D859"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:B427",
+      "source": "29:B427",
+      "fileOffset": "14B427",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29b41f",
+      "group": "Capsule requests, portrait handoff and the wait for the font transfer",
+      "title": "Capsule hologram, three visible visits and one hidden transfer path",
+      "tests": [
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_draining_the_request_visit_once_shifts_the_lifetime",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_late_start_keeps_the_one_visit_offset_across_mouth_changes",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_blink_does_not_block_transfers_or_the_portrait",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_transfer_reaches_first_window_gate_before_font"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "JML 08:C9B8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "29:B447",
+      "source": "29:B447",
+      "fileOffset": "14B447",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29b41f",
+      "group": "Capsule requests, portrait handoff and the wait for the font transfer",
+      "title": "Capsule hologram, three visible visits and one hidden transfer path",
+      "tests": [
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_draining_the_request_visit_once_shifts_the_lifetime",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_late_start_keeps_the_one_visit_offset_across_mouth_changes",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_blink_does_not_block_transfers_or_the_portrait",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_transfer_reaches_first_window_gate_before_font"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTS 29:B453",
+        "RTS 29:B489"
+      ],
+      "calls": [
+        "JSL 02:E7CB",
+        "JSL 08:C673",
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:B454",
+      "source": "29:B454",
+      "fileOffset": "14B454",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29b41f",
+      "group": "Capsule requests, portrait handoff and the wait for the font transfer",
+      "title": "Capsule hologram, three visible visits and one hidden transfer path",
+      "tests": [
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_draining_the_request_visit_once_shifts_the_lifetime",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_late_start_keeps_the_one_visit_offset_across_mouth_changes",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_blink_does_not_block_transfers_or_the_portrait",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_transfer_reaches_first_window_gate_before_font"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 29:B489"
+      ],
+      "calls": [
+        "JSL 02:E7CB",
+        "JSL 08:C673",
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:B4BE",
+      "source": "29:B4BE",
+      "fileOffset": "14B4BE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29b4be",
+      "group": "Capsule requests, portrait handoff and the wait for the font transfer",
+      "title": "Capsule hologram, mouth transition and idle text-slot latch",
+      "tests": [
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_draining_the_request_visit_once_shifts_the_lifetime",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_late_start_keeps_the_one_visit_offset_across_mouth_changes",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_blink_does_not_block_transfers_or_the_portrait"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 29:B4DD"
+      ],
+      "calls": [
+        "JSL 08:C673",
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:B4CE",
+      "source": "29:B4CE",
+      "fileOffset": "14B4CE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29b4be",
+      "group": "Capsule requests, portrait handoff and the wait for the font transfer",
+      "title": "Capsule hologram, mouth transition and idle text-slot latch",
+      "tests": [
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_draining_the_request_visit_once_shifts_the_lifetime",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_late_start_keeps_the_one_visit_offset_across_mouth_changes",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_blink_does_not_block_transfers_or_the_portrait"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 29:B4DD"
+      ],
+      "calls": [
+        "JSL 08:C673",
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:B4D4",
+      "source": "29:B4D4",
+      "fileOffset": "14B4D4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29b4be",
+      "group": "Capsule requests, portrait handoff and the wait for the font transfer",
+      "title": "Capsule hologram, mouth transition and idle text-slot latch",
+      "tests": [
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_draining_the_request_visit_once_shifts_the_lifetime",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_late_start_keeps_the_one_visit_offset_across_mouth_changes",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_blink_does_not_block_transfers_or_the_portrait"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 29:B4DD"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:B4D8",
+      "source": "29:B4D8",
+      "fileOffset": "14B4D8",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-29b4be",
+      "group": "Capsule requests, portrait handoff and the wait for the font transfer",
+      "title": "Capsule hologram, mouth transition and idle text-slot latch",
+      "tests": [
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_draining_the_request_visit_once_shifts_the_lifetime",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_idle_slot_latches_even_a_changed_mouth_before_window_release",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_late_start_keeps_the_one_visit_offset_across_mouth_changes",
+        "test_x2_bank29_hologram.X2Bank29Hologram.test_world_blink_does_not_block_transfers_or_the_portrait"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 29:B4DD"
+      ],
+      "calls": []
     }
   ]
 }

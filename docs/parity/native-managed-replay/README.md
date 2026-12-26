@@ -41,6 +41,21 @@ Start with the buster (0), hold the first special (2), or switch back from the s
 
 The release classification still agrees in every tested case. Seven other cases differ in the blink state, including switches from the buster at 20 and 49. The unchanged [Bee Blader](../native-bee-capacity/README.md) results still show two distinct capacity limits. The [Serges study](../native-serges-slots/README.md) tests the pool and velocity helpers in isolation. For [X3 rewards](../native-drop-rows/README.md), distinguish rows selected by the measured callers from the synthetic row.
 
+## Actor reservations, delayed outcomes and dialogue
+
+The [historical](scene-historical.json) and [later](scene-current.json) builds each ran 68 .NET tests for 78 outputs. Each group includes two extra Bosses.X1 inputs for the Bee Blader test. The final column counts changes between the two managed builds. Follow the individual studies for the comparison with the SNES. A single output can contain several scenarios.
+
+| Game | Study | Outputs | Changed |
+| --- | --- | ---: | ---: |
+| X1 | [Bee Blader admission and first rotor request](../native-bee-admission/README.md) | 32 | 0 |
+| X1 | [Traffic at a second crossing](../native-traffic-reentry/README.md) | 18 | 0 |
+| X2 | [Violen impact fragments](../native-violen-particles/README.md) | 4 | 0 |
+| X2 | [Hologram transfer and dialogue](../native-hologram-window/README.md) | 12 | 0 |
+| X3 | [Last attacking weapon before a drop](../native-victoroid-drop/README.md) | 1 | 0 |
+| X3 | [Gravity Well reactions and release](../native-gravity-reactions/README.md) | 11 | 0 |
+
+For the X2 capsule, the [private replay measurements](../native-hologram-window/movie.md) locate the first busy check on frame 493. The immediate and delayed .NET trials isolate one resource input. They do not reproduce the whole managed scene.
+
 ## Changes since the historical observations
 
 The historical build reproduced every recorded output. The armor fixture adapts the visibility argument of `Touches` to the two signatures. Its results stayed equal. For Pararoid defeat both builds prepare a device-free drop sheet. The recorded observations and the [original engine handoff](../cloud-reviews/engine-findings.md) are preserved.
@@ -113,11 +128,13 @@ python -B tools/parity/native_managed_replay.py --check $d/historical.json --che
 python -B tools/parity/native_managed_replay.py --check $d/contact-historical.json
 python -B tools/parity/native_managed_replay.py --check $d/secondary-historical.json
 python -B tools/parity/native_managed_replay.py --check $d/switch-historical.json
+python -B tools/parity/native_managed_replay.py --check $d/scene-historical.json
 # In the second worktree
 python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json
 python -B tools/parity/native_managed_replay.py --check $d/contact-current.json
 python -B tools/parity/native_managed_replay.py --check $d/secondary-current.json
 python -B tools/parity/native_managed_replay.py --check $d/switch-current.json
+python -B tools/parity/native_managed_replay.py --check $d/scene-current.json
 ```
 
 The stored reference selects the original set of families even if new ones have been added. To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names instead of the checks. Review any change before adopting it. Without `--check` a difference from the historical observations returns a nonzero exit code after saving the files. For a small experiment use `--family surface_jump` without the CPU report. Run `python -B tools/parity/native_managed_profiles.py` to validate the tables or add `--write` to regenerate the guide from the receipts.
