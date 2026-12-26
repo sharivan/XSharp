@@ -22,6 +22,7 @@ For title playback, see [attract input counts and reader admission](../native-at
 For text timing, check the [dialogue readers, selectors and waits](../native-dialogue-programs/README.md).
 For X1 movement, compare [held and released wall kicks](../native-wall-dash/README.md).
 For all three inventory paths, check [armor bits and the pause-menu index](../native-pause-armor/README.md).
+For X1 controller visits, compare [cutter contact, trail positions and sled displacement](../native-weapon-timing/README.md).
 For X1 item timing, inspect [placed pickups and sub-tank persistence](../native-x1-pickups/README.md).
 For X1 contacts, compare [Launch Octopus and the intro stun shot](../native-player-contacts/README.md).
 For X2 and X3 controllers, compare [defeat timing and Snow Rider movement](../native-actor-comparison/README.md).
@@ -32,6 +33,7 @@ For a frame address, see [timed actor scripts](../native-animation-graph/README.
 and the [pose transfer queues](../native-pose-programs/README.md).
 For the four Sea Canthller exit attempts see the [item selector](../native-code/x2/x2-shared-07dc0b.md)
 and the [corrected interpretation of the capture](../../enemies/native/review/X2-SeaCanthller.md).
+For changes to the level, follow [map commands from the stage directory to DMA](../native-map-programs/README.md).
 For collision data, start with the [level package comparison](../native-layouts/README.md)
 and [material probes](../native-materials/README.md).
 For CPU port writes and the extent of opaque payloads, see the

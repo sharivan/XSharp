@@ -30,6 +30,10 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X1 | [Detached highway slabs defer the two contact flags for one visit](#road) | Contact at release | released |
 | X3 | [Hell Crusher requests a larger burst on defeat visit 158](#room) | Defeat effects and timing | bursts |
 | X1/X2/X3 | [Twelve of sixteen armor masks change on the way to the pause view](#armor) | Inventory to view | Separate tool |
+| X1 | [The ordinary cutter reaches the catch predicate one visit early](#cutter-contact) | Return contact | Separate tool |
+| X1 | [Charged cutter history uses the previous trail marker](#cutter-trail) | Child position | Separate tool |
+| X1 | [The ice sled stops reapplying acceleration at the ground speed cap](#ice-sled) | Signed displacement | Separate tool |
+| X3 | [A full effects pool can abort the vertical drill before the lift](#drill-links) | Projectile and child admission | Separate tool |
 
 ## Run from the XSharp root
 
@@ -931,3 +935,142 @@ Compare each singleton and the full set after conversion to the view. Regenerate
 - `test_x2_bank00_award.X2Bank00Award.test_a896_all_armor_masks_in_native_order`
 - `test_x1_scene_services.X1SceneServices.test_a1ca_armor_rows_all_sixteen_combinations_and_cursor_wrap`
 - `test_x3_scene_services.X3SceneServicesTests.test_armor_all_ownership_masks_first_and_later_visits`
+
+<a id="cutter-contact"></a>
+
+## X1 · The ordinary cutter reaches the catch predicate one visit early
+
+[Native evidence](../native-code/x1/x1-shared-83a2c6.md)
+
+**Setup**
+
+Initialize at (128,112) with zero fraction and no cargo, damage or prior hit. On movement 17 move the player 76 pixels along the firing direction. Sample right and left independently.
+
+**Native result**
+
+The shot changes phase to 2 on movement 17. The first overlap call to $82:84C0 is movement 18. The first nonzero refund marker in $1F94 is 129 on that visit.
+
+**XSharp**
+
+In the OnThink order, Step makes Returning true and the inclusive player overlap succeeds on movement 17. Both controllers agree on centers and velocities through 17. See the [predicate measurements](../native-weapon-timing/README.md).
+
+**Scope**
+
+The .NET fixture evaluates eligibility with the real Step and Intersects methods. It does not invoke Kill or change session energy. The deactivated native slot is excluded from position comparisons.
+
+**Next check**
+
+Check catch eligibility on entry to the returning state and on its next movement. Keep the cargo, hit and zero-health cases separate.
+
+### Files and tests
+
+- `XSharp/Engine/Players/X1BoomerangCutterControl.cs`
+- `XSharp/Engine/Entities/Weapons/X1BoomerangCutterWeapon.cs`
+- `XSharpShared/Engine/Players/X2/X2BusterControl.cs`
+- `test_x1_bank83_weapons.WeaponVisits.test_ordinary_overlap_on_17_only_reaches_catch_on_18`
+- `test_x1_bank83_weapons.WeaponVisits.test_ordinary_steering_hp_cargo_and_refund_gates`
+
+<a id="cutter-trail"></a>
+
+## X1 · Charged cutter history uses the previous trail marker
+
+[Native evidence](../native-code/x1/x1-shared-8782cc.md)
+
+**Setup**
+
+Start a charged cutter in each direction at (128,112), offset zero, with an available child slot. Execute the weapon pass before the trail pass. Check child positions beginning on movement 1.
+
+**Native result**
+
+The child selects its history position before it advances the marker. The right-facing child is at X=136 with marker 10 on movement 2, then X=128 with marker 11 on movement 3.
+
+**XSharp**
+
+The marker and blade observations agree over all 40 samples per direction. Reading TrailPosition after Step uses the new marker parity, returning X=128 then 144 for those two right-facing samples. The [measured positions](../native-weapon-timing/README.md) differ in 38 of the 39 child visits per direction.
+
+**Scope**
+
+The test uses controller property reads in the effect's Sync order. No draw call, other blade or real entity scheduling is included in the managed test.
+
+**Next check**
+
+Preserve the child position selected from the previous image while publishing the advanced marker. Check weapon-before-trail and deferred sibling admission independently.
+
+### Files and tests
+
+- `XSharp/Engine/Players/X1BoomerangCutterControl.cs`
+- `XSharp/Engine/Entities/Weapons/X1BoomerangCutterWeapon.cs`
+- `XSharp/Engine/Entities/Effects/X1BoomerangCutterTrail.cs`
+- `test_x1_bank83_weapons.WeaponVisits.test_charged_history_precedes_trail_marker_advance`
+- `test_x1_bank83_weapons.WeaponVisits.test_scheduler_gate_changes_the_trail_pass_after_weapon_dispatch`
+- `test_x1_bank83_weapons.WeaponVisits.test_child_checks_occupancy_even_after_owner_type_changes`
+
+<a id="ice-sled"></a>
+
+## X1 · The ice sled stops reapplying acceleration at the ground speed cap
+
+[Native evidence](../native-code/x1/x1-shared-83a3c4.md)
+
+**Setup**
+
+Start the charged shot at (128,80) over a flat solid row at Y=96 with no rider. Use initialization tick 0 and movement 1 at tick 88. Read ΔX before interpreting the stored velocity.
+
+**Native result**
+
+On ground movement 65 the rightward step is +1024 subpixels and the leftward step is -1040. On movement 66 they are +1024 and -1024. Both stored velocity magnitudes are 1024 on both steps. Relanding rearms acceleration.
+
+**XSharp**
+
+StepSled adds 16 signed subpixels per visit in phase 6, moves and then clamps velocity. The measured step magnitude is 1040 on both movements in either direction. See the [endpoints and traces](../native-weapon-timing/README.md).
+
+**Scope**
+
+The C# terrain function clamps center Y to 86 and returns floor flag 4. No walls, rider, slopes, or collision resolution outside the controlled floor are involved.
+
+**Next check**
+
+Keep signed cap equality and persistent acceleration state in separate assertions. Exercise loss of ground and the first grounded movement after relanding.
+
+### Files and tests
+
+- `XSharp/Engine/Players/X1ShotgunIceControl.cs`
+- `XSharp/Engine/Entities/Weapons/X1ShotgunIceWeapon.cs`
+- `XSharp.Tests/ShotgunIceTests.cs`
+- `test_x1_bank83_weapons.WeaponVisits.test_sled_all_34_gun_pairs_both_directions`
+- `test_x1_bank83_weapons.WeaponVisits.test_sled_ground_cap_equality_is_directional`
+- `test_x1_bank83_weapons.WeaponVisits.test_sled_rearms_on_relanding_at_speed`
+
+<a id="drill-links"></a>
+
+## X3 · A full effects pool can abort the vertical drill before the lift
+
+[Native evidence](../native-code/x3/x3-shared-39b4d5.md)
+
+**Setup**
+
+Load both stage 07 layers and use the Hell Crusher marker at $3C:EB77, with set 9 metadata. Set the first idle delay to one, hold player X=4160 and compare Y=1350 or 1415. Sweep projectiles, enemies and effects in that order. Compare 40 available effect slots with all 40 reserved by occupancy words.
+
+**Native result**
+
+At Y=1350 the vertical drill is requested on tick 34. With free slots it reaches the ceiling at 63, tracks move at 117 and the owner returns to idle at 616. With none free the first link request on 36 changes the owner substep to $0A and returns it to idle at 72. At Y=1415 the horizontal attack returns on 202 or 104 respectively.
+
+**XSharp**
+
+Source inspection of HellCrusherDrill.OnThink shows a terrain or height check for the upward stop and a distance check for the horizontal hold. Neither branch requests the small link slots or takes the failure path observed here.
+
+**Scope**
+
+This compares the native sweeps to the C# source. The managed room has not been replayed with a full pool. The native setup omits unrelated objects, supplies worker completion and reserves slots without running dummy effects. A refused projectile is a separate case.
+
+**Next check**
+
+Distinguish a refused projectile from a refused link. Check the tick after the first failed link, the omitted upward shake, a partially occupied pool and both return signals before changing attack timers.
+
+### Files and tests
+
+- `XSharp.Enemies.X3/Enemies/Functional/HellCrusherDrill.cs`
+- `XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs`
+- `XSharp.Tests/X3HellCrusherTests.cs`
+- `test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool`
+- `test_x3_hell_crusher.X3HellCrusherTests.test_horizontal_stop_depends_on_effect_pressure_and_the_retained_fraction`
+- `test_x3_hell_crusher.X3HellCrusherTests.test_attack_priority_and_failed_projectile_request`

@@ -1,0 +1,414 @@
+{
+  "id": "x2-shared-00edd8",
+  "title": "Title grid dispatch separates active presentation from the last yield",
+  "game": "X2",
+  "summary": "Entry `$00:EDD8` at file offset `$006DD8` in the unheadered image. The local call at $00:922C enters $EDCB from title choice one. It saves status and D once, narrows both widths and repeatedly selects a handler through the six words at $00:EE07. The byte index is at D+$01 with D=$1E58 and DBR=$06. The return site $EDD8 calls a separate data service before the active-byte test at $EDDB. Active passes run the palette update, sixteen grid records, one feedback record and the fixed control pair before resetting D to zero. Inactive passes skip that group. Both paths run the display finalizer and yield with D=0. The inactive path then restores the original page and flags.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-0084ef.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-shared-00f418.md",
+    "docs/parity/native-code/x2/x2-shared-00f4a4.md",
+    "XSharp/Engine/X1IntroPassword.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "XSharp/Engine/Entities/HUD/X1PasswordHUD.cs",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "tools/parity/test_x2_bank00_route.py"
+  ],
+  "gaps": [
+    "For phase zero the regression starts with word registers and nonzero D, sees both HUD selectors set to four, three waits after list requests $7C, $4A and $56, two palette requests and both fixed controls. The phase-zero test ends at the data-service entry. The independent active-pass test starts at the flag read, observes 17 priority requests and reaches the back edge. The phase-eight test starts with a live page and sees $DA55 clear the active flag. The following inactive pass returns with matching D, P and stack depth.",
+    "X1IntroPassword.CanShowIntroPassword restricts the existing host sequence to the first game and stage zero. X1PasswordScreen.Count is twelve. This title path has a different launch point, a grid of sixteen and a separate feedback record. Keep those commitments distinct when measuring scheduler or draw cost.",
+    "The $F30B call is an explicit boundary. No result is synthesized and there is no continuous execution claim across it. The probe isolates command dispatch, list execution, palette requests, the scheduler and final display work. Palette effects, visible output and duration in video fields remain open."
+  ],
+  "blocks": [
+    {
+      "at": "00EDCB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Existing title entry, retained here for the complete six-word table.",
+      "notes": {
+        "00EDCB": "Stack P before changing widths.",
+        "00EDCF": "The back edge reinstalls D without saving the caller again.",
+        "00EDD3": "Use a byte displacement, with no range guard in this prefix.",
+        "00EDD5": "Call the selected local routine."
+      }
+    },
+    {
+      "at": "00EDD8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Common return and active continuation.",
+      "notes": {
+        "00EDD8": "External data dependency. The setup probe stops on entry to this service.",
+        "00EDDB": "Separate continuation probe reads the active byte.",
+        "00EDDD": "Zero skips the entire presentation group.",
+        "00EDDF": "Run the palette update.",
+        "00EDE3": "Run sixteen record updates.",
+        "00EDE7": "Update the separate feedback record after all sixteen.",
+        "00EDEB": "Run the two fixed control records.",
+        "00EDF1": "Use D zero for finalization and scheduling.",
+        "00EDF2": "Call the display finalizer.",
+        "00EDF5": "Suspend the active pass.",
+        "00EDF8": "Reinstall the page and dispatch again."
+      }
+    },
+    {
+      "at": "00EDFA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive finalization.",
+      "notes": {
+        "00EDFD": "Switch to D zero without a grid pass.",
+        "00EDFE": "The finalizer still runs once.",
+        "00EE01": "Yield before restoring context.",
+        "00EE04": "Recover caller D.",
+        "00EE05": "Recover caller P including the register widths."
+      }
+    },
+    {
+      "at": "00EE06",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the title continuation with byte widths in its ordinary caller.",
+      "notes": {
+        "00EE06": "The instruction consumes no immediate operands."
+      }
+    },
+    {
+      "at": "00EE13",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the scene and issue one command.",
+      "notes": {
+        "00EE13": "Clear WRAM from $09D8 through $1F75, including scene state.",
+        "00EE16": "Enter active state one after the clear.",
+        "00EE1A": "Select the phase-two brightness handler.",
+        "00EE1E": "Set the second HUD selector to its clearing state.",
+        "00EE21": "Set the first HUD selector likewise.",
+        "00EE24": "Clear the feedback selector and countdown.",
+        "00EE2A": "Issue command $1E before changing D.",
+        "00EE32": "Load D zero for the display services."
+      }
+    },
+    {
+      "at": "00EE33",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Three request boundaries followed by palette submissions.",
+      "notes": {
+        "00EE35": "Submit list $7C.",
+        "00EE38": "Wait after the first list.",
+        "00EE3D": "Submit list $4A.",
+        "00EE40": "Wait after the second list.",
+        "00EE45": "Submit list $56.",
+        "00EE48": "Wait after the third list.",
+        "00EE4D": "Call the byte-index palette entry with Y=$CE.",
+        "00EE51": "Widen indexes for the following call.",
+        "00EE59": "Submit Y=$0142 with bias X=$0040.",
+        "00EE5D": "Restore byte indexes.",
+        "00EE5F": "Restore the scene page."
+      }
+    },
+    {
+      "at": "00EE60",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the visible grid and fixed controls.",
+      "notes": {
+        "00EE60": "Reset the column and row.",
+        "00EE64": "Start at grid slot fifteen.",
+        "00EE66": "Read the separate long WRAM buffer.",
+        "00EE6A": "Write the corresponding local byte.",
+        "00EE6D": "DEX supplies N. Stop after slot zero.",
+        "00EE6F": "Install the two fixed controls before returning to the common path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene D",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active flag and byte displacement for the six handler words.",
+      "refs": [
+        "00EDD3",
+        "00EDDB",
+        "00EE16",
+        "00EE1A"
+      ]
+    },
+    {
+      "base": "Scene D",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Grid column.",
+      "refs": [
+        "00EE60"
+      ]
+    },
+    {
+      "base": "Scene D",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Grid row.",
+      "refs": [
+        "00EE62"
+      ]
+    },
+    {
+      "base": "Scene D",
+      "offset": "+$1C",
+      "size": 16,
+      "meaning": "Scene-local grid, initialized in descending order.",
+      "refs": [
+        "00EE6A",
+        "00EE6D"
+      ]
+    },
+    {
+      "base": "Scene D",
+      "offset": "+$40",
+      "size": 2,
+      "meaning": "Feedback selector and count.",
+      "refs": [
+        "00EE24",
+        "00EE26"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 2,
+      "meaning": "Paired HUD controls, both set to displacement four.",
+      "refs": [
+        "00EE1E",
+        "00EE21"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFCB",
+      "size": 16,
+      "meaning": "Source for the initial grid copy.",
+      "refs": [
+        "00EE64",
+        "00EE66"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EE07",
+      "width": 2,
+      "bank": "00",
+      "target": "00EE13",
+      "use": "00EDD5",
+      "meaning": "Initialize the screen."
+    },
+    {
+      "at": "00EE09",
+      "width": 2,
+      "bank": "00",
+      "target": "00EE73",
+      "use": "00EDD5",
+      "meaning": "Enter the brightness ramp."
+    },
+    {
+      "at": "00EE0B",
+      "width": 2,
+      "bank": "00",
+      "target": "00EE81",
+      "use": "00EDD5",
+      "meaning": "Move the grid cursor."
+    },
+    {
+      "at": "00EE0D",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF13",
+      "use": "00EDD5",
+      "meaning": "Count down to exit."
+    },
+    {
+      "at": "00EE0F",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF1E",
+      "use": "00EDD5",
+      "meaning": "Fade and clear."
+    },
+    {
+      "at": "00EE11",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF38",
+      "use": "00EDD5",
+      "meaning": "Count down to the cursor phase."
+    },
+    {
+      "at": "00EDD9",
+      "width": 2,
+      "bank": "00",
+      "target": "00F30B",
+      "use": "00EDD8",
+      "meaning": "External data dependency. The setup probe stops on entry to this service."
+    },
+    {
+      "at": "00EDE0",
+      "width": 3,
+      "target": "018256",
+      "use": "00EDDF",
+      "meaning": "Run the palette update."
+    },
+    {
+      "at": "00EDE4",
+      "width": 3,
+      "target": "00F418",
+      "use": "00EDE3",
+      "meaning": "Run sixteen record updates."
+    },
+    {
+      "at": "00EDE8",
+      "width": 3,
+      "target": "00F4F5",
+      "use": "00EDE7",
+      "meaning": "Update the separate feedback record after all sixteen."
+    },
+    {
+      "at": "00EDEC",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4DA",
+      "use": "00EDEB",
+      "meaning": "Run the two fixed control records."
+    },
+    {
+      "at": "00EDF3",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00EDF2",
+      "meaning": "Call the display finalizer."
+    },
+    {
+      "at": "00EDF6",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EDF5",
+      "meaning": "Suspend the active pass."
+    },
+    {
+      "at": "00EDFF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00EDFE",
+      "meaning": "The finalizer still runs once."
+    },
+    {
+      "at": "00EE02",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EE01",
+      "meaning": "Yield before restoring context."
+    },
+    {
+      "at": "00EE14",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA55",
+      "use": "00EE13",
+      "meaning": "Clear WRAM from $09D8 through $1F75, including scene state."
+    },
+    {
+      "at": "00EE2B",
+      "width": 3,
+      "target": "008457",
+      "use": "00EE2A",
+      "meaning": "Issue command $1E before changing D."
+    },
+    {
+      "at": "00EE36",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00EE35",
+      "meaning": "Submit list $7C."
+    },
+    {
+      "at": "00EE39",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EE38",
+      "meaning": "Wait after the first list."
+    },
+    {
+      "at": "00EE3E",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00EE3D",
+      "meaning": "Submit list $4A."
+    },
+    {
+      "at": "00EE41",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EE40",
+      "meaning": "Wait after the second list."
+    },
+    {
+      "at": "00EE46",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00EE45",
+      "meaning": "Submit list $56."
+    },
+    {
+      "at": "00EE49",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EE48",
+      "meaning": "Wait after the third list."
+    },
+    {
+      "at": "00EE4E",
+      "width": 3,
+      "target": "018011",
+      "use": "00EE4D",
+      "meaning": "Call the byte-index palette entry with Y=$CE."
+    },
+    {
+      "at": "00EE5A",
+      "width": 3,
+      "target": "018000",
+      "use": "00EE59",
+      "meaning": "Submit Y=$0142 with bias X=$0040."
+    },
+    {
+      "at": "00EE70",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4A4",
+      "use": "00EE6F",
+      "meaning": "Install the two fixed controls before returning to the common path."
+    }
+  ]
+}

@@ -1312,7 +1312,9 @@
       "X3 3F:E34A": "x3-shared-3fe34a",
       "X3 3F:E22A": "x3-shared-3fe34a",
       "X3 07:FE09": "x3-shared-3fe34a",
-      "X3 07:FE19": "x3-shared-3fe34a"
+      "X3 07:FE19": "x3-shared-3fe34a",
+      "X3 3C:A217": "x3-shared-3ca9ca",
+      "X3 3C:A5D4": "x3-shared-3ca9ca"
     }
   },
   {
@@ -1338,6 +1340,97 @@
       "X2 00:E040": "x2-shared-00e05f",
       "X2 00:E05F": "x2-shared-00e05f",
       "X2 00:E078": "x2-shared-00e05f"
+    }
+  },
+  {
+    "title": "Options cursor waits and input repetition",
+    "tests": "test_x2_bank00_options",
+    "targets": {
+      "X2 00:EA50": "x2-shared-00ea50",
+      "X2 00:EAC0": "x2-shared-00eac0",
+      "X2 00:EBF7": "x2-shared-00ebf7",
+      "X2 00:EC63": "x2-shared-00ebf7",
+      "X2 00:EC69": "x2-shared-00ec69",
+      "X2 00:ECCA": "x2-shared-00ec69",
+      "X2 00:ED33": "x2-shared-00ed33",
+      "X2 00:ED85": "x2-shared-00ed85"
+    }
+  },
+  {
+    "title": "Cutter sibling dispatch, trail history and sled acceleration",
+    "tests": "test_x1_bank83_weapons",
+    "targets": {
+      "X1 83:A232": "x1-shared-83a232",
+      "X1 83:A25E": "x1-shared-83a232",
+      "X1 83:A29C": "x1-shared-83a232",
+      "X1 83:A2C6": "x1-shared-83a2c6",
+      "X1 83:A387": "x1-shared-83a2c6",
+      "X1 83:A3C4": "x1-shared-83a3c4",
+      "X1 83:A423": "x1-shared-83a3c4",
+      "X1 87:82CC": "x1-shared-8782cc",
+      "X1 87:82F3": "x1-shared-8782cc"
+    }
+  },
+  {
+    "title": "UI routing and marker admission at capacity",
+    "tests": "test_x2_bank00_route",
+    "targets": {
+      "X2 00:EDD8": "x2-shared-00edd8",
+      "X2 00:EDDB": "x2-shared-00edd8",
+      "X2 00:EE13": "x2-shared-00edd8",
+      "X2 00:EE81": "x2-shared-00ee81",
+      "X2 00:EEE7": "x2-shared-00ee81",
+      "X2 00:EF05": "x2-shared-00ee81",
+      "X2 00:EF11": "x2-shared-00ee81",
+      "X2 00:EF38": "x2-shared-00ee81",
+      "X2 00:F542": "x2-shared-00ee81",
+      "X2 00:F4F5": "x2-shared-00f4f5"
+    }
+  },
+  {
+    "title": "Hell Crusher room admission, links and attack phases",
+    "tests": "test_x3_hell_crusher",
+    "targets": {
+      "X3 3C:A73B": "x3-shared-3ca73b",
+      "X3 3C:A0D9": "x3-shared-3ca73b",
+      "X3 3C:A8AA": "x3-shared-3ca8aa",
+      "X3 3C:A100": "x3-shared-3ca8aa",
+      "X3 3C:A16D": "x3-shared-3ca8aa",
+      "X3 3C:A550": "x3-shared-3ca8aa",
+      "X3 3C:A562": "x3-shared-3ca8aa",
+      "X3 3C:A57F": "x3-shared-3ca8aa",
+      "X3 3C:A594": "x3-shared-3ca8aa",
+      "X3 3C:A5AB": "x3-shared-3ca8aa",
+      "X3 3C:A6E4": "x3-shared-3ca8aa",
+      "X3 3C:A70E": "x3-shared-3ca8aa",
+      "X3 3C:A721": "x3-shared-3ca8aa",
+      "X3 3C:A763": "x3-shared-3ca8aa",
+      "X3 3C:A86D": "x3-shared-3ca8aa",
+      "X3 3C:A9DB": "x3-shared-3ca9db",
+      "X3 3C:A9CA": "x3-shared-3ca9ca",
+      "X3 3C:A5BD": "x3-shared-3ca9ca",
+      "X3 3C:A5FF": "x3-shared-3ca9ca",
+      "X3 3C:A629": "x3-shared-3ca9ca",
+      "X3 3C:A2DA": "x3-shared-3ca2da",
+      "X3 3C:A2EE": "x3-shared-3ca2da",
+      "X3 3C:A312": "x3-shared-3ca2da",
+      "X3 3C:A328": "x3-shared-3ca2da",
+      "X3 3C:A355": "x3-shared-3ca2da",
+      "X3 3C:A36E": "x3-shared-3ca2da",
+      "X3 3C:A39B": "x3-shared-3ca2da",
+      "X3 3C:A3B4": "x3-shared-3ca2da",
+      "X3 3C:A7B4": "x3-shared-3ca2da",
+      "X3 3C:A7CA": "x3-shared-3ca2da",
+      "X3 3C:A7E3": "x3-shared-3ca2da",
+      "X3 3C:A93A": "x3-shared-3ca2da",
+      "X3 3C:A952": "x3-shared-3ca2da",
+      "X3 39:B4D5": "x3-shared-39b4d5",
+      "X3 39:B3CC": "x3-shared-39b4d5",
+      "X3 39:B4C5": "x3-shared-39b4d5",
+      "X3 39:B50B": "x3-shared-39b4d5",
+      "X3 39:B524": "x3-shared-39b4d5",
+      "X3 39:B53F": "x3-shared-39b4d5",
+      "X3 39:B59D": "x3-shared-39b4d5"
     }
   }
 ]

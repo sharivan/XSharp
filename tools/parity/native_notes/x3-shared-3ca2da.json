@@ -1,0 +1,457 @@
+{
+  "id": "x3-shared-3ca2da",
+  "game": "X3",
+  "title": "Hell Crusher waits on shared drill signals across a seven-step vertical attack",
+  "summary": "$3C:A2DA (headerless file offset $1E22DA). D addresses the body, DBR=$06 supplies the low WRAM mirror and script tables. M and X are eight at all local call boundaries. Action 8 indexes a second table by +$35. The body, arm, tracks and two projectile slots reuse $7F:CD91. With the ordinary projectile sweep first, the body consumes ceiling signal 2 before its attached tracks overwrite it. Failed projectile allocation and failed link allocation take different paths.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherDrill.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CA1FF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Main action table.",
+      "notes": {
+        "3CA1FF": "The owner tests +$03 before the secondary vertical step."
+      }
+    },
+    {
+      "at": "3CA780",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Attack priority.",
+      "notes": {
+        "3CA789": "Negative body X minus player X selects retreat. This is a sign test without overflow correction.",
+        "3CA791": "Carry set for Y outside [-54,54) selects vertical.",
+        "3CA799": "Inside [-96,96) and on the left or equal selects the side drill."
+      }
+    },
+    {
+      "at": "3CA7B4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Far left.",
+      "notes": {
+        "3CA7B4": "Set speed to -640 subpixels and choose the forward rush."
+      }
+    },
+    {
+      "at": "3CA7CA",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Vertical choice.",
+      "notes": {
+        "3CA7D2": "Install script 1.",
+        "3CA7DE": "Main action 8 waits on +$0F markers."
+      }
+    },
+    {
+      "at": "3CA7E3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Player right of body.",
+      "notes": {
+        "3CA7E3": "Set speed to +640 subpixels. Action $0A backs up before raising."
+      }
+    },
+    {
+      "at": "3CA2DA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Secondary vertical dispatch.",
+      "notes": {
+        "3CA2DA": "Even byte offsets from 0 through $0C."
+      }
+    },
+    {
+      "at": "3CA2EE",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Raise script marker.",
+      "notes": {
+        "3CA2F0": "Zero only advances the animation.",
+        "3CA2F4": "Exactly 1 triggers the vertical launch. Other nonzero values switch to the wait.",
+        "3CA2FE": "Y=1 selects muzzle (-19,-50). No branch handles a failed allocator here."
+      }
+    },
+    {
+      "at": "3CA303",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Enter signal wait.",
+      "notes": {
+        "3CA309": "Load script 2.",
+        "3CA30D": "All three marker paths advance the active script."
+      }
+    },
+    {
+      "at": "3CA312",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Wait for ceiling contact.",
+      "notes": {
+        "3CA318": "Require exactly 2. Missing projectile allocation does not produce this value.",
+        "3CA31F": "Speed +304 moves up by 1.1875 pixels."
+      }
+    },
+    {
+      "at": "3CA328",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Lift.",
+      "notes": {
+        "3CA337": "Keep rising while integer Y minus camera top is at least 80.",
+        "3CA340": "Clamp the integer Y word without clearing its fraction.",
+        "3CA346": "Signal 3 starts both the arm and detached tracks later this sweep."
+      }
+    },
+    {
+      "at": "3CA34F",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Rising before the clamp.",
+      "notes": {
+        "3CA34F": "Update the two lowest link commands."
+      }
+    },
+    {
+      "at": "3CA355",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Hold above the detached tracks.",
+      "notes": {
+        "3CA35B": "Wait for the returning tracks to post 5.",
+        "3CA361": "Negate the vertical speed to -304."
+      }
+    },
+    {
+      "at": "3CA36E",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Lower.",
+      "notes": {
+        "3CA37D": "Stay in motion for local integer Y below 144.",
+        "3CA386": "Clamp the integer Y component.",
+        "3CA392": "Select $0A. The vertical projectile sees this next sweep."
+      }
+    },
+    {
+      "at": "3CA395",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Descending before the clamp.",
+      "notes": {
+        "3CA395": "Reopen the same two link commands near the bottom."
+      }
+    },
+    {
+      "at": "3CA39B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Wait for vertical return.",
+      "notes": {
+        "3CA3A1": "Require signal 4. Link failure routes here without the lift.",
+        "3CA3AB": "Install folding script 3."
+      }
+    },
+    {
+      "at": "3CA3B4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Fold.",
+      "notes": {
+        "3CA3B6": "Wait for a negative marker.",
+        "3CA3C0": "Only one idle visit before choosing again.",
+        "3CA3C4": "Clear the secondary and primary states together."
+      }
+    },
+    {
+      "at": "3CA3CB",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Backup route into the same raise.",
+      "notes": {
+        "3CA3CF": "Test and clamp absolute X to $10D0.",
+        "3CA3E8": "Enter action 8 on reaching the bound."
+      }
+    },
+    {
+      "at": "3CA93A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Rising commands.",
+      "notes": {
+        "3CA93E": "Below absolute Y=1378, write 2 to both first links.",
+        "3CA945": "The loaded index is unused by the two absolute-long stores."
+      }
+    },
+    {
+      "at": "3CA952",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Descending commands.",
+      "notes": {
+        "3CA959": "At or above the same numeric threshold, restore zero.",
+        "3CA95D": "Again the writes are independent of X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current action. 4 rush, 6 horizontal, 8 vertical, $0A retreat.",
+      "refs": [
+        "3CA1FF",
+        "3CA7C5",
+        "3CA7DE",
+        "3CA7F4",
+        "3CA3C2"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Seven even substep offsets.",
+      "refs": [
+        "3CA2DA",
+        "3CA305",
+        "3CA325",
+        "3CA34C",
+        "3CA36B",
+        "3CA392",
+        "3CA3B1",
+        "3CA3C4"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Launch and folding script markers.",
+      "refs": [
+        "3CA2EE",
+        "3CA3B4"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity.",
+      "refs": [
+        "3CA31F",
+        "3CA35F",
+        "3CA365"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Logical top used to clamp Y at 80 and 144 pixels into the room.",
+      "refs": [
+        "3CA331",
+        "3CA339",
+        "3CA377",
+        "3CA37F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Signal 2 starts the lift, 3 starts children, 5 releases the hold and 4 starts folding.",
+      "refs": [
+        "3CA312",
+        "3CA346",
+        "3CA355",
+        "3CA39B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA0",
+      "size": 2,
+      "meaning": "The first two vertical link commands. Absolute threshold $0562 is independent of camera top.",
+      "refs": [
+        "3CA949",
+        "3CA94D",
+        "3CA961",
+        "3CA965"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CA248",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA2DA",
+      "use": "3CA201",
+      "meaning": "Action 8."
+    },
+    {
+      "at": "3CA24A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA3CB",
+      "use": "3CA201",
+      "meaning": "Action $0A."
+    },
+    {
+      "at": "3CA2E0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA2EE",
+      "use": "3CA2DC",
+      "meaning": "Raise and launch."
+    },
+    {
+      "at": "3CA2E2",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA312",
+      "use": "3CA2DC",
+      "meaning": "Wait for signal 2."
+    },
+    {
+      "at": "3CA2E4",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA328",
+      "use": "3CA2DC",
+      "meaning": "Lift."
+    },
+    {
+      "at": "3CA2E6",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA355",
+      "use": "3CA2DC",
+      "meaning": "Wait for signal 5."
+    },
+    {
+      "at": "3CA2E8",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA36E",
+      "use": "3CA2DC",
+      "meaning": "Lower."
+    },
+    {
+      "at": "3CA2EA",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA39B",
+      "use": "3CA2DC",
+      "meaning": "Wait for signal 4."
+    },
+    {
+      "at": "3CA2EC",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA3B4",
+      "use": "3CA2DC",
+      "meaning": "Fold."
+    },
+    {
+      "at": "3CA78E",
+      "width": 3,
+      "target": "02DAB8",
+      "use": "3CA78D",
+      "meaning": "Vertical range check."
+    },
+    {
+      "at": "3CA796",
+      "width": 3,
+      "target": "02DA99",
+      "use": "3CA795",
+      "meaning": "Horizontal range check."
+    },
+    {
+      "at": "3CA2FF",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA8E1",
+      "use": "3CA2FE",
+      "meaning": "Projectile allocator and initializer."
+    },
+    {
+      "at": "3CA30E",
+      "width": 3,
+      "target": "04B94A",
+      "use": "3CA30D",
+      "meaning": "Script advance."
+    },
+    {
+      "at": "3CA329",
+      "width": 3,
+      "target": "02D812",
+      "use": "3CA328",
+      "meaning": "Lift motion."
+    },
+    {
+      "at": "3CA352",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA93A",
+      "use": "3CA351",
+      "meaning": "Rising commands."
+    },
+    {
+      "at": "3CA36F",
+      "width": 3,
+      "target": "02D812",
+      "use": "3CA36E",
+      "meaning": "Downward motion."
+    },
+    {
+      "at": "3CA398",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA952",
+      "use": "3CA397",
+      "meaning": "Lowering commands."
+    },
+    {
+      "at": "3CA3D0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA721",
+      "use": "3CA3CF",
+      "meaning": "Right clamp."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_hell_crusher.py checks half-open boundaries and priority. The loaded-room test positions the player at (4160,1350) and starts counting at the idle expiry. With free slots, +$35 steps 0/2/4/6/8/10/12 begin on visits 1/35/63/117/460/514/583. Idle resumes at 616. The companion arm fires on 136 and its drill returns on 299. At player Y=1415 the ordinary horizontal sequence instead launches on 20 and resumes idle on 202.",
+    "XSharp. HellCrusher.ChooseAttack uses the same normal-coordinate thresholds. AdvanceBody uses ages 33/34 and 29 around the raise and fold. CPU markers and slot scan timing determine the native boundaries. Compare identical spawn and actor priorities before changing the host timers.",
+    "A separate unit case blocks all eight projectile headers. A supplied launch marker and subsequent $80 marker leave the body waiting for 2 across four calls. A supplied 2 then starts the lift. HellCrusher.Launch explicitly signals on failure. The unit case does not prove a permanent gameplay lock. An allocated projectile with no effect vacancy takes the different forced-return path documented at $39:B4D5."
+  ]
+}

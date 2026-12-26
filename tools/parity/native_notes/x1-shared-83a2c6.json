@@ -1,0 +1,394 @@
+{
+  "id": "x1-shared-83a2c6",
+  "game": "X1",
+  "title": "Charged cutter history, sibling scan and retention",
+  "summary": "X1 USA v1.0, $83:A2C6 at headerless file offset $01A2C6. Movement precedes the history shift. A retained nonzero-offset blade scans eight weapon slots and clears its own offset. The candidate status and selector use X, but the final offset read always uses D. This lets every retained blade submit two requests on its first active movement. x1-boomerang-cutter covers the phase bodies. The associated regression probes also exercise that report's ordinary return boundaries.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boomerang-cutter.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0e.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-shared-828538.md",
+    "XSharp/Engine/Players/X1BoomerangCutterControl.cs",
+    "XSharp/Engine/Entities/Weapons/X1BoomerangCutterWeapon.cs",
+    "XSharp/Engine/NativeBoomerangCutter.cs",
+    "XSharp/Engine/Entities/Effects/X1BoomerangCutterTrail.cs",
+    "tools/parity/test_x1_bank83_weapons.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D439",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot used on the ordinary $80:D3F3 sweep. D selects a weapon, DBR $86 and binary mode. The alternate entry at $80:D443 skips this snapshot.",
+      "notes": {
+        "80D439": "Word coordinates without fractions.",
+        "80D43D": "Preserve X before motion.",
+        "80D441": "Preserve Y before motion."
+      }
+    },
+    {
+      "at": "83A2BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Short phase call returning to $83:A2C6. Reuse the entry in x1-boomerang-cutter to distinguish primary six from primary two.",
+      "notes": {
+        "83A2BB": "Primary six clears the interruption field.",
+        "83A2BF": "Restore primary two before moving.",
+        "83A2C1": "Phase byte 0, 2 or 4.",
+        "83A2C3": "Every phase integrates once before RTS."
+      }
+    },
+    {
+      "at": "83A2C6",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Post-movement history and retention test.",
+      "notes": {
+        "83A2C6": "Shift integer X and Y independently.",
+        "83A2CA": "Middle X becomes oldest.",
+        "83A2CE": "Recent X becomes middle.",
+        "83A2D2": "Pre-move X becomes recent.",
+        "83A2D6": "Middle Y becomes oldest.",
+        "83A2DA": "Recent Y becomes middle.",
+        "83A2DE": "Pre-move Y becomes recent.",
+        "83A2E2": "Keep current X in [-64,320) and Y in [-64,288) relative to the camera.",
+        "83A2E6": "Carry clear retains the blade.",
+        "83A2E8": "Remove one weapon claim.",
+        "83A2EB": "Remove one initialized charged blade.",
+        "83A2EE": "Clear slot words and return to the bridge."
+      }
+    },
+    {
+      "at": "83A2F2",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Check other weapon records with M8/X16. D remains the moving slot throughout the scan.",
+      "notes": {
+        "83A2F4": "An offset of zero bypasses the search.",
+        "83A2F8": "Start at slot zero even for a later blade.",
+        "83A2FB": "Test only the low status byte.",
+        "83A300": "Read the candidate type.",
+        "83A303": "Filter for charged blades.",
+        "83A307": "Read the current blade's offset through D. No X indexing on this instruction.",
+        "83A309": "Z cannot be set on this uninterrupted path because the earlier nonzero test uses the same byte.",
+        "83A30F": "Advance to the next weapon slot.",
+        "83A315": "Exclusive upper bound.",
+        "83A31A": "Exhaustion clears the current offset even with an active lead.",
+        "83A31C": "Restore byte widths."
+      }
+    },
+    {
+      "at": "83A31E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Advance pose, then repeat the paired requests from setup.",
+      "notes": {
+        "83A31E": "Advance the main pose before inspecting the offset again.",
+        "83A324": "Nonzero bypasses both requests.",
+        "83A326": "Main request with the current marker.",
+        "83A32C": "Temporary child displacement.",
+        "83A330": "Save consumed main marker.",
+        "83A332": "Offset the child index by eight.",
+        "83A334": "Set the pending bit.",
+        "83A338": "Second request.",
+        "83A33E": "Restore main displacement.",
+        "83A341": "Restore main image.",
+        "83A343": "Presentation uses narrower camera bounds than retention."
+      }
+    },
+    {
+      "at": "83A387",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate removal for primary states four and eight in the table at $83:A1E0.",
+      "notes": {
+        "83A387": "Release one weapon.",
+        "83A38A": "Release one initialized blade.",
+        "83A38D": "Same clear path as culling, without movement or pose advance."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state.",
+      "refs": [
+        "83A2BF"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion phase.",
+      "refs": [
+        "83A2C1"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "80D43B"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "80D43F"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Original launch offset. Cleared on retained active movement.",
+      "refs": [
+        "83A2F2",
+        "83A307",
+        "83A31A",
+        "83A322"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image and pending flag.",
+      "refs": [
+        "83A32E",
+        "83A336",
+        "83A341"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Displacement for each request.",
+      "refs": [
+        "83A32C",
+        "83A33E"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Pre-move X.",
+      "refs": [
+        "80D43D",
+        "83A2D0"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Pre-move Y.",
+      "refs": [
+        "80D441",
+        "83A2DC"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Recent X.",
+      "refs": [
+        "83A2CC",
+        "83A2D2"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$2A",
+      "size": 2,
+      "meaning": "Middle X.",
+      "refs": [
+        "83A2C8",
+        "83A2CE"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Oldest X.",
+      "refs": [
+        "83A2CA"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Interruption field.",
+      "refs": [
+        "83A2BB"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Recent Y.",
+      "refs": [
+        "83A2D8",
+        "83A2DE"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Middle Y.",
+      "refs": [
+        "83A2D4",
+        "83A2DA"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Oldest Y.",
+      "refs": [
+        "83A2D6"
+      ]
+    },
+    {
+      "base": "X = weapon candidate",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Candidate status.",
+      "refs": [
+        "83A2FB"
+      ]
+    },
+    {
+      "base": "X = weapon candidate",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Candidate type.",
+      "refs": [
+        "83A300"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDD",
+      "size": 1,
+      "meaning": "Weapon count.",
+      "refs": [
+        "83A2E8",
+        "83A387"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C25",
+      "size": 1,
+      "meaning": "Charged count on this path.",
+      "refs": [
+        "83A2EB",
+        "83A38A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83A2E3",
+      "width": 3,
+      "target": "82806E",
+      "use": "83A2E2",
+      "meaning": "Keep current X in [-64,320) and Y in [-64,288) relative to the camera."
+    },
+    {
+      "at": "83A2EF",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83A2EE",
+      "meaning": "Clear slot words and return to the bridge."
+    },
+    {
+      "at": "83A31F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83A31E",
+      "meaning": "Advance the main pose before inspecting the offset again."
+    },
+    {
+      "at": "83A327",
+      "width": 3,
+      "target": "848FCA",
+      "use": "83A326",
+      "meaning": "Main request with the current marker."
+    },
+    {
+      "at": "83A339",
+      "width": 3,
+      "target": "848FCA",
+      "use": "83A338",
+      "meaning": "Second request."
+    },
+    {
+      "at": "83A344",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83A343",
+      "meaning": "Presentation uses narrower camera bounds than retention."
+    },
+    {
+      "at": "83A38E",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83A38D",
+      "meaning": "Same clear path as culling, without movement or pose advance."
+    },
+    {
+      "at": "83A347",
+      "width": 2,
+      "bank": "83",
+      "target": "83A34D",
+      "use": "83A2C3",
+      "meaning": "Offset $00. Ten launch movements."
+    },
+    {
+      "at": "83A349",
+      "width": 2,
+      "bank": "83",
+      "target": "83A35E",
+      "use": "83A2C3",
+      "meaning": "Offset $02. Rotate first for 28 visits."
+    },
+    {
+      "at": "83A34B",
+      "width": 2,
+      "bank": "83",
+      "target": "83A359",
+      "use": "83A2C3",
+      "meaning": "Offset $04. Keep final velocity."
+    }
+  ],
+  "gaps": [
+    "Regression case. Four blades in the first four slots read $83:A307 twelve times on movement one. Three offsets clear, eight request calls advance $00A3 from zero to 128, and the next movement skips the scan. Relative X 319 retains without presentation and 320 retires. Presentation alone accepts X in [-32,288) and Y in [-16,240).",
+    "The managed controller preserves discrete history and changes phase after movements ten and 38. X1BoomerangCutterWeapon.OnThink uses camera size plus 64 for each high edge, matching these culling limits with a 256 by 224 view. No equivalence is claimed for resource requests or stale history on the restricted pass.",
+    "Ordinary control case from x1-boomerang-cutter. Forced overlap starting on movement 17 changes the phase on 17 but first calls $82:84C0 on 18. The successful contact leaves carry set for ADC #$2000, adding 8193 to integer Y. Empty cargo, positive low-seven HP and +$39 zero yield a refund byte $81 from zero. Setting +$39 prevents only the refund. Cargo or zero HP skips contact. Independent movement 19 trials from (209,112) with targets (217,110) and (201,114) produce headings 8 and 6.",
+    "X1BoomerangCutterWeapon.OnThink tests Returning after Step. An overlapping player could therefore be considered one visit earlier in that order. The synthetic overlap and shifted camera cases do not establish reachability or collision order in a complete level."
+  ]
+}

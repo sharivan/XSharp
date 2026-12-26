@@ -138,15 +138,23 @@ def trace_cases(images, modules, execution=None):
     run = Probe.run
 
     class TraceResult(unittest.TestResult):
+        case = None
+
         def startTest(self, test):
             super().startTest(test)
             self.case = test.id()
+
+        def stopTest(self, test):
+            self.case = None
+            super().stopTest(test)
 
     result = TraceResult()
 
     def trace(probe, *args, **kwargs):
         out = run(probe, *args, **kwargs)
-        if isinstance(probe.image, bytes) and probe.image in identities:
+        # Module and class fixtures run outside any method. Never attribute
+        # their work to the previous test or the first method of the next class.
+        if result.case is not None and isinstance(probe.image, bytes) and probe.image in identities:
             game = identities[probe.image]
             for ins in probe.executed.values():
                 pc = ins.bus

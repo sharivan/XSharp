@@ -86,6 +86,34 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(tests, 1)
         self.assertEqual(set(visits), {("X1", 0x8000), ("X1", 0x8003)})
 
+    def test_shared_fixtures_cannot_supply_evidence_to_adjacent_tests(self):
+        class First(unittest.TestCase):
+            @classmethod
+            def setUpClass(cls):
+                Probe(IMAGE, db=0).run(0x8007)
+
+            def test_first(self):
+                Probe(IMAGE, db=0).run(0x8003)
+
+            @classmethod
+            def tearDownClass(cls):
+                Probe(IMAGE, db=0).run(0x8007)
+
+        class Next(unittest.TestCase):
+            @classmethod
+            def setUpClass(cls):
+                Probe(IMAGE, db=0).run(0x8000, hooks={0x8005: lambda cpu: None})
+
+            def test_second(self):
+                Probe(IMAGE, db=0).run(0x8010)
+
+        module = SimpleNamespace(First=First, Next=Next)
+        with patch.object(queue.importlib, "import_module", return_value=module):
+            visits, tests = queue.trace_cases({"X1": IMAGE}, ["example"])
+        self.assertEqual(tests, 2)
+        self.assertEqual(visits, {("X1", 0x8003): {First("test_first").id()},
+                                  ("X1", 0x8010): {Next("test_second").id()}})
+
     def test_wram_requires_matching_instructions_inside_a_verified_copy(self):
         image = bytearray(0x8000)
         image[asm.offset(0x00CCF2):asm.offset(0x00CCF2) + 3] = bytes.fromhex("EA EA 60")

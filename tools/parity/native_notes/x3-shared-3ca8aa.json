@@ -1,0 +1,575 @@
+{
+  "id": "x3-shared-3ca8aa",
+  "game": "X3",
+  "title": "Integer movement selects Hell Crusher tread patches in both the body and the track slot",
+  "summary": "$3C:A8AA (headerless file offset $1E28AA). D identifies the body on entry, or the tracks throughout their active routine. DBR=$06 selects the coordinate and selector tables. Both widths are eight at boundaries. Each nonzero integer X change selects exactly one new pose regardless of speed. The attached body and tracks independently issue identical four-cell edits throughout entry. The track slot also subtracts its actual integer movement from $1EA2.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-36.md",
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherPart.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherArt.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DD10",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Before ordinary dispatch.",
+      "notes": {
+        "00DD10": "Snapshot integer positions into +$22 and +$24 before invoking each enemy."
+      }
+    },
+    {
+      "at": "3CA100",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Body setup step six.",
+      "notes": {
+        "3CA104": "Apply -$0240 horizontally.",
+        "3CA10C": "Update the body copy of the strip phase before testing entry completion.",
+        "3CA112": "A nonzero result leaves the entry mode intact.",
+        "3CA122": "Switch to active body mode with sixty idle visits."
+      }
+    },
+    {
+      "at": "3CA16D",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Track setup from owner DP.",
+      "notes": {
+        "3CA17F": "Active secondary offset four.",
+        "3CA187": "Offset four selects (0,+32).",
+        "3CA195": "Initialize the previous integer X to the new value.",
+        "3CA1A2": "Keep the absolute track Y separately.",
+        "3CA1A8": "Initial horizontal offset.",
+        "3CA1AE": "Initial vertical offset differs by $100 from the hidden value.",
+        "3CA1B8": "Start with strip index zero."
+      }
+    },
+    {
+      "at": "3CA4E1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "After the support test, before carrying the rider.",
+      "notes": {
+        "3CA4E1": "Dispatch the current track mode and adjust the offset from the resulting integer displacement."
+      }
+    },
+    {
+      "at": "3CA51E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "After contact processing.",
+      "notes": {
+        "3CA51E": "The track copy updates even when the body is already active."
+      }
+    },
+    {
+      "at": "3CA52E",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Attached track.",
+      "notes": {
+        "3CA530": "Copy owner X first.",
+        "3CA537": "Signal 3 is posted when the owner finishes lifting.",
+        "3CA541": "Start the 96-visit delay."
+      }
+    },
+    {
+      "at": "3CA545",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Attached acknowledgment.",
+      "notes": {
+        "3CA545": "Signal 2 becomes 5 after the earlier body and arm have both had a chance to see it."
+      }
+    },
+    {
+      "at": "3CA550",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Wait before the outward pass.",
+      "notes": {
+        "3CA556": "Set -3 pixels per visit only on expiration. Motion begins on the next visit."
+      }
+    },
+    {
+      "at": "3CA562",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Travel left.",
+      "notes": {
+        "3CA566": "Resolve against foreground terrain.",
+        "3CA56C": "Require mask 2 at the corrected position.",
+        "3CA570": "Hold 120 visits.",
+        "3CA576": "Request 60 units of horizontal shake."
+      }
+    },
+    {
+      "at": "3CA57F",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Wait after impact.",
+      "notes": {
+        "3CA587": "Negate velocity to +3 pixels at expiration."
+      }
+    },
+    {
+      "at": "3CA594",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Travel right.",
+      "notes": {
+        "3CA598": "Clamp integer X to $10D0.",
+        "3CA59F": "Align at -1.5 pixels per visit starting next visit."
+      }
+    },
+    {
+      "at": "3CA5AB",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Align with the body.",
+      "notes": {
+        "3CA5AF": "Stop when the owner is at or to the right of the moving tracks.",
+        "3CA5B8": "The attached transition posts 5 for the body on its next visit."
+      }
+    },
+    {
+      "at": "3CA6E4",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Entry boundary.",
+      "notes": {
+        "3CA6EC": "Unsigned compare of body X minus the logical left edge against 144.",
+        "3CA6F3": "A low zero sets Z and completes entry."
+      }
+    },
+    {
+      "at": "3CA6F6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Entry still moving.",
+      "notes": {
+        "3CA6F6": "A low one clears Z."
+      }
+    },
+    {
+      "at": "3CA70E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Alignment distance.",
+      "notes": {
+        "3CA715": "Compare owner X with track X. The subsequent BPL uses bit 15 of the difference."
+      }
+    },
+    {
+      "at": "3CA71E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Aligned.",
+      "notes": {
+        "3CA71E": "No integer snap here. Attached follow on the next visit copies the owner X."
+      }
+    },
+    {
+      "at": "3CA721",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Right boundary.",
+      "notes": {
+        "3CA725": "Absolute 4304, local 208 with left edge 4096. BPL uses the sign of the difference."
+      }
+    },
+    {
+      "at": "3CA72F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Reached the bound.",
+      "notes": {
+        "3CA72F": "Only the integer position is clamped. Return with Z set."
+      }
+    },
+    {
+      "at": "3CA763",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Tread patch.",
+      "notes": {
+        "3CA765": "Fixed background coordinates ($0B60,$01B0).",
+        "3CA771": "Clear B before loading the selector.",
+        "3CA778": "Phases 0,1,2 select 8,9,10.",
+        "3CA77B": "The patcher preserves D, DBR and P. The work registers are scratch."
+      }
+    },
+    {
+      "at": "3CA86D",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Track scroll adjustment.",
+      "notes": {
+        "3CA874": "Save integer delta in absolute low WRAM.",
+        "3CA87B": "Offset decreases by the same amount. A retains the new word and flags come from SBC."
+      }
+    },
+    {
+      "at": "3CA8AA",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "No displacement or negative difference.",
+      "notes": {
+        "3CA8AF": "Binary subtraction modulo 65536. BPL uses N without overflow correction.",
+        "3CA8B1": "Zero skips all writes. Z and C set, N and V clear.",
+        "3CA8B9": "Left motion converts 0 to 1, 1 to 2, anything else to 0."
+      }
+    },
+    {
+      "at": "3CA8C1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Positive difference.",
+      "notes": {
+        "3CA8C1": "Right motion converts 0 to 2, 1 to 0 and anything else to 1."
+      }
+    },
+    {
+      "at": "3CA8CD",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Phase zero.",
+      "notes": {
+        "3CA8CD": "Clear the actor-local index."
+      }
+    },
+    {
+      "at": "3CA8D1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Phase one.",
+      "notes": {
+        "3CA8D1": "Choose the strip starting at $48."
+      }
+    },
+    {
+      "at": "3CA8D7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Phase two and patch join.",
+      "notes": {
+        "3CA8DB": "All three changed cases update the four cells.",
+        "3CA8DE": "The stationary path reaches SEP with M16. In both cases M is eight at RTS."
+      }
+    },
+    {
+      "at": "02C433",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Stage 07 patch lookup.",
+      "notes": {
+        "02C433": "Use the same secondary directory as the six wall edits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body or tracks",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current X in integer pixels.",
+      "refs": [
+        "00DD12",
+        "3CA193",
+        "3CA8AC"
+      ]
+    },
+    {
+      "base": "Body or tracks",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Saved X before this visit.",
+      "refs": [
+        "00DD14",
+        "3CA195",
+        "3CA8AF"
+      ]
+    },
+    {
+      "base": "Body or tracks",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Independent mutable strip index.",
+      "refs": [
+        "3CA1B8",
+        "3CA776",
+        "3CA8CD",
+        "3CA8D3",
+        "3CA8D9"
+      ]
+    },
+    {
+      "base": "Tracks",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset selecting one of six movement states.",
+      "refs": [
+        "3CA4E1",
+        "3CA53D",
+        "3CA55F",
+        "3CA57C",
+        "3CA591",
+        "3CA5A8",
+        "3CA5B4"
+      ]
+    },
+    {
+      "base": "Tracks",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Windup then hold countdown.",
+      "refs": [
+        "3CA541",
+        "3CA550",
+        "3CA572",
+        "3CA57F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA2",
+      "size": 4,
+      "meaning": "Horizontal and vertical offsets. Only the first word changes with track movement.",
+      "refs": [
+        "3CA1A8",
+        "3CA1AE",
+        "3CA877",
+        "3CA87E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Signals shared between body, drills, arm and tracks.",
+      "refs": [
+        "3CA533",
+        "3CA54B",
+        "3CA5B8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CA522",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA52E",
+      "use": "3CA4E3",
+      "meaning": "Attached."
+    },
+    {
+      "at": "3CA524",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA550",
+      "use": "3CA4E3",
+      "meaning": "Delay."
+    },
+    {
+      "at": "3CA526",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA562",
+      "use": "3CA4E3",
+      "meaning": "Travel left."
+    },
+    {
+      "at": "3CA528",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA57F",
+      "use": "3CA4E3",
+      "meaning": "Hold."
+    },
+    {
+      "at": "3CA52A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA594",
+      "use": "3CA4E3",
+      "meaning": "Travel right."
+    },
+    {
+      "at": "3CA52C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA5AB",
+      "use": "3CA4E3",
+      "meaning": "Align."
+    },
+    {
+      "at": "05E7A7",
+      "width": 2,
+      "bank": "05",
+      "target": "05ED1C",
+      "use": "02C433",
+      "meaning": "Selector 8 reads four maps from $05:ED89."
+    },
+    {
+      "at": "05E7A9",
+      "width": 2,
+      "bank": "05",
+      "target": "05ED25",
+      "use": "02C433",
+      "meaning": "Selector 9 reads from $05:ED91."
+    },
+    {
+      "at": "05E7AB",
+      "width": 2,
+      "bank": "05",
+      "target": "05ED2E",
+      "use": "02C433",
+      "meaning": "Selector 10 reads from $05:ED99."
+    },
+    {
+      "at": "3CA105",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "3CA104",
+      "meaning": "Move X."
+    },
+    {
+      "at": "3CA10D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA8AA",
+      "use": "3CA10C",
+      "meaning": "Body tread call."
+    },
+    {
+      "at": "3CA110",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA6E4",
+      "use": "3CA10F",
+      "meaning": "Entry gate."
+    },
+    {
+      "at": "3CA125",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "3CA124",
+      "meaning": "Release input wait."
+    },
+    {
+      "at": "3CA4E7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA86D",
+      "use": "3CA4E6",
+      "meaning": "Offset adjustment."
+    },
+    {
+      "at": "3CA51F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA8AA",
+      "use": "3CA51E",
+      "meaning": "Track tread call."
+    },
+    {
+      "at": "3CA531",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA805",
+      "use": "3CA530",
+      "meaning": "Follow owner."
+    },
+    {
+      "at": "3CA567",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "3CA566",
+      "meaning": "Terrain probe."
+    },
+    {
+      "at": "3CA577",
+      "width": 3,
+      "target": "04D577",
+      "use": "3CA576",
+      "meaning": "Impact pulse."
+    },
+    {
+      "at": "3CA599",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA721",
+      "use": "3CA598",
+      "meaning": "Right clamp."
+    },
+    {
+      "at": "3CA5B0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA70E",
+      "use": "3CA5AF",
+      "meaning": "Alignment gate."
+    },
+    {
+      "at": "3CA8DC",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA763",
+      "use": "3CA8DB",
+      "meaning": "Tread patch."
+    },
+    {
+      "at": "3CA77C",
+      "width": 3,
+      "target": "02C411",
+      "use": "3CA77B",
+      "meaning": "Stage directory."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_hell_crusher.py checks both directions, wrapping, stale phase $FF and no displacement. In the loaded scene 8 each of 107 entry moves writes $7E:B76C..B773 twice in the repeating order $48..4B, $4C..4F, $3C..3F. The final local X is 143.25 and $1EA2=$FAF1. The following idle visit leaves the previous strip in place.",
+    "With the vertical attack selected at visit 1 and available effects, the track offsets 2/4/6/8/10/0 appear on visits 117/213/244/364/416/459. Terrain stops leftward movement at local X=52. The second trip reaches X=208 and aligns with the owner at X=143.",
+    "XSharp. HellCrusher.AdvanceTracks contains matching speed and hold constants. HellCrusherArt.Pose derives TreadPose from age divided by two during selected movement phases and returns zero in idle. The CPU strip index follows integer movement and persists in idle. Compare the rendered composition separately from these WRAM transactions."
+  ],
+  "dataReads": [
+    {
+      "at": "06C4CC",
+      "use": "3CA778",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Only the three states produced by the helper. Adjacent byte 11 is outside this sequence."
+    }
+  ]
+}

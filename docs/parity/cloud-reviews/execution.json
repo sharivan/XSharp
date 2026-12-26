@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tests": 1203,
+  "tests": 1241,
   "tracked": [
     "x1-boot-scheduler",
     "x1-pool-f6a5-00",
@@ -92,6 +92,9 @@
     "x1-shared-838810",
     "x1-shared-838969",
     "x1-shared-839dc5",
+    "x1-shared-83a232",
+    "x1-shared-83a2c6",
+    "x1-shared-83a3c4",
     "x1-shared-83a55b",
     "x1-shared-83b3c7",
     "x1-shared-83baca",
@@ -110,6 +113,7 @@
     "x1-shared-84b479",
     "x1-shared-878000",
     "x1-shared-87813b",
+    "x1-shared-8782cc",
     "x1-shared-879d6a",
     "x1-shared-879e3f",
     "x1-shared-87a452",
@@ -207,9 +211,18 @@
     "x2-shared-00e05f",
     "x2-shared-00e4d5",
     "x2-shared-00e56b",
+    "x2-shared-00ea50",
+    "x2-shared-00eac0",
+    "x2-shared-00ebf7",
+    "x2-shared-00ec69",
+    "x2-shared-00ed33",
+    "x2-shared-00ed85",
+    "x2-shared-00edd8",
+    "x2-shared-00ee81",
     "x2-shared-00f013",
     "x2-shared-00f418",
     "x2-shared-00f4a4",
+    "x2-shared-00f4f5",
     "x2-shared-018115",
     "x2-shared-01c2f6",
     "x2-shared-01dc7e",
@@ -454,7 +467,13 @@
     "x3-shared-13d17e",
     "x3-shared-13d1ed",
     "x3-shared-13d299",
+    "x3-shared-39b4d5",
+    "x3-shared-3ca2da",
+    "x3-shared-3ca73b",
     "x3-shared-3ca805",
+    "x3-shared-3ca8aa",
+    "x3-shared-3ca9ca",
+    "x3-shared-3ca9db",
     "x3-shared-3cb069",
     "x3-shared-3cb082",
     "x3-shared-3cb0ac",
@@ -467,13 +486,13 @@
   "games": {
     "X1": {
       "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
-      "instructions": 80503,
-      "reached": 21262,
-      "matchingWidths": 21243,
-      "conditionals": 7659,
-      "observed": 1934,
-      "bothDirections": 1408,
-      "openStarts": 87,
+      "instructions": 80699,
+      "reached": 21822,
+      "matchingWidths": 21794,
+      "conditionals": 7671,
+      "observed": 1981,
+      "bothDirections": 1451,
+      "openStarts": 89,
       "candidateRuns": [
         {
           "entry": "80:E8B5",
@@ -540,6 +559,17 @@
           "length": 28,
           "reason": "unlisted",
           "example": "test_x1_bank80_scenes.X1Bank80Scenes.test_a676_progress_windows_of_both_real_tasks_without_input"
+        },
+        {
+          "entry": "80:F722",
+          "source": "80:F722",
+          "fileOffset": "007722",
+          "m": 8,
+          "x": 8,
+          "count": 2,
+          "length": 5,
+          "reason": "unlisted",
+          "example": "test_x1_bank83_weapons.WeaponVisits.test_ordinary_overlap_on_17_only_reaches_catch_on_18"
         },
         {
           "entry": "82:EDF9",
@@ -1069,12 +1099,20 @@
           "review": "x1-capsule"
         },
         {
-          "fileOffset": "0053FD",
-          "canonicalSite": "80:D3FD",
-          "condition": "BEQ",
+          "fileOffset": "005479",
+          "canonicalSite": "80:D479",
+          "condition": "BPL",
           "unseenOutcome": "not taken",
-          "canonicalNext": "80:D3FF",
-          "review": "x1-pool-f3cf-41"
+          "canonicalNext": "80:D47B",
+          "review": "x1-pool-f6a5-02"
+        },
+        {
+          "fileOffset": "005482",
+          "canonicalSite": "80:D482",
+          "condition": "BPL",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "80:D484",
+          "review": "x1-pool-f6a5-02"
         },
         {
           "fileOffset": "005532",
@@ -2589,22 +2627,6 @@
           "review": "x1-pool-f3cf-1a"
         },
         {
-          "fileOffset": "010346",
-          "canonicalSite": "82:8346",
-          "condition": "BEQ",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "82:8348",
-          "review": "x1-actor-gulpfer"
-        },
-        {
-          "fileOffset": "010441",
-          "canonicalSite": "82:8441",
-          "condition": "BEQ",
-          "unseenOutcome": "taken",
-          "canonicalNext": "82:844A",
-          "review": "x1-shared-828538"
-        },
-        {
           "fileOffset": "0104E4",
           "canonicalSite": "82:84E4",
           "condition": "BEQ",
@@ -3395,6 +3417,62 @@
           "unseenOutcome": "taken",
           "canonicalNext": "83:9CD5",
           "review": "x1-rolling-shield"
+        },
+        {
+          "fileOffset": "01A305",
+          "canonicalSite": "83:A305",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "83:A30B",
+          "review": "x1-shared-83a2c6"
+        },
+        {
+          "fileOffset": "01A309",
+          "canonicalSite": "83:A309",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "83:A31C",
+          "review": "x1-shared-83a2c6"
+        },
+        {
+          "fileOffset": "01A324",
+          "canonicalSite": "83:A324",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "83:A343",
+          "review": "x1-shared-83a2c6"
+        },
+        {
+          "fileOffset": "01A436",
+          "canonicalSite": "83:A436",
+          "condition": "BCS",
+          "unseenOutcome": "taken",
+          "canonicalNext": "83:A43C",
+          "review": "x1-service-8280b4"
+        },
+        {
+          "fileOffset": "01A46E",
+          "canonicalSite": "83:A46E",
+          "condition": "BPL",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "83:A470",
+          "review": "x1-shotgun-ice"
+        },
+        {
+          "fileOffset": "01A541",
+          "canonicalSite": "83:A541",
+          "condition": "BPL",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "83:A543",
+          "review": "x1-shotgun-ice"
+        },
+        {
+          "fileOffset": "01A552",
+          "canonicalSite": "83:A552",
+          "condition": "BEQ",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "83:A554",
+          "review": "x1-shotgun-ice"
         },
         {
           "fileOffset": "01A67F",
@@ -4205,14 +4283,6 @@
           "review": "x1-actor-lift-cannon"
         },
         {
-          "fileOffset": "021C76",
-          "canonicalSite": "84:9C76",
-          "condition": "BVC",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "84:9C78",
-          "review": "x1-actor-lift-cannon"
-        },
-        {
           "fileOffset": "021D80",
           "canonicalSite": "84:9D80",
           "condition": "BMI",
@@ -4416,14 +4486,6 @@
           "fileOffset": "022BAB",
           "canonicalSite": "84:ABAB",
           "condition": "BCS",
-          "unseenOutcome": "taken",
-          "canonicalNext": "84:AC29",
-          "review": "x1-pool-f336-09"
-        },
-        {
-          "fileOffset": "022BB6",
-          "canonicalSite": "84:ABB6",
-          "condition": "BCC",
           "unseenOutcome": "taken",
           "canonicalNext": "84:AC29",
           "review": "x1-pool-f336-09"
@@ -4872,8 +4934,8 @@
         },
         "x1-actor-0d": {
           "instructions": 513,
-          "reached": 9,
-          "matchingWidths": 9,
+          "reached": 7,
+          "matchingWidths": 7,
           "conditionals": 63,
           "observed": 0,
           "bothDirections": 0
@@ -5032,8 +5094,8 @@
         },
         "x1-actor-3c": {
           "instructions": 363,
-          "reached": 73,
-          "matchingWidths": 73,
+          "reached": 71,
+          "matchingWidths": 71,
           "conditionals": 45,
           "observed": 6,
           "bothDirections": 6
@@ -5152,8 +5214,8 @@
         },
         "x1-actor-5c": {
           "instructions": 329,
-          "reached": 22,
-          "matchingWidths": 22,
+          "reached": 20,
+          "matchingWidths": 20,
           "conditionals": 31,
           "observed": 0,
           "bothDirections": 0
@@ -5312,8 +5374,8 @@
         },
         "x1-actor-dodge-blaster": {
           "instructions": 389,
-          "reached": 100,
-          "matchingWidths": 100,
+          "reached": 103,
+          "matchingWidths": 103,
           "conditionals": 49,
           "observed": 13,
           "bothDirections": 9
@@ -5344,11 +5406,11 @@
         },
         "x1-actor-gulpfer": {
           "instructions": 774,
-          "reached": 185,
-          "matchingWidths": 185,
+          "reached": 194,
+          "matchingWidths": 194,
           "conditionals": 85,
-          "observed": 16,
-          "bothDirections": 12
+          "observed": 17,
+          "bothDirections": 14
         },
         "x1-actor-hotarion": {
           "instructions": 717,
@@ -5376,11 +5438,11 @@
         },
         "x1-actor-lift-cannon": {
           "instructions": 1006,
-          "reached": 275,
-          "matchingWidths": 275,
+          "reached": 277,
+          "matchingWidths": 277,
           "conditionals": 96,
           "observed": 30,
-          "bothDirections": 23
+          "bothDirections": 24
         },
         "x1-actor-mad-pecker": {
           "instructions": 299,
@@ -5393,7 +5455,7 @@
         "x1-actor-metal-wing": {
           "instructions": 703,
           "reached": 421,
-          "matchingWidths": 399,
+          "matchingWidths": 417,
           "conditionals": 67,
           "observed": 39,
           "bothDirections": 37
@@ -5424,11 +5486,11 @@
         },
         "x1-actor-ray-field": {
           "instructions": 431,
-          "reached": 156,
-          "matchingWidths": 156,
+          "reached": 158,
+          "matchingWidths": 158,
           "conditionals": 45,
           "observed": 17,
-          "bothDirections": 14
+          "bothDirections": 15
         },
         "x1-actor-ray-trap": {
           "instructions": 369,
@@ -5456,19 +5518,19 @@
         },
         "x1-actor-scrap-robo": {
           "instructions": 542,
-          "reached": 119,
-          "matchingWidths": 119,
+          "reached": 138,
+          "matchingWidths": 138,
           "conditionals": 37,
-          "observed": 7,
-          "bothDirections": 6
+          "observed": 8,
+          "bothDirections": 8
         },
         "x1-actor-sea-attacker": {
           "instructions": 524,
-          "reached": 273,
-          "matchingWidths": 273,
+          "reached": 275,
+          "matchingWidths": 275,
           "conditionals": 57,
           "observed": 32,
-          "bothDirections": 27
+          "bothDirections": 28
         },
         "x1-actor-sky-claw": {
           "instructions": 357,
@@ -5512,11 +5574,11 @@
         },
         "x1-boomerang-cutter": {
           "instructions": 259,
-          "reached": 29,
-          "matchingWidths": 29,
+          "reached": 255,
+          "matchingWidths": 255,
           "conditionals": 18,
-          "observed": 2,
-          "bothDirections": 2
+          "observed": 18,
+          "bothDirections": 18
         },
         "x1-boot-scheduler": {
           "instructions": 114,
@@ -5552,11 +5614,11 @@
         },
         "x1-buster-charge": {
           "instructions": 281,
-          "reached": 71,
-          "matchingWidths": 68,
+          "reached": 80,
+          "matchingWidths": 77,
           "conditionals": 50,
-          "observed": 17,
-          "bothDirections": 0
+          "observed": 18,
+          "bothDirections": 2
         },
         "x1-camera-lock": {
           "instructions": 224,
@@ -5608,11 +5670,11 @@
         },
         "x1-drop-motion": {
           "instructions": 401,
-          "reached": 229,
-          "matchingWidths": 229,
+          "reached": 231,
+          "matchingWidths": 231,
           "conditionals": 45,
           "observed": 21,
-          "bothDirections": 16
+          "bothDirections": 17
         },
         "x1-event-00": {
           "instructions": 269,
@@ -5924,7 +5986,7 @@
           "matchingWidths": 306,
           "conditionals": 66,
           "observed": 33,
-          "bothDirections": 13
+          "bothDirections": 14
         },
         "x1-pool-f336-0a": {
           "instructions": 497,
@@ -5953,18 +6015,18 @@
         "x1-pool-f336-0e": {
           "instructions": 378,
           "reached": 154,
-          "matchingWidths": 152,
+          "matchingWidths": 154,
           "conditionals": 41,
           "observed": 20,
-          "bothDirections": 8
+          "bothDirections": 9
         },
         "x1-pool-f336-10": {
           "instructions": 262,
           "reached": 94,
-          "matchingWidths": 91,
+          "matchingWidths": 94,
           "conditionals": 33,
           "observed": 12,
-          "bothDirections": 3
+          "bothDirections": 4
         },
         "x1-pool-f336-12": {
           "instructions": 416,
@@ -5980,7 +6042,7 @@
           "matchingWidths": 102,
           "conditionals": 45,
           "observed": 15,
-          "bothDirections": 4
+          "bothDirections": 5
         },
         "x1-pool-f336-14": {
           "instructions": 346,
@@ -5988,7 +6050,7 @@
           "matchingWidths": 109,
           "conditionals": 45,
           "observed": 17,
-          "bothDirections": 6
+          "bothDirections": 7
         },
         "x1-pool-f336-15": {
           "instructions": 311,
@@ -6328,11 +6390,11 @@
         },
         "x1-pool-f3cf-3f": {
           "instructions": 474,
-          "reached": 272,
-          "matchingWidths": 267,
+          "reached": 274,
+          "matchingWidths": 269,
           "conditionals": 47,
           "observed": 27,
-          "bothDirections": 21
+          "bothDirections": 22
         },
         "x1-pool-f3cf-40": {
           "instructions": 263,
@@ -6344,11 +6406,11 @@
         },
         "x1-pool-f3cf-41": {
           "instructions": 403,
-          "reached": 175,
-          "matchingWidths": 175,
+          "reached": 176,
+          "matchingWidths": 176,
           "conditionals": 30,
           "observed": 14,
-          "bothDirections": 12
+          "bothDirections": 13
         },
         "x1-pool-f3cf-42": {
           "instructions": 546,
@@ -6384,171 +6446,171 @@
         },
         "x1-pool-f6a5-00": {
           "instructions": 774,
-          "reached": 517,
-          "matchingWidths": 517,
+          "reached": 540,
+          "matchingWidths": 540,
           "conditionals": 96,
-          "observed": 65,
-          "bothDirections": 36
+          "observed": 66,
+          "bothDirections": 39
         },
         "x1-pool-f6a5-01": {
           "instructions": 643,
-          "reached": 318,
-          "matchingWidths": 317,
+          "reached": 339,
+          "matchingWidths": 338,
           "conditionals": 80,
-          "observed": 45,
-          "bothDirections": 25
+          "observed": 46,
+          "bothDirections": 28
         },
         "x1-pool-f6a5-02": {
           "instructions": 935,
-          "reached": 332,
-          "matchingWidths": 329,
+          "reached": 376,
+          "matchingWidths": 373,
           "conditionals": 123,
-          "observed": 50,
-          "bothDirections": 18
+          "observed": 56,
+          "bothDirections": 24
         },
         "x1-pool-f6a5-03": {
           "instructions": 672,
-          "reached": 358,
-          "matchingWidths": 353,
+          "reached": 377,
+          "matchingWidths": 372,
           "conditionals": 76,
-          "observed": 44,
-          "bothDirections": 22
+          "observed": 45,
+          "bothDirections": 25
         },
         "x1-pool-f6a5-04": {
           "instructions": 885,
-          "reached": 587,
-          "matchingWidths": 581,
+          "reached": 610,
+          "matchingWidths": 604,
           "conditionals": 98,
-          "observed": 58,
-          "bothDirections": 41
+          "observed": 59,
+          "bothDirections": 45
         },
         "x1-pool-f6a5-05": {
           "instructions": 656,
-          "reached": 281,
-          "matchingWidths": 281,
+          "reached": 305,
+          "matchingWidths": 305,
           "conditionals": 90,
-          "observed": 45,
-          "bothDirections": 22
+          "observed": 46,
+          "bothDirections": 25
         },
         "x1-pool-f6a5-06": {
           "instructions": 571,
-          "reached": 311,
-          "matchingWidths": 311,
+          "reached": 334,
+          "matchingWidths": 334,
           "conditionals": 73,
-          "observed": 42,
-          "bothDirections": 23
-        },
-        "x1-pool-f6a5-07": {
-          "instructions": 916,
-          "reached": 331,
-          "matchingWidths": 331,
-          "conditionals": 113,
-          "observed": 44,
-          "bothDirections": 20
-        },
-        "x1-pool-f6a5-08": {
-          "instructions": 757,
-          "reached": 460,
-          "matchingWidths": 457,
-          "conditionals": 93,
-          "observed": 59,
-          "bothDirections": 30
-        },
-        "x1-pool-f6a5-0a": {
-          "instructions": 624,
-          "reached": 330,
-          "matchingWidths": 327,
-          "conditionals": 80,
-          "observed": 48,
-          "bothDirections": 21
-        },
-        "x1-pool-f6a5-0b": {
-          "instructions": 697,
-          "reached": 389,
-          "matchingWidths": 386,
-          "conditionals": 75,
           "observed": 43,
           "bothDirections": 26
         },
+        "x1-pool-f6a5-07": {
+          "instructions": 916,
+          "reached": 352,
+          "matchingWidths": 352,
+          "conditionals": 113,
+          "observed": 45,
+          "bothDirections": 23
+        },
+        "x1-pool-f6a5-08": {
+          "instructions": 757,
+          "reached": 483,
+          "matchingWidths": 480,
+          "conditionals": 93,
+          "observed": 60,
+          "bothDirections": 33
+        },
+        "x1-pool-f6a5-0a": {
+          "instructions": 624,
+          "reached": 353,
+          "matchingWidths": 350,
+          "conditionals": 80,
+          "observed": 49,
+          "bothDirections": 24
+        },
+        "x1-pool-f6a5-0b": {
+          "instructions": 697,
+          "reached": 411,
+          "matchingWidths": 407,
+          "conditionals": 75,
+          "observed": 44,
+          "bothDirections": 30
+        },
         "x1-pool-f6a5-0c": {
           "instructions": 390,
-          "reached": 69,
-          "matchingWidths": 69,
+          "reached": 91,
+          "matchingWidths": 91,
           "conditionals": 48,
-          "observed": 11,
-          "bothDirections": 1
+          "observed": 12,
+          "bothDirections": 4
         },
         "x1-pool-f6a5-0e": {
           "instructions": 858,
-          "reached": 498,
-          "matchingWidths": 495,
+          "reached": 542,
+          "matchingWidths": 538,
           "conditionals": 105,
-          "observed": 61,
-          "bothDirections": 34
+          "observed": 67,
+          "bothDirections": 40
         },
         "x1-pool-f6a5-10": {
           "instructions": 981,
-          "reached": 301,
-          "matchingWidths": 301,
+          "reached": 321,
+          "matchingWidths": 321,
           "conditionals": 108,
-          "observed": 34,
-          "bothDirections": 16
+          "observed": 35,
+          "bothDirections": 19
         },
         "x1-pool-f6a5-11": {
           "instructions": 422,
-          "reached": 157,
-          "matchingWidths": 156,
+          "reached": 179,
+          "matchingWidths": 177,
           "conditionals": 66,
-          "observed": 32,
-          "bothDirections": 9
+          "observed": 33,
+          "bothDirections": 12
         },
         "x1-pool-f6a5-13": {
           "instructions": 671,
-          "reached": 254,
-          "matchingWidths": 254,
+          "reached": 277,
+          "matchingWidths": 277,
           "conditionals": 86,
-          "observed": 37,
-          "bothDirections": 19
+          "observed": 38,
+          "bothDirections": 22
         },
         "x1-pool-f6a5-14": {
           "instructions": 957,
-          "reached": 588,
-          "matchingWidths": 588,
+          "reached": 611,
+          "matchingWidths": 611,
           "conditionals": 125,
-          "observed": 70,
-          "bothDirections": 38
+          "observed": 71,
+          "bothDirections": 42
         },
         "x1-pool-f6a5-15": {
           "instructions": 553,
-          "reached": 271,
-          "matchingWidths": 271,
+          "reached": 294,
+          "matchingWidths": 294,
           "conditionals": 75,
-          "observed": 44,
-          "bothDirections": 22
+          "observed": 45,
+          "bothDirections": 25
         },
         "x1-pool-f6a5-19": {
           "instructions": 637,
-          "reached": 432,
-          "matchingWidths": 432,
+          "reached": 457,
+          "matchingWidths": 457,
           "conditionals": 83,
-          "observed": 61,
-          "bothDirections": 45
+          "observed": 62,
+          "bothDirections": 49
         },
         "x1-pool-f6a5-1b": {
           "instructions": 1046,
-          "reached": 564,
-          "matchingWidths": 564,
+          "reached": 594,
+          "matchingWidths": 594,
           "conditionals": 110,
-          "observed": 61,
-          "bothDirections": 49
+          "observed": 63,
+          "bothDirections": 54
         },
         "x1-pool-f6a5-1d": {
           "instructions": 888,
-          "reached": 553,
-          "matchingWidths": 550,
+          "reached": 579,
+          "matchingWidths": 575,
           "conditionals": 106,
-          "observed": 64,
-          "bothDirections": 40
+          "observed": 66,
+          "bothDirections": 45
         },
         "x1-pool-f793-00": {
           "instructions": 1068,
@@ -6561,7 +6623,7 @@
         "x1-pool-f793-06": {
           "instructions": 704,
           "reached": 355,
-          "matchingWidths": 337,
+          "matchingWidths": 351,
           "conditionals": 71,
           "observed": 30,
           "bothDirections": 28
@@ -6576,11 +6638,11 @@
         },
         "x1-pool-f793-0a": {
           "instructions": 482,
-          "reached": 267,
-          "matchingWidths": 267,
+          "reached": 269,
+          "matchingWidths": 269,
           "conditionals": 51,
           "observed": 29,
-          "bothDirections": 24
+          "bothDirections": 25
         },
         "x1-pool-f793-0d": {
           "instructions": 644,
@@ -6616,8 +6678,8 @@
         },
         "x1-pool-f793-12": {
           "instructions": 394,
-          "reached": 134,
-          "matchingWidths": 134,
+          "reached": 132,
+          "matchingWidths": 132,
           "conditionals": 43,
           "observed": 9,
           "bothDirections": 8
@@ -6640,11 +6702,11 @@
         },
         "x1-pool-f793-1a": {
           "instructions": 930,
-          "reached": 422,
-          "matchingWidths": 422,
+          "reached": 424,
+          "matchingWidths": 424,
           "conditionals": 104,
           "observed": 42,
-          "bothDirections": 36
+          "bothDirections": 37
         },
         "x1-pool-f793-1b": {
           "instructions": 534,
@@ -6704,8 +6766,8 @@
         },
         "x1-pool-f793-24": {
           "instructions": 513,
-          "reached": 242,
-          "matchingWidths": 242,
+          "reached": 240,
+          "matchingWidths": 240,
           "conditionals": 55,
           "observed": 22,
           "bothDirections": 19
@@ -6744,11 +6806,11 @@
         },
         "x1-pool-f793-2c": {
           "instructions": 524,
-          "reached": 227,
-          "matchingWidths": 227,
+          "reached": 229,
+          "matchingWidths": 229,
           "conditionals": 64,
           "observed": 27,
-          "bothDirections": 22
+          "bothDirections": 23
         },
         "x1-pool-f793-2d": {
           "instructions": 681,
@@ -6792,11 +6854,11 @@
         },
         "x1-pool-f793-32": {
           "instructions": 1061,
-          "reached": 378,
-          "matchingWidths": 376,
+          "reached": 380,
+          "matchingWidths": 378,
           "conditionals": 118,
           "observed": 48,
-          "bothDirections": 41
+          "bothDirections": 42
         },
         "x1-proximity": {
           "instructions": 417,
@@ -6808,27 +6870,27 @@
         },
         "x1-rangda-bangda": {
           "instructions": 329,
-          "reached": 128,
-          "matchingWidths": 128,
+          "reached": 130,
+          "matchingWidths": 130,
           "conditionals": 33,
           "observed": 15,
-          "bothDirections": 12
+          "bothDirections": 13
         },
         "x1-ride-armor": {
           "instructions": 447,
-          "reached": 276,
-          "matchingWidths": 276,
+          "reached": 278,
+          "matchingWidths": 278,
           "conditionals": 51,
           "observed": 31,
-          "bothDirections": 19
+          "bothDirections": 20
         },
         "x1-rolling-shield": {
           "instructions": 259,
-          "reached": 113,
-          "matchingWidths": 113,
+          "reached": 124,
+          "matchingWidths": 124,
           "conditionals": 27,
           "observed": 17,
-          "bothDirections": 12
+          "bothDirections": 13
         },
         "x1-service-8082c8": {
           "instructions": 158,
@@ -6888,11 +6950,11 @@
         },
         "x1-service-80d2c1": {
           "instructions": 340,
-          "reached": 151,
-          "matchingWidths": 147,
+          "reached": 180,
+          "matchingWidths": 175,
           "conditionals": 44,
-          "observed": 12,
-          "bothDirections": 8
+          "observed": 17,
+          "bothDirections": 11
         },
         "x1-service-80e596": {
           "instructions": 283,
@@ -6920,8 +6982,8 @@
         },
         "x1-service-819588": {
           "instructions": 286,
-          "reached": 132,
-          "matchingWidths": 132,
+          "reached": 128,
+          "matchingWidths": 128,
           "conditionals": 23,
           "observed": 8,
           "bothDirections": 4
@@ -6960,11 +7022,11 @@
         },
         "x1-service-819e34": {
           "instructions": 147,
-          "reached": 42,
-          "matchingWidths": 42,
+          "reached": 63,
+          "matchingWidths": 63,
           "conditionals": 19,
-          "observed": 4,
-          "bothDirections": 4
+          "observed": 9,
+          "bothDirections": 7
         },
         "x1-service-819e45": {
           "instructions": 244,
@@ -6992,10 +7054,10 @@
         },
         "x1-service-8280b4": {
           "instructions": 396,
-          "reached": 321,
-          "matchingWidths": 321,
+          "reached": 324,
+          "matchingWidths": 324,
           "conditionals": 40,
-          "observed": 33,
+          "observed": 34,
           "bothDirections": 24
         },
         "x1-service-82e0ef": {
@@ -7024,8 +7086,8 @@
         },
         "x1-service-848fca": {
           "instructions": 191,
-          "reached": 165,
-          "matchingWidths": 165,
+          "reached": 182,
+          "matchingWidths": 182,
           "conditionals": 6,
           "observed": 6,
           "bothDirections": 4
@@ -7560,11 +7622,11 @@
         },
         "x1-shared-819ffa": {
           "instructions": 560,
-          "reached": 242,
-          "matchingWidths": 239,
+          "reached": 251,
+          "matchingWidths": 248,
           "conditionals": 91,
-          "observed": 43,
-          "bothDirections": 9
+          "observed": 44,
+          "bothDirections": 11
         },
         "x1-shared-81aee5": {
           "instructions": 73,
@@ -7680,11 +7742,11 @@
         },
         "x1-shared-828538": {
           "instructions": 183,
-          "reached": 146,
-          "matchingWidths": 146,
+          "reached": 168,
+          "matchingWidths": 168,
           "conditionals": 25,
-          "observed": 19,
-          "bothDirections": 14
+          "observed": 22,
+          "bothDirections": 18
         },
         "x1-shared-8288b0": {
           "instructions": 677,
@@ -7838,6 +7900,30 @@
           "observed": 15,
           "bothDirections": 12
         },
+        "x1-shared-83a232": {
+          "instructions": 63,
+          "reached": 63,
+          "matchingWidths": 54,
+          "conditionals": 1,
+          "observed": 1,
+          "bothDirections": 1
+        },
+        "x1-shared-83a2c6": {
+          "instructions": 71,
+          "reached": 71,
+          "matchingWidths": 71,
+          "conditionals": 7,
+          "observed": 7,
+          "bothDirections": 4
+        },
+        "x1-shared-83a3c4": {
+          "instructions": 41,
+          "reached": 41,
+          "matchingWidths": 41,
+          "conditionals": 2,
+          "observed": 2,
+          "bothDirections": 2
+        },
         "x1-shared-83a55b": {
           "instructions": 126,
           "reached": 121,
@@ -7960,19 +8046,19 @@
         },
         "x1-shared-84a097": {
           "instructions": 766,
-          "reached": 113,
-          "matchingWidths": 112,
+          "reached": 175,
+          "matchingWidths": 174,
           "conditionals": 78,
-          "observed": 7,
-          "bothDirections": 7
+          "observed": 9,
+          "bothDirections": 9
         },
         "x1-shared-84a2a7": {
           "instructions": 608,
-          "reached": 222,
-          "matchingWidths": 222,
+          "reached": 257,
+          "matchingWidths": 257,
           "conditionals": 61,
-          "observed": 30,
-          "bothDirections": 15
+          "observed": 34,
+          "bothDirections": 20
         },
         "x1-shared-84b479": {
           "instructions": 185,
@@ -8005,6 +8091,14 @@
           "conditionals": 13,
           "observed": 12,
           "bothDirections": 11
+        },
+        "x1-shared-8782cc": {
+          "instructions": 40,
+          "reached": 40,
+          "matchingWidths": 40,
+          "conditionals": 2,
+          "observed": 2,
+          "bothDirections": 2
         },
         "x1-shared-879d6a": {
           "instructions": 307,
@@ -8144,11 +8238,11 @@
         },
         "x1-shotgun-ice": {
           "instructions": 426,
-          "reached": 234,
-          "matchingWidths": 231,
+          "reached": 361,
+          "matchingWidths": 361,
           "conditionals": 45,
-          "observed": 25,
-          "bothDirections": 13
+          "observed": 37,
+          "bothDirections": 24
         },
         "x1-spark-mandrill": {
           "instructions": 273,
@@ -8234,13 +8328,13 @@
     },
     "X2": {
       "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
-      "instructions": 89925,
-      "reached": 19828,
-      "matchingWidths": 19777,
-      "conditionals": 7751,
-      "observed": 1564,
-      "bothDirections": 1219,
-      "openStarts": 179,
+      "instructions": 90314,
+      "reached": 20308,
+      "matchingWidths": 20257,
+      "conditionals": 7787,
+      "observed": 1606,
+      "bothDirections": 1258,
+      "openStarts": 68,
       "candidateRuns": [
         {
           "entry": "00:DF1B",
@@ -8263,182 +8357,6 @@
           "length": 6,
           "reason": "unlisted",
           "example": "test_x2_bank00_checkpoint.X2Bank00Checkpoint.test_98b7_real_setup_and_ordinary_release_after_164_visits"
-        },
-        {
-          "entry": "00:EC69",
-          "source": "00:EC69",
-          "fileOffset": "006C69",
-          "m": 8,
-          "x": 8,
-          "count": 1,
-          "length": 2,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:EC6B",
-          "source": "00:EC6B",
-          "fileOffset": "006C6B",
-          "m": 16,
-          "x": 8,
-          "count": 3,
-          "length": 7,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:EC72",
-          "source": "00:EC72",
-          "fileOffset": "006C72",
-          "m": 8,
-          "x": 8,
-          "count": 3,
-          "length": 9,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:EC7B",
-          "source": "00:EC7B",
-          "fileOffset": "006C7B",
-          "m": 16,
-          "x": 8,
-          "count": 3,
-          "length": 7,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:EC82",
-          "source": "00:EC82",
-          "fileOffset": "006C82",
-          "m": 8,
-          "x": 8,
-          "count": 3,
-          "length": 9,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:EC8B",
-          "source": "00:EC8B",
-          "fileOffset": "006C8B",
-          "m": 16,
-          "x": 8,
-          "count": 3,
-          "length": 7,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:EC92",
-          "source": "00:EC92",
-          "fileOffset": "006C92",
-          "m": 8,
-          "x": 8,
-          "count": 3,
-          "length": 9,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:EC9B",
-          "source": "00:EC9B",
-          "fileOffset": "006C9B",
-          "m": 16,
-          "x": 8,
-          "count": 3,
-          "length": 7,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:ECA2",
-          "source": "00:ECA2",
-          "fileOffset": "006CA2",
-          "m": 8,
-          "x": 8,
-          "count": 3,
-          "length": 9,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:ECAB",
-          "source": "00:ECAB",
-          "fileOffset": "006CAB",
-          "m": 16,
-          "x": 8,
-          "count": 3,
-          "length": 7,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:ECB2",
-          "source": "00:ECB2",
-          "fileOffset": "006CB2",
-          "m": 8,
-          "x": 8,
-          "count": 3,
-          "length": 9,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:ECBB",
-          "source": "00:ECBB",
-          "fileOffset": "006CBB",
-          "m": 16,
-          "x": 8,
-          "count": 3,
-          "length": 7,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:ECC2",
-          "source": "00:ECC2",
-          "fileOffset": "006CC2",
-          "m": 8,
-          "x": 8,
-          "count": 52,
-          "length": 121,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:ED3F",
-          "source": "00:ED3F",
-          "fileOffset": "006D3F",
-          "m": 8,
-          "x": 8,
-          "count": 12,
-          "length": 27,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:ED61",
-          "source": "00:ED61",
-          "fileOffset": "006D61",
-          "m": 8,
-          "x": 8,
-          "count": 9,
-          "length": 20,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
-        },
-        {
-          "entry": "00:ED7A",
-          "source": "00:ED7A",
-          "fileOffset": "006D7A",
-          "m": 8,
-          "x": 8,
-          "count": 4,
-          "length": 11,
-          "reason": "unlisted",
-          "example": "test_x1_control_transfers.X1ControlTransfers.test_ecfb_ee49_successor_packet_and_repeat_contracts"
         },
         {
           "entry": "02:A1A4",
@@ -10109,6 +10027,30 @@
           "unseenOutcome": "not taken",
           "canonicalNext": "7E:2595",
           "review": "x2-service-7e219d"
+        },
+        {
+          "fileOffset": "0405A7",
+          "canonicalSite": "7E:25A7",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "7E:25C2",
+          "review": "x2-interrupts"
+        },
+        {
+          "fileOffset": "0405B4",
+          "canonicalSite": "7E:25B4",
+          "condition": "BEQ",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "7E:25B6",
+          "review": "x2-interrupts"
+        },
+        {
+          "fileOffset": "0405CD",
+          "canonicalSite": "7E:25CD",
+          "condition": "BEQ",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "7E:25CF",
+          "review": "x2-interrupts"
         },
         {
           "fileOffset": "04145B",
@@ -12354,10 +12296,10 @@
         },
         "x2-interrupts": {
           "instructions": 207,
-          "reached": 36,
-          "matchingWidths": 36,
+          "reached": 64,
+          "matchingWidths": 64,
           "conditionals": 12,
-          "observed": 3,
+          "observed": 6,
           "bothDirections": 3
         },
         "x2-intro-door": {
@@ -13730,8 +13672,8 @@
         },
         "x2-shared-0081bd": {
           "instructions": 487,
-          "reached": 270,
-          "matchingWidths": 261,
+          "reached": 273,
+          "matchingWidths": 264,
           "conditionals": 33,
           "observed": 21,
           "bothDirections": 12
@@ -13762,11 +13704,11 @@
         },
         "x2-shared-0084ef": {
           "instructions": 337,
-          "reached": 66,
-          "matchingWidths": 66,
+          "reached": 112,
+          "matchingWidths": 112,
           "conditionals": 28,
-          "observed": 8,
-          "bothDirections": 6
+          "observed": 11,
+          "bothDirections": 9
         },
         "x2-shared-0084f5": {
           "instructions": 138,
@@ -13786,19 +13728,19 @@
         },
         "x2-shared-0085f7": {
           "instructions": 409,
-          "reached": 201,
-          "matchingWidths": 201,
+          "reached": 206,
+          "matchingWidths": 206,
           "conditionals": 27,
           "observed": 17,
           "bothDirections": 9
         },
         "x2-shared-008619": {
           "instructions": 368,
-          "reached": 136,
-          "matchingWidths": 136,
+          "reached": 166,
+          "matchingWidths": 166,
           "conditionals": 26,
-          "observed": 12,
-          "bothDirections": 4
+          "observed": 14,
+          "bothDirections": 6
         },
         "x2-shared-008641": {
           "instructions": 375,
@@ -13826,8 +13768,8 @@
         },
         "x2-shared-0087fc": {
           "instructions": 532,
-          "reached": 279,
-          "matchingWidths": 279,
+          "reached": 290,
+          "matchingWidths": 290,
           "conditionals": 15,
           "observed": 10,
           "bothDirections": 9
@@ -14272,6 +14214,70 @@
           "observed": 14,
           "bothDirections": 10
         },
+        "x2-shared-00ea50": {
+          "instructions": 42,
+          "reached": 42,
+          "matchingWidths": 42,
+          "conditionals": 2,
+          "observed": 2,
+          "bothDirections": 2
+        },
+        "x2-shared-00eac0": {
+          "instructions": 60,
+          "reached": 60,
+          "matchingWidths": 60,
+          "conditionals": 10,
+          "observed": 10,
+          "bothDirections": 10
+        },
+        "x2-shared-00ebf7": {
+          "instructions": 15,
+          "reached": 15,
+          "matchingWidths": 15,
+          "conditionals": 2,
+          "observed": 2,
+          "bothDirections": 2
+        },
+        "x2-shared-00ec69": {
+          "instructions": 83,
+          "reached": 83,
+          "matchingWidths": 83,
+          "conditionals": 2,
+          "observed": 2,
+          "bothDirections": 2
+        },
+        "x2-shared-00ed33": {
+          "instructions": 33,
+          "reached": 33,
+          "matchingWidths": 33,
+          "conditionals": 4,
+          "observed": 4,
+          "bothDirections": 4
+        },
+        "x2-shared-00ed85": {
+          "instructions": 34,
+          "reached": 34,
+          "matchingWidths": 34,
+          "conditionals": 5,
+          "observed": 5,
+          "bothDirections": 5
+        },
+        "x2-shared-00edd8": {
+          "instructions": 66,
+          "reached": 66,
+          "matchingWidths": 66,
+          "conditionals": 2,
+          "observed": 2,
+          "bothDirections": 2
+        },
+        "x2-shared-00ee81": {
+          "instructions": 55,
+          "reached": 55,
+          "matchingWidths": 55,
+          "conditionals": 9,
+          "observed": 9,
+          "bothDirections": 9
+        },
         "x2-shared-00f013": {
           "instructions": 240,
           "reached": 240,
@@ -14294,6 +14300,14 @@
           "matchingWidths": 71,
           "conditionals": 5,
           "observed": 5,
+          "bothDirections": 3
+        },
+        "x2-shared-00f4f5": {
+          "instructions": 38,
+          "reached": 38,
+          "matchingWidths": 38,
+          "conditionals": 3,
+          "observed": 3,
           "bothDirections": 3
         },
         "x2-shared-018115": {
@@ -15348,13 +15362,13 @@
     },
     "X3": {
       "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
-      "instructions": 92609,
-      "reached": 19147,
-      "matchingWidths": 19069,
-      "conditionals": 8479,
-      "observed": 1587,
-      "bothDirections": 1182,
-      "openStarts": 268,
+      "instructions": 93185,
+      "reached": 20470,
+      "matchingWidths": 20391,
+      "conditionals": 8516,
+      "observed": 1681,
+      "bothDirections": 1261,
+      "openStarts": 206,
       "candidateRuns": [
         {
           "entry": "01:D94C",
@@ -15498,6 +15512,28 @@
           "length": 7,
           "reason": "unlisted",
           "example": "test_x3_banks01_03.X3Banks0103Tests.test_vehicle_drill_integrates_before_testing_dash_release"
+        },
+        {
+          "entry": "04:C469",
+          "source": "04:C469",
+          "fileOffset": "024469",
+          "m": 8,
+          "x": 16,
+          "count": 2,
+          "length": 5,
+          "reason": "unlisted",
+          "example": "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool"
+        },
+        {
+          "entry": "04:C47E",
+          "source": "04:C47E",
+          "fileOffset": "02447E",
+          "m": 8,
+          "x": 16,
+          "count": 2,
+          "length": 3,
+          "reason": "unlisted",
+          "example": "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool"
         },
         {
           "entry": "04:C8E4",
@@ -15652,149 +15688,6 @@
           "length": 14,
           "reason": "unlisted",
           "example": "test_x3_banks08_3f.X3Banks08To3FTests.test_hornet_failed_tracker_four_bees_and_zero_capacity_wait"
-        },
-        {
-          "entry": "3C:A217",
-          "source": "3C:A217",
-          "fileOffset": "1E2217",
-          "m": 8,
-          "x": 8,
-          "count": 11,
-          "length": 23,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A5BD",
-          "source": "3C:A5BD",
-          "fileOffset": "1E25BD",
-          "m": 8,
-          "x": 8,
-          "count": 7,
-          "length": 17,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A5D4",
-          "source": "3C:A5D4",
-          "fileOffset": "1E25D4",
-          "m": 8,
-          "x": 8,
-          "count": 7,
-          "length": 18,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A5EA",
-          "source": "3C:A5EA",
-          "fileOffset": "1E25EA",
-          "m": 8,
-          "x": 8,
-          "count": 14,
-          "length": 29,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A624",
-          "source": "3C:A624",
-          "fileOffset": "1E2624",
-          "m": 8,
-          "x": 8,
-          "count": 3,
-          "length": 5,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A9CA",
-          "source": "3C:A9CA",
-          "fileOffset": "1E29CA",
-          "m": 8,
-          "x": 8,
-          "count": 1,
-          "length": 2,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A9CC",
-          "source": "3C:A9CC",
-          "fileOffset": "1E29CC",
-          "m": 16,
-          "x": 8,
-          "count": 5,
-          "length": 14,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A9DA",
-          "source": "3C:A9DA",
-          "fileOffset": "1E29DA",
-          "m": 8,
-          "x": 8,
-          "count": 2,
-          "length": 3,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A9DD",
-          "source": "3C:A9DD",
-          "fileOffset": "1E29DD",
-          "m": 16,
-          "x": 16,
-          "count": 4,
-          "length": 9,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A9E6",
-          "source": "3C:A9E6",
-          "fileOffset": "1E29E6",
-          "m": 8,
-          "x": 16,
-          "count": 8,
-          "length": 20,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:A9FA",
-          "source": "3C:A9FA",
-          "fileOffset": "1E29FA",
-          "m": 16,
-          "x": 16,
-          "count": 2,
-          "length": 6,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:AA15",
-          "source": "3C:AA15",
-          "fileOffset": "1E2A15",
-          "m": 16,
-          "x": 16,
-          "count": 1,
-          "length": 2,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
-        },
-        {
-          "entry": "3C:AA17",
-          "source": "3C:AA17",
-          "fileOffset": "1E2A17",
-          "m": 8,
-          "x": 8,
-          "count": 1,
-          "length": 1,
-          "reason": "unlisted",
-          "example": "test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases"
         },
         {
           "entry": "3F:E2D3",
@@ -16866,14 +16759,6 @@
           "review": "x3-actor-14"
         },
         {
-          "fileOffset": "015820",
-          "canonicalSite": "02:D820",
-          "condition": "BMI",
-          "unseenOutcome": "taken",
-          "canonicalNext": "02:D82A",
-          "review": "x3-actor-meta-capsule"
-        },
-        {
           "fileOffset": "015895",
           "canonicalSite": "02:D895",
           "condition": "BEQ",
@@ -17930,12 +17815,36 @@
           "review": "x3-actor-39"
         },
         {
-          "fileOffset": "02412C",
-          "canonicalSite": "04:C12C",
-          "condition": "BPL",
+          "fileOffset": "024140",
+          "canonicalSite": "04:C140",
+          "condition": "BVC",
           "unseenOutcome": "not taken",
-          "canonicalNext": "04:C12E",
-          "review": "x3-actor-39"
+          "canonicalNext": "04:C142",
+          "review": "x3-pool-f8d8-1f"
+        },
+        {
+          "fileOffset": "024153",
+          "canonicalSite": "04:C153",
+          "condition": "BVC",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "04:C155",
+          "review": "x3-pool-f8d8-1f"
+        },
+        {
+          "fileOffset": "024161",
+          "canonicalSite": "04:C161",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "04:C178",
+          "review": "x3-pool-f8d8-1f"
+        },
+        {
+          "fileOffset": "02416A",
+          "canonicalSite": "04:C16A",
+          "condition": "BVC",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "04:C16C",
+          "review": "x3-pool-f8d8-1f"
         },
         {
           "fileOffset": "024183",
@@ -17994,22 +17903,6 @@
           "review": "x3-actor-earth-commander"
         },
         {
-          "fileOffset": "024200",
-          "canonicalSite": "04:C200",
-          "condition": "BPL",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "04:C202",
-          "review": "x3-actor-earth-commander"
-        },
-        {
-          "fileOffset": "024216",
-          "canonicalSite": "04:C216",
-          "condition": "BNE",
-          "unseenOutcome": "taken",
-          "canonicalNext": "04:C23E",
-          "review": "x3-actor-earth-commander"
-        },
-        {
           "fileOffset": "02422A",
           "canonicalSite": "04:C22A",
           "condition": "BNE",
@@ -18026,19 +17919,27 @@
           "review": "x3-actor-39"
         },
         {
-          "fileOffset": "02426F",
-          "canonicalSite": "04:C26F",
-          "condition": "BPL",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "04:C271",
+          "fileOffset": "024276",
+          "canonicalSite": "04:C276",
+          "condition": "BMI",
+          "unseenOutcome": "taken",
+          "canonicalNext": "04:C28E",
           "review": "x3-service-04c0f7"
         },
         {
-          "fileOffset": "024274",
-          "canonicalSite": "04:C274",
+          "fileOffset": "024321",
+          "canonicalSite": "04:C321",
+          "condition": "BMI",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "04:C323",
+          "review": "x3-service-04c0f7"
+        },
+        {
+          "fileOffset": "024338",
+          "canonicalSite": "04:C338",
           "condition": "BEQ",
           "unseenOutcome": "not taken",
-          "canonicalNext": "04:C276",
+          "canonicalNext": "04:C33A",
           "review": "x3-service-04c0f7"
         },
         {
@@ -18938,6 +18839,94 @@
           "review": "x3-blast-hornet"
         },
         {
+          "fileOffset": "1CB407",
+          "canonicalSite": "39:B407",
+          "condition": "BNE",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "39:B409",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E202B",
+          "canonicalSite": "3C:A02B",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "3C:A063",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E2208",
+          "canonicalSite": "3C:A208",
+          "condition": "BMI",
+          "unseenOutcome": "taken",
+          "canonicalNext": "3C:A217",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E220A",
+          "canonicalSite": "3C:A20A",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "3C:A22E",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E23F4",
+          "canonicalSite": "3C:A3F4",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "3C:A404",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E23FB",
+          "canonicalSite": "3C:A3FB",
+          "condition": "BNE",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "3C:A3FD",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E24B7",
+          "canonicalSite": "3C:A4B7",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "3C:A4CE",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E24BE",
+          "canonicalSite": "3C:A4BE",
+          "condition": "BNE",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "3C:A4C0",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E24ED",
+          "canonicalSite": "3C:A4ED",
+          "condition": "BEQ",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "3C:A4EF",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
+          "fileOffset": "1E25E4",
+          "canonicalSite": "3C:A5E4",
+          "condition": "BEQ",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "3C:A5E6",
+          "review": "x3-shared-3ca9ca"
+        },
+        {
+          "fileOffset": "1E267A",
+          "canonicalSite": "3C:A67A",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "3C:A691",
+          "review": "x3-actor-hell-crusher"
+        },
+        {
           "fileOffset": "1E2836",
           "canonicalSite": "3C:A836",
           "condition": "BNE",
@@ -18946,12 +18935,36 @@
           "review": "x3-shared-3ca805"
         },
         {
-          "fileOffset": "1E283B",
-          "canonicalSite": "3C:A83B",
+          "fileOffset": "1E2842",
+          "canonicalSite": "3C:A842",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "3C:A850",
+          "review": "x3-shared-3ca805"
+        },
+        {
+          "fileOffset": "1E2846",
+          "canonicalSite": "3C:A846",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "3C:A850",
+          "review": "x3-shared-3ca805"
+        },
+        {
+          "fileOffset": "1E2886",
+          "canonicalSite": "3C:A886",
           "condition": "BEQ",
           "unseenOutcome": "not taken",
-          "canonicalNext": "3C:A83D",
-          "review": "x3-shared-3ca805"
+          "canonicalNext": "3C:A888",
+          "review": "x3-service-04d5a2"
+        },
+        {
+          "fileOffset": "1E289E",
+          "canonicalSite": "3C:A89E",
+          "condition": "BNE",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "3C:A8A0",
+          "review": "x3-service-04d5a2"
         },
         {
           "fileOffset": "1E2D29",
@@ -19157,8 +19170,8 @@
         },
         "x3-actor-27": {
           "instructions": 796,
-          "reached": 18,
-          "matchingWidths": 18,
+          "reached": 16,
+          "matchingWidths": 16,
           "conditionals": 83,
           "observed": 0,
           "bothDirections": 0
@@ -19181,16 +19194,16 @@
         },
         "x3-actor-31": {
           "instructions": 511,
-          "reached": 62,
-          "matchingWidths": 62,
+          "reached": 83,
+          "matchingWidths": 83,
           "conditionals": 48,
-          "observed": 9,
-          "bothDirections": 3
+          "observed": 10,
+          "bothDirections": 4
         },
         "x3-actor-36": {
           "instructions": 216,
-          "reached": 64,
-          "matchingWidths": 64,
+          "reached": 78,
+          "matchingWidths": 78,
           "conditionals": 10,
           "observed": 3,
           "bothDirections": 2
@@ -19213,11 +19226,11 @@
         },
         "x3-actor-39": {
           "instructions": 572,
-          "reached": 333,
-          "matchingWidths": 333,
+          "reached": 354,
+          "matchingWidths": 354,
           "conditionals": 41,
-          "observed": 31,
-          "bothDirections": 17
+          "observed": 32,
+          "bothDirections": 19
         },
         "x3-actor-3a": {
           "instructions": 264,
@@ -19293,27 +19306,27 @@
         },
         "x3-actor-47": {
           "instructions": 865,
-          "reached": 10,
-          "matchingWidths": 10,
+          "reached": 8,
+          "matchingWidths": 8,
           "conditionals": 90,
           "observed": 0,
           "bothDirections": 0
         },
         "x3-actor-48": {
           "instructions": 1347,
-          "reached": 279,
-          "matchingWidths": 279,
+          "reached": 291,
+          "matchingWidths": 291,
           "conditionals": 127,
           "observed": 24,
           "bothDirections": 16
         },
         "x3-actor-49": {
           "instructions": 709,
-          "reached": 50,
-          "matchingWidths": 50,
+          "reached": 83,
+          "matchingWidths": 83,
           "conditionals": 56,
-          "observed": 0,
-          "bothDirections": 0
+          "observed": 1,
+          "bothDirections": 1
         },
         "x3-actor-4a": {
           "instructions": 1089,
@@ -19365,8 +19378,8 @@
         },
         "x3-actor-54": {
           "instructions": 1139,
-          "reached": 13,
-          "matchingWidths": 13,
+          "reached": 11,
+          "matchingWidths": 11,
           "conditionals": 115,
           "observed": 0,
           "bothDirections": 0
@@ -19381,8 +19394,8 @@
         },
         "x3-actor-58": {
           "instructions": 1013,
-          "reached": 61,
-          "matchingWidths": 61,
+          "reached": 59,
+          "matchingWidths": 59,
           "conditionals": 108,
           "observed": 6,
           "bothDirections": 5
@@ -19413,24 +19426,24 @@
         },
         "x3-actor-5d": {
           "instructions": 854,
-          "reached": 26,
-          "matchingWidths": 26,
+          "reached": 44,
+          "matchingWidths": 44,
           "conditionals": 75,
-          "observed": 3,
-          "bothDirections": 3
+          "observed": 4,
+          "bothDirections": 4
         },
         "x3-actor-61": {
           "instructions": 758,
-          "reached": 62,
-          "matchingWidths": 62,
+          "reached": 58,
+          "matchingWidths": 58,
           "conditionals": 67,
           "observed": 6,
           "bothDirections": 4
         },
         "x3-actor-63": {
           "instructions": 906,
-          "reached": 171,
-          "matchingWidths": 169,
+          "reached": 167,
+          "matchingWidths": 165,
           "conditionals": 76,
           "observed": 17,
           "bothDirections": 14
@@ -19541,11 +19554,11 @@
         },
         "x3-actor-earth-commander": {
           "instructions": 707,
-          "reached": 209,
-          "matchingWidths": 209,
+          "reached": 212,
+          "matchingWidths": 212,
           "conditionals": 74,
           "observed": 27,
-          "bothDirections": 11
+          "bothDirections": 14
         },
         "x3-actor-escanail": {
           "instructions": 594,
@@ -19613,16 +19626,16 @@
         },
         "x3-actor-hell-crusher": {
           "instructions": 758,
-          "reached": 202,
-          "matchingWidths": 202,
+          "reached": 731,
+          "matchingWidths": 731,
           "conditionals": 65,
-          "observed": 27,
-          "bothDirections": 20
+          "observed": 61,
+          "bothDirections": 44
         },
         "x3-actor-hotareeca": {
           "instructions": 1067,
-          "reached": 214,
-          "matchingWidths": 214,
+          "reached": 216,
+          "matchingWidths": 216,
           "conditionals": 91,
           "observed": 19,
           "bothDirections": 14
@@ -19645,11 +19658,11 @@
         },
         "x3-actor-meta-capsule": {
           "instructions": 1352,
-          "reached": 392,
-          "matchingWidths": 391,
+          "reached": 406,
+          "matchingWidths": 405,
           "conditionals": 146,
           "observed": 49,
-          "bothDirections": 28
+          "bothDirections": 31
         },
         "x3-actor-mine-tortoise": {
           "instructions": 676,
@@ -19669,11 +19682,11 @@
         },
         "x3-actor-notor-banger": {
           "instructions": 698,
-          "reached": 242,
-          "matchingWidths": 241,
+          "reached": 263,
+          "matchingWidths": 262,
           "conditionals": 56,
-          "observed": 16,
-          "bothDirections": 15
+          "observed": 17,
+          "bothDirections": 16
         },
         "x3-actor-rolling-rock": {
           "instructions": 690,
@@ -19701,11 +19714,11 @@
         },
         "x3-actor-trapper": {
           "instructions": 732,
-          "reached": 312,
-          "matchingWidths": 312,
+          "reached": 347,
+          "matchingWidths": 347,
           "conditionals": 75,
-          "observed": 29,
-          "bothDirections": 13
+          "observed": 31,
+          "bothDirections": 15
         },
         "x3-actor-victoroid": {
           "instructions": 555,
@@ -19741,11 +19754,11 @@
         },
         "x3-actor-wall-shock": {
           "instructions": 437,
-          "reached": 200,
-          "matchingWidths": 199,
+          "reached": 205,
+          "matchingWidths": 204,
           "conditionals": 36,
           "observed": 19,
-          "bothDirections": 8
+          "bothDirections": 9
         },
         "x3-actor-wild-tank": {
           "instructions": 784,
@@ -19881,7 +19894,7 @@
           "matchingWidths": 34,
           "conditionals": 17,
           "observed": 7,
-          "bothDirections": 2
+          "bothDirections": 3
         },
         "x3-crush-crawfish": {
           "instructions": 300,
@@ -20109,11 +20122,11 @@
         },
         "x3-neon-tiger": {
           "instructions": 205,
-          "reached": 33,
-          "matchingWidths": 33,
+          "reached": 68,
+          "matchingWidths": 68,
           "conditionals": 15,
-          "observed": 1,
-          "bothDirections": 1
+          "observed": 3,
+          "bothDirections": 3
         },
         "x3-pause-open": {
           "instructions": 600,
@@ -20141,11 +20154,11 @@
         },
         "x3-pool-f49b-06": {
           "instructions": 689,
-          "reached": 164,
-          "matchingWidths": 164,
+          "reached": 169,
+          "matchingWidths": 169,
           "conditionals": 45,
           "observed": 13,
-          "bothDirections": 6
+          "bothDirections": 7
         },
         "x3-pool-f49b-09": {
           "instructions": 290,
@@ -20293,19 +20306,19 @@
         },
         "x3-pool-f527-13": {
           "instructions": 363,
-          "reached": 97,
+          "reached": 102,
           "matchingWidths": 83,
           "conditionals": 28,
           "observed": 9,
-          "bothDirections": 7
+          "bothDirections": 8
         },
         "x3-pool-f527-17": {
           "instructions": 269,
-          "reached": 192,
-          "matchingWidths": 192,
+          "reached": 197,
+          "matchingWidths": 197,
           "conditionals": 21,
           "observed": 15,
-          "bothDirections": 13
+          "bothDirections": 14
         },
         "x3-pool-f527-18": {
           "instructions": 348,
@@ -20325,11 +20338,11 @@
         },
         "x3-pool-f527-1a": {
           "instructions": 315,
-          "reached": 62,
-          "matchingWidths": 62,
+          "reached": 82,
+          "matchingWidths": 82,
           "conditionals": 32,
-          "observed": 8,
-          "bothDirections": 6
+          "observed": 9,
+          "bothDirections": 7
         },
         "x3-pool-f527-1b": {
           "instructions": 345,
@@ -20349,11 +20362,11 @@
         },
         "x3-pool-f527-20": {
           "instructions": 386,
-          "reached": 142,
-          "matchingWidths": 140,
+          "reached": 266,
+          "matchingWidths": 264,
           "conditionals": 30,
-          "observed": 13,
-          "bothDirections": 12
+          "observed": 20,
+          "bothDirections": 19
         },
         "x3-pool-f527-21": {
           "instructions": 315,
@@ -20365,8 +20378,8 @@
         },
         "x3-pool-f527-22": {
           "instructions": 534,
-          "reached": 278,
-          "matchingWidths": 276,
+          "reached": 276,
+          "matchingWidths": 274,
           "conditionals": 42,
           "observed": 25,
           "bothDirections": 21
@@ -20461,8 +20474,8 @@
         },
         "x3-pool-f527-32": {
           "instructions": 509,
-          "reached": 102,
-          "matchingWidths": 102,
+          "reached": 100,
+          "matchingWidths": 100,
           "conditionals": 41,
           "observed": 12,
           "bothDirections": 11
@@ -20509,16 +20522,16 @@
         },
         "x3-pool-f7a8-01": {
           "instructions": 391,
-          "reached": 23,
-          "matchingWidths": 23,
+          "reached": 15,
+          "matchingWidths": 15,
           "conditionals": 34,
           "observed": 3,
           "bothDirections": 1
         },
         "x3-pool-f7a8-02": {
           "instructions": 375,
-          "reached": 39,
-          "matchingWidths": 38,
+          "reached": 37,
+          "matchingWidths": 36,
           "conditionals": 43,
           "observed": 5,
           "bothDirections": 3
@@ -20533,8 +20546,8 @@
         },
         "x3-pool-f7a8-04": {
           "instructions": 536,
-          "reached": 80,
-          "matchingWidths": 75,
+          "reached": 78,
+          "matchingWidths": 73,
           "conditionals": 69,
           "observed": 9,
           "bothDirections": 7
@@ -20549,51 +20562,51 @@
         },
         "x3-pool-f7a8-07": {
           "instructions": 575,
-          "reached": 51,
-          "matchingWidths": 51,
+          "reached": 49,
+          "matchingWidths": 49,
           "conditionals": 67,
           "observed": 8,
           "bothDirections": 6
         },
         "x3-pool-f7a8-09": {
           "instructions": 512,
-          "reached": 147,
-          "matchingWidths": 145,
+          "reached": 145,
+          "matchingWidths": 143,
           "conditionals": 51,
           "observed": 15,
           "bothDirections": 9
         },
         "x3-pool-f7a8-0b": {
           "instructions": 516,
-          "reached": 56,
-          "matchingWidths": 56,
+          "reached": 54,
+          "matchingWidths": 54,
           "conditionals": 46,
           "observed": 9,
           "bothDirections": 3
         },
         "x3-pool-f7a8-0c": {
           "instructions": 712,
-          "reached": 207,
-          "matchingWidths": 168,
+          "reached": 205,
+          "matchingWidths": 166,
           "conditionals": 82,
           "observed": 21,
           "bothDirections": 10
         },
         "x3-pool-f7a8-0e": {
           "instructions": 479,
-          "reached": 76,
-          "matchingWidths": 71,
+          "reached": 74,
+          "matchingWidths": 69,
           "conditionals": 55,
           "observed": 8,
           "bothDirections": 6
         },
         "x3-pool-f7a8-0f": {
           "instructions": 446,
-          "reached": 148,
-          "matchingWidths": 148,
+          "reached": 153,
+          "matchingWidths": 153,
           "conditionals": 36,
           "observed": 11,
-          "bothDirections": 6
+          "bothDirections": 7
         },
         "x3-pool-f7a8-10": {
           "instructions": 893,
@@ -20605,24 +20618,24 @@
         },
         "x3-pool-f7a8-11": {
           "instructions": 812,
-          "reached": 198,
-          "matchingWidths": 169,
+          "reached": 194,
+          "matchingWidths": 165,
           "conditionals": 106,
           "observed": 31,
           "bothDirections": 14
         },
         "x3-pool-f7a8-12": {
           "instructions": 601,
-          "reached": 157,
-          "matchingWidths": 149,
+          "reached": 162,
+          "matchingWidths": 154,
           "conditionals": 69,
           "observed": 17,
-          "bothDirections": 9
+          "bothDirections": 10
         },
         "x3-pool-f7a8-13": {
           "instructions": 727,
-          "reached": 167,
-          "matchingWidths": 156,
+          "reached": 163,
+          "matchingWidths": 152,
           "conditionals": 87,
           "observed": 18,
           "bothDirections": 11
@@ -20645,11 +20658,11 @@
         },
         "x3-pool-f7a8-18": {
           "instructions": 517,
-          "reached": 171,
-          "matchingWidths": 171,
+          "reached": 174,
+          "matchingWidths": 174,
           "conditionals": 42,
           "observed": 13,
-          "bothDirections": 8
+          "bothDirections": 9
         },
         "x3-pool-f7a8-19": {
           "instructions": 415,
@@ -20661,24 +20674,24 @@
         },
         "x3-pool-f7a8-1c": {
           "instructions": 676,
-          "reached": 196,
-          "matchingWidths": 195,
+          "reached": 194,
+          "matchingWidths": 193,
           "conditionals": 53,
           "observed": 21,
           "bothDirections": 16
         },
         "x3-pool-f7a8-1d": {
           "instructions": 771,
-          "reached": 116,
-          "matchingWidths": 116,
+          "reached": 110,
+          "matchingWidths": 110,
           "conditionals": 70,
           "observed": 8,
           "bothDirections": 6
         },
         "x3-pool-f7a8-1f": {
           "instructions": 661,
-          "reached": 33,
-          "matchingWidths": 33,
+          "reached": 29,
+          "matchingWidths": 29,
           "conditionals": 61,
           "observed": 4,
           "bothDirections": 2
@@ -20773,19 +20786,19 @@
         },
         "x3-pool-f8d8-11": {
           "instructions": 428,
-          "reached": 71,
-          "matchingWidths": 71,
+          "reached": 69,
+          "matchingWidths": 69,
           "conditionals": 49,
           "observed": 8,
           "bothDirections": 5
         },
         "x3-pool-f8d8-16": {
           "instructions": 925,
-          "reached": 369,
-          "matchingWidths": 367,
+          "reached": 390,
+          "matchingWidths": 388,
           "conditionals": 101,
-          "observed": 39,
-          "bothDirections": 22
+          "observed": 40,
+          "bothDirections": 23
         },
         "x3-pool-f8d8-18": {
           "instructions": 838,
@@ -20829,11 +20842,11 @@
         },
         "x3-pool-f8d8-1d": {
           "instructions": 964,
-          "reached": 309,
-          "matchingWidths": 308,
+          "reached": 314,
+          "matchingWidths": 313,
           "conditionals": 81,
           "observed": 26,
-          "bothDirections": 15
+          "bothDirections": 16
         },
         "x3-pool-f8d8-1e": {
           "instructions": 591,
@@ -20845,19 +20858,19 @@
         },
         "x3-pool-f8d8-1f": {
           "instructions": 817,
-          "reached": 278,
-          "matchingWidths": 277,
+          "reached": 347,
+          "matchingWidths": 346,
           "conditionals": 88,
-          "observed": 30,
-          "bothDirections": 14
+          "observed": 37,
+          "bothDirections": 20
         },
         "x3-pool-f8d8-20": {
           "instructions": 776,
-          "reached": 117,
-          "matchingWidths": 116,
+          "reached": 137,
+          "matchingWidths": 136,
           "conditionals": 71,
-          "observed": 8,
-          "bothDirections": 7
+          "observed": 9,
+          "bothDirections": 8
         },
         "x3-pool-f8d8-23": {
           "instructions": 816,
@@ -20909,11 +20922,11 @@
         },
         "x3-pool-f8d8-2b": {
           "instructions": 1094,
-          "reached": 275,
-          "matchingWidths": 272,
+          "reached": 280,
+          "matchingWidths": 277,
           "conditionals": 105,
           "observed": 27,
-          "bothDirections": 15
+          "bothDirections": 16
         },
         "x3-pool-f8d8-2c": {
           "instructions": 985,
@@ -20981,8 +20994,8 @@
         },
         "x3-service-00b1dc": {
           "instructions": 303,
-          "reached": 280,
-          "matchingWidths": 280,
+          "reached": 282,
+          "matchingWidths": 282,
           "conditionals": 12,
           "observed": 11,
           "bothDirections": 7
@@ -21021,11 +21034,11 @@
         },
         "x3-service-02df64": {
           "instructions": 442,
-          "reached": 62,
-          "matchingWidths": 62,
+          "reached": 67,
+          "matchingWidths": 67,
           "conditionals": 55,
           "observed": 8,
-          "bothDirections": 4
+          "bothDirections": 5
         },
         "x3-service-02e016": {
           "instructions": 138,
@@ -21053,11 +21066,11 @@
         },
         "x3-service-04a89d": {
           "instructions": 332,
-          "reached": 71,
-          "matchingWidths": 71,
+          "reached": 76,
+          "matchingWidths": 76,
           "conditionals": 41,
           "observed": 10,
-          "bothDirections": 5
+          "bothDirections": 6
         },
         "x3-service-04ad76": {
           "instructions": 298,
@@ -21077,8 +21090,8 @@
         },
         "x3-service-04b645": {
           "instructions": 289,
-          "reached": 55,
-          "matchingWidths": 55,
+          "reached": 53,
+          "matchingWidths": 53,
           "conditionals": 21,
           "observed": 6,
           "bothDirections": 6
@@ -21117,8 +21130,8 @@
         },
         "x3-service-04bca2": {
           "instructions": 142,
-          "reached": 100,
-          "matchingWidths": 100,
+          "reached": 94,
+          "matchingWidths": 94,
           "conditionals": 4,
           "observed": 3,
           "bothDirections": 2
@@ -21133,11 +21146,11 @@
         },
         "x3-service-04c0f7": {
           "instructions": 486,
-          "reached": 192,
-          "matchingWidths": 192,
+          "reached": 290,
+          "matchingWidths": 290,
           "conditionals": 51,
-          "observed": 24,
-          "bothDirections": 6
+          "observed": 33,
+          "bothDirections": 13
         },
         "x3-service-04ca52": {
           "instructions": 116,
@@ -21165,11 +21178,11 @@
         },
         "x3-service-04d5a2": {
           "instructions": 183,
-          "reached": 33,
-          "matchingWidths": 33,
+          "reached": 51,
+          "matchingWidths": 51,
           "conditionals": 20,
-          "observed": 3,
-          "bothDirections": 1
+          "observed": 6,
+          "bothDirections": 2
         },
         "x3-service-04d757": {
           "instructions": 339,
@@ -21245,8 +21258,8 @@
         },
         "x3-shared-0084bc": {
           "instructions": 761,
-          "reached": 118,
-          "matchingWidths": 118,
+          "reached": 123,
+          "matchingWidths": 123,
           "conditionals": 69,
           "observed": 9,
           "bothDirections": 7
@@ -21717,11 +21730,11 @@
         },
         "x3-shared-02d76c": {
           "instructions": 909,
-          "reached": 175,
-          "matchingWidths": 175,
+          "reached": 210,
+          "matchingWidths": 210,
           "conditionals": 77,
-          "observed": 17,
-          "bothDirections": 8
+          "observed": 19,
+          "bothDirections": 11
         },
         "x3-shared-02ddfe": {
           "instructions": 398,
@@ -22355,13 +22368,61 @@
           "observed": 10,
           "bothDirections": 7
         },
+        "x3-shared-39b4d5": {
+          "instructions": 136,
+          "reached": 136,
+          "matchingWidths": 136,
+          "conditionals": 8,
+          "observed": 8,
+          "bothDirections": 8
+        },
+        "x3-shared-3ca2da": {
+          "instructions": 179,
+          "reached": 165,
+          "matchingWidths": 165,
+          "conditionals": 14,
+          "observed": 13,
+          "bothDirections": 13
+        },
+        "x3-shared-3ca73b": {
+          "instructions": 86,
+          "reached": 86,
+          "matchingWidths": 86,
+          "conditionals": 1,
+          "observed": 1,
+          "bothDirections": 1
+        },
         "x3-shared-3ca805": {
           "instructions": 128,
-          "reached": 66,
-          "matchingWidths": 66,
+          "reached": 121,
+          "matchingWidths": 121,
           "conditionals": 12,
-          "observed": 7,
+          "observed": 11,
+          "bothDirections": 7
+        },
+        "x3-shared-3ca8aa": {
+          "instructions": 211,
+          "reached": 211,
+          "matchingWidths": 210,
+          "conditionals": 17,
+          "observed": 17,
+          "bothDirections": 17
+        },
+        "x3-shared-3ca9ca": {
+          "instructions": 99,
+          "reached": 98,
+          "matchingWidths": 98,
+          "conditionals": 6,
+          "observed": 6,
           "bothDirections": 5
+        },
+        "x3-shared-3ca9db": {
+          "instructions": 62,
+          "reached": 54,
+          "matchingWidths": 54,
+          "conditionals": 5,
+          "observed": 5,
+          "bothDirections": 3
         },
         "x3-shared-3cb069": {
           "instructions": 98,
@@ -22467,14 +22528,6 @@
           "observed": 6,
           "bothDirections": 3
         },
-        "x3-toxic-seahorse": {
-          "instructions": 615,
-          "reached": 2,
-          "matchingWidths": 2,
-          "conditionals": 65,
-          "observed": 0,
-          "bothDirections": 0
-        },
         "x3-triad-thunder": {
           "instructions": 314,
           "reached": 6,
@@ -22493,11 +22546,11 @@
         },
         "x3-vertical-dash": {
           "instructions": 215,
-          "reached": 57,
-          "matchingWidths": 54,
+          "reached": 55,
+          "matchingWidths": 52,
           "conditionals": 37,
           "observed": 11,
-          "bothDirections": 1
+          "bothDirections": 2
         },
         "x3-volt-catfish": {
           "instructions": 319,
@@ -22517,8 +22570,8 @@
         },
         "x3-z-saber": {
           "instructions": 421,
-          "reached": 82,
-          "matchingWidths": 81,
+          "reached": 78,
+          "matchingWidths": 77,
           "conditionals": 72,
           "observed": 4,
           "bothDirections": 4

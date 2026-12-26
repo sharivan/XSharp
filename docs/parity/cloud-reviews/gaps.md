@@ -6,9 +6,9 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 
 | Game | Unknown bytes | Uniform runs | Bytes in runs | Runs with targets | Other intervals | Other bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 111,038 | 51 | 70,508 | 0 | 791 | 40,530 |
-| X2 | 124,460 | 81 | 65,572 | 0 | 853 | 58,888 |
-| X3 | 199,188 | 118 | 122,989 | 0 | 1,136 | 76,199 |
+| X1 | 107,234 | 51 | 70,508 | 0 | 786 | 36,726 |
+| X2 | 119,399 | 81 | 65,572 | 0 | 837 | 53,827 |
+| X3 | 195,385 | 118 | 122,989 | 0 | 1,117 | 72,396 |
 
 ## X1
 
@@ -16,8 +16,6 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 
 | High mirror | File | Bytes | Targets |
 | --- | --- | ---: | --- |
-| `84:B96B` | `02396B` | 1,805 |  |
-| `84:C1B0` | `0241B0` | 1,750 |  |
 | `84:893D` | `02093D` | 1,453 |  |
 | `95:B230` | `0AB230` | 1,344 |  |
 | `86:D801` | `035801` | 1,312 |  |
@@ -36,6 +34,8 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `85:E3E0` | `02E3E0` | 512 |  |
 | `88:E0F3` | `0460F3` | 465 |  |
 | `80:F0A6` | `0070A6` | 457 | `80:F0A6`, `80:F1A2` |
+| `98:FCC0` | `0C7CC0` | 456 |  |
+| `86:DDD9` | `035DD9` | 452 |  |
 
 ### Repeated bytes by value
 
@@ -51,16 +51,13 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | High mirror | File | Bytes | Targets |
 | --- | --- | ---: | --- |
 | `85:EB58` | `02EB58` | 2,410 |  |
-| `84:E5B4` | `0265B4` | 2,379 |  |
 | `A8:B000` | `143000` | 1,480 |  |
 | `85:F6AC` | `02F6AC` | 1,218 |  |
 | `82:8A00` | `010A00` | 972 |  |
 | `85:C8A0` | `02C8A0` | 896 |  |
 | `82:8600` | `010600` | 822 |  |
-| `84:DF6A` | `025F6A` | 806 |  |
 | `82:9400` | `011400` | 794 |  |
 | `86:E34D` | `03634D` | 772 |  |
-| `84:E2C6` | `0262C6` | 665 |  |
 | `86:9E9C` | `031E9C` | 643 |  |
 | `86:D01F` | `03501F` | 636 |  |
 | `85:FCCE` | `02FCCE` | 618 |  |
@@ -70,6 +67,9 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `85:E520` | `02E520` | 562 |  |
 | `85:810D` | `02810D` | 558 |  |
 | `82:9000` | `011000` | 512 |  |
+| `86:99A0` | `0319A0` | 508 |  |
+| `86:D300` | `035300` | 497 |  |
+| `82:8000` | `010000` | 474 |  |
 
 ### Repeated bytes by value
 
@@ -84,7 +84,6 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 
 | High mirror | File | Bytes | Targets |
 | --- | --- | ---: | --- |
-| `85:E7E9` | `02E7E9` | 2,292 |  |
 | `BB:B98A` | `1DB98A` | 1,462 |  |
 | `86:A190` | `032190` | 1,351 |  |
 | `8C:CA6A` | `064A6A` | 1,298 |  |
@@ -104,6 +103,7 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `82:8600` | `010600` | 822 |  |
 | `82:9000` | `011000` | 822 |  |
 | `8C:A820` | `062820` | 800 |  |
+| `BF:F19E` | `1FF19E` | 795 |  |
 
 ### Repeated bytes by value
 

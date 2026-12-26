@@ -8,9 +8,9 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 40 |
-| X2 | 0 | 0 | 0 | 0 | 0 | 0 | 168 |
-| X3 | 4 | 4 | 0 | 0 | 4 | 0 | 177 |
+| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 35 |
+| X2 | 2 | 2 | 0 | 0 | 2 | 0 | 163 |
+| X3 | 0 | 0 | 0 | 0 | 0 | 0 | 170 |
 
 ## X1
 
@@ -27,6 +27,8 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
+| `00:F30B` | `00730B` | unaccounted | 1 | [JSR 00:EDD8](../native-code/x2/x2-shared-00edd8.md) | 8/8 |
+| `01:8256` | `008256` | unaccounted | 1 | [JSL 00:EDDF](../native-code/x2/x2-shared-00edd8.md) | 8/8 |
 
 ## X3
 
@@ -34,9 +36,5 @@ The [call index](../native-code/x3-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `3C:A73B` | `1E273B` | unaccounted | 1 | [JSR 3C:A0CD](../native-code/x3/x3-pool-f527-20.md) | 8/8 |
-| `3C:A8AA` | `1E28AA` | unaccounted | 1 | [JSR 3C:A51E](../native-code/x3/x3-actor-hell-crusher.md) | 8/8 |
-| `3C:A9CA` | `1E29CA` | unaccounted | 1 | [JSR 3C:A616](../native-code/x3/x3-actor-hell-crusher.md) | 8/8 |
-| `3C:A9DB` | `1E29DB` | unaccounted | 1 | [JSR 3C:A213](../native-code/x3/x3-actor-hell-crusher.md) | 8/8 |
 
 Run `python -B tools/parity/native_review_queue.py --write` to update this list after regenerating the native code and staging any new evidence files.

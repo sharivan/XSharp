@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1107 additional test methods exercise the 969 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1145 additional test methods exercise the 1038 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1258,6 +1258,8 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`3F:E22A`](../native-code/x3/x3-shared-3fe34a.md) | `3F:E22A` | `1FE22A` | 8/8 | 3 | — | Periodic defeat requests change radius before the flashes finish |
 | X3 | [`07:FE09`](../native-code/x3/x3-shared-3fe34a.md) | `07:FE09` | `03FE09` | 8/8 | 4 | — | Periodic defeat requests change radius before the flashes finish |
 | X3 | [`07:FE19`](../native-code/x3/x3-shared-3fe34a.md) | `07:FE19` | `03FE19` | 8/8 | 4 | — | Periodic defeat requests change radius before the flashes finish |
+| X3 | [`3C:A217`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A217` | `1E2217` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
+| X3 | [`3C:A5D4`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A5D4` | `1E25D4` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
 
 ## Selection gates, bounded directory and saved camera coordinates
 
@@ -1282,5 +1284,92 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`00:E040`](../native-code/x2/x2-shared-00e05f.md) | `00:E040` | `006040` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
 | X2 | [`00:E05F`](../native-code/x2/x2-shared-00e05f.md) | `00:E05F` | `00605F` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
 | X2 | [`00:E078`](../native-code/x2/x2-shared-00e05f.md) | `00:E078` | `006078` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
+
+## Options cursor waits and input repetition
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:EA50`](../native-code/x2/x2-shared-00ea50.md) | `00:EA50` | `006A50` | 8/8 | 2 | — | Options initialization separates title templates, assignments and the last setting |
+| X2 | [`00:EAC0`](../native-code/x2/x2-shared-00eac0.md) | `00:EAC0` | `006AC0` | 8/8 | 5 | — | Options moves the cursor before consuming a row action |
+| X2 | [`00:EBF7`](../native-code/x2/x2-shared-00ebf7.md) | `00:EBF7` | `006BF7` | 8/8 | 3 | — | Unchanged cursor redraws assigned controls but the final row can simply wait |
+| X2 | [`00:EC63`](../native-code/x2/x2-shared-00ebf7.md) | `00:EC63` | `006C63` | 8/8 | 1 | — | Unchanged cursor redraws assigned controls but the final row can simply wait |
+| X2 | [`00:EC69`](../native-code/x2/x2-shared-00ec69.md) | `00:EC69` | `006C69` | 8/8 | 6 | — | Options binding labels select the highest set bit or a ninth fallback |
+| X2 | [`00:ECCA`](../native-code/x2/x2-shared-00ec69.md) | `00:ECCA` | `006CCA` | 8/8 | 7 | — | Options binding labels select the highest set bit or a ninth fallback |
+| X2 | [`00:ED33`](../native-code/x2/x2-shared-00ed33.md) | `00:ED33` | `006D33` | 8/8 | 4 | — | Options repeat requires shared direction bits and reverses tie priority |
+| X2 | [`00:ED85`](../native-code/x2/x2-shared-00ed85.md) | `00:ED85` | `006D85` | 8/8 | 5 | — | Four cursor positions insert six scheduler waits before label publication |
+
+## Cutter sibling dispatch, trail history and sled acceleration
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`83:A232`](../native-code/x1/x1-shared-83a232.md) | `83:A232` | `01A232` | 16/8 | 8 | — | Charged Boomerang Cutter, setup and optional trail allocation |
+| X1 | [`83:A25E`](../native-code/x1/x1-shared-83a232.md) | `83:A25E` | `01A25E` | 8/8 | 8 | — | Charged Boomerang Cutter, setup and optional trail allocation |
+| X1 | [`83:A29C`](../native-code/x1/x1-shared-83a232.md) | `83:A29C` | `01A29C` | 8/8 | 8 | — | Charged Boomerang Cutter, setup and optional trail allocation |
+| X1 | [`83:A2C6`](../native-code/x1/x1-shared-83a2c6.md) | `83:A2C6` | `01A2C6` | 8/8 | 6 | — | Charged cutter history, sibling scan and retention |
+| X1 | [`83:A387`](../native-code/x1/x1-shared-83a2c6.md) | `83:A387` | `01A387` | 8/8 | 1 | — | Charged cutter history, sibling scan and retention |
+| X1 | [`83:A3C4`](../native-code/x1/x1-shared-83a3c4.md) | `83:A3C4` | `01A3C4` | 8/8 | 3 | — | Shotgun Ice sled, signed gun offsets and cap rearming |
+| X1 | [`83:A423`](../native-code/x1/x1-shared-83a3c4.md) | `83:A423` | `01A423` | 8/8 | 1 | — | Shotgun Ice sled, signed gun offsets and cap rearming |
+| X1 | [`87:82CC`](../native-code/x1/x1-shared-8782cc.md) | `87:82CC` | `0382CC` | 8/8 | 3 | — | Charged cutter trail, owner history and marker timing |
+| X1 | [`87:82F3`](../native-code/x1/x1-shared-8782cc.md) | `87:82F3` | `0382F3` | 8/8 | 2 | — | Charged cutter trail, owner history and marker timing |
+
+## UI routing and marker admission at capacity
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:EDD8`](../native-code/x2/x2-shared-00edd8.md) | `00:EDD8` | `006DD8` | 8/8 | 1 | — | Title grid dispatch separates active presentation from the last yield |
+| X2 | [`00:EDDB`](../native-code/x2/x2-shared-00edd8.md) | `00:EDDB` | `006DDB` | 8/8 | 3 | — | Title grid dispatch separates active presentation from the last yield |
+| X2 | [`00:EE13`](../native-code/x2/x2-shared-00edd8.md) | `00:EE13` | `006E13` | 8/8 | 1 | — | Title grid dispatch separates active presentation from the last yield |
+| X2 | [`00:EE81`](../native-code/x2/x2-shared-00ee81.md) | `00:EE81` | `006E81` | 8/8 | 1 | 00:EE9A | Grid navigation tests the unwrapped row before allowing a horizontal step |
+| X2 | [`00:EEE7`](../native-code/x2/x2-shared-00ee81.md) | `00:EEE7` | `006EE7` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
+| X2 | [`00:EF05`](../native-code/x2/x2-shared-00ee81.md) | `00:EF05` | `006F05` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
+| X2 | [`00:EF11`](../native-code/x2/x2-shared-00ee81.md) | `00:EF11` | `006F11` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
+| X2 | [`00:EF38`](../native-code/x2/x2-shared-00ee81.md) | `00:EF38` | `006F38` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
+| X2 | [`00:F542`](../native-code/x2/x2-shared-00ee81.md) | `00:F542` | `007542` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
+| X2 | [`00:F4F5`](../native-code/x2/x2-shared-00f4f5.md) | `00:F4F5` | `0074F5` | 8/8 | 3 | — | A seventeenth title-grid record changes pose and position on feedback |
+
+## Hell Crusher room admission, links and attack phases
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`3C:A73B`](../native-code/x3/x3-shared-3ca73b.md) | `3C:A73B` | `1E273B` | 8/8 | 2 | — | Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter |
+| X3 | [`3C:A0D9`](../native-code/x3/x3-shared-3ca73b.md) | `3C:A0D9` | `1E20D9` | 8/8 | 2 | — | Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter |
+| X3 | [`3C:A8AA`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A8AA` | `1E28AA` | 8/8 | 3 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A100`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A100` | `1E2100` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A16D`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A16D` | `1E216D` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A550`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A550` | `1E2550` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A562`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A562` | `1E2562` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A57F`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A57F` | `1E257F` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A594`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A594` | `1E2594` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A5AB`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A5AB` | `1E25AB` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A6E4`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A6E4` | `1E26E4` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A70E`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A70E` | `1E270E` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A721`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A721` | `1E2721` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A763`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A763` | `1E2763` | 8/8 | 3 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A86D`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A86D` | `1E286D` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A9DB`](../native-code/x3/x3-shared-3ca9db.md) | `3C:A9DB` | `1E29DB` | 8/8 | 4 | — | Hell Crusher copies just three attribute bits to each nonzero drill pointer |
+| X3 | [`3C:A9CA`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A9CA` | `1E29CA` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
+| X3 | [`3C:A5BD`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A5BD` | `1E25BD` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
+| X3 | [`3C:A5FF`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A5FF` | `1E25FF` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
+| X3 | [`3C:A629`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A629` | `1E2629` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
+| X3 | [`3C:A2DA`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A2DA` | `1E22DA` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A2EE`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A2EE` | `1E22EE` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A312`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A312` | `1E2312` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A328`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A328` | `1E2328` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A355`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A355` | `1E2355` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A36E`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A36E` | `1E236E` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A39B`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A39B` | `1E239B` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A3B4`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A3B4` | `1E23B4` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A7B4`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A7B4` | `1E27B4` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A7CA`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A7CA` | `1E27CA` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A7E3`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A7E3` | `1E27E3` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A93A`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A93A` | `1E293A` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A952`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A952` | `1E2952` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`39:B4D5`](../native-code/x3/x3-shared-39b4d5.md) | `39:B4D5` | `1CB4D5` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
+| X3 | [`39:B3CC`](../native-code/x3/x3-shared-39b4d5.md) | `39:B3CC` | `1CB3CC` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
+| X3 | [`39:B4C5`](../native-code/x3/x3-shared-39b4d5.md) | `39:B4C5` | `1CB4C5` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
+| X3 | [`39:B50B`](../native-code/x3/x3-shared-39b4d5.md) | `39:B50B` | `1CB50B` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
+| X3 | [`39:B524`](../native-code/x3/x3-shared-39b4d5.md) | `39:B524` | `1CB524` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
+| X3 | [`39:B53F`](../native-code/x3/x3-shared-39b4d5.md) | `39:B53F` | `1CB53F` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
+| X3 | [`39:B59D`](../native-code/x3/x3-shared-39b4d5.md) | `39:B59D` | `1CB59D` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

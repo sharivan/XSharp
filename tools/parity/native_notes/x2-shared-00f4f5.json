@@ -1,0 +1,173 @@
+{
+  "id": "x2-shared-00f4f5",
+  "title": "A seventeenth title-grid record changes pose and position on feedback",
+  "game": "X2",
+  "summary": "Entry `$00:F4F5` at file offset `$0074F5` in the unheadered image. The active return at $00:EDE7 calls this long entry after $00:F418. The wrapper stacks P and D, selects D=$1A18 and byte registers, then restores both on the way out. DBR=$06. The first visit initializes Y=195 and group $55. Every visit restores X=78 and selects pose $0A unless $1E99 is nonzero and $1E98 differs from eight. That combination chooses X=128 and pose $0C. The routine restarts the selected pose, writes +$11=$3E and submits the record to the ordinary display culler. It never decrements the timer.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-0084ef.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-shared-00f418.md",
+    "docs/parity/native-code/x2/x2-shared-00f4a4.md",
+    "XSharp/Engine/X1IntroPassword.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "XSharp/Engine/Entities/HUD/X1PasswordHUD.cs",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "tools/parity/test_x2_bank00_high.py",
+    "tools/parity/test_x2_bank00_route.py"
+  ],
+  "gaps": [
+    "With a clean record and camera, group $55 resolves through $2F:A0FF to $2F:D0E3. The two measured pose pointers are $2F:D133 and $2F:D13D, both with count sixteen. A changed Y survives later visits while the fractional X byte is cleared every time. Timer zero wins over selector nine. A forced selector zero with nonzero timer also takes the alternate pose, confirming the inequality test.",
+    "With fifteen earlier entries in the zero-priority queue the new record fills the last word at $077E. With sixteen earlier entries that word already holds $19F8, and the marker cannot append. The culler still writes +$0E=$81. The two traces both call the pose and culling services seventeen times. No pixels, other priority queues or device transfer timing were measured.",
+    "The host X1PasswordScreen stores twelve figure clocks and X1PasswordHUD renders a prompt directly. Those operations omit this separate record, repeated pose restart and queue-capacity dependency. The full-queue cases are injected boundaries, with no claim that the title normally begins with those occupancies."
+  ],
+  "blocks": [
+    {
+      "at": "00F4F5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Save status and page before selecting the feedback record.",
+      "notes": {
+        "00F4F5": "Caller uses byte widths. The test also verifies a word-width caller.",
+        "00F4FC": "Use the first record after sixteen 32-byte grid cells.",
+        "00F4FF": "Enter the local marker helper with byte A and indexes.",
+        "00F502": "Restore D before restoring P."
+      }
+    },
+    {
+      "at": "00F504",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return through the long call.",
+      "notes": {
+        "00F504": "No immediate operand depends on the restored widths."
+      }
+    },
+    {
+      "at": "00F505",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize only when +$01 is zero.",
+      "notes": {
+        "00F507": "Any nonzero value reuses the existing Y and group.",
+        "00F509": "Set the initial phase to one.",
+        "00F50B": "Clear the auxiliary byte.",
+        "00F50F": "Select object group $55.",
+        "00F513": "Y is 195 with fractional and high bytes clear."
+      }
+    },
+    {
+      "at": "00F519",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select position and pose, then attempt submission.",
+      "notes": {
+        "00F519": "Reset fractional X every visit.",
+        "00F51D": "Start with X=78.",
+        "00F521": "Default pose ten.",
+        "00F526": "A zero countdown keeps the default.",
+        "00F52D": "A live selector eight also keeps it.",
+        "00F531": "Set X=128 on the alternate path.",
+        "00F533": "Alternate pose twelve.",
+        "00F535": "Restart the pose through group $55.",
+        "00F53B": "Set the fixed display attribute after pose setup.",
+        "00F53D": "Cull and try appending the record. Visibility and successful insertion are separate results."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Record D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Nonzero means the fixed group and Y are initialized.",
+      "refs": [
+        "00F505",
+        "00F509"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction and integer X, refreshed every visit.",
+      "refs": [
+        "00F519",
+        "00F51D",
+        "00F51F",
+        "00F531"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction and integer Y, set on first visit.",
+      "refs": [
+        "00F511",
+        "00F515",
+        "00F517"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute stored after the pose call.",
+      "refs": [
+        "00F53B",
+        "00F53D"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $55 for the pose lookup.",
+      "refs": [
+        "00F50F",
+        "00F535"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E98",
+      "size": 2,
+      "meaning": "Selector followed by countdown. The countdown is read first.",
+      "refs": [
+        "00F523",
+        "00F528",
+        "00F52B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F500",
+      "width": 2,
+      "bank": "00",
+      "target": "00F505",
+      "use": "00F4FF",
+      "meaning": "Enter the local marker helper with byte A and indexes."
+    },
+    {
+      "at": "00F536",
+      "width": 3,
+      "target": "08C690",
+      "use": "00F535",
+      "meaning": "Restart the pose through group $55."
+    },
+    {
+      "at": "00F53E",
+      "width": 3,
+      "target": "00D859",
+      "use": "00F53D",
+      "meaning": "Cull and try appending the record. Visibility and successful insertion are separate results."
+    }
+  ]
+}

@@ -1,0 +1,357 @@
+{
+  "id": "x3-shared-39b4d5",
+  "game": "X3",
+  "title": "Vertical drill links can abort the lift before Hell Crusher reaches the ceiling",
+  "summary": "$39:B4D5 (headerless file offset $1CB4D5). The $39:B4C5 path of projectile $2F uses the body DP at +$3E and six absolute Y thresholds from DBR=$06. Entry and exit use M8/X8, with D on the projectile. Terrain bit 3 starts the normal ceiling wait. A failed $35 link allocation before contact writes step $0A straight into the body and reverses the projectile without the lift signal. The projectile sweep precedes the enemy sweep, so the body sees either decision immediately.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherDrill.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs"
+  ],
+  "blocks": [
+    {
+      "at": "39B381",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Initialization dispatch.",
+      "notes": {
+        "39B381": "Axis offset 2 chooses the vertical initializer."
+      }
+    },
+    {
+      "at": "39B3CC",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Initialize vertical trajectory.",
+      "notes": {
+        "39B3D8": "Save the launch integer Y for the return test.",
+        "39B3DA": "$02:D812 subtracts this positive 8.8 speed to move up by 2.5 pixels.",
+        "39B3E4": "Descriptor in bank $06.",
+        "39B3E8": "First link index zero."
+      }
+    },
+    {
+      "at": "39B3F1",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Before owner checks.",
+      "notes": {
+        "39B3F3": "The cached initial bits are ORed into the current drill attribute before testing owner activity. A previous palette clear can be overwritten here.",
+        "39B400": "A missing owner schedules retirement before motion."
+      }
+    },
+    {
+      "at": "39B41A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Active dispatch.",
+      "notes": {
+        "39B41A": "Axis step 2 uses $B4C5, then tests weapon and player contact."
+      }
+    },
+    {
+      "at": "39B4C5",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Vertical step table.",
+      "notes": {
+        "39B4C5": "Use the projectile step, independent of the owner substep at +$35."
+      }
+    },
+    {
+      "at": "39B4D5",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Extension and ceiling hit.",
+      "notes": {
+        "39B4D9": "Resolve terrain after integrating Y.",
+        "39B4DF": "Bit 3 short-circuits the link test on this visit.",
+        "39B4E5": "Hold at the corrected position.",
+        "39B4E9": "Signal 2 is visible to the body before the attached track changes it to 5.",
+        "39B4EF": "Request a 60-count horizontal pulse."
+      }
+    },
+    {
+      "at": "39B4F4",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Link thresholds.",
+      "notes": {
+        "39B4FC": "Absolute Y thresholds $0563,$0553,$0543,$0533,$0523,$0513. BPL retains equality. Only a negative difference attempts a link.",
+        "39B506": "Z clear from allocator failure selects reversal.",
+        "39B508": "Advance at most once per successful visit."
+      }
+    },
+    {
+      "at": "39B50B",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Failed link bypasses the lift.",
+      "notes": {
+        "39B50D": "Read body DP in full.",
+        "39B511": "Force body +$35 to $0A, the wait for return signal 4.",
+        "39B518": "Set speed -256, which advances Y by one next visit.",
+        "39B521": "Start return with no ceiling acknowledgment."
+      }
+    },
+    {
+      "at": "39B524",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Normal ceiling wait.",
+      "notes": {
+        "39B528": "Hold until the owner reaches +$35=$0A after descending.",
+        "39B531": "The first downward integration occurs one visit after recognition."
+      }
+    },
+    {
+      "at": "39B53F",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Return to the launch coordinate.",
+      "notes": {
+        "39B547": "Test integer Y against the saved launch position.",
+        "39B54F": "Post 4, distinct from the horizontal return value 2.",
+        "39B557": "Schedule retirement on the next projectile sweep.",
+        "39B55B": "Clear the vertical pointer one byte at a time."
+      }
+    },
+    {
+      "at": "39B565",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Release one link command.",
+      "notes": {
+        "39B56D": "Use the current count directly, initially the next unused index.",
+        "39B572": "On the way down equality releases.",
+        "39B578": "Set command 1 even on the final return branch.",
+        "39B57C": "The last release can decrement zero to $FF just before retirement."
+      }
+    },
+    {
+      "at": "39B59D",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Allocate an independent effect $35.",
+      "notes": {
+        "39B59F": "Search forty 32-byte records. A failed scan keeps Z clear through SEP and RTS.",
+        "39B5A5": "Common link fields include the projectile DP and integer X.",
+        "39B5B4": "Use script $0A for vertical links.",
+        "39B5B9": "No horizontal $10 bias in the command index.",
+        "39B5BF": "Mask B before transferring the doubled byte to word Y.",
+        "39B5C6": "Snap the new link Y to the crossed threshold.",
+        "39B5CF": "Open its shared command byte.",
+        "39B5D3": "The success path sets Z explicitly."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Extend 0, hold 2, return 4.",
+      "refs": [
+        "39B4C9",
+        "39B4E5",
+        "39B521",
+        "39B53C"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive up, negative down, 256 units per pixel.",
+      "refs": [
+        "39B3DD",
+        "39B51B",
+        "39B536"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Launch Y in integer pixels.",
+      "refs": [
+        "39B3D8",
+        "39B547"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Next link index or release countdown.",
+      "refs": [
+        "39B3E8",
+        "39B4F4",
+        "39B508",
+        "39B565",
+        "39B57C"
+      ]
+    },
+    {
+      "base": "Body via +$3E",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Read during a normal hold, forced on allocation failure.",
+      "refs": [
+        "39B511",
+        "39B528"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Ceiling signal 2 and return signal 4.",
+      "refs": [
+        "39B4E9",
+        "39B54F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA0 + X",
+      "size": 1,
+      "meaning": "Per-link status shared with effect $35.",
+      "refs": [
+        "39B578",
+        "39B5CF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDC2",
+      "size": 2,
+      "meaning": "Pointer cleared only on normal return in this motion path.",
+      "refs": [
+        "39B55B",
+        "39B55F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "39B3A7",
+      "width": 2,
+      "bank": "39",
+      "target": "39B3CC",
+      "use": "39B383",
+      "meaning": "Vertical initializer."
+    },
+    {
+      "at": "39B42C",
+      "width": 2,
+      "bank": "39",
+      "target": "39B4C5",
+      "use": "39B41C",
+      "meaning": "Vertical update."
+    },
+    {
+      "at": "39B4CF",
+      "width": 2,
+      "bank": "39",
+      "target": "39B4D5",
+      "use": "39B4CB",
+      "meaning": "Extend."
+    },
+    {
+      "at": "39B4D1",
+      "width": 2,
+      "bank": "39",
+      "target": "39B524",
+      "use": "39B4CB",
+      "meaning": "Hold."
+    },
+    {
+      "at": "39B4D3",
+      "width": 2,
+      "bank": "39",
+      "target": "39B53F",
+      "use": "39B4CB",
+      "meaning": "Return."
+    },
+    {
+      "at": "39B4D6",
+      "width": 3,
+      "target": "02D812",
+      "use": "39B4D5",
+      "meaning": "Integrate Y."
+    },
+    {
+      "at": "39B4DA",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "39B4D9",
+      "meaning": "Terrain check."
+    },
+    {
+      "at": "39B4F0",
+      "width": 3,
+      "target": "04D577",
+      "use": "39B4EF",
+      "meaning": "Horizontal shake."
+    },
+    {
+      "at": "39B504",
+      "width": 2,
+      "bank": "39",
+      "target": "39B59D",
+      "use": "39B503",
+      "meaning": "Try a link."
+    },
+    {
+      "at": "39B540",
+      "width": 3,
+      "target": "02D812",
+      "use": "39B53F",
+      "meaning": "Integrate return."
+    },
+    {
+      "at": "39B5A0",
+      "width": 3,
+      "target": "02D859",
+      "use": "39B59F",
+      "meaning": "Reserve effect slot."
+    },
+    {
+      "at": "39B5A6",
+      "width": 2,
+      "bank": "39",
+      "target": "39B623",
+      "use": "39B5A5",
+      "meaning": "Base link fields."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_hell_crusher.py starts counting at the attack choice. In the loaded stage with player (4160,1350), first launch occurs at 34, initialization at 35 and link requests on 36,40,46,53,59. The terrain hit on 63 leaves Y=1306. The body lifts before the second shot, then descends. Vertical completion is at 583, body idle at 616.",
+    "With all effect headers reserved but the projectile pool free, the first link request on 36 skips the lift. Return signal 4 arrives at 39 and idle at 72. Slot pressure is imposed for the test. Its frequency in live gameplay remains unknown.",
+    "XSharp. HellCrusherDrill.OnThink probes terrain and implements an extra missing-ceiling guard. It never requests the intermediate link slots or forces the owner into the final wait on link failure. A separate launcher fallback handles a missing projectile slot in HellCrusher.Launch. These are independent capacity limits."
+  ],
+  "dataReads": [
+    {
+      "at": "06F375",
+      "use": "39B4FC",
+      "count": 6,
+      "stride": 2,
+      "meaning": "Six Y comparisons reached in the controlled ceiling run. The following words belong to the horizontal thresholds."
+    }
+  ]
+}
