@@ -1,6 +1,7 @@
 using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Menus;
@@ -19,16 +20,8 @@ public partial class LadderGapPhysicsTests
         return manager;
     }
 
-    [Theory]
-    [InlineData(true, OriginalGame.X1)]
-    [InlineData(false, OriginalGame.X1)]
-    [InlineData(true, OriginalGame.X2)]
-    [InlineData(false, OriginalGame.X2)]
-    [InlineData(true, OriginalGame.X3)]
-    [InlineData(false, OriginalGame.X3)]
-    public void SessionInventoryFillsDisplaysAndUsesReservesWithoutCampaignProgress(bool demo, OriginalGame game)
+    private Probe PrepareInventoryPause(OriginalGame game)
     {
-        var manager = InventoryManager(demo);
         var player = CapturePlayer();
         Set("player", engine.Entities.GetReferenceTo<XSharp.Engine.Entities.Player>(player));
         engine.HealthCapacity = player.Health = 16;
@@ -39,11 +32,52 @@ public partial class LadderGapPhysicsTests
             OriginalGame.X2 => new X2PauseMenuController(),
             _ => new X3PauseMenuController()
         });
+        return player;
+    }
+
+    private NativePauseMenuView InventoryPauseView() => (NativePauseMenuView) typeof(BaseEngine)
+        .GetMethod("GetNativePauseView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null)!;
+
+    [Theory]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void NativePausePreservesEveryArmorMaskFromEquipmentAndLegacyInventory(OriginalGame game)
+    {
+        var inventory = InventoryManager(false).Context;
+        PrepareInventoryPause(game);
+        for (byte mask = 0; mask < 16; mask++)
+        {
+            var equipment = BizHawkStart.DecodeArmor(game, mask, 0);
+            inventory.ArmorEquipment = equipment;
+            Assert.Equal(mask, InventoryPauseView().ArmorMask);
+            inventory.Armor = equipment.Parts;
+            Assert.Null(inventory.ArmorEquipment);
+            Assert.Equal(mask, InventoryPauseView().ArmorMask);
+            if (game == OriginalGame.X3)
+            {
+                inventory.ArmorEquipment = BizHawkStart.DecodeArmor(game, (byte)(0xF0 | mask), (byte)(mask << 4));
+                Assert.Equal(mask, InventoryPauseView().ArmorMask);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(true, OriginalGame.X1)]
+    [InlineData(false, OriginalGame.X1)]
+    [InlineData(true, OriginalGame.X2)]
+    [InlineData(false, OriginalGame.X2)]
+    [InlineData(true, OriginalGame.X3)]
+    [InlineData(false, OriginalGame.X3)]
+    public void SessionInventoryFillsDisplaysAndUsesReservesWithoutCampaignProgress(bool demo, OriginalGame game)
+    {
+        var manager = InventoryManager(demo);
+        var player = PrepareInventoryPause(game);
         Assert.True(manager.TryCollect(PersistentItemKind.SubTank, "tank"));
         Assert.True(engine.TryStoreSubTankHealth(3, out bool full));
         Assert.False(full);
         Assert.Equal(3, manager.Context.GetSubTankEnergy("tank"));
-        var view = (NativePauseMenuView) typeof(BaseEngine).GetMethod("GetNativePauseView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null)!;
+        var view = InventoryPauseView();
         Assert.Equal(new[] { 3, -1, -1, -1 }, view.TankEnergy);
         player.Health = 10;
         Assert.False(engine.TryStoreSubTankHealth(1, out _));
