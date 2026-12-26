@@ -81,7 +81,7 @@ public partial class CommonEnemyIntegrationTests
         FinishSpawn(marker);
         Assert.Equal(CheckpointActivation.PastX, marker.Activation);
         var limits = engine.CameraConstraintsBox;
-        Step(marker, 2944.75);
+        Step(marker, 2944 + 255 / 256d);
         Assert.Equal(0, engine.CurrentCheckpoint.Point);
         Step(marker, 2945);
         Assert.Equal(1, engine.CurrentCheckpoint.Point);

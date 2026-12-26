@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Math.Fixed.Geometry;
 using Keys = XSharp.Engine.Keys;
 
@@ -63,7 +64,35 @@ internal static class HornetCheckpointSmoke
             engine.Camera.Left == 2816 && engine.Entities.OfType<BackgroundFollow>().Single().Offset == new Vector(-512, -32) &&
             (engine.ObjectTile, engine.BackgroundTile, engine.Palette) == (5, 0, 2), "Incorrect checkpoint restart");
         Check(colors.SequenceEqual(Colors()), "The live exit and direct checkpoint load use different colors");
-        Console.WriteLine(JsonSerializer.Serialize(new { hornetCheckpoint = 1, doubleCrossing = true, respawn = true }));
+        // Compare the last three positions of the CP1 control with a real
+        // right press. Count from the first input, independently of the time
+        // spent waiting for the checkpoint to load and the beam to settle.
+        bool restartWalk = engine.Player.Physics is MegaManX3PhysicsProfile;
+        if (restartWalk)
+        {
+            var marker = engine.Entities.OfType<ChangeDynamicPropertyTrigger>().Single(p =>
+                p.Alive && p.Property == DynamicProperty.PALETTE && p.Origin.X == 2944);
+            int requests = 0;
+            marker.OnForward += (_, _) => requests++;
+            Check(engine.Player.Standing && engine.Player.Origin.Y.Floor() == 1439, "CP1 did not settle before walking");
+            input(Keys.RIGHT);
+            try
+            {
+                // The CPU route starts holding Right at t40 and crosses at t86.
+                for (int t = 40; t <= 87; t++)
+                {
+                    BaseEngine.RunSingleFrame();
+                    if (t < 85) continue;
+                    double expected = t switch { 85 => 2942 + 192 / 256d, 86 => 2944 + 56 / 256d, _ => 2945 + 176 / 256d };
+                    Check(engine.Player.Origin.X == new Vector(expected, 0).X && engine.Player.Origin.Y.Floor() == 1439,
+                        $"Unexpected restart walking position at t{t}");
+                    Check(requests == (t < 86 ? 0 : 1) && engine.Palette == 2 && engine.CurrentCheckpoint.Point == 1 &&
+                        colors.SequenceEqual(Colors()), $"Unexpected repeat palette request at t{t}");
+                }
+            }
+            finally { input(Keys.NONE); }
+        }
+        Console.WriteLine(JsonSerializer.Serialize(new { hornetCheckpoint = 1, doubleCrossing = true, respawn = true, restartWalk }));
 
         void Walk(int x)
         {

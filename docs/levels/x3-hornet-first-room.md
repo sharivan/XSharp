@@ -89,3 +89,24 @@ check positions X on the approach, then uses controller input through
 both panels, crosses the palette line in both directions, and compares
 the seven rows on both layers with the death restart. These checks do not establish
 full-scene movie parity or the exact visible frame on the original PPU.
+
+## Checking a stage pixel
+
+`X3HornetCheckpointRenderTests` holds the main scroll at (2816,1280)
+and the background at (896,608). It lets programs $03–05 reach frames
+2/6/2 with ten ticks remaining at the last eligible update. This is the
+phase of the controlled CPU passage in `test_x3_stage01_checkpoint.py`
+at `0a765fea`. The two BGR555 samples change while the saved point is
+still zero, then match a fresh checkpoint 1 load.
+
+| Plane | Tile grid | Descriptor | Color index | Stage pixel | Before | After |
+| --- | --- | --- | ---: | --- | --- | --- |
+| BG1, full scene | (2911,1404) | `$269D` | 28 | (95,123) | `$04CA` | `$0D90` |
+| BG2, foreground hidden | (984,644) | `$1365` | 65 | (88,35) | `$0D2D` | `$4630` |
+
+The CPU grid difference for BG1 is (95,124). XSharp places each scene
+at `grid * 256 + WORLD_OFFSET`, with an offset of (0,−1). Stage row 124
+therefore shows the next texel, index 23, which stays `$6338`. A frozen
+presentation with the camera shifted by the same offset checks the
+changing color at exactly (95,124). The palette fingerprints zero the
+seven transparent bank starts before comparing the other 105 entries.
