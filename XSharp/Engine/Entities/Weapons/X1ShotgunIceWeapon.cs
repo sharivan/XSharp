@@ -40,7 +40,9 @@ public sealed class X1ShotgunIceWeapon : Weapon, INativeWeaponAttack
         base.OnSpawn();
         initializedFrame = Engine.FrameCounter;
         DefaultDirection = Direction.LEFT;
-        Direction = FragmentNumber == 0 ? InitialDirection : InitialDirection.Oposite();
+        // $83:9821 copies X's facing before the fragment branch. Only the
+        // fan velocity reflects off the target ($83:9890 and $83:9924).
+        Direction = FragmentNumber == 0 ? InitialDirection : PlayerOwner.NativeArmShotDirection;
         Layer = PlayerOwner.Layer;
         KillOnOffscreen = CheckCollisionWithSolidSprites = AutoAdjustOnTheFloor = false;
         CheckCollisionWithWorld = FragmentNumber == 0;

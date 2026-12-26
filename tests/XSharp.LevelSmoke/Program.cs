@@ -90,7 +90,7 @@ internal static class Program
                 host.ConsoleAutoConfig = false;
                 if (args.Contains("--mine-cart") || args.Contains("--kuwanger") || args.Contains("--mandrill") || args.Contains("--armadillo") || args.Contains("--mammoth") || args.Contains("--octopus") || args.Contains("--chameleon") || args.Contains("--eagle") || args.Contains("--penguin-rematch") || args.Contains("--rangda") || args.Contains("--boss-handoff"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
-                if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter"))
+                if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter") || args.Contains("--chameleon-sting"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
@@ -432,7 +432,11 @@ internal static class Program
             if (args.Contains("--boomerang-cutter"))
                 return BoomerangCutterSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--shotgun-ice"))
-                return ShotgunIceSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+                return ShotgunIceSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    ((ScriptedLevelEngine)engine).CheckRenderedSprite);
+            if (args.Contains("--chameleon-sting"))
+                return ChameleonStingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    ((ScriptedLevelEngine)engine).CheckRenderedSprite);
             if (args.Contains("--stage-variants"))
                 return StageVariantSmoke.Run(engine, file!);
             if (args.Contains("--bubble-splash"))
@@ -1934,6 +1938,58 @@ internal static class Program
         protected override XSharp.Engine.Input.IJoystickProvider CreateJoystickProvider()
         {
             return controllerSmokeProvider ?? base.CreateJoystickProvider();
+        }
+
+        public int[] ReadStagePixels()
+        {
+            var pixels = new int[stageTexture.Width * stageTexture.Height];
+            ReadSnesColorPixels(stageTexture, pixels);
+            return pixels;
+        }
+
+        // Draw the real actor to a clean target. No simulation step, file output
+        // or controller input is involved, and other actors cannot hide errors.
+        public void CheckRenderedSprite(XSharp.Engine.Entities.Sprite actor, string expected)
+        {
+            if (!BeginScene()) throw new InvalidOperationException("No DX9 scene for sprite verification.");
+            var backBuffer = GetRenderTarget(0);
+            try
+            {
+                PrepareRender();
+                SetRenderTarget(0, stageTexture.RenderTarget);
+                Clear(new XSharp.Graphics.Color(1, 2, 3));
+                actor.Render(stageTexture.RenderTarget);
+            }
+            finally
+            {
+                SetRenderTarget(0, backBuffer);
+                EndScene();
+            }
+
+            // SHA-256 over visible pixels of a single actor in scanline
+            // order, each encoded as x+128, y+128 relative to the actor, R, G, B.
+            // Unlike a crop hash this covers the pivot, flips and overlap priority.
+            var point = WorldVectorToScreen(actor.PixelOrigin, false);
+            int width = stageTexture.Width, scale = width / 256;
+            if (scale < 1 || width != 256 * scale || stageTexture.Height != 224 * scale)
+                throw new InvalidOperationException("Expected an integer-scaled native test surface.");
+            var pixels = ReadStagePixels();
+            var sample = new List<byte>();
+            for (int y = 0; y < 224; y++)
+                for (int x = 0; x < 256; x++)
+                {
+                    int rgb = pixels[(y * scale + scale / 2) * width + x * scale + scale / 2] & 0xFFFFFF;
+                    if (rgb == 0x010203) continue;
+                    sample.Add(checked((byte)(x - (int)point.X + 128)));
+                    sample.Add(checked((byte)(y - (int)point.Y + 128)));
+                    sample.Add((byte)(rgb >> 16));
+                    sample.Add((byte)(rgb >> 8));
+                    sample.Add((byte)rgb);
+                }
+            string actual = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(sample.ToArray()));
+            if (actual != expected)
+                throw new InvalidOperationException($"{actor.SpriteSheetName} frame {actor.CurrentAnimation.CurrentFrame} " +
+                    $"at {point} facing {actor.Direction} drew {sample.Count / 5} pixels, SHA-256 {actual}, expected {expected}.");
         }
 
         public Action? BeforePresent

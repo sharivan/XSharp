@@ -1,10 +1,14 @@
+using System;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
+using Color = XSharp.Graphics.Color;
 
 namespace XSharp.Engine;
 
@@ -72,10 +76,46 @@ public abstract partial class BaseEngine
     internal X1ShotgunIceControl.View X1WeaponView => new(Camera.Left.Floor(), Camera.Top.Floor(),
         Camera.Width.Floor(), Camera.Height.Floor());
 
+    private sealed class ShotgunIceAtlas : CapsuleAtlasMetadata
+    {
+        public sealed record Resources(string OrdinaryArt, string ChargedArt, int ChargedStart);
+        public Resources Source { get; set; }
+    }
+
     internal void PrecacheShotgunIceArt()
     {
         PrecacheEntityAssets<X1ShotgunIceEffect>();
-        CapsuleAtlasPresentation.Precache(this, "ShotgunIceX1", ShotgunIceSheet, 0x44, 20, game: "X1", category: "Weapons");
-        PrecacheNativeWeaponPlayerPalette("Weapons/X1/ShotgunIceX1.json", "X1 Shotgun Ice Player");
+        const string asset = "Weapons/X1/ShotgunIceX1";
+        if (GetSpriteSheetByName(ShotgunIceSheet) != null) return;
+
+        using var source = OpenAssetForPrecache(asset + ".json");
+        var atlas = JsonSerializer.Deserialize<ShotgunIceAtlas>(source)
+            ?? throw new InvalidDataException("Missing Shotgun Ice atlas metadata.");
+        CapsuleAtlasPresentation.Validate(atlas, 0x44, 20, "X1");
+        if (atlas.Source is not { ChargedStart: 8, OrdinaryArt.Length: > 0, ChargedArt.Length: > 0 } art)
+            throw new InvalidDataException("Missing Shotgun Ice art sources. Rebuild the X1 asset package.");
+        var colors = Array.ConvertAll(atlas.Palette, c => new Color(c[0], c[1], c[2], c[3]));
+        colors[0] = Color.Transparent;
+        var sheet = CreateSpriteSheet(ShotgunIceSheet, true, true);
+        sheet.CurrentPalette = PrecachePalette(ShotgunIceSheet, colors);
+        var sequence = sheet.AddFrameSquence("Original", 0);
+
+        // The ordinary cells match $AE:FA80/$AE:FB40 in the common sheet.
+        // The first row of the sled sheet includes the HUD icon.
+        sheet.CurrentTexture = CreateImageTextureFromAsset(art.OrdinaryArt);
+        try
+        {
+            foreach (var frame in atlas.Frames)
+            {
+                if (frame.Index == art.ChargedStart)
+                {
+                    sheet.ReleaseCurrentTexture();
+                    sheet.CurrentTexture = CreateImageTextureFromAsset(art.ChargedArt);
+                }
+                sequence.AddFrame(frame.Origin[0], frame.Origin[1], frame.Left, frame.Top, frame.Width, frame.Height);
+            }
+        }
+        finally { sheet.ReleaseCurrentTexture(); }
+        PrecacheNativeWeaponPlayerPalette(asset + ".json", "X1 Shotgun Ice Player");
     }
 }

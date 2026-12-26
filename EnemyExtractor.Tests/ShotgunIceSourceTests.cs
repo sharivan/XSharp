@@ -33,8 +33,8 @@ public sealed class ShotgunIceSourceTests
         {
             PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.ChameleonStingId, root.FullName);
             string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
-            const string png = "ChameleonStingX1.png";
-            Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, png)), File.ReadAllBytes(Path.Combine(root.FullName, png)));
+            // The runtime resolves OBJ records against the existing Weapons.png crops.
+            Assert.False(File.Exists(Path.Combine(root.FullName, "ChameleonStingX1.png")));
             foreach (var file in new[] { "ChameleonStingX1.json", "chameleon-sting.json", "X1ChameleonStingData.g.cs" })
                 Assert.Equal(File.ReadAllLines(Path.Combine(fixtures, file)), File.ReadAllLines(Path.Combine(root.FullName, file)));
         }
@@ -90,11 +90,10 @@ public sealed class ShotgunIceSourceTests
             string a = Path.Combine(root.FullName, "a"), b = Path.Combine(root.FullName, "b");
             PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.ShotgunIceId, a);
             PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.ShotgunIceId, b);
-            Assert.Equal(12, Directory.GetFiles(a).Length);
+            Assert.Equal(11, Directory.GetFiles(a).Length);
+            Assert.Empty(Directory.GetFiles(a, "*.png"));
             const string atlas = "ShotgunIceX1";
             var fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
-            Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, atlas + ".png")),
-                File.ReadAllBytes(Path.Combine(a, atlas + ".png")));
             Assert.Equal(File.ReadAllLines(Path.Combine(fixtures, atlas + ".json")),
                 File.ReadAllLines(Path.Combine(a, atlas + ".json")));
             using var metadata = JsonDocument.Parse(File.ReadAllText(Path.Combine(a, atlas + ".json")));
@@ -103,6 +102,16 @@ public sealed class ShotgunIceSourceTests
             Assert.Equal(20, frames.GetArrayLength());
             Assert.All(frames.EnumerateArray(), frame => Assert.Empty(frame.GetProperty("MissingTiles").EnumerateArray()));
             var art = sheet.GetProperty("Source");
+            Assert.Equal("Sprites.X.Weapons.png", art.GetProperty("OrdinaryArt").GetString());
+            Assert.Equal("Weapons/X1/ShotgunIceX1.png", art.GetProperty("ChargedArt").GetString());
+            Assert.Equal(8, art.GetProperty("ChargedStart").GetInt32());
+            Assert.Equal(2, art.GetProperty("OrdinaryTileBase").GetInt32());
+            Assert.Equal(8, art.GetProperty("ChargedTileBase").GetInt32());
+            Assert.Equal(new[] { (367, 957), (385, 961), (395, 961), (405, 961), (415, 961), (535, 939),
+                    (425, 961), (535, 959), (0, 18) },
+                frames.EnumerateArray().Take(9).Select(f => (f.GetProperty("Left").GetInt32(), f.GetProperty("Top").GetInt32())));
+            Assert.Equal(new[] { 0x6200, 0x6300, 0x6220, 0x6320, 0x6280, 0x6380, 0x6280, 0x6380 },
+                art.GetProperty("Transfers").EnumerateArray().Select(t => t.GetProperty("Target").GetInt32()));
             Assert.Equal(new[] { 0xAEFA00, 0xAEFA40, 0xAEFA80, 0xAEFB40, 0xAEFC00, 0xAEFD00, 0xAEFE00, 0xAEFF00 },
                 art.GetProperty("Transfers").EnumerateArray().Select(t => t.GetProperty("Source").GetInt32()));
             var streams = art.GetProperty("Streams");

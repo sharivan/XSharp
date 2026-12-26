@@ -492,10 +492,16 @@ try {
                 XSHARP_BUSTER = 'x3'
             }
         }
-        $iceArgs = @('--penguin', '0', '--shotgun-ice') + $enemyAssets
+        $iceArgs = @('--penguin', '0', '--shotgun-ice') + $enemyAssets[0..1]
         Invoke-PlayerStartupTest 'x1-shotgun-ice-unlock' $iceArgs @{ XSHARP_ARMOR_ARMS = 'x1' }
+        Invoke-PlayerStartupTest 'x1-shotgun-ice-slots' ($iceArgs + '--original-object-slots') @{ XSHARP_ARMOR_ARMS = 'x1' }
         Invoke-PlayerStartupTest 'x1-shotgun-ice-selected' $iceArgs @{
             XSHARP_ARMOR_ARMS = 'x1'; XSHARP_WEAPONS = 'shotgun_ice'; XSHARP_WEAPON = 'shotgun_ice'
+        }
+        $stingArgs = @('--penguin', '0', '--chameleon-sting') + $enemyAssets[0..1]
+        Invoke-PlayerStartupTest 'x1-chameleon-sting' $stingArgs @{ XSHARP_ARMOR_ARMS = 'x1' }
+        Invoke-PlayerStartupTest 'x1-chameleon-sting-slots' ($stingArgs + '--original-object-slots') @{
+            XSHARP_ARMOR_ARMS = 'x1'; XSHARP_WEAPONS = 'chameleon_sting'; XSHARP_WEAPON = 'chameleon_sting'
         }
         Invoke-PlayerStartupTest 'x1-placed-sub-tank' (@(
             (Join-Path $sandboxLevels 'X1/03.xlevel'), '0', '--x1-placed-sub-tank', '--original-object-slots'

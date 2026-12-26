@@ -103,8 +103,8 @@
   "Frames": [
     {
       "Index": 0,
-      "Left": 0,
-      "Top": 0,
+      "Left": 367,
+      "Top": 957,
       "Width": 16,
       "Height": 16,
       "Origin": [
@@ -115,8 +115,8 @@
     },
     {
       "Index": 1,
-      "Left": 57,
-      "Top": 0,
+      "Left": 385,
+      "Top": 961,
       "Width": 8,
       "Height": 8,
       "Origin": [
@@ -127,8 +127,8 @@
     },
     {
       "Index": 2,
-      "Left": 114,
-      "Top": 0,
+      "Left": 395,
+      "Top": 961,
       "Width": 8,
       "Height": 8,
       "Origin": [
@@ -139,8 +139,8 @@
     },
     {
       "Index": 3,
-      "Left": 171,
-      "Top": 0,
+      "Left": 405,
+      "Top": 961,
       "Width": 8,
       "Height": 8,
       "Origin": [
@@ -151,8 +151,8 @@
     },
     {
       "Index": 4,
-      "Left": 228,
-      "Top": 0,
+      "Left": 415,
+      "Top": 961,
       "Width": 8,
       "Height": 8,
       "Origin": [
@@ -163,8 +163,8 @@
     },
     {
       "Index": 5,
-      "Left": 285,
-      "Top": 0,
+      "Left": 535,
+      "Top": 939,
       "Width": 8,
       "Height": 8,
       "Origin": [
@@ -175,8 +175,8 @@
     },
     {
       "Index": 6,
-      "Left": 342,
-      "Top": 0,
+      "Left": 425,
+      "Top": 961,
       "Width": 8,
       "Height": 8,
       "Origin": [
@@ -187,8 +187,8 @@
     },
     {
       "Index": 7,
-      "Left": 399,
-      "Top": 0,
+      "Left": 535,
+      "Top": 959,
       "Width": 16,
       "Height": 8,
       "Origin": [
@@ -345,6 +345,11 @@
   "Source": {
     "Sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
     "ChargedAssembly": 149,
+    "OrdinaryArt": "Sprites.X.Weapons.png",
+    "ChargedArt": "Weapons/X1/ShotgunIceX1.png",
+    "ChargedStart": 8,
+    "OrdinaryTileBase": 2,
+    "ChargedTileBase": 8,
     "Streams": [
       8821349,
       8821349,
@@ -395,25 +400,25 @@
       {
         "Address": 8761441,
         "Size": 256,
-        "Target": 25088,
+        "Target": 25216,
         "Source": 11467776
       },
       {
         "Address": 8761446,
         "Size": 256,
-        "Target": 25344,
+        "Target": 25472,
         "Source": 11468032
       },
       {
         "Address": 8761451,
         "Size": 256,
-        "Target": 25088,
+        "Target": 25216,
         "Source": 11468288
       },
       {
         "Address": 8761456,
         "Size": 256,
-        "Target": 25344,
+        "Target": 25472,
         "Source": 11468544
       }
     ],

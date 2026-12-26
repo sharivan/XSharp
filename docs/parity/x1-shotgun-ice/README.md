@@ -9,9 +9,10 @@ $80:F777. Use a separate output directory.
 dotnet run --project EnemyExtractor -- --rom "$env:XSHARP_TEST_ROM_X1" --player-weapon x1-shotgun-ice --output <new-directory>
 ~~~
 
-Copy X1ShotgunIceData.g.cs into XSharp/Engine/Players, ShotgunIceX1.png
-and ShotgunIceX1.json into XSharp.Assets.X1/Weapons, and the remaining
-files into this directory's native subdirectory. ShotgunIceSourceTests
+Copy X1ShotgunIceData.g.cs into XSharp/Engine/Players, ShotgunIceX1.json
+into XSharp.Assets.X1/Weapons, and the remaining files into this
+directory's native subdirectory. Keep both existing PNGs in place.
+The export writes metadata only for the artwork. ShotgunIceSourceTests
 compares two exports, the generated C# and all recorded spans against
 the local image. The assembly listings follow reachable instructions
 and omit some helpers. Use the bytes in source.json for those routines.
@@ -37,20 +38,40 @@ and $02 from $86:BB1E..BB1F via $81:9FFA.
 
 ## Graphics and player colors
 
-$81:9A28 queues the weapon graphics through $80:8A7B. The selection
-byte $10 plus $3E indexes $86:98C5. The resulting $86:9A65 list
-writes $AE:FA00..FBFF into two half rows starting at VRAM word
-addresses $6200 and $6300. Each row has a 16-tile pitch. In particular,
-the upper left and lower left pairs come before the remaining six
-tiles of either row. Sheet $44 uses the result for all eight frames.
+$81:9A28 queues the weapon graphics through $80:8A7B. Weapon byte $10
+plus $3E indexes $86:98C5. The list at $86:9A65 loads the HUD icon
+($AE:FA00..FA7F) at VRAM words $6200/$6300, then six 8x8 tiles per
+row from $AE:FA80/$AE:FB40 at $6220/$6320. The row pitch is 16 tiles.
+
+The weapon ($83:981A..981C) and effect ($87:8243..8245) both store
+$02 in +$18. The OAM writer at $80:D6C9 copies that byte to $10.
+After the part passes $80:D780, $80:D735..D739 adds $10 to its tile
+and writes the result to $0702,X. The first part at $8D:BAB2 therefore
+uses tiles $22/$23/$32/$33. Reading tile $20 directly shows the icon.
+
+The first row of `ShotgunIceX1.png` omits the base offset. The exporter
+uses the leftmost adjusted tile of each image to select a crop in
+`Sprites.X.Weapons.png`. The X1 metadata records both resource names,
+the change at image 8, OAM pivots and the palette. During precache
+the matte maps to transparent index zero. The demo references both
+XSharp.Assets.Common and XSharp.Assets.X1.
+
+| Image | Use | OBJ tiles after addition | Common crop (x, y, w, h) |
+| --- | --- | --- | --- |
+| 0 | Parent | $22, $23, $32, $33 | 367, 957, 16, 16 |
+| 1..4 | Trail, four updates each | $24, $25, $34, $35 | 385/395/405/415, 961, 8, 8 |
+| 5 | Sled debris, first four | $36 | 535, 939, 8, 8 |
+| 6 | All reflected shots | $37 | 425, 961, 8, 8 |
+| 7 | Sled debris, final two | $26, $27 | 535, 959, 16, 8 |
 
 Actor $17 sets its +31 pointer to $B049 at $83:A406. The DMA routine
 at $84:8FCA selects bank $85 for this table and indexes by twice the
 image number. Sheet $95 images 0..4 and 9..11 use $85:B061, sourcing
 $AE:FC00..FDFF. Images 5..8 use $85:B06B, sourcing $AE:FE00..FFFF.
-The atlas stores the twelve sled images after the eight ordinary ones.
-The extractor replays the transfers before resolving OAM parts,
-including flips, overlap order and per-image origins.
+The sled sets +$18 to $08 at $83:A3AF. $84:903C..9053 applies
+the same displacement to the DMA destination, in units of 16 words.
+It cancels out for the relative crops. All twelve packed sled cells
+(8..19) match their OAM parts, including flips and overlap priority.
 
 The calls at $81:9A50 and $81:9A5F use the descriptor table $86:8133
 with indices $50 and $110 respectively. $86:8400 supplies $85:BEA0
@@ -72,7 +93,10 @@ sound $78. The entity impact path through $83:98E3 requests that sound.
 Both use $83:9924 to walk five directions in descending table order
 starting at index four for rightward travel or nine for leftward travel.
 Each child uses four times its $86:EE37 vector and moves without a
-terrain test. Offscreen retirement does not request a fan.
+terrain test. $83:9821..9828 copies the player's facing into +$11
+before the fragment branch, so the reflected velocity does not set
+the image flip. $80:D6BD and $80:D743 apply bit 6 to the OBJ flags.
+Offscreen retirement does not request a fan.
 
 ## Charged sled
 
@@ -128,6 +152,15 @@ a held charge. Jump and right inputs mount the sled without moving the
 player by hand. The test compares integer displacement while riding,
 jumps off and invokes reflection again to check six debris actors.
 It checks all twenty precached indexed textures, padding, pivots and
-the selected player and shot palette names. Enemy-specific hit responses,
-audible playback and rendered output against an original PPU recording
+the selected player and shot palette names. Images 0..7 are checked
+against SHA-256 of each row-major OAM image (one byte per palette
+index, no padding), independently of the stale packed crops. The
+reference comes from the pinned ROM and `native/frames.json`.
+
+The DX9 smoke also draws each new image and direction from the live
+actors into an isolated target and checks the visible colors and placement
+against the source-derived digests. The route requires right-facing images
+0 through 13 and both left-facing debris poses (5 and 7). It also checks
+any additional sled poses reached on the way. Enemy-specific hit responses,
+audible playback and a full scene comparison with an original PPU recording
 remain unverified.
