@@ -1,6 +1,7 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -10,6 +11,9 @@ namespace XSharp.Engine.Entities.Objects;
 public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttackIdentity
 {
     private int recoil;
+    [XSharp.Serialization.NamedSnapshotOnly] private FixedSingle? drillRecoilX;
+    private bool DrillAction => Phase is ChimeraState.Drilling or ChimeraState.DrillDash
+        or ChimeraState.DrillRelease or ChimeraState.DrillRecovery;
     private int warningInterval, warningTicks;
     public int DamageCooldown { get; private set; }
     public bool Overheating => warningInterval > 0;
@@ -18,8 +22,8 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
     private int ActivePunchStage => punchDenied ? -1 : PunchStage(Phase, ticks);
     public bool PunchActive => ActivePunchStage >= 0;
 
-    // $03:A5D4 tries once when selecting the attack. The pose still runs
-    // when the weapon pool is full. DrillDash and DrillRelease keep the fist.
+    // The pose still runs when $03:A5D4 refuses a slot. The drill's
+    // initial dispatch requests the fist, later drill phases keep that result.
     private void SelectPunch(ChimeraState phase)
     {
         if (phase is ChimeraState.DrillDash or ChimeraState.DrillRelease ||
@@ -28,8 +32,13 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
 
         ReleasePunch();
         punchDenied = false;
-        if (phase is ChimeraState.Punch or ChimeraState.AirPunch or ChimeraState.DashPunch or ChimeraState.Drilling &&
-            Engine.X3WeaponPool() is { } slots)
+        if (phase is ChimeraState.Punch or ChimeraState.AirPunch or ChimeraState.DashPunch)
+            ReservePunch();
+    }
+
+    private void ReservePunch()
+    {
+        if (Engine.X3WeaponPool() is { } slots)
         {
             punchDenied = !slots.TryReserveUntilDeath(this, out _);
             if (!punchDenied) punchPool = Engine.Entities.GetReferenceTo(slots);
@@ -214,7 +223,16 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         // $04:CE8F stores a signed kick in whole pixels and a 121-tick guard.
         DamageCooldown = 0x79;
         int strength = System.Math.Min(7, damage.Ceil());
-        recoil = (attacker.Origin.X.Floor() < Origin.X.Floor() ? strength : -strength) * 256;
+        int sourceX = attacker.Origin.X.Floor(), bodyX = Origin.X.Floor();
+        bool fromLeft = sourceX < bodyX;
+        if (DrillAction)
+        {
+            // $04:CE9D compares the integer words unsigned. A contact
+            // from the same X sets the right-facing bit before the kick.
+            fromLeft = unchecked((ushort)sourceX) < unchecked((ushort)bodyX);
+            Direction = fromLeft ? Direction.LEFT : Direction.RIGHT;
+        }
+        recoil = (fromLeft ? strength : -strength) * 256;
         if (Health == 0) BeginOverheat();
         PlayCue(0x0D);
         base.OnTakeDamagePost(attacker, damage);
@@ -232,15 +250,22 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
 
     private void UpdateRecoil()
     {
-        // $03:A56C initializes knockback before $02:D6F8/$02:D719
-        // integrate the first quarter-pixel of deceleration next tick.
-        if (Phase is ChimeraState.Punch or ChimeraState.AirPunch or ChimeraState.DashPunch)
+        bool drilling = DrillAction;
+        if (drilling)
+        {
+            ticks++;
+            UpdateDrill();
+        }
+        else if (Phase is ChimeraState.Punch or ChimeraState.AirPunch or ChimeraState.DashPunch)
         {
             ticks++;
             UpdatePunch();
         }
-        if (DamageCooldown == 0x78)
+        // $03:A56C snapshots the post-action speed before loading the
+        // kick. A fatal contact replaces the guard with the warning clock.
+        if (DamageCooldown == 0x78 || drilling && Overheating && drillRecoilX is null)
         {
+            if (drilling) drillRecoilX = Velocity.X;
             Velocity = (FixedSingle.FromSubpixels(recoil), 0);
             move = false;
             return;
@@ -261,17 +286,25 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         return true;
     }
 
+    [XSharp.Serialization.NamedSnapshotOnly] private int explosionAdjustment;
+
     private void UpdateWarning()
     {
         if (!AdvanceWarning(ref warningTicks, ref warningInterval) || Overheating)
             return;
+        // $03:A4E9..A503 remembers occupancy before releasing the rider.
+        explosionAdjustment = Rider != null ? 0 : Direction == Direction.RIGHT ? -13 : 13;
 
+        // $03:9510 follows the current action and terrain adjustment. Complete
+        // this last displacement here, before suppressing normal vehicle physics.
+        if (move && Engine.EntityPhysicsEnabled(this)) DoPhysics();
         Rider?.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
         Velocity = Vector.NULL_VECTOR;
         move = false;
         Visible = false;
         Enter(ChimeraState.Exploding);
         PlayCue(0x29);
+        X3RideArmorFragment.Emit(this);
     }
 
     private void UpdateExplosion()
@@ -286,18 +319,19 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         }
         if (ticks == 30)
         {
-            if (Engine.Entities.Count < Consts.MAX_ENTITIES)
-                Engine.CreateExplosionEffect(Origin, nativeGame: OriginalGame.X3);
-            else PlayCue(0x23);
+            // $04:D6E0 issues its command even when no effect slot is free.
+            PlayCue(0x23);
+            Engine.EmitX3SmallExplosion(Origin.RoundToFloor());
             return;
         }
+        // $03:A549 gates only intermediate requests, after the countdown.
+        if (!X3WeaponArea.Contains(Origin, Engine.Camera, 64)) return;
         // $04:D6FB gates sound and visual allocation separately.
         if ((Engine.FrameCounter & 15) == 0)
             PlayCue((byte)((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26));
         if ((Engine.FrameCounter & 7) != 0) return;
-        int dx = (int)(Engine.RNG.NextValue() & 31) - 13;
+        int dx = (int)(Engine.RNG.NextValue() & 31) + explosionAdjustment - 13;
         int dy = (int)(Engine.RNG.NextValue() & 31);
-        if (Engine.Entities.Count < Consts.MAX_ENTITIES)
-            Engine.CreateExplosionEffect(Origin + (dx, dy), ExplosionEffectSound.NONE, OriginalGame.X3);
+        Engine.EmitX3SmallExplosion(Origin.RoundToFloor() + (dx, dy));
     }
 }

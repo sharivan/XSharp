@@ -37,6 +37,25 @@ public abstract class X3WeaponFragment : SpriteEffect
     public SnesObjectSlot NativeSlot { get; set; }
     public override bool InitializeInCurrentUpdate => true;
 
+    // $00:DB07 visits effects by physical slot. Each pending fragment
+    // consumes its own draw pair there. Preserve all other queue positions.
+    internal static void OrderNativeSpawns(Entity[] pending)
+    {
+        for (int i = 1; i < pending.Length; i++)
+        {
+            if (pending[i] is not X3WeaponFragment { NativeSlot.Address: not 0 } current) continue;
+            int insert = i;
+            for (int j = i - 1; j >= 0; j--)
+            {
+                if (pending[j] is not X3WeaponFragment { NativeSlot.Address: not 0 } other) continue;
+                if (other.NativeSlot.Address <= current.NativeSlot.Address) break;
+                pending[insert] = other;
+                insert = j;
+            }
+            pending[insert] = current;
+        }
+    }
+
     protected override void OnCreate()
     {
         base.OnCreate();
@@ -67,10 +86,13 @@ public abstract class X3WeaponFragment : SpriteEffect
         base.OnThink();
         if (Engine.FrameCounter == initializedFrame) return;
         bool alternate = NativeSlot.Address == 0 ? AlternateSlot : ((NativeSlot.Address - 0x1818) & 32) != 0;
+        BeforeMotion(motion);
         motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), alternate);
         if (!motion.Alive) { Kill(); return; }
         Sync();
     }
+
+    protected virtual void BeforeMotion(X2CrystalHunterFragmentControl control) { }
 
     private void Sync()
     {
@@ -82,7 +104,7 @@ public abstract class X3WeaponFragment : SpriteEffect
         int y = Origin.Y.Floor() - camera.Top.Floor();
         Visible = motion.Visible && x >= -32 && x < camera.Width.Floor() + 32
             && y >= -32 && y < camera.Height.Floor() + 32;
-        SetCurrentAnimationByName("Original", Image);
+        SetCurrentAnimationByName(InitialAnimationName, Image);
         Animating = false;
     }
 

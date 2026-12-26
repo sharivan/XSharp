@@ -2235,8 +2235,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private void InitializeLateSpawns(Func<Entity, bool> canUpdate, bool afterCamera = false)
     {
         // Only explicit companions join this snapshot. Never recurse into their spawns.
-        foreach (var entity in spawnedEntities.Where(entity => !IsInterfaceEntity(entity) && entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera == afterCamera &&
-            !entity.MarkedToRemove && canUpdate(entity)).ToArray())
+        var pending = spawnedEntities.Where(entity => !IsInterfaceEntity(entity) && entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera == afterCamera &&
+            !entity.MarkedToRemove && canUpdate(entity)).ToArray();
+        if (afterCamera && UseOriginalObjectSlots && pending.Length > 1)
+            X3WeaponFragment.OrderNativeSpawns(pending);
+        foreach (var entity in pending)
         {
             if (!spawnedEntities.Remove(entity))
                 continue;

@@ -34,6 +34,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     public bool Flooded => motion.Flooded;
     private bool release, move, horizontalOnly;
     [XSharp.Serialization.NamedSnapshotOnly] private bool swimFallPending;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool jumpFallPending;
+    [XSharp.Serialization.NamedSnapshotOnly] private FixedSingle takeoffX;
     private int ticks, airShotTicks, dashShotTicks;
     private bool Ranged => Model is RideArmorModels.Hawk or RideArmorModels.Frog;
     private int dashRemaining, tapTimer;
@@ -49,6 +51,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     {
         StationHeld = true;
         drillCharge = 0;
+        drillRecoilX = null;
         airShotTicks = 0;
         Velocity = Vector.NULL_VECTOR;
         held = pressed = Keys.NONE;
@@ -88,6 +91,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     {
         Engine.PrecacheEntityAssets<X3RideArmorShot>();
         Engine.PrecacheEntityAssets<X3KangarooDrill>();
+        Engine.PrecacheEntityAssets<Effects.X3RideArmorFragment>();
         if (Engine.GetSpriteSheetByName(Sheet) == null)
             Engine.PrecacheRideArmorArt();
     }
@@ -115,6 +119,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         tapDirection = Keys.NONE;
         buttonDash = dashMomentum = false;
         DamageCooldown = recoil = warningInterval = warningTicks = dashRemaining = 0;
+        drillRecoilX = null;
         KillOnOffscreen = CheckTouchingEntities = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Velocity = Vector.NULL_VECTOR;
@@ -133,6 +138,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         SelectPunch(phase);
         // $03:989C queues fall without touching the active stroke's registers.
         swimFallPending = phase == ChimeraState.Falling && Phase == ChimeraState.Swimming;
+        jumpFallPending = phase == ChimeraState.Falling && Phase == ChimeraState.Jumping &&
+            Model == RideArmorModels.Kangaroo && !Flooded;
         Phase = phase;
         if (phase is ChimeraState.Suspended or ChimeraState.Opening or ChimeraState.Dismounting or ChimeraState.Exploding)
             drillCharge = 0;
@@ -250,10 +257,20 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
 
     protected override void DoPhysics()
     {
-        if (move) base.DoPhysics();
+        if (!move) return;
+        base.DoPhysics();
+        // $03:A5BC: the final zero-X kick has already been integrated.
+        // Restore the stored speed only, retaining the integrated Y speed.
+        if (recoil == 0 && drillRecoilX is { } resume)
+        {
+            Velocity = (resume, Velocity.Y);
+            drillRecoilX = null;
+        }
     }
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) =>
+        // Terrain is resolved once after both takeoff movements. Keep the steered speed separate.
+        takeoffX != 0 ? (horizontalOnly ? (takeoffX, 0) : (takeoffX + Velocity.X, Velocity.Y)) :
         horizontalOnly && Phase == ChimeraState.DrillRelease ? (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * DashSpeed), 0) :
         horizontalOnly ? (Velocity.X, 0) : Velocity;
 
@@ -261,6 +278,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     {
         base.OnThink();
         move = horizontalOnly = false;
+        takeoffX = 0;
         if (Engine.Paused) return;
         if (StationHeld)
         {
@@ -353,6 +371,12 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
 
     private void BeginJump()
     {
+        // $03:A289 only queues the action. $03:99BB arms it on its first dispatch.
+        if (Model == RideArmorModels.Kangaroo)
+        {
+            Enter(ChimeraState.Jumping);
+            return;
+        }
         Velocity = Model == RideArmorModels.Frog
             ? motion.Leap(Direction.GetHorizontalSignal(), false)
             : (dashMomentum ? Velocity.X : 0, -FixedSingle.FromSubpixels(JumpSpeed));
@@ -382,9 +406,90 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         return true;
     }
 
+    // $03:A389. Left wins a tie and always clears Z. Right sets the facing bit,
+    // but TSB leaves Z set when that bit was previously clear.
+    private int TurnKangaroo()
+    {
+        if (held.HasLeft())
+        {
+            Direction = Direction.LEFT;
+            return -1;
+        }
+        if (!held.HasRight()) return 0;
+        bool alreadyRight = Direction == Direction.RIGHT;
+        Direction = Direction.RIGHT;
+        return alreadyRight ? 1 : 0;
+    }
+
+    private void UpdateKangarooGround(int age)
+    {
+        bool landing = Phase == ChimeraState.Landing;
+        // $03:9A92 forces support on entry. The terminal marker is tested
+        // before support and buttons on the visit after the last advance.
+        if (landing && age >= 14)
+        {
+            Enter(ChimeraState.Idle);
+            return;
+        }
+        if (!(landing && age == 0) && !Landed)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            Enter(ChimeraState.Falling);
+            return;
+        }
+        if (landing && pressed.HasShot())
+        {
+            Enter(ChimeraState.Punch);
+            return;
+        }
+
+        int direction = TurnKangaroo();
+        // $03:96D0 and $03:9734 use opposite branches on the same turn result.
+        if (Phase == ChimeraState.Idle && direction != 0)
+        {
+            Enter(ChimeraState.Walking);
+            return;
+        }
+        if (Phase == ChimeraState.Walking && direction == 0)
+        {
+            Enter(ChimeraState.Idle);
+            return;
+        }
+        if (!landing && pressed.HasJump())
+        {
+            BeginJump();
+            return;
+        }
+        if (pressed.HasShot())
+        {
+            Enter(ChimeraState.Punch);
+            return;
+        }
+        if (direction != 0)
+        {
+            Velocity = (FixedSingle.FromSubpixels(direction * WalkSpeed), Velocity.Y);
+            horizontalOnly = move = true;
+        }
+        if (landing || Phase == ChimeraState.Walking)
+            ShowPose(landing ? RidePose.Land : RidePose.Walk, age + 1);
+    }
+
     private void UpdateVehicle()
     {
         int age = ticks++;
+        bool kangaroo = Model == RideArmorModels.Kangaroo && Rider != null && !Flooded;
+        if (jumpFallPending)
+        {
+            // $03:9D8C clears the previous impulse only on the first fall visit.
+            jumpFallPending = false;
+            Velocity = Vector.NULL_VECTOR;
+        }
+        if (kangaroo && age == 0)
+        {
+            if (Phase == ChimeraState.Idle) ShowPose(RidePose.Idle);
+            else if (Phase == ChimeraState.Walking) ShowPose(RidePose.Walk);
+            else if (Phase == ChimeraState.Landing) ShowPose(RidePose.Land);
+        }
         if (swimFallPending)
         {
             // $03:9D85-$03:9D98 initializes ordinary fall on its first dispatch.
@@ -453,14 +558,40 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         // The Y impulse is stored until the first nonzero pose flag.
         if (Phase == ChimeraState.Jumping && Model != RideArmorModels.Frog && age < 8)
         {
+            if (age == 0 && Model == RideArmorModels.Kangaroo)
+            {
+                Velocity = (dashMomentum ? Velocity.X : 0, -FixedSingle.FromSubpixels(JumpSpeed));
+                PlayCue(0x31);
+            }
             ShowPose(RidePose.Jump, age);
             horizontalOnly = move = age > 0 && Velocity.X != 0;
             return;
         }
 
+        if (kangaroo && Phase == ChimeraState.Jumping)
+        {
+            // $03:99F0 integrates old X even when the marker opens step four.
+            // A Shot or dismount skips only the second integration at $03:9A59.
+            if (age == 8)
+            {
+                ShowPose(RidePose.Jump, age);
+                takeoffX = Velocity.X;
+                horizontalOnly = move = takeoffX != 0;
+            }
+            if (!busy && pressed.HasShot())
+            {
+                Enter(ChimeraState.AirPunch);
+                return;
+            }
+        }
         if (Rider != null && held.HasUp() && pressed.HasJump())
         {
             Enter(ChimeraState.Dismounting);
+            return;
+        }
+        if (kangaroo && Phase is ChimeraState.Idle or ChimeraState.Walking or ChimeraState.Landing)
+        {
+            UpdateKangarooGround(age);
             return;
         }
         int horizontal = held.HasLeft() ? -1 : held.HasRight() ? 1 : 0;
@@ -524,18 +655,23 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             else if (FirePair()) BeginAirShot();
             return;
         }
-        if (horizontal != 0)
+        if (kangaroo && Phase is ChimeraState.Jumping or ChimeraState.Falling)
+            horizontal = Phase == ChimeraState.Falling && Landed ? 0 : TurnKangaroo();
+        else if (horizontal != 0)
             Direction = horizontal < 0 ? Direction.LEFT : Direction.RIGHT;
         var vx = FixedSingle.FromSubpixels(horizontal * AirSpeed);
         if (Phase == ChimeraState.Jumping)
         {
             ShowAirPose();
-            if (BlockedUp || Velocity.Y >= 0 || X3RideArmorMotion.CutAscent(Model, held.HasJump()))
+            // $03:9A40 tests the old sign after steering. Zero still receives gravity.
+            if (BlockedUp || (kangaroo ? Velocity.Y > 0 : Velocity.Y >= 0) ||
+                X3RideArmorMotion.CutAscent(Model, held.HasJump()))
             {
-                Velocity = Vector.NULL_VECTOR;
+                Velocity = kangaroo ? (vx, Velocity.Y) : Vector.NULL_VECTOR;
                 Enter(ChimeraState.Falling);
                 return;
             }
+            horizontalOnly = false;
             Velocity = (vx, Velocity.Y + VehicleGravity);
             move = true;
             return;
@@ -554,7 +690,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             return;
         }
 
-        Velocity = Vector.NULL_VECTOR;
+        if (!kangaroo || Phase != ChimeraState.Falling) Velocity = Vector.NULL_VECTOR;
         if (Phase == ChimeraState.Falling)
         {
             Enter(Rider == null ? ChimeraState.Opening : ChimeraState.Landing);

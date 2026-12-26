@@ -78,18 +78,43 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void KangarooFistSamplesCapacityOnceAndLeavesItsLastBoxForTheHead(bool full)
+    private ChimeraRideArmor PrepareDrillDispatch(bool support)
     {
-        PrepareFrostShield();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var pilot = PrepareFrostShield();
         PrepareRideArmorSprites();
         engine.UseOriginalObjectSlots = true;
-        var pool = engine.X3WeaponPool().Pool;
-        for (int i = 0; i < (full ? 9 : 8); i++)
-            Assert.True(pool.TryAllocate(1000 + i, out _));
+        engine.Camera.LeftTop = Vector.NULL_VECTOR;
+        var sequence = engine.GetSpriteSheetByName(nameof(ChimeraRideArmor)).GetFrameSequence("Kangaroo");
+        for (int i = 16; i < 54; i++)
+            sequence.AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX, 1, false);
+        using var source = GetType().Assembly.GetManifestResourceStream("Objects/X3/RideArmor.bin");
+        typeof(BaseEngine).GetProperty("RideArmorScripts", flags)!.SetValue(engine, new RideArmorArt(source!).Scripts);
         var armor = engine.Entities.Create<ChimeraRideArmor>().Target;
+        armor.Alive = true;
+        armor.Direction = Direction.RIGHT;
+        armor.Origin = (128, 159);
+        armor.Health = 32;
+        typeof(ChimeraRideArmor).GetField("rider", flags)!.SetValue(armor, engine.Entities.GetReferenceTo<Player>(pilot));
+        typeof(ChimeraRideArmor).GetProperty(nameof(armor.Model))!.SetValue(armor, RideArmorModels.Kangaroo);
+        armor.CreateResources();
+        if (support) armor.ApplySolidContact(pilot, Direction.DOWN, 0, 0);
+        return armor;
+    }
+
+    // $03:9E59 runs on the first dispatch of action $1A, one vehicle
+    // visit after the charge gate selected it. Capacity can change in between.
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void KangarooFistSamplesCapacityOnceAndLeavesItsLastBoxForTheHead(bool fullAtSelection, bool full)
+    {
+        var armor = PrepareDrillDispatch(true);
+        var pool = engine.X3WeaponPool().Pool;
+        for (int i = 0; i < (fullAtSelection ? 9 : 8); i++)
+            Assert.True(pool.TryAllocate(1000 + i, out _));
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         void Enter(ChimeraState state) => typeof(ChimeraRideArmor).GetMethod("Enter", flags)!.Invoke(armor, [state]);
         void Advance(int tick)
@@ -99,6 +124,12 @@ public sealed partial class LadderGapPhysicsTests
         }
 
         Enter(ChimeraState.Drilling);
+        Assert.False(armor.PunchActive);
+        Assert.Equal(fullAtSelection ? 0 : 1, pool.FreeCount);
+        if (fullAtSelection && !full) pool.Release(1008, Vector.NULL_VECTOR);
+        if (!fullAtSelection && full) Assert.True(pool.TryAllocate(1008, out _));
+        armor.ReadRiderInput(armor.Rider, Keys.SHOT, Keys.NONE);
+        typeof(ChimeraRideArmor).GetMethod("OnThink", flags)!.Invoke(armor, null);
         Assert.Equal(0, pool.FreeCount);
         if (full)
         {
@@ -106,7 +137,8 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Empty(engine.Entities.OfType<X3KangarooDrill>());
             pool.Release(1008, Vector.NULL_VECTOR);
         }
-        Advance(1);
+        Assert.Equal(!full, armor.PunchActive);
+        Advance(2);
         Assert.Equal(!full, armor.PunchActive);
         if (!full) Assert.Equal(0xBB16, pool.ReadRetainedWord(armor.Index, 0x20));
         Enter(ChimeraState.DrillDash);
@@ -123,6 +155,50 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(full ? 0 : 42, head.Hitbox.Width.Floor());
         head.Kill();
         Assert.Equal(1, pool.FreeCount);
+    }
+
+    // Controlled substates from 0a765fea:tools/parity/test_x3_bank01_03_hud.py.
+    // $03:9F1D skips motion but still tests charge during recoil or flooding.
+    [Theory]
+    [InlineData(false, false, true, true, true, ChimeraState.DrillDash, 4, 2, 4)]
+    [InlineData(false, false, true, true, false, ChimeraState.Drilling, 4, 3, 4)]
+    [InlineData(false, false, true, false, false, ChimeraState.DrillRelease, 4, 48, 6)]
+    [InlineData(false, false, false, false, false, ChimeraState.Falling, 0, 3, 0)]
+    [InlineData(true, false, false, true, false, ChimeraState.DrillDash, 0, 3, 1)]
+    [InlineData(false, true, false, true, false, ChimeraState.DrillDash, 0, 3, 4)]
+    [InlineData(false, true, false, false, false, ChimeraState.DrillRelease, 0, 48, 6)]
+    public void KangarooDrillDashTestsReleaseAfterItsMotionGate(bool recoil, bool flooded, bool support,
+        bool charged, bool right, ChimeraState expected, int dx, int timer, int storedSpeed)
+    {
+        var armor = PrepareDrillDispatch(support);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var type = typeof(ChimeraRideArmor);
+        type.GetMethod("Enter", flags)!.Invoke(armor, [ChimeraState.DrillDash]);
+        armor.Velocity = (4, 0);
+        var countdown = type.GetField("dashRemaining", flags)!;
+        countdown.SetValue(armor, 3);
+        type.GetField("drillCharge", flags)!.SetValue(armor, charged ? 61 : 0);
+        if (flooded)
+        {
+            var motion = (X3RideArmorMotion)type.GetField("motion", flags)!.GetValue(armor)!;
+            Assert.True(motion.UpdateWater(RideArmorModels.Kangaroo, true, false));
+        }
+        if (recoil)
+        {
+            var contact = engine.Entities.Create<ChimeraRideArmor>().Target;
+            contact.Alive = true;
+            contact.Origin = (123, 160);
+            contact.Hurt(armor, 1);
+        }
+        armor.ReadRiderInput(armor.Rider, (right ? Keys.RIGHT : Keys.NONE) | (charged ? Keys.SHOT : Keys.NONE), Keys.NONE);
+        type.GetMethod("OnThink", flags)!.Invoke(armor, null);
+        type.GetMethod("DoPhysics", flags)!.Invoke(armor, null);
+        Assert.Equal(expected, armor.Phase);
+        Assert.Equal(timer, (int)countdown.GetValue(armor)!);
+        Assert.Equal(new Vector(128 + dx, 159), armor.Origin);
+        Assert.Equal(new Vector(storedSpeed, 0), armor.Velocity);
+        if (expected != ChimeraState.Falling)
+            Assert.Equal(expected == ChimeraState.DrillRelease ? 22 : 25, armor.CurrentAnimation.CurrentFrame);
     }
 
     [Theory]
