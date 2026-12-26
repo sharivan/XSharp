@@ -15,6 +15,9 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     [NamedSnapshotOnly] private int riseRemaining;
     [NamedSnapshotOnly] private int riseStep;
     [NamedSnapshotOnly] private bool interruptedRise;
+    // X2 $00:E01D starts a rise without clearing $1EAA. A hidden page can
+    // retain an earlier hold after a crossing rejected by $04:DD40.
+    [NamedSnapshotOnly] internal bool TransitionHeld;
     internal bool Rising => riseRemaining != 0;
     public bool BackgroundVisible => !hidden;
     public bool ControlsBackground => Enabled;
@@ -34,6 +37,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     public void Reset()
     {
         hidden = false;
+        TransitionHeld = false;
         riseRemaining = 0;
         interruptedRise = false;
         var checkpoint = Engine.CurrentCheckpoint;

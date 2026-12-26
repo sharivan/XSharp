@@ -148,6 +148,7 @@ public sealed class BackgroundTransition : LogicalEntity
         {
             case Phase.Start:
                 // $03:F66A clears a pending rise. $03:F734 leaves it latched.
+                background.TransitionHeld = false; // $04:DCD7
                 background.Change(gated ? default : background.Offset, FollowMode,
                     clearPendingRise: BandMode == BackgroundBandMode.Horizontal);
                 // Immediate tracking preserves the mask, even if a rise was
@@ -176,6 +177,7 @@ public sealed class BackgroundTransition : LogicalEntity
                     phase = Phase.Complete;
                     return;
                 }
+                background.TransitionHeld = true; // $04:DD3B -> $00:E011
                 break;
             default:
                 return;

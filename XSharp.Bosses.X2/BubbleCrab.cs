@@ -16,7 +16,7 @@ using Contact = XSharp.Bosses.X2.BubbleCrabContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource
+public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2BackgroundHold
 {
     private const string Overlay = "Overlay-5D";
     private EntityReference<BubbleCrabBarrier>? barrier;
@@ -24,6 +24,7 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource
     private Body.Hit? pendingHit;
     public BubbleCrabBarrier? Shield => barrier?.Target;
     public int Waterline => water?.Waterline ?? ushort.MaxValue;
+    bool IX2BackgroundHold.BackgroundHeld => Control.BackgroundHeld;
     internal bool ShotDetached { get; set; }
     public bool ClearSummons { get; private set; }
     public Body Control { get; private set; } = Body.Start();

@@ -87,7 +87,7 @@ public partial class Player
             cameraX = px - GigaWindowCenter(px - cameraX);
         }
         GigaWindow?.Step(native.Phase, GigaCrush.Origin, cameraX, cameraY,
-            native.Radius, native.Inner, native.Timer, true);
+            native.Radius, native.Inner, native.Timer, Engine.UseExtendedGigaWindows(native.Phase, native.Radius));
         GigaCrush.Step(cameraX);
         gigaMotionPrepared = true;
         if (entering)

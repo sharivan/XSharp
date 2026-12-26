@@ -2,10 +2,18 @@ using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.World;
 using XSharp.Gameplay.X2;
 
 namespace XSharp.Engine;
+
+/// <summary>Encounter contribution to the live X2 background hold ($1EAA).</summary>
+public interface IX2BackgroundHold
+{
+    bool BackgroundHeld { get; }
+}
 
 public abstract partial class BaseEngine
 {
@@ -46,6 +54,20 @@ public abstract partial class BaseEngine
             !IsEquipmentActionAvailable(action.Definition))
             TrySelectWeaponCore(null, equipmentRemoved: true);
     }
+
+    // $08:9E96, $08:A012 and $08:A0BD read the stage and $1EAA anew.
+    // Only look up the live background on the three selector writes.
+    internal bool UseExtendedGigaWindows(byte phase, byte radius)
+    {
+        if (phase is not (0x1A or 0x0E) && (phase != 8 || radius + 16 <= byte.MaxValue))
+            return true;
+        if (CurrentGame != OriginalGame.X2 || CurrentStage is 7 or 8)
+            return true;
+        if (Boss is { Alive: true, MarkedToRemove: false } and IX2BackgroundHold { BackgroundHeld: true })
+            return false;
+        return BackgroundLayout.FindScroll() is not BackgroundFollow { TransitionHeld: true };
+    }
+
     internal bool CanAllocateGigaWeapon => Entities.Count < Consts.MAX_ENTITIES &&
         (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(weapon => (weapon.Alive || weapon.Spawning) && !weapon.MarkedToRemove && weapon.Shooter == Player) < 9);
     internal X2GigaCrushWeapon SpawnGigaBlast(Player owner)

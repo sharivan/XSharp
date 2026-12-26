@@ -61,6 +61,8 @@ public sealed class BubbleCrabControl
     public byte HitTimer { get; private set; }
     public byte Contacts { get; private set; }
     public bool BodyProtected { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal bool BackgroundHeld { get; private set; }
     public bool BarrierActive { get; private set; }
     public bool BarrierEffect { get; private set; }
     public BarrierMode Barrier { get; private set; }
@@ -261,6 +263,7 @@ public sealed class BubbleCrabControl
             host.Notify(Event.HitCue);
             if (Health == 0)
             {
+                BackgroundHeld = false; // $07:C34D, before signalling the water actor.
                 State = Phase.Defeat;
                 host.Notify(Event.StartDefeat);
                 Select((byte) (airborne ? 26 : 17));
@@ -622,6 +625,9 @@ public sealed class BubbleCrabControl
     /// <summary>Role 2 follows the body's integer origin. The host chooses its dispatch order.</summary>
     public void AdvanceBarrier(IHost host)
     {
+        // $07:CB25 installs $0A on the first linked visit, even while hidden.
+        // Losing the damage receiver does not release this room effect.
+        BackgroundHeld = State is >= Phase.Drop and < Phase.Defeat;
         if (!BarrierActive)
             return;
         var receiver = new Receiver(X & 0xFFFF00, Y & 0xFFFF00, true, false, Right, BarrierHealth, 11, 2);
