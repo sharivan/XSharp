@@ -229,14 +229,12 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
         return latch;
     }
 
-    void IArmadilloFrame.Impact(int dx, int dy)
-    {
-        PlayCue(0x48);
-        ArmadilloFragment.BreakRock(Origin + (dx, dy));
-        if (Control.State == Phase.Open) return;
-        if (dx != 0) horizontal.Begin(8, 3, 1);
-        else vertical.Begin(8, 3, 1);
-    }
+    void IArmadilloFrame.ImpactCue() => PlayCue(0x48);
+
+    void IArmadilloFrame.Impact(int dx, int dy) => ArmadilloFragment.BreakRock(Origin + (dx, dy));
+
+    void IArmadilloFrame.Shake(bool vertical, byte ticks) =>
+        (vertical ? this.vertical : horizontal).Begin(ticks, 3, 1);
 
     private ArmoredArmadilloThreat Distance(Weapon weapon) =>
         new(weapon.Hitbox.Center.X.Floor() - Origin.X.Floor(), weapon.Origin.Y.Floor() - Origin.Y.Floor());

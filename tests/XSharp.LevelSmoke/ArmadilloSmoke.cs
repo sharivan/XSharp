@@ -87,9 +87,11 @@ internal static class ArmadilloSmoke
         using var checkpoint = Save();
         Until(() => boss.Control.State == Phase.Ricochet, 45, "Failed to bounce.");
         Require(sounds.Contains(0x48) && boss.Control.VelocityY == 1083, "No bounce cue or wrong speed.");
+        Require(boss.CameraShakeOffset == new Vector(3, 0), "First ricochet did not start horizontal shake.");
         Restore(checkpoint, roll);
         engine.RNG.UpdateSeed(0);
         Until(() => boss.Control.State == Phase.Open, 45, "Did not uncurl.");
+        Require(boss.CameraShakeOffset == Vector.NULL_VECTOR, "Opening from a roll started an impact shake.");
         Require(boss.Control.RoundBounds && !boss.Control.Ball, "Opening bounds changed too early.");
         Tick();
         Require(!boss.Control.RoundBounds, "Opening bounds changed too late.");
