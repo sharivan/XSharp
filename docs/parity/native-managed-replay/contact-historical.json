@@ -1,0 +1,50 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 40,
+  "changed": 0,
+  "families": {
+    "arm_kick": {
+      "cases": 8,
+      "fixtureSha256": "cd255c799f6e06b127be7202028533e39b67ef0d7b424fe8c0b443bf677c5954",
+      "recordedSha256": "56778e038b93f243bd94439484314b57e1227207f605295612402954df566c85",
+      "measuredSha256": "56778e038b93f243bd94439484314b57e1227207f605295612402954df566c85",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "arm_shaft": {
+      "cases": 12,
+      "fixtureSha256": "49de713ad9a033caf3a7e661fa539511603b7aeef366a5b874fdf59b19dabdb8",
+      "recordedSha256": "c2798371484089834cf6fdb90b01901dbbb2226cc3620d8c84e0422d5fc7580a",
+      "measuredSha256": "c2798371484089834cf6fdb90b01901dbbb2226cc3620d8c84e0422d5fc7580a",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "frost_rotor": {
+      "cases": 9,
+      "fixtureSha256": "f7d089cce9842906b0319dd7b976ea61a889fc522179db345120f1a30bfd1180",
+      "recordedSha256": "a7d079c4d32f359dd596f7320d0be5948cca04588cf728b97d0be6e6f0075aea",
+      "measuredSha256": "a7d079c4d32f359dd596f7320d0be5948cca04588cf728b97d0be6e6f0075aea",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "buffer_turn": {
+      "cases": 6,
+      "fixtureSha256": "7cad62137c4f3e7959ad693db70642f76d438db6084fea9c36a3e780fd08c38f",
+      "recordedSha256": "3ee7cd83ea7dc1b9816e2c7b060ad9fa27d66bfac821df20ebbba3c610de568b",
+      "measuredSha256": "3ee7cd83ea7dc1b9816e2c7b060ad9fa27d66bfac821df20ebbba3c610de568b",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "launch_controllers": {
+      "cases": 5,
+      "fixtureSha256": "559540e2cc07149a4d262eaf5d1e7b664773ed97f9e95cfcc87bbea3cf7a203f",
+      "recordedSha256": "d76bfcb4b3c60522bf650db45173f420ecb83f77be5aefe084227b1e6d94e13b",
+      "measuredSha256": "d76bfcb4b3c60522bf650db45173f420ecb83f77be5aefe084227b1e6d94e13b",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

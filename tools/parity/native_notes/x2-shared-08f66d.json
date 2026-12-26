@@ -1,0 +1,234 @@
+{
+  "id": "x2-shared-08f66d",
+  "title": "Overdrive Ostrich run and hop contact, player carry and simultaneous shot",
+  "game": "X2",
+  "summary": "Entry `$08:F66D` at file offset `$04766D` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. $08:E98E forms a weapon row before calling player contact. A positive contact in a forward active charge arms 32 displacements. $08:F66D consumes one immediately if the low seven player HP bits survive. The weapon receiver runs afterwards. The listed selector uses ordinary M8 X8 action returns. A launch through $08:F644 can leave X16 and widen only the +$35 read before $08:D752 forces word indices.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "tools/parity/test_x2_bank07_08_crab_ostrich.py"
+  ],
+  "gaps": [
+    "Regression carry_samples starts at the stage 7 event 99 position (6184,908), HP 24. Supply ground shape $A153 and place the player 96 pixels ahead through t42. Reposition at t43 before the negative animation marker launches either action. Rightward $0330 gives +4 per carry and leftward $FCD0 gives -5. Starting one whole pixel ahead with 16 HP writes $09FF=$8C, request $0A7B=$8E, decrements the carry to 31 and moves Y from 908 to 905. The next visit needs remaining HP and count, independent of a fresh overlap.",
+    "At equal integer X, even +1/256 or +255/256 player offset satisfies the left-facing case only. $08:F625 uses N after CMP in the bounded arena. The probes preserve $09DC and $09DF, wrap both integer words and show that HP $00 or $80 pauses an existing count. Action two, action eight and phase four can take damage without arming a carry. Player immunity with no secondary target vetoes the contact. A zero +$3B masks the weapon row without suppressing ordinary touch.",
+    "At t43 put the player one pixel in front with four HP and center the previously launched buster on the boss. The contact writes $09FF=$80 and $0A7B=$8C. The carry remains 32 with no movement. The literal-zero test at $08:E9DD does not disable the weapon and +$27 becomes $97. Starting at five HP gives $81 and a first displacement before the same boss hit. These are isolated simultaneous contacts. Stage progression after player death remains outside the test.",
+    "OverdriveOstrich.ResolveContacts uses the full Origin.X ordering and checks Health and Dying before iterating weapons. Its carry follows that loop. Compare those three boundaries separately with identical fractional positions and overlapping projectiles. A second engine collision pass or an earlier player update can change the result. See the receiver tail and submission in x2-shared-08e9e9."
+  ],
+  "blocks": [
+    {
+      "at": "08E98E",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary post-action width, touch qualification and signed displacement setup.",
+      "notes": {
+        "08E98E": "Begin with weapon response row 13.",
+        "08E990": "Normally a byte read. A launch returning X16 reads +$36 as the high byte too.",
+        "08E992": "Zero preserves row 13.",
+        "08E994": "Use row five when the loaded index value is nonzero.",
+        "08E996": "Save the provisional row.",
+        "08E99A": "Intersect it with the action mask.",
+        "08E99E": "Run player or auxiliary contact before scanning weapon slots. This call normalizes index width on the tested returns.",
+        "08E9A2": "Z set skips the new carry, leaving any prior countdown for $F66D.",
+        "08E9A6": "Compare the action with four.",
+        "08E9A8": "N set excludes lower legal even actions.",
+        "08E9AC": "Compare again with eight.",
+        "08E9AE": "N clear excludes eight and later actions in the legal domain.",
+        "08E9B2": "Test the phase against six.",
+        "08E9B4": "Negative skips charges still preparing.",
+        "08E9B6": "Test facing against the integer player X using the current body X.",
+        "08E9BA": "Carry clear is behind the charge.",
+        "08E9BE": "Load 32 visits, including the current one when the player survives.",
+        "08E9C0": "Widen A for the signed 8.8 speed.",
+        "08E9C4": "Shift by one, temporarily clearing the sign.",
+        "08E9C5": "Copy the original speed sign into N.",
+        "08E9C9": "Restore the sign to implement arithmetic right shift.",
+        "08E9CD": "Add the unshifted speed modulo 65536.",
+        "08E9CF": "Move the integer byte into the low position.",
+        "08E9D3": "Store a zero-extended integer.",
+        "08E9D7": "With A narrow, BIT sees the sign of the integer byte.",
+        "08E9D9": "Leave high byte zero for a nonnegative step.",
+        "08E9DB": "Decrement the high byte to $FF for a negative step."
+      }
+    },
+    {
+      "at": "08E9E6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call site between the raw player-HP gate and weapon scan.",
+      "notes": {
+        "08E9E6": "Consume pending carry before the receiver at $08:E9E9."
+      }
+    },
+    {
+      "at": "08F66D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply one integer displacement without consuming the fractional bytes.",
+      "notes": {
+        "08F66D": "Read player HP including any new pending-hit bit.",
+        "08F670": "Ignore bit seven for movement.",
+        "08F672": "Zero pauses without clearing the stored count.",
+        "08F676": "Nothing to consume when the count is zero.",
+        "08F678": "Pay the first visit immediately.",
+        "08F67A": "REP clears M and carry.",
+        "08F67E": "Add the signed whole-pixel step to player X.",
+        "08F681": "Write only the 16-bit integer field.",
+        "08F688": "Subtract three screen pixels with SEC.",
+        "08F68B": "Write only integer Y.",
+        "08F68E": "Return to byte accumulator mode.",
+        "08F690": "Return to the weapon receiver."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Run four and hop six can arm a new carry.",
+      "refs": [
+        "08E9A4",
+        "08E9AA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even action phase. Six is the inclusive active threshold.",
+      "refs": [
+        "08E9B0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed.",
+      "refs": [
+        "08E9C2",
+        "08E9C5",
+        "08E9CD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Masked weapon response row.",
+      "refs": [
+        "08E996",
+        "08E99A",
+        "08E99C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Flash timer in the ordinary byte-index path.",
+      "refs": [
+        "08E990"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Pending displacements, initially 32.",
+      "refs": [
+        "08E9BE",
+        "08F674",
+        "08F678"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Signed step in whole pixels after 1.5 times the fixed-point speed.",
+      "refs": [
+        "08E9D3",
+        "08E9D7",
+        "08E9DB",
+        "08F67C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Action mask for the weapon row.",
+      "refs": [
+        "08E998"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP, zero in bits zero through six pauses movement.",
+      "refs": [
+        "08F66D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player world X.",
+      "refs": [
+        "08F67E",
+        "08F681"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player world Y.",
+      "refs": [
+        "08F684",
+        "08F68B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E99F",
+      "width": 3,
+      "target": "08D752",
+      "use": "08E99E",
+      "meaning": "Run player or auxiliary contact before scanning weapon slots. This call normalizes index width on the tested returns."
+    },
+    {
+      "at": "08E9B7",
+      "width": 3,
+      "target": "08F625",
+      "use": "08E9B6",
+      "meaning": "Test facing against the integer player X using the current body X."
+    },
+    {
+      "at": "08E9E7",
+      "width": 2,
+      "bank": "08",
+      "target": "08F66D",
+      "use": "08E9E6",
+      "meaning": "Consume pending carry before the receiver at $08:E9E9."
+    }
+  ]
+}

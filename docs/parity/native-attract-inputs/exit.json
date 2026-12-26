@@ -1,0 +1,127 @@
+{
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+  "core": "BSNESv115+",
+  "coreFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "modes": [
+    "normal",
+    "paused"
+  ],
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544",
+    "APURAM:65536"
+  ],
+  "frames": 6768,
+  "callbacks": 19596,
+  "fadeFields": 91,
+  "handoffSha256": "a163934d7f28e6e208df8181aea0c6ce41d23f10040fb1a5c6d0a567dfe9741a",
+  "prefixFrames": 343,
+  "comparedFields": 3294,
+  "gaps": [
+    {
+      "frame": 17667,
+      "afterRead": 5737,
+      "visit": 5912
+    },
+    {
+      "frame": 17985,
+      "afterRead": 6054,
+      "visit": 6229
+    }
+  ],
+  "visits": 6594,
+  "first": 11930,
+  "finalRead": 18348,
+  "exitFrame": 18349,
+  "terminalHp": 28,
+  "changedSeed": 59402,
+  "activeFrames": 6419,
+  "transitions": {
+    "phase": [
+      [
+        11594,
+        0
+      ],
+      [
+        11764,
+        2
+      ],
+      [
+        11929,
+        4
+      ],
+      [
+        18348,
+        6
+      ],
+      [
+        18349,
+        0
+      ]
+    ],
+    "state": [
+      [
+        11594,
+        80
+      ],
+      [
+        11640,
+        0
+      ],
+      [
+        11930,
+        2
+      ],
+      [
+        18348,
+        4
+      ]
+    ],
+    "hp": [
+      [
+        11594,
+        0
+      ],
+      [
+        11652,
+        160
+      ],
+      [
+        11765,
+        16
+      ],
+      [
+        16242,
+        28
+      ]
+    ]
+  },
+  "calls": 6417,
+  "terminalCursor": 794,
+  "terminalCounter": 0,
+  "cursorChanges": 398,
+  "seedChanges": 6416,
+  "recovery": 63522,
+  "verified": 134747,
+  "hashes": {
+    "states.csv": "3C8EFB4BBEC894437F69DA4F8B28633AF0FDCAB4FD024E9F9E2BF2F215A4522C",
+    "domains.csv": "0B773DEF3DE452E952BD2078796090A841CD77F2F998F919EE234BE2972BD16C",
+    "progress.csv": "B3FA3B50EA084EE38897715388411C2C5D36B7B6E28C90DABF447F0864D1C5F1"
+  },
+  "pngListSha256": "1804326c294cd59cf0c634f6652e3f98004a5f1310c43b222c4d5c34a2b95496",
+  "rgbaListSha256": "4f34c6881fdaceb72254e1231f9611d936527e2c3a4cdca0f9f66d64c2091291",
+  "warnings": {
+    "normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "paused": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    }
+  }
+}

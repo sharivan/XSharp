@@ -1,0 +1,208 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/Players/X2ArmorCapsuleHologramControl.cs": "38c225f0e4cad80f5d74aadf4f1e24cc9367fdf9a8dca232e2d5fe73aceae046",
+    "XSharp/Engine/Players/X2CapsuleHologramData.g.cs": "7375068c5ce9b57b1e7c394ade87ed477f8df3ac3100ea647a8a4246a66d9953",
+    "XSharp/Engine/Players/X3CapsuleDialogueWindowControl.cs": "cdde187acd6d805d865f34da6ddd0323c5d73a65b0500f9adaae1114589a0d96",
+    "XSharp/Engine/Players/X3CapsuleDialogueTextControl.cs": "f9a2a3e5a4d810e63e4c204bee7ab08f36ce6f7ddfb5e9aa2f67a02243a85684",
+    "XSharp/Engine/Entities/HUD/X2CapsuleDialogueHUD.cs": "b3195e05e05142ab9e12e2e0bde90f1ec524b052446a1fe911197ffda3f4a8d9",
+    "XSharp/Engine/Entities/HUD/X2CapsulePortraitHUD.cs": "7ab907c86b6f848ae2100cf0f19d3e688205f4893b7d7ff363e47cb417aa37eb",
+    "XSharp/Engine/Entities/Effects/X2ArmorCapsuleHologramEffect.cs": "5d38deda9da08d60ecec9dfb0ab8941425e139dd1f0b2fd04a4566f9f7a99ff7",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.X2.cs": "941967625a80ec734093af8f9a8812b9bcfa8b5934a52c8374d3d5324cc39fe1",
+    "tools/parity/native_dialogue_programs.py": "3e49cb1066a6140e741a25b500e498f4e99a35835217998854ccb1e9d084ef96",
+    "tools/parity/native_probe.py": "4c15e4e3576f8c63b3aff53cc537f7e239fbeb787c44084cf0accbfbbe70fa60",
+    "tools/parity/test_x2_bank29_hologram.py": "d0b2d834d55c018e263940d1783d806854f5d14a39f33886f6c7f546625bcfcf",
+    "tools/parity/native_hologram_window.py": "18cbee55d9ce16e03be72b065bb8ae58d3379304cf40f7a64de9eefd707369d4",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "hologram-1-0-1": {
+      "stage": 1,
+      "startHeldFrom": 1,
+      "busyAtRequest": false,
+      "firstDifference": "font",
+      "managedMinusNative": {
+        "font": -1,
+        "backup": -1,
+        "initialize": -1,
+        "text": -1,
+        "portrait": -1,
+        "firstFace": -1,
+        "lastFace": -1,
+        "closing": -1,
+        "unlock": -1,
+        "leaveSpeech": -1,
+        "fade": -1,
+        "cue": -1,
+        "restore": -1,
+        "textDone": -1,
+        "remove": -1,
+        "worldDraws": -1
+      }
+    },
+    "hologram-1-1-1": {
+      "stage": 1,
+      "startHeldFrom": 1,
+      "busyAtRequest": true,
+      "firstDifference": null,
+      "managedMinusNative": {}
+    },
+    "hologram-6-0-1": {
+      "stage": 6,
+      "startHeldFrom": 1,
+      "busyAtRequest": false,
+      "firstDifference": "font",
+      "managedMinusNative": {
+        "font": -1,
+        "backup": -1,
+        "initialize": -1,
+        "text": -1,
+        "portrait": -1,
+        "firstFace": -1,
+        "lastFace": -1,
+        "closing": -1,
+        "unlock": -1,
+        "leaveSpeech": -1,
+        "fade": -1,
+        "cue": -1,
+        "restore": -1,
+        "textDone": -1,
+        "remove": -1,
+        "worldDraws": -1
+      }
+    },
+    "hologram-6-1-1": {
+      "stage": 6,
+      "startHeldFrom": 1,
+      "busyAtRequest": true,
+      "firstDifference": null,
+      "managedMinusNative": {}
+    },
+    "hologram-7-0-1": {
+      "stage": 7,
+      "startHeldFrom": 1,
+      "busyAtRequest": false,
+      "firstDifference": "font",
+      "managedMinusNative": {
+        "font": -1,
+        "backup": -1,
+        "initialize": -1,
+        "text": -1,
+        "portrait": -1,
+        "firstFace": -1,
+        "lastFace": -1,
+        "closing": -1,
+        "unlock": -1,
+        "leaveSpeech": -1,
+        "fade": -1,
+        "cue": -1,
+        "restore": -1,
+        "textDone": -1,
+        "remove": -1,
+        "worldDraws": -1
+      }
+    },
+    "hologram-7-1-1": {
+      "stage": 7,
+      "startHeldFrom": 1,
+      "busyAtRequest": true,
+      "firstDifference": null,
+      "managedMinusNative": {}
+    },
+    "hologram-8-0-1": {
+      "stage": 8,
+      "startHeldFrom": 1,
+      "busyAtRequest": false,
+      "firstDifference": "font",
+      "managedMinusNative": {
+        "font": -1,
+        "backup": -1,
+        "initialize": -1,
+        "text": -1,
+        "portrait": -1,
+        "firstFace": -1,
+        "lastFace": -1,
+        "closing": -1,
+        "unlock": -1,
+        "leaveSpeech": -1,
+        "fade": -1,
+        "cue": -1,
+        "restore": -1,
+        "textDone": -1,
+        "remove": -1
+      }
+    },
+    "hologram-8-1-1": {
+      "stage": 8,
+      "startHeldFrom": 1,
+      "busyAtRequest": true,
+      "firstDifference": null,
+      "managedMinusNative": {}
+    },
+    "hologram-11-0-1": {
+      "stage": 11,
+      "startHeldFrom": 1,
+      "busyAtRequest": false,
+      "firstDifference": "font",
+      "managedMinusNative": {
+        "font": -1,
+        "backup": -1,
+        "initialize": -1,
+        "text": -1,
+        "portrait": -1,
+        "firstFace": -1,
+        "lastFace": -1,
+        "closing": -1,
+        "unlock": -1,
+        "leaveSpeech": -1,
+        "fade": -1,
+        "cue": -1,
+        "restore": -1,
+        "textDone": -1,
+        "remove": -1,
+        "worldDraws": -1
+      }
+    },
+    "hologram-11-1-1": {
+      "stage": 11,
+      "startHeldFrom": 1,
+      "busyAtRequest": true,
+      "firstDifference": null,
+      "managedMinusNative": {}
+    },
+    "hologram-1-0-221": {
+      "stage": 1,
+      "startHeldFrom": 221,
+      "busyAtRequest": false,
+      "firstDifference": "font",
+      "managedMinusNative": {
+        "font": -1,
+        "backup": -1,
+        "initialize": -1,
+        "text": -1,
+        "portrait": -1,
+        "firstFace": -1,
+        "lastFace": -1,
+        "closing": -1,
+        "unlock": -1,
+        "leaveSpeech": -1,
+        "fade": -1,
+        "cue": -1,
+        "restore": -1,
+        "textDone": -1,
+        "remove": -1,
+        "worldDraws": -1
+      }
+    },
+    "hologram-1-1-221": {
+      "stage": 1,
+      "startHeldFrom": 221,
+      "busyAtRequest": true,
+      "firstDifference": null,
+      "managedMinusNative": {}
+    }
+  }
+}

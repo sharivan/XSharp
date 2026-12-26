@@ -21,7 +21,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Room actor direct page | +$39 | 1 | One to three eye activations left in this series. Decremented only when the combined low flag bits are zero. | `88:AADA`, `88:AB67` |
 | Room actor direct page | +$3A | 1 | Repeat budget, two through five. Sent to the commanded eye or both saved slots, then reused as wall +$34. | `88:AB1D`, `88:AB45`, `88:AB55`, `88:AD5B` |
 | Room actor direct page | +$3B | 1 | Countdown in controller updates, reused for reveal, gauge filling, the 40-tick delay, the 255-tick burst and the 192-tick flash. | `88:A9F2`, `88:AA22`, `88:AA97`, `88:ABF7`, `88:AC78` |
-| Room actor direct page | +$3D | 1 | Window intensity from 1 to 31. The window writers combine it with $E0. | `88:AC71`, `88:AC82`, `88:AC88`, `88:ADB0`, `88:ADD7` |
+| Room actor direct page | +$3D | 1 | Fixed-color intensity from 1 to 31. OR with $E0 enables all three components. | `88:AC71`, `88:AC82`, `88:AC88`, `88:ADB0`, `88:ADD7` |
 | Room actor direct page | +$3E | 1 | Even byte displacement used for four reveal requests and incremented twice per request. | `88:A9A9`, `88:AA03`, `88:AA0D`, `88:AA0F` |
 | Allocated enemy at 16-bit X | +$00 | 1 | Increment activates a free slot returned by the common allocator. | `88:ACE8`, `88:AD20`, `88:AD49` |
 | Allocated enemy at 16-bit X | +$02 | 1 | Command byte. Eye values 2, 4, 6 and 8 dispatch single, chase, split and volley. Nose receives 2. Walls receive 2 or 4. | `88:AB02`, `88:AB0F`, `88:AB37`, `88:AB4F`, `88:ABA9`, `88:AD58` |
@@ -49,7 +49,9 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Data bank $86 | $D4F4 | 16 | Sixteen round-count bytes indexed by the low nibble. | `88:AAD4`, `88:AAD7` |
 | Data bank $86 | $D504 | 32 | Sixteen pairs of command bytes. First column left, second right. The pair offset is random AND $1E. | `88:AAEF`, `88:AAFF`, `88:AB0C` |
 | Data bank $86 | $D524 | 2 | Reduced commands $06 and $08 indexed by random bit zero. | `88:AB2B`, `88:AB34`, `88:AB4C` |
-| WRAM bank $7F | $D000 | 224 | Window work area cleared in words. The two update routines move bytes in opposite directions before inserting the current encoded intensity. | `88:AE02`, `88:AD9E`, `88:ADAA`, `88:ADB4`, `88:ADC5`, `88:ADD1`, `88:ADDB`, `88:ADF7` |
+| WRAM bank $7F | $D000 | 224 | COLDATA work area cleared in words. The two update routines move bytes in opposite directions before inserting the current encoded intensity. | `88:AE02`, `88:AD9E`, `88:ADAA`, `88:ADB4`, `88:ADC5`, `88:ADD1`, `88:ADDB`, `88:ADF7` |
+| Low WRAM | $0AA1 | 7 | First HDMA descriptor for channel 7. The initial byte enables it, then the remaining six bytes select $40, $32, $00:0AD2 and bank $7F. | `88:AC4C`, `88:AC52`, `88:ACAB` |
+| Low WRAM | $0B22 | 10 | Staged indirect runs copied to $0AD2 on ordinary publication. Pointers target $7F:D000, $7F:D070, $7F:D0E0. | `88:AC58`, `88:AC5E` |
 
 ## Pointers
 
@@ -104,7 +106,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `88:ABCD` | `3B AD` | `88` | `88:AD3B` | `88:ABCC` | Allocate opening walls. |
 | `88:ABE5` | `F1 AB` | `88` | `88:ABF1` | `88:ABE2` | Initialize burst at byte offset $00. |
 | `88:ABE7` | `0E AC` | `88` | `88:AC0E` | `88:ABE2` | Burst update at byte offset $02. |
-| `88:ABE9` | `42 AC` | `88` | `88:AC42` | `88:ABE2` | Initialize window at byte offset $04. |
+| `88:ABE9` | `42 AC` | `88` | `88:AC42` | `88:ABE2` | Initialize HDMA at byte offset $04. |
 | `88:ABEB` | `7B AC` | `88` | `88:AC7B` | `88:ABE2` | Flash update at byte offset $06. |
 | `88:ABED` | `BB AC` | `88` | `88:ACBB` | `88:ABE2` | Fade update at byte offset $08. |
 | `88:ABEF` | `DC AC` | `88` | `88:ACDC` | `88:ABE2` | Terminal return at byte offset $0A. |
@@ -112,7 +114,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `88:AC18` | `33 A3 84` | encoded | `84:A333` | `88:AC17` | Request tremor on the 32-tick boundary. |
 | `88:AC3F` | `C6 A4 84` | encoded | `84:A4C6` | `88:AC3E` | Clock-gated effect service. |
 | `88:AC62` | `FC AD` | `88` | `88:ADFC` | `88:AC61` | Clear work area. |
-| `88:AC74` | `92 AD` | `88` | `88:AD92` | `88:AC73` | Initial narrow window update. |
+| `88:AC74` | `92 AD` | `88` | `88:AD92` | `88:AC73` | Initial single-byte central update. |
 | `88:AC93` | `CD 88 80` | encoded | `80:88CD` | `88:AC92` | Return to the same timer decrement. |
 | `88:ACB4` | `92 AD` | `88` | `88:AD92` | `88:ACB3` | Narrow update in the first interval. |
 | `88:ACB8` | `B9 AD` | `88` | `88:ADB9` | `88:ACB7` | Wide update in the second interval. |
@@ -122,6 +124,15 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `88:B13B` | `98 83 82` | encoded | `82:8398` | `88:B13A` | Release an eye. |
 | `88:B3E0` | `98 83 82` | encoded | `82:8398` | `88:B3DF` | Release the nose. |
 | `88:B5A6` | `98 83 82` | encoded | `82:8398` | `88:B5A5` | Release a wall. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:D526` | `035526` | `88:AC52` | 7 | 1 | 1 | 7 | One enabled channel descriptor, mode $40 for indirect HDMA to COLDATA, source $00:0AD2 and indirect data in bank $7F. |
+| `86:D52D` | `03552D` | `88:AC5E` | 10 | 1 | 1 | 10 | Three indirect runs and a terminator. Two runs request 112 single bytes each. One further transfer reads from $7F:D0E0 outside the 224-byte update buffer. |
 
 ## Annotated 65C816 instructions
 
@@ -748,7 +759,9 @@ Set up the burst phase.
 88:ABF1   8   8   LDA #$02
 88:ABF3   8   8   STA $02           ; Select the burst update.
 88:ABF5   8   8   LDA #$FF
-88:ABF7   8   8   STA $3B           ; Load 255. A separate command precedes recentering.
+88:ABF7   8   8   STA $3B           ; Load 255 before publishing the transition request.
+88:ABF9   8   8   LDY #$02          ; Select parameter two for the CPU command ring.
+88:ABFB   8   8   LDA #$F6          ; Supply its command byte. The next block issues the call.
 ```
 
 ### 88:ABFD
@@ -804,7 +817,7 @@ Gate tremor with the global clock and request burst effects.
 
 ### 88:AC42
 
-Configure the window and start the flash timer.
+Configure indirect HDMA and start the flash timer.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
@@ -820,7 +833,7 @@ Configure the window and start the flash timer.
 88:AC58  16  16   LDY #$0B22
 88:AC5B  16  16   LDA #$0009
 88:AC5E  16  16   MVN $86,$00       ; Move ten further bytes from $86:D52D to $00:0B22.
-88:AC61  16  16   JSR $ADFC         ; Clear the 224-byte window buffer with word registers.
+88:AC61  16  16   JSR $ADFC         ; Clear the 224-byte COLDATA buffer with word registers.
 88:AC64  16  16   SEP #$30
 88:AC66   8   8   PLB               ; Restore the previous data bank.
 88:AC67   8   8   LDA #$3F
@@ -852,12 +865,13 @@ Raise intensity on even global ticks.
 88:AC8E   8   8   BNE $88:AC96      ; An intervening command runs only when the pre-decrement timer is $B0.
 ```
 
-### 88:AC92
+### 88:AC90
 
 CPU command handoff.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
+88:AC90   8   8   LDA #$21          ; Only pre-decrement $B0 reaches this neutral-parameter request.
 88:AC92   8   8   JSL $8088CD       ; Return to the same timer decrement. The pre-decrement comparison fires on t632.
 ```
 
@@ -869,14 +883,14 @@ Switch to fading on expiry.
 ; Source    M   X   Instruction       Interpretation
 88:AC96   8   8   DEC $3B           ; Decrement once regardless of clock parity.
 88:AC98   8   8   LDA $3B
-88:AC9A   8   8   BNE $88:ACAF      ; A nonzero post-decrement count selects one of the two window updates.
+88:AC9A   8   8   BNE $88:ACAF      ; A nonzero post-decrement count selects one of the two COLDATA updates.
 88:AC9C   8   8   LDA #$08
 88:AC9E   8   8   STA $02           ; Select fade step eight.
 88:ACA0   8   8   LDA #$1F
 88:ACA2   8   8   STA $00CB         ; Set the first level byte to 31.
 88:ACA5   8   8   STA $00CC         ; Set the second to 31.
 88:ACA8   8   8   STA $00CD         ; Set the third to 31.
-88:ACAB   8   8   STZ $0AA1         ; Clear the first window-control byte.
+88:ACAB   8   8   STZ $0AA1         ; Disable channel 7 by clearing its descriptor enable byte.
 88:ACAE   8   8   RTL
 ```
 
@@ -1071,7 +1085,7 @@ Sum all three child HP values independently of retirement flags.
 
 ### 88:AD92
 
-Shift the narrow window from the middle outward.
+Shift the narrow COLDATA band from the middle outward.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
@@ -1126,7 +1140,7 @@ Widen the central write to eight bytes.
 
 ### 88:ADFC
 
-Initialize the window buffer.
+Initialize the COLDATA buffer.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
@@ -1244,6 +1258,10 @@ Each retiring wall signals independently.
 - `docs/parity/native-code/x1/x1-rangda-bangda.md`
 - `docs/parity/native-code/x1/x1-actor-62.md`
 - `docs/parity/native-code/x1/x1-service-8196dc.md`
+- `tools/parity/test_x1_strip_flash.py`
+- `docs/parity/native-code/x1/x1-shared-8088a2.md`
+- `docs/parity/native-code/x1/x1-actor-61.md`
+- `tools/parity/native_hdma_tables.py`
 
 ## Open questions
 
@@ -1252,3 +1270,8 @@ Each retiring wall signals independently.
 - MoveWalls requires capacity for two actors and waits for both. The native allocator can leave a partial pair and one shared completion write can release the wait. While in the nose phase, a negative nose flag resets the native room to eye selection. Managed code checks the active eyes after the nose stops being busy. Test alternate destruction orders and the managed wall scheduler against the one-wall result.
 - The managed victory test checks the live HP sum. Native entry combines three flags and also checks masked player HP. RangdaRoom uses a local 255 countdown for 63 explosion attempts, with two explicit position draws in OnThink. The tested ROM alignment has 64 attempts and three draws before allocation. The managed fade has a fixed 62 visits. The native even-clock fade takes 61 or 62. Compare the full RNG stream and rendered result independently.
 - Controlled CPU visits from $80:D267 with DBR $86 and M8/X8. The fixture holds $1F19=1, drives the actors before the small slots, sets target HP to one at each launch and reserves small capacity with nonzero header words. The APU worker is observed by selector only. A single free effect slot reaches $84:A46D, where the probe stops. These times omit live weapon travel, player input, NMI and display delivery.
+- The missing immediate operands at $88:ABF9 (file $042BF9) and $88:AC90 (file $042C90) are CPU control inputs. Offset zero at $88:ABE0 first publishes a pair with Y=2 through $80:887F, then recenters. Beginning with $0BA3=$1E writes $02F6 to $0B90 and wraps the cursor to zero. The later $80:88CD uses neutral Y instead. Its $21 command occurs only at the pre-decrement count $B0. That same update selects the wide helper using the post-decrement count $AF. Compare $B1, $B0 and $AF in test_x1_strip_flash.py.
+- Rangda starts the flash at t615 and the D-Rex child at t544. The independent flash probe enters with D=$0E68 or $0EA8, M8/X8, DBR=$86, clock $0B9C=t modulo 256, black initial fixed color, no other channels and $00C9=0. It follows Rangda through $88:ABE0 and D-Rex through $88:BC30/$BC6C, stopping at the latter’s pose submission. The native display producer at $80:83D9 publishes channel 7 through $4370..$4374 and $4377. The two block moves use the same 17 source bytes ($86:D526..D536, file $035526..035536) in both fights. $0B22 stages to $0AD2. The first two indirect runs use $7F:D000 and $7F:D070. The trailing one-byte run points to $7F:D0E0, which keeps a sentinel in this test. It is excluded from the 224-position profile.
+- The first buffer has a single $E1 update at index 112. A zero byte selects no COLDATA component, so with the tested starting color the first 112 transfer positions remain black and the last 112 hold level one. The predicted level concerns transfer ordinals. A physical scanline, final pixel color or actual HDMA start time is not inferred. $2131=$3F requests fixed-color addition in this fixture. Both clocks reach a nonzero level at all 224 positions 28 visits after setup. The maximum first reaches 31 at t674 for Rangda and t604 for D-Rex. Every position reaches 31 at t688 and t618. At t807 and t736 respectively the owner clears the channel descriptor and fills all three ordinary components with 31. D-Rex also increments $1F3F.
+- The two copies in $88:ADB9 overlap. Seed byte i with i. MVN first moves 8..116 to 0..108. MVP then moves 105..213 to 115..223 in reverse order. After filling indices 108..115 with the new level, indices 116..118 contain original 114..116. Index 119 resumes with original 109. At the clock-aligned first wide visit, t632 for Rangda and t561 for D-Rex, the predicted levels at indices 0, 112 and 223 are 0/10/1 versus 0/9/1. The maximum differs because only even clock ticks advance +$3D.
+- RangdaRoom checks the same pre-decrement value 176 but uses a single Fade level on each layout. That source path has neither the 224-position variation nor the copy overlap. Matching the maximum alone would not reproduce the regional effect. Live display timing, inherited PPU state, transfer 225 and final colors remain separate checks.

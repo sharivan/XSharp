@@ -1,6 +1,6 @@
 # X1 — Pool $F3CF ID $1B, parameter-selected travel and linked oscillation
 
-X1 USA 1.0 matching EnemyExtractor and HunterBaseStudio Mmx1Profile.cs. No family 1 ID $1B placement in the 13 original streams. Two creators provide distinct routes. Stage 1 has decimal tuples (stage,index,type,id,parameter,x,y) (1,35,1,22,0,4544,656) at $85:86BD for linked producer $16, and (1,19,3,33,128,3022,633) at $85:8640 plus (1,33,3,33,130,4382,633) at $85:86AD for actor $21. All three agree with 01.xlevel. The effect uses its first active call immediately after initialization. Nonnegative parameters choose paired displacement and rate rows. Parameter $80 follows a parent, temporarily borrowing two bytes beyond the effect slot to probe terrain. Other negative parameters select a timed random path. A request for phase four still permits that call to finish, including both program advances on the row-travel path. XSharp and HunterBaseStudio can distinguish the pool-local ID, the parameter mode and the source slot when tracing these transitions.
+X1 USA 1.0 matching EnemyExtractor and HunterBaseStudio Mmx1Profile.cs. No family 1 ID $1B placement in the 13 original streams. Two creators provide distinct routes. Stage 1 has decimal tuples (stage,index,type,id,parameter,x,y) (1,35,1,22,0,4544,656) at $85:86BD for linked producer $16, and (1,19,3,33,128,3022,633) at $85:8640 plus (1,33,3,33,130,4382,633) at $85:86AD for actor $21. All three agree with 01.xlevel. The effect uses its first active call immediately after initialization. Nonnegative parameters choose paired displacement and rate rows. Parameter $80 follows a parent, temporarily borrowing two bytes beyond the effect slot to probe terrain. Other negative parameters select a timed random path. A request for phase four still permits that call to finish, including both program advances on the row-travel path. XSharp and HunterBaseStudio can distinguish the pool-local ID, the parameter mode and the source slot when tracing these transitions. The controller at $82:F18B (file $01718B) runs M8/X8, D at the individual effect and DBR $86. Its numeric tables occupy $86:DE2B..DE8A (file $035E2B..035E8A). The camera admitted the actual stage 01 records on controlled crossings. In one item, actor, effect and event pass with the camera held and $0C32=1, the first actor requests 30 effects from t104 through t220 every four calls. The clock byte equals the one-based visit number modulo 256. The first child reaches $82:F196 after its producer on t104. From X=3010,Y=633 its first row gives X=2866,Y=681. It marks phase four on t159, integrates again on that call and disappears on t160. Fourteen children remain at the end of t223. These are dispatch counts under stated inputs.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -92,6 +92,16 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:AFD8` | `7B B0` | `82` | `82:B07B` | `82:AF99` | Actor secondary state four. |
 | `82:AFDA` | `7B B0` | `82` | `82:B07B` | `82:AF99` | Actor secondary state six. |
 | `82:B0B8` | `30 B6` | `82` | `82:B630` | `82:B0B7` | Call the periodic effect producer. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DE2B` | `035E2B` | `82:F254`, `82:F24C` | 8 | 4 | 2 + 2 | 32 | Horizontal distance to subtract and signed Y offset to add, in integer pixels. $82:F27D reuses the low distance byte. |
+| `86:DE4B` | `035E4B` | `82:F25B`, `82:F260` | 8 | 4 | 2 + 2 | 32 | Initial X and upward rates in subpixels per move. All eight X words are $0100. |
+| `86:DE6B` | `035E6B` | `82:F29C`, `82:F2A9` | 8 | 4 | 2 + 2 | 32 | Two columns of independently selected subpixel rates for the timed route. Reading both columns need not select the same row. |
 
 ## Annotated 65C816 instructions
 
@@ -371,7 +381,7 @@ Travel compares only the low byte of the integer X difference before moving.
 82:F277  16   8   SBC $0C           ; Subtract the saved origin as a word.
 82:F279  16   8   SEP #$20          ; Select A8 before comparing.
 82:F27B   8   8   LDX $0B
-82:F27D   8   8   CMP $DE2B,X       ; Use the low byte of the first displacement word.
+82:F27D   8   8   CMP $DE2B,X       ; Compare only the low byte of integer X minus the initial X with the low distance byte. The comparison precedes this call’s accelerated movement.
 82:F280   8   8   BCC $82:F286      ; Below the threshold skips retirement.
 82:F282   8   8   LDA #$04
 82:F284   8   8   STA $01           ; Request phase four when at or beyond the distance.
@@ -392,12 +402,12 @@ Random branch takes two independent draws, selecting X and Y from potentially di
 82:F297   8   8   AND #$1C          ; Mask to byte offsets 0,4,...,$1C.
 82:F299   8   8   TAX
 82:F29A   8   8   REP #$20
-82:F29C  16   8   LDA $DE6B,X       ; Read the signed X rate word.
+82:F29C  16   8   LDA $DE6B,X       ; Take the signed X speed word from the first effect-local draw masked to $1C.
 82:F29F  16   8   STA $1A           ; Store X rate.
 82:F2A1  16   8   JSL $849086       ; Draw for Y.
 82:F2A5  16   8   AND #$001C        ; Same offset mask in word mode.
 82:F2A8  16   8   TAX
-82:F2A9  16   8   LDA $DE6D,X       ; Read the second word of this selected row.
+82:F2A9  16   8   LDA $DE6D,X       ; Take the signed upward speed from another independently selected row. The two indices can differ.
 82:F2AC  16   8   STA $1C           ; Store Y rate.
 82:F2AE  16   8   SEP #$20
 82:F2B0   8   8   LDA #$3C
@@ -824,9 +834,16 @@ Recurring actor call site.
 - `docs/parity/native-code/x1/x1-service-8280b4.md`
 - `docs/parity/native-code/x1/x1-service-84a4ab.md`
 - `XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel`
+- `tools/parity/test_x1_anglerge.py`
+- `tools/parity/native_x1_stage01_columns.py`
+- `docs/bosses/X1.md`
+- `XSharp/Engine/BaseEngine.cs`
+- `XSharp.Bosses.X1/Module.cs`
+- `XSharp.Enemies.X1/Roster.cs`
 
 ## Open questions
 
-- These two producers are statically connected to placed controllers. Their runtime activation, order under freeze conditions, exact child counts and absence of other indirect producers are unverified. A producer countdown is per eligible helper invocation, potentially more than once per outer update.
-- Table data uses DBR $86 under the normal setup at $80:801B. The eight aligned displacements are established from the producer mask. There is no local clamp for other nonnegative parameters or mismatched subphase values.
-- The linked path does not verify the current occupant of the saved parent slot. No lifetime guarantee or stale-parent behavior was tested. Intermediate parent collision and camera logic, random sequences and program lengths are outside this static review.
+- test_x1_anglerge fixes player position and the camera after the crossing. It applies the selected object metadata and holds $1F19=1 during the ordered sweeps. It omits player control, room streaming and freeze arbitration. Directed body-only trials vary the seed immediately before a scheduled request. They cover all eight aligned offsets, without claiming bounds enforcement for arbitrary bytes supplied by another producer.
+- The row path consumes three draws before the effect runs. The negative timed path takes two for position and two more in the child. Starting from $4321 gives effect indices $1C and $04. Failure at $82:B63B consumes no draws on either route and a free slot on the next call waits for the next eligible clock. The timed child moves on 60 subsequent calls including the one marking phase four. Acceleration applies before motion. At an upward rate reaching $0300 the high byte alone drops to $02 after the move. The tested launches keep negative X rates throughout.
+- The forced active column in native_x1_stage01_columns supplies a real $80 child. Its first call restores both bytes at +$29/+2A across $84:90A0, even though those addresses belong to another slot. Replacing its owner with an inactive, unrelated ID leaves the same short oscillation when +$02 stays nonzero. With +$02 zero, +$0B=$ED versus $EE changes the first X rate from +1069 to -8. These stale-owner controls establish a missing guard, not a natural reuse timeline.
+- The three complete numeric tables and the following 16-byte pair for $20 have no byte-identical copies in X2 or X3. This checks representation only. The inspected X1 creation paths lack the Anglerge factory recorded in docs/bosses/X1.md. No managed child chronology or full-room parity is inferred.

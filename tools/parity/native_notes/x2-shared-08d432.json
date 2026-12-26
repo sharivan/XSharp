@@ -1,0 +1,409 @@
+{
+  "id": "x2-shared-08d432",
+  "title": "Slope bases, nested floor sampling and half-pixel motion",
+  "game": "X2",
+  "summary": "Entry `$08:D432` at file offset `$045432` in the unheadered image. X2 USA. The floor JSR at $08:D18E takes an even X index into $08:D1AA. Both material codes $39 and $3A share this routine with M8 X16, D=0 and DBR=$06. It moves the actor up one tile less the extra reach and samples again. A center probe sends the upper cell through the same floor dispatcher with depth $80 and forces success on the outer return. A side probe instead restores integer Y, derives ice from the upper cell, direction and belt from the lower cell, and finishes the floor correction. The nested call can overwrite scratch and contact flags. Binary arithmetic throughout.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-shared-08949c.md",
+    "docs/parity/native-code/x2/x2-service-08ceb5.md",
+    "docs/parity/native-code/x2/x2-service-08cb60.md",
+    "docs/parity/native-code/x2/x2-service-08b9c8.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-wheel-gator.md",
+    "docs/parity/native-code/x2/x2-shared-08d509.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-24.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "tools/parity/native_pose_programs.py",
+    "tools/parity/native_snail_slide.py",
+    "tools/parity/test_x3_slope_motion.py",
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp.Tests/PlayerTerrainMotionTests.cs",
+    "tools/parity/test_x2_bank08_ice.py"
+  ],
+  "gaps": [
+    "The 13 static foreground grids give 1,066 supported base cells. Exactly 960 have an unflagged slope directly above, 70 have an icy slope, 27 have $3B and eight have zero. One more base in stage 3 lies under another base. Exclude the two unsupported stage-nine map words $04FE and $0BFE. Stage 6 contains all 70 icy bases, eight $B9 and 62 $BA. No $37, $38 or bit-6 base is present in this scan. Synthetic controls keep the belt branches separate from the stage evidence.",
+    "Place the actual $08:D14E sample at (1864,1681) in stage 3, nominal Y offset 16, extra reach 6 and X fraction 64. The center visits $39, $39, $01 with three calls and corrects Y to 1643. A side visit reads $39 twice but calls through the table once and ends at 1663. At (3080,993) the center instead sees $3A then $3B. Reusing $80 as penetration in the normal floor handler gives Y=839. Empty upper cells at (792,5569) in stage 7 and (2536,257) in stage 8 leave Y=5537 and 225 with floor bit 4 set despite inner rejection. These are forced penetrations, with ordinary reachability still open.",
+    "At stage-six sample (1864,1281) the center reads $B9 then $81, correcting Y to 1259 and slope drift from 32 to −992. The side keeps Y at 1263 and changes the same drift to −32. At (648,657) with $BA then $84 the center reaches Y=627 and drift 1024. The side gives Y=639 and drift 96. Synthetic upper cells $05/$85 and lower $39/$3A/$79/$7A/$B9/$BA distinguish direction, ice, sign caps and optional ±128. With the player gate active the common belt correction clears the newly adjusted drift. The branch at $08:D55A is only seen falling through because $08:D242 returns A=1.",
+    "In the neutral leftward Player.Tick comparison starting at X 1880.25 with bottom 1268.5 and prior terrain contact, both implementations reach bottom 1280.5 on visit 6. The ROM follows the upper shape $81 through $08:D4C3. The post-tick managed FootMaterial is $B9 and CollisionData.IsSlipperyFloor classifies it as level ice. On visit 7 the CPU applies the remaining slope movement −1016 before ordinary $3B clears +$A7. The engine transfers to iceFloorSpeed and applies −1000. The final positions differ by 16/256 pixel. X3 supplies a separate flat field and an extra decay pair. See the X3 stage-two route in test_x3_slope_motion.py."
+  ],
+  "blocks": [
+    {
+      "at": "08D18C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Existing indexed call site for the base and conveyor slots",
+      "notes": {
+        "08D18C": "Load twice the low six bits of the sampled material.",
+        "08D18E": "Invoke the program-bank pointer. $08:D191 tests Z on return."
+      }
+    },
+    {
+      "at": "08D432",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Resample one row above the lower material",
+      "notes": {
+        "08D432": "Read extra reach and the center bit.",
+        "08D434": "Remove the center bit from the arithmetic.",
+        "08D436": "Zero extend the reach in $0000.",
+        "08D43A": "Widen A, clear C.",
+        "08D43C": "Recover the actor pointer instead of the material index.",
+        "08D440": "Add the reach to integer Y.",
+        "08D443": "Move one tile upward.",
+        "08D446": "The temporary origin allows the nominal foot to sample Y−16.",
+        "08D44A": "Copy the full lower material before the next read.",
+        "08D44E": "Resample with the normal actor offsets. This replaces $0E.",
+        "08D451": "Publish the upper material at +$2E.",
+        "08D453": "Keep the full byte for the side test.",
+        "08D455": "Only its six low bits select the next handler.",
+        "08D458": "XBA and LDA zero the high byte of the doubled index.",
+        "08D45D": "Store the new dispatch displacement as a word.",
+        "08D45F": "Read the original center flag.",
+        "08D461": "N set takes the nested path, retaining the elevated Y."
+      }
+    },
+    {
+      "at": "08D463",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Side probe restores the origin and tests upper ice",
+      "notes": {
+        "08D463": "Recover the reach separately from the new depth.",
+        "08D46B": "Widen A with carry clear.",
+        "08D471": "Undo the upward tile shift.",
+        "08D475": "Remove the previously added extra reach.",
+        "08D477": "Restore the integer origin for side correction.",
+        "08D47B": "BIT tests bit 7 of the newly sampled upper material.",
+        "08D47D": "A non-icy upper cell bypasses drift.",
+        "08D47F": "Low-WRAM player terrain gate.",
+        "08D482": "Z bypasses the drift adjustment.",
+        "08D484": "Read the saved lower material to obtain direction.",
+        "08D488": "Low code $3A chooses positive motion.",
+        "08D48A": "REP clears C and preserves the compare Z flag.",
+        "08D48C": "Other base code takes the negative arm.",
+        "08D490": "Add 64 units, a quarter pixel per visit.",
+        "08D493": "Test N of the wrapped comparison with 1024.",
+        "08D496": "If still below the cap in the normal range, retain the sum.",
+        "08D498": "Otherwise use the positive cap.",
+        "08D49B": "Join the drift store."
+      }
+    },
+    {
+      "at": "08D49D",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Negative side impulse and belt selection",
+      "notes": {
+        "08D49D": "Read the previous signed drift.",
+        "08D49F": "With C clear, subtract 64 modulo 65536.",
+        "08D4A2": "Test N after subtracting $FC00.",
+        "08D4A5": "N clear preserves the sum, including the lower limit.",
+        "08D4A7": "Cap at −1024 for the ordinary signed range.",
+        "08D4AA": "Save before any additional belt correction.",
+        "08D4AC": "Return to byte A.",
+        "08D4AE": "Test bit 6 of the saved lower material.",
+        "08D4B0": "V clear takes the ordinary side correction.",
+        "08D4B4": "Retain only the lower code.",
+        "08D4B8": "$39 takes the existing negative half-pixel path.",
+        "08D4BA": "Tail-call the positive half-pixel floor handler."
+      }
+    },
+    {
+      "at": "08D4BD",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Side moves left on a bit-six $39 base",
+      "notes": {
+        "08D4BD": "Tail-call $08:D565, which corrects Y and sends −128 to $08:D573."
+      }
+    },
+    {
+      "at": "08D4C0",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Side without belt movement",
+      "notes": {
+        "08D4C0": "Keep any adjusted drift for the player pass."
+      }
+    },
+    {
+      "at": "08D4C3",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Center re-enters the dispatcher",
+      "notes": {
+        "08D4C3": "Select artificial penetration 128.",
+        "08D4C5": "Replace the ordinary one-based within-tile coordinate.",
+        "08D4C7": "Re-enter with the upper material index. A second base can recurse.",
+        "08D4CA": "Force success irrespective of the nested zero flag.",
+        "08D4CC": "Return to the original floor caller."
+      }
+    },
+    {
+      "at": "08D4CD",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary side correction retains drift",
+      "notes": {
+        "08D4CD": "Restore X as the saved actor base.",
+        "08D4CF": "Zero extend the upper sample depth at $0E.",
+        "08D4D5": "Widen A and clear C.",
+        "08D4D9": "Strip the center bit from reach.",
+        "08D4DD": "Add reach to integer Y.",
+        "08D4E0": "Subtract the one-based depth.",
+        "08D4E2": "Leave the Y fraction intact.",
+        "08D4E6": "Clear +$2F. This path leaves +$A7 alone.",
+        "08D4E8": "Return success with Z clear."
+      }
+    },
+    {
+      "at": "08D557",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Positive belt entry shared with code $38",
+      "notes": {
+        "08D557": "Correct Y with $08:D242. In player context this also clears +$A7.",
+        "08D55A": "The current callee returns 1. A zero would skip displacement.",
+        "08D55C": "Widen A and discard carry.",
+        "08D55E": "Positive half-pixel in signed 1/256 pixel units.",
+        "08D561": "Use zero as the high extension.",
+        "08D563": "Join $08:D573 for the 24-bit move and a fresh lateral check."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary reach or resampled depth.",
+      "refs": [
+        "08D436",
+        "08D438",
+        "08D440",
+        "08D465",
+        "08D475",
+        "08D4D1",
+        "08D4D3",
+        "08D4E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Bit 7 selects the center. The low seven bits carry extra reach.",
+      "refs": [
+        "08D432",
+        "08D45F",
+        "08D463",
+        "08D4D7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000E",
+      "size": 1,
+      "meaning": "Resampled within-tile depth or the forced value 128 for nested center lookup.",
+      "refs": [
+        "08D44E",
+        "08D4C5",
+        "08D4CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0018",
+      "size": 1,
+      "meaning": "Material byte, initially lower and then upper. Zero extension for a positive belt.",
+      "refs": [
+        "08D44A",
+        "08D453",
+        "08D47B",
+        "08D561"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$001A",
+      "size": 1,
+      "meaning": "Saved lower material, controls direction and belt.",
+      "refs": [
+        "08D44C",
+        "08D484",
+        "08D4AE",
+        "08D4B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0028",
+      "size": 2,
+      "meaning": "Doubled floor dispatch index. Replaced before center recursion.",
+      "refs": [
+        "08D18C",
+        "08D45D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Recover the actor after X held the dispatch offset.",
+      "refs": [
+        "08D43C",
+        "08D46D",
+        "08D4CD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "Nonzero enables side drift when the upper material has bit 7 set.",
+      "refs": [
+        "08D47F",
+        "08D482"
+      ]
+    },
+    {
+      "base": "Actor saved at $002C",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer origin Y. Side restores the temporary shift before the final correction.",
+      "refs": [
+        "08D43E",
+        "08D446",
+        "08D46F",
+        "08D477",
+        "08D4DD",
+        "08D4E2"
+      ]
+    },
+    {
+      "base": "Actor saved at $002C",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Last sampled material, upper cell here.",
+      "refs": [
+        "08D451"
+      ]
+    },
+    {
+      "base": "Actor saved at $002C",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Auxiliary contact byte cleared on corrected side success.",
+      "refs": [
+        "08D4E6"
+      ]
+    },
+    {
+      "base": "Actor saved at $002C",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Signed slope drift, adjusted by 64 on gated side contacts.",
+      "refs": [
+        "08D48E",
+        "08D49D",
+        "08D4AA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08D218",
+      "width": 2,
+      "bank": "08",
+      "target": "08D565",
+      "use": "08D18E",
+      "meaning": "Low material code $37."
+    },
+    {
+      "at": "08D21A",
+      "width": 2,
+      "bank": "08",
+      "target": "08D557",
+      "use": "08D18E",
+      "meaning": "Low material code $38."
+    },
+    {
+      "at": "08D21C",
+      "width": 2,
+      "bank": "08",
+      "target": "08D432",
+      "use": "08D18E",
+      "meaning": "Low material code $39."
+    },
+    {
+      "at": "08D21E",
+      "width": 2,
+      "bank": "08",
+      "target": "08D432",
+      "use": "08D18E",
+      "meaning": "Low material code $3A."
+    },
+    {
+      "at": "08D44F",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB6F",
+      "use": "08D44E",
+      "meaning": "Resample with the normal actor offsets. This replaces $0E."
+    },
+    {
+      "at": "08D4BB",
+      "width": 2,
+      "bank": "08",
+      "target": "08D557",
+      "use": "08D4BA",
+      "meaning": "Tail-call the positive half-pixel floor handler."
+    },
+    {
+      "at": "08D4BE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D565",
+      "use": "08D4BD",
+      "meaning": "Tail-call $08:D565, which corrects Y and sends −128 to $08:D573."
+    },
+    {
+      "at": "08D4C1",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4CD",
+      "use": "08D4C0",
+      "meaning": "Keep any adjusted drift for the player pass."
+    },
+    {
+      "at": "08D4C8",
+      "width": 2,
+      "bank": "08",
+      "target": "08D170",
+      "use": "08D4C7",
+      "meaning": "Re-enter with the upper material index. A second base can recurse."
+    },
+    {
+      "at": "08D558",
+      "width": 2,
+      "bank": "08",
+      "target": "08D242",
+      "use": "08D557",
+      "meaning": "Correct Y with $08:D242. In player context this also clears +$A7."
+    }
+  ]
+}

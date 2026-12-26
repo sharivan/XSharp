@@ -1,0 +1,471 @@
+{
+  "id": "x2-shared-0898cd",
+  "title": "Fall into Land, ladder sampling and first-shot priority",
+  "game": "X2",
+  "summary": "Entry `$08:98CD` at file offset `$0418CD` in the unheadered image. X2 USA. D=$09D8, DBR=$06, M8 X8 and binary arithmetic. Action 8 step 2 resumes here. Process a pending or fresh fire request with base 4 before testing combined floor bit 2. A floor hit immediately dispatches action 10, sets a four-visit countdown and processes fire again with base 7. The final decrement exits before Jump or Left/Right. With no floor, the existing fall movement path can request a ladder at the resulting position.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-service-08b9c8.md",
+    "docs/parity/native-code/x2/x2-service-08b957.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "docs/parity/native-code/x2/x2-service-08beb3.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "XSharp.Tests/Fixtures/X2/gap-first-ladder-mount.json",
+    "XSharp.Tests/LadderGapPhysicsTests.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerGunOrigin.cs",
+    "XSharp.Gameplay.X2/PlayerWeaponController.cs",
+    "XSharp.Gameplay.X2/NativeBuster.cs",
+    "tools/parity/test_x2_crab_rematch.py",
+    "tools/parity/native_floor_gun.py",
+    "tools/parity/test_native_floor_gun.py",
+    "tools/parity/test_x2_bank08_landing.py"
+  ],
+  "gaps": [
+    "For the stage 12 check start at checkpoint zero, t0 at the first gameplay visit. Hold B for t44..59 and use neutral input otherwise. A late floor correction changes Y from 945+163/256 to 943+163/256 on t79. Action 8 remains active with vertical velocity −1280, positive upward. The merged contact enters Land at t80. The countdown after visits 80..83 is 3, 2, 1, 0. With no direction the stationary transition to idle retains the stored velocity until idle initializes on t84.",
+    "Fork before each t79..84 with one Y edge, alone or combined with Left, Right or Left+B. All 24 cases produce one regular buster. At t80 with Left, Fall, Land and Walk each call $08:B6E7. Only the first reaches the regular reservation. $1F1E blocks the others. The first slot stores pose displacement 12 at +$3C and reads the new left-facing position during the subsequent weapon pass. On t83 fire is still accepted before the timer expires. Jump and lateral input are then ignored.",
+    "The recorded .NET 9 comparison in native-floor-gun matches every sampled player position, signed velocity and landing count. Seven firing branches differ. On t80 all four inputs use pose 14 and Y=938 in the engine. The ROM uses pose 12 and Y=937. With Y+Left+B at t80..82 or t84 the CPU keeps the original right facing for the shot and the controller has already selected left. At t80..82 this changes X from 153 to 103, at t84 from 144 to 112. The timing and facing differences overlap in one case.",
+    "The comparison observes PlayerWeaponController.Create and X2BusterControl.GunOrigin with the X2 profile, translated flat terrain, one free weapon slot and zero shot fractions. It returns from the request callback before spawning the projectile. The test covers launch selection, leaving subsequent projectile motion, display timing, other weapons and game profiles open.",
+    "On the stage 2 gap map, reproduce the request and first eight follow-up actions from fixture frames 162..170. With Left held and air speed 885, movement from relative X=50195 to 49310 in 1/256 pixels precedes the ladder test. The next visit centers X at 51358 while keeping the fractional byte. At Y=355 the ladder occupies integer X=5536..5551, accepted post-motion centers 5528..5559. Compare 5527 and 5560 and omit Up as controls. The interval applies to the sampled foreground."
+  ],
+  "blocks": [
+    {
+      "at": "0898CD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Fall step 2, reserve fire before reading the previous contacts",
+      "notes": {
+        "0898CD": "Pending request bypasses the edge test.",
+        "0898D1": "Read fresh input edges.",
+        "0898D3": "Test the fire edge in bit 6.",
+        "0898D7": "Fall base 4 is combined with the animation flag by the regular fire path.",
+        "0898D9": "Attempt a reservation. The helper clears +$59 even when unavailable.",
+        "0898DC": "Combined contact byte from the player prelude.",
+        "0898DE": "Isolate floor bit 2.",
+        "0898E0": "No floor reaches the previously reviewed Jump, wall and movement path.",
+        "0898E2": "Request action 10 with step zero.",
+        "0898E5": "Immediately dispatch Land in this same update."
+      }
+    },
+    {
+      "at": "08BA31",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request Land before continuing into its first dispatch",
+      "notes": {
+        "08BA31": "Normalize A and indexes to bytes.",
+        "08BA33": "Clear the first movement latch.",
+        "08BA35": "Clear the second movement latch.",
+        "08BA37": "Clear airborne byte.",
+        "08BA39": "Action 10.",
+        "08BA3B": "Store +$02 and clear +$03, returning to the instruction after the original JSR."
+      }
+    },
+    {
+      "at": "089962",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne tail, held Up after the velocity and extra X contributions",
+      "notes": {
+        "089962": "Read held controls at the new coordinates.",
+        "089964": "Up is bit 3.",
+        "089966": "No request leaves Fall active.",
+        "089968": "Probe material $12 at center, then +8, then −8 horizontally. The helper stores its last offset in +$86 and returns the comparison Z flag.",
+        "08996B": "Z clear advances the falling pose.",
+        "08996D": "Decimal 42 is the later ladder action selector.",
+        "08996F": "Save it for the transition animation.",
+        "089971": "Clear slope drift and request action $24, step zero. Alignment waits for its own visit."
+      }
+    },
+    {
+      "at": "089974",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No ladder admission",
+      "notes": {
+        "089974": "Normal fall pose family base $4D.",
+        "089976": "Service the pose timer and advance through the shared animation path."
+      }
+    },
+    {
+      "at": "089979",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Land step dispatcher",
+      "notes": {
+        "089979": "Byte displacement 0 or 2.",
+        "08997B": "Indexed tail jump through program bank $08 near pointers."
+      }
+    },
+    {
+      "at": "089982",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero, setup once",
+      "notes": {
+        "089982": "Select step 2.",
+        "089986": "Set normal horizontal speed parameter +$5C to 376 in a temporary word operation.",
+        "089989": "Start with four visits, including this one.",
+        "08998D": "Load command ID 9.",
+        "08998F": "Enqueue the landing cue once.",
+        "089993": "Landing pose family base 7.",
+        "089996": "Add the active pose variant.",
+        "089998": "Select the landing animation before the second fire opportunity."
+      }
+    },
+    {
+      "at": "08999B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Land control, including the setup visit",
+      "notes": {
+        "08999B": "A pending request reaches the helper without a new edge.",
+        "08999F": "Otherwise inspect the edge byte again.",
+        "0899A1": "Test fire before expiry.",
+        "0899A5": "Land base 7.",
+        "0899A7": "Attempt fire. An earlier successful fall call already set the request lock.",
+        "0899AA": "Decrement even during initialization.",
+        "0899AC": "Nonzero continues at the known Jump gate, then checks direction.",
+        "0899AE": "Expiry clears +$4F.",
+        "0899B0": "Request idle before Jump or direction. Stored horizontal and vertical velocity are retained."
+      }
+    },
+    {
+      "at": "0899BC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Jump absent and timer nonzero",
+      "notes": {
+        "0899BC": "Read the current held directions.",
+        "0899BE": "Test either horizontal bit.",
+        "0899C0": "With no direction retain Land.",
+        "0899C2": "Clear the movement latch, select Walk and reset step.",
+        "0899C5": "Dispatch Walk immediately. Its own regular fire opportunity can occur in this same player visit."
+      }
+    },
+    {
+      "at": "0899C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Neutral landing continuation",
+      "notes": {
+        "0899C8": "Normal landing pose family base $50.",
+        "0899CA": "Service the timer and animation through the shared path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Player action and step. The state helper updates both at once.",
+      "refs": [
+        "0898E2",
+        "0898E5",
+        "089971",
+        "089979",
+        "08997B",
+        "089984",
+        "0899B0",
+        "0899C2",
+        "0899C5"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne latch cleared on landing.",
+      "refs": [
+        "08BA37"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input. Up is bit 3 and the two horizontal directions are bits 0 and 1.",
+      "refs": [
+        "089962",
+        "089964",
+        "0899BC",
+        "0899BE"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh edges. Fire is bit 6. The preceding Jump check at $08:99B3 uses bit 7.",
+      "refs": [
+        "0898D1",
+        "0898D3",
+        "08999F",
+        "0899A1"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Landing countdown or deferred ladder action selector, depending on state.",
+      "refs": [
+        "08996F",
+        "08998B",
+        "0899AA",
+        "0899AC"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Auxiliary action byte cleared on ordinary expiry.",
+      "refs": [
+        "0899AE"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Movement latch cleared at Land entry and by the walk transition.",
+      "refs": [
+        "08BA33",
+        "0899C2"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Buffered request independently of the current edge.",
+      "refs": [
+        "0898CD",
+        "0898D9",
+        "08999B",
+        "0899A7"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Horizontal control speed restored to $0178 on landing initialization.",
+      "refs": [
+        "089986"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Combined floor and secondary contacts from +$2B OR +$2C.",
+      "refs": [
+        "0898DC",
+        "0898DE"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$6C",
+      "size": 1,
+      "meaning": "Movement latch reset at Land entry.",
+      "refs": [
+        "08BA35"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Pose variant added to the landing base.",
+      "refs": [
+        "089996",
+        "089998"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$86",
+      "size": 1,
+      "meaning": "Ladder probe displacement used by the following mount action.",
+      "refs": [
+        "089968",
+        "08996B",
+        "089971"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Regular weapon request lock, preventing another reservation on the recorded path.",
+      "refs": [
+        "0898D9",
+        "0899A7",
+        "0899C5"
+      ]
+    },
+    {
+      "base": "Weapon at X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Gun pose byte displacement accepted before the action can change.",
+      "refs": [
+        "0898D9",
+        "0899A7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08997E",
+      "width": 2,
+      "bank": "08",
+      "target": "089982",
+      "use": "08997B",
+      "meaning": "First visit initializes Land."
+    },
+    {
+      "at": "089980",
+      "width": 2,
+      "bank": "08",
+      "target": "08999B",
+      "use": "08997B",
+      "meaning": "Subsequent visits reuse the countdown."
+    },
+    {
+      "at": "0898DA",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6E7",
+      "use": "0898D9",
+      "meaning": "Attempt a reservation. The helper clears +$59 even when unavailable."
+    },
+    {
+      "at": "0898E3",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA31",
+      "use": "0898E2",
+      "meaning": "Request action 10 with step zero."
+    },
+    {
+      "at": "0898E6",
+      "width": 2,
+      "bank": "08",
+      "target": "089979",
+      "use": "0898E5",
+      "meaning": "Immediately dispatch Land in this same update."
+    },
+    {
+      "at": "08BA3C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA3B",
+      "meaning": "Store +$02 and clear +$03, returning to the instruction after the original JSR."
+    },
+    {
+      "at": "089969",
+      "width": 2,
+      "bank": "08",
+      "target": "08C418",
+      "use": "089968",
+      "meaning": "Probe material $12 at center, then +8, then −8 horizontally. The helper stores its last offset in +$86 and returns the comparison Z flag."
+    },
+    {
+      "at": "089972",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAC0",
+      "use": "089971",
+      "meaning": "Clear slope drift and request action $24, step zero. Alignment waits for its own visit."
+    },
+    {
+      "at": "089977",
+      "width": 2,
+      "bank": "08",
+      "target": "08B930",
+      "use": "089976",
+      "meaning": "Service the pose timer and advance through the shared animation path."
+    },
+    {
+      "at": "089987",
+      "width": 2,
+      "bank": "08",
+      "target": "08C669",
+      "use": "089986",
+      "meaning": "Set normal horizontal speed parameter +$5C to 376 in a temporary word operation."
+    },
+    {
+      "at": "089990",
+      "width": 3,
+      "target": "008549",
+      "use": "08998F",
+      "meaning": "Enqueue the landing cue once."
+    },
+    {
+      "at": "089999",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "089998",
+      "meaning": "Select the landing animation before the second fire opportunity."
+    },
+    {
+      "at": "0899A8",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6E7",
+      "use": "0899A7",
+      "meaning": "Attempt fire. An earlier successful fall call already set the request lock."
+    },
+    {
+      "at": "0899B1",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9B4",
+      "use": "0899B0",
+      "meaning": "Request idle before Jump or direction. Stored horizontal and vertical velocity are retained."
+    },
+    {
+      "at": "0899C3",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9BF",
+      "use": "0899C2",
+      "meaning": "Clear the movement latch, select Walk and reset step."
+    },
+    {
+      "at": "0899C6",
+      "width": 2,
+      "bank": "08",
+      "target": "0897B1",
+      "use": "0899C5",
+      "meaning": "Dispatch Walk immediately. Its own regular fire opportunity can occur in this same player visit."
+    },
+    {
+      "at": "0899CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B930",
+      "use": "0899CA",
+      "meaning": "Service the timer and animation through the shared path."
+    }
+  ]
+}

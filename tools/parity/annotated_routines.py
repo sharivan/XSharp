@@ -533,6 +533,14 @@ def reject_duplicates(pairs):
     return row
 
 
+def source_sha256(path):
+    """Hash tracked source text in Git line endings on Linux and Windows."""
+    data = path.read_bytes()
+    if path.suffix in {".cs", ".csproj", ".py", ".json"}:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def read_note(path):
     return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=reject_duplicates)
 

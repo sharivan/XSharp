@@ -1,0 +1,575 @@
+{
+  "id": "x1-shared-889bee",
+  "game": "X1",
+  "title": "Spark Mandrill admission, fixed-color subtraction and descent to the meter",
+  "summary": "X1 USA v1.0, $88:9BEE at headerless file offset $041BEE. The type 3 ID $31 actor at the power plant enters $88:9BE1 with D at its record, DBR=$86 and byte A and indices. Phase zero uses +$02 as a latch before installation of the intro phase at $88:9C5C. This review covers the first five intro steps and reuses the meter fill and action choice in x1-spark-mandrill. The first scan in test_x1_mandrill_admission counts as visit 1. The player and camera remain fixed and the actor executes the original animation, terrain and pose services. Independent snapshots run the normal CPU register publisher. They omit live interrupt timing and external media.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/parity/native-code/x1/x1-event-07.md",
+    "docs/parity/native-code/x1/x1-shared-849ff2.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "docs/parity/native-code/x1/x1-shared-808a45.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs",
+    "XSharp/Engine/FadingControl.cs",
+    "XSharp/PixelShader.hlsl",
+    "XSharp/PaletteShader.hlsl",
+    "tools/parity/test_x1_mandrill_admission.py"
+  ],
+  "blocks": [
+    {
+      "at": "889BE3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared phase jump from x1-spark-mandrill. The preceding LDX reads +$01.",
+      "notes": {
+        "889BE3": "Offset zero at $88:9BE6 selects admission. Offset two reaches the second table."
+      }
+    },
+    {
+      "at": "889BEE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Admission. A stage-clear rejection exits before touching the display.",
+      "notes": {
+        "889BEE": "Read the initialization latch.",
+        "889BF0": "A nonzero latch resumes at the countdown.",
+        "889BF2": "Stage 6 tests bit 6 of $1F92. Stages 9 and above bypass this test.",
+        "889BF6": "A zero result admits the actor.",
+        "889BF8": "Release the rejected slot after the gate has incremented $1F23."
+      }
+    },
+    {
+      "at": "889BFC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Lock controls and select fixed-color subtraction for admission.",
+      "notes": {
+        "889BFC": "Set player action $1E in $0BAA and $0C16, clearing $0BAB.",
+        "889C00": "Start fixed red at zero.",
+        "889C03": "Start fixed green at zero.",
+        "889C06": "Start fixed blue at zero.",
+        "889C09": "CGWSEL zero selects fixed color with no math-window clipping.",
+        "889C0E": "CGADSUB $AF selects subtraction on BG and backdrop, no halving, excluding OBJ.",
+        "889C11": "Latch initialization complete.",
+        "889C15": "Seed 60 before the first decrement.",
+        "889C1A": "Zero bypasses the command.",
+        "889C1E": "CPU command handoff only. Continue to the first countdown visit."
+      }
+    },
+    {
+      "at": "889C22",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Equal fixed-channel ramp. The first published level is already one.",
+      "notes": {
+        "889C22": "Consume the timer on every visit.",
+        "889C24": "Zero bypasses the increment and starts the actor.",
+        "889C29": "Prepare the next level.",
+        "889C2C": "Unsigned 32 or above leaves the old channels untouched.",
+        "889C2E": "Update red.",
+        "889C31": "Copy to green.",
+        "889C34": "Copy to blue."
+      }
+    },
+    {
+      "at": "889C38",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Install the body at visit 60 and retain the dark background.",
+      "notes": {
+        "889C38": "Load actor defaults including phase two and group $91.",
+        "889C41": "Use $86:CFB8 for the landing terrain pass.",
+        "889C47": "Keep only the palette bits.",
+        "889C49": "Save the normal palette mask for combat.",
+        "889C4D": "Set the presentation field.",
+        "889C4F": "Start the intro table at offset zero.",
+        "889C53": "Select sequence 6 with initial cursor $DF3F.",
+        "889C59": "Suppress the extra floor reach until landing."
+      }
+    },
+    {
+      "at": "889C5E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared intro jump from x1-spark-mandrill. The preceding LDX reads +$02.",
+      "notes": {
+        "889C5E": "Even offsets 0 through 8 select the five steps here. $0A and $0C already lead to the reviewed meter fill and ready delay."
+      }
+    },
+    {
+      "at": "889C6F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Intro offset zero. Any nonzero marker changes the layer mask.",
+      "notes": {
+        "889C6F": "Advance sequence 6.",
+        "889C75": "A zero marker skips the mask change.",
+        "889C79": "Select the reverse ramp on the next visit.",
+        "889C7D": "CGADSUB $9F keeps the BG mask and includes eligible OBJ in place of the backdrop.",
+        "889C80": "Submit the current pose."
+      }
+    },
+    {
+      "at": "889C84",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Intro offset two. Decrement after a nonnegative marker, release on a negative marker.",
+      "notes": {
+        "889C84": "Advance the same sequence before testing the marker.",
+        "889C8A": "A positive low marker still reduces the level.",
+        "889C8E": "Switch to falling.",
+        "889C90": "Disable all color math.",
+        "889C93": "Clear fixed red.",
+        "889C96": "Clear fixed green.",
+        "889C99": "Clear fixed blue.",
+        "889C9E": "Set the low acceleration byte to 64 subpixels per visit.",
+        "889CA0": "Submit before the first movement."
+      }
+    },
+    {
+      "at": "889CA4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Lower the fixed color until all three components reach zero.",
+      "notes": {
+        "889CA7": "Prepare one level less.",
+        "889CA8": "Skip the stores if subtracting from zero gave $FF.",
+        "889CAA": "Write red.",
+        "889CAD": "Write green.",
+        "889CB0": "Write blue.",
+        "889CB3": "Keep submitting through the reverse ramp."
+      }
+    },
+    {
+      "at": "889CB7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Intro offset four. The first real floor result switches to the landing pose.",
+      "notes": {
+        "889CB7": "Apply vertical acceleration and translate.",
+        "889CBB": "Advance the animation.",
+        "889CBF": "Resolve the current shape against the stage terrain.",
+        "889CC5": "Read only the support bit.",
+        "889CC7": "No floor skips impact setup.",
+        "889CCB": "Schedule the landing wait.",
+        "889CCF": "Select sequence 5.",
+        "889CD3": "Clear the reach override.",
+        "889CD7": "Queue the positional impact command.",
+        "889CDD": "Request 30 vertical shake visits, strength 3 and period 1.",
+        "889CE1": "Submit the new pose on landing."
+      }
+    },
+    {
+      "at": "889CE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Intro offset six. Publish the HP owner only on the terminal landing marker.",
+      "notes": {
+        "889CE5": "Advance the landing pose.",
+        "889CEB": "Nonnegative markers continue waiting.",
+        "889CEF": "Select the roar wait.",
+        "889CF3": "Start sequence 4 at $DEF0.",
+        "889CF7": "Widen A for the full direct-page base.",
+        "889CF9": "Read the live actor pointer.",
+        "889CFA": "Write both bytes to the meter owner.",
+        "889CFD": "Restore byte A.",
+        "889CFF": "Initialize displayed HP to zero.",
+        "889D01": "Submit."
+      }
+    },
+    {
+      "at": "889D05",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Intro offset eight. Wait for the end of sequence 4.",
+      "notes": {
+        "889D05": "Advance the roar.",
+        "889D0B": "Nonnegative markers defer the transition.",
+        "889D0F": "Offset $0A reaches the meter service on the next visit.",
+        "889D11": "Return through pose submission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "One-byte latch in the first phase. Even offset in the next phase.",
+      "refs": [
+        "889BEE",
+        "889C11",
+        "889C4F",
+        "889C79",
+        "889C8E",
+        "889CCB",
+        "889CEF",
+        "889D0F"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Post-advance marker. The first gate needs a nonzero value, the next three need the sign bit.",
+      "refs": [
+        "889C73",
+        "889C88",
+        "889CE9",
+        "889D09"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration low byte, 64.",
+      "refs": [
+        "889C9E"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain shape pointer in DBR $86.",
+      "refs": [
+        "889C41"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte reset when the owner is published.",
+      "refs": [
+        "889CFF"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor bit 2 gates landing.",
+      "refs": [
+        "889CC3"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero override until the first support result.",
+      "refs": [
+        "889C59",
+        "889CD3"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved palette bits for the later combat code.",
+      "refs": [
+        "889C49"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Start at 60 and decrement immediately.",
+      "refs": [
+        "889C15",
+        "889C22"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB shadows copied to $2130 and $2131.",
+      "refs": [
+        "889C09",
+        "889C0E",
+        "889C7D",
+        "889C90"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed red, green and blue. The display publisher combines each with its channel bit and writes $2132.",
+      "refs": [
+        "889C00",
+        "889C03",
+        "889C06",
+        "889C2E",
+        "889C31",
+        "889C34",
+        "889CAA",
+        "889CAD",
+        "889CB0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "HP meter owner. $0E68 for the first slot.",
+      "refs": [
+        "889CFA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Nonzero gates the optional initial CPU command.",
+      "refs": [
+        "889C17"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "889BE6",
+      "width": 2,
+      "bank": "88",
+      "target": "889BEE",
+      "use": "889BE3",
+      "meaning": "Admission."
+    },
+    {
+      "at": "889C61",
+      "width": 2,
+      "bank": "88",
+      "target": "889C6F",
+      "use": "889C5E",
+      "meaning": "Reveal."
+    },
+    {
+      "at": "889C63",
+      "width": 2,
+      "bank": "88",
+      "target": "889C84",
+      "use": "889C5E",
+      "meaning": "Reverse ramp."
+    },
+    {
+      "at": "889C65",
+      "width": 2,
+      "bank": "88",
+      "target": "889CB7",
+      "use": "889C5E",
+      "meaning": "Fall."
+    },
+    {
+      "at": "889C67",
+      "width": 2,
+      "bank": "88",
+      "target": "889CE5",
+      "use": "889C5E",
+      "meaning": "Landing."
+    },
+    {
+      "at": "889C69",
+      "width": 2,
+      "bank": "88",
+      "target": "889D05",
+      "use": "889C5E",
+      "meaning": "Wait for the roar marker."
+    },
+    {
+      "at": "889C3F",
+      "width": 2,
+      "bank": "86",
+      "target": "86CFB8",
+      "use": "889C3E",
+      "meaning": "Terrain shape in the actor data bank."
+    },
+    {
+      "at": "889BF3",
+      "width": 3,
+      "target": "84AAD3",
+      "use": "889BF2",
+      "meaning": "Stage 6 tests bit 6 of $1F92. Stages 9 and above bypass this test."
+    },
+    {
+      "at": "889BF9",
+      "width": 3,
+      "target": "828398",
+      "use": "889BF8",
+      "meaning": "Release the rejected slot after the gate has incremented $1F23."
+    },
+    {
+      "at": "889BFD",
+      "width": 3,
+      "target": "849FE6",
+      "use": "889BFC",
+      "meaning": "Set player action $1E in $0BAA and $0C16, clearing $0BAB."
+    },
+    {
+      "at": "889C1F",
+      "width": 3,
+      "target": "8087A2",
+      "use": "889C1E",
+      "meaning": "CPU command handoff only. Continue to the first countdown visit."
+    },
+    {
+      "at": "889C39",
+      "width": 3,
+      "target": "82827D",
+      "use": "889C38",
+      "meaning": "Load actor defaults including phase two and group $91."
+    },
+    {
+      "at": "889C54",
+      "width": 3,
+      "target": "848F07",
+      "use": "889C53",
+      "meaning": "Select sequence 6 with initial cursor $DF3F."
+    },
+    {
+      "at": "889C70",
+      "width": 3,
+      "target": "848EEA",
+      "use": "889C6F",
+      "meaning": "Advance sequence 6."
+    },
+    {
+      "at": "889C81",
+      "width": 3,
+      "target": "8280B4",
+      "use": "889C80",
+      "meaning": "Submit the current pose."
+    },
+    {
+      "at": "889C85",
+      "width": 3,
+      "target": "848EEA",
+      "use": "889C84",
+      "meaning": "Advance the same sequence before testing the marker."
+    },
+    {
+      "at": "889CA1",
+      "width": 3,
+      "target": "8280B4",
+      "use": "889CA0",
+      "meaning": "Submit before the first movement."
+    },
+    {
+      "at": "889CB4",
+      "width": 3,
+      "target": "8280B4",
+      "use": "889CB3",
+      "meaning": "Keep submitting through the reverse ramp."
+    },
+    {
+      "at": "889CB8",
+      "width": 3,
+      "target": "8281E8",
+      "use": "889CB7",
+      "meaning": "Apply vertical acceleration and translate."
+    },
+    {
+      "at": "889CBC",
+      "width": 3,
+      "target": "848EEA",
+      "use": "889CBB",
+      "meaning": "Advance the animation."
+    },
+    {
+      "at": "889CC0",
+      "width": 3,
+      "target": "8491BE",
+      "use": "889CBF",
+      "meaning": "Resolve the current shape against the stage terrain."
+    },
+    {
+      "at": "889CD0",
+      "width": 3,
+      "target": "848F07",
+      "use": "889CCF",
+      "meaning": "Select sequence 5."
+    },
+    {
+      "at": "889CD8",
+      "width": 3,
+      "target": "8088A2",
+      "use": "889CD7",
+      "meaning": "Queue the positional impact command."
+    },
+    {
+      "at": "889CDE",
+      "width": 3,
+      "target": "84A333",
+      "use": "889CDD",
+      "meaning": "Request 30 vertical shake visits, strength 3 and period 1."
+    },
+    {
+      "at": "889CE2",
+      "width": 3,
+      "target": "8280B4",
+      "use": "889CE1",
+      "meaning": "Submit the new pose on landing."
+    },
+    {
+      "at": "889CE6",
+      "width": 3,
+      "target": "848EEA",
+      "use": "889CE5",
+      "meaning": "Advance the landing pose."
+    },
+    {
+      "at": "889CF4",
+      "width": 3,
+      "target": "848F07",
+      "use": "889CF3",
+      "meaning": "Start sequence 4 at $DEF0."
+    },
+    {
+      "at": "889D02",
+      "width": 3,
+      "target": "8280B4",
+      "use": "889D01",
+      "meaning": "Submit."
+    },
+    {
+      "at": "889D06",
+      "width": 3,
+      "target": "848EEA",
+      "use": "889D05",
+      "meaning": "Advance the roar."
+    },
+    {
+      "at": "889D12",
+      "width": 3,
+      "target": "8280B4",
+      "use": "889D11",
+      "meaning": "Return through pose submission."
+    }
+  ],
+  "gaps": [
+    "Regression case. The power-plant slot begins at Y=840. Visits 1, 31, 180, 211 and 212 write fixed levels 1, 31, 31, 0 and 0. At 180 marker 1 switches the mask from $AF to $9F, which terminal marker $80 clears at 212. The first movement is 213. The floor corrects the position to Y=930 plus 128 subpixels at 239. The meter pointer appears at 251. The last roar marker is 335. HP reaches $A0 at 399 and the delay hands off to the opening punch at 429.",
+    "The fixed-color operand is subtracted from each eligible five-bit channel. At visit 31 even a white BG input therefore projects to black. Mandrill.cs writes Color.White with FadingLevel equal to Brightness/31. FadingControl.Apply and the two HLSL paths interpolate toward white, which reverses the direction for that input. The managed actor also lacks the observed mask swap in its local fade logic. Verify the final renderer, object palette eligibility and layer order separately.",
+    "The rematch control changes the stage-check byte in the same isolated fixture. It establishes the skip of the power-plant clear test, without asserting the entrance geometry of the fortress. The queue and display probes establish CPU requests, with no device output or real-time synchronization."
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "x2-shared-29b4be",
+  "title": "Capsule hologram, mouth transition and idle text-slot latch",
+  "game": "X2",
+  "summary": "Entry `$29:B4BE` at file offset `$14B4BE` in the unheadered image. D is the $5C world actor, DBR=$06 and byte registers. The speaking route at $29:B4AA first checks the window lock $1F3F. A clear sign selects action four and returns before touching the mouth latch. With the lock set, nonzero task state $0060 permits animation. The comparison uses $1F51 and the previous +$36. A change from zero selects pose one. A change from nonzero selects pose two. Both changes immediately advance the selected animation. An idle task skips pose selection and animation but still latches $1F51.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-4d.md",
+    "docs/parity/native-code/x2/x2-shared-29b571.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "tools/parity/extract_x2_capsule_hologram.py",
+    "tools/parity/native_dialogue_programs.py",
+    "XSharp/Engine/Players/X2ArmorCapsuleHologramControl.cs",
+    "XSharp/Engine/Players/X3CapsuleDialogueWindowControl.cs",
+    "XSharp/Engine/Entities/HUD/X2CapsuleDialogueHUD.cs",
+    "XSharp.Tests/X2CapsuleHologramTests.cs",
+    "tools/parity/test_x2_bank29_hologram.py"
+  ],
+  "gaps": [
+    "The regression includes a real stage 01 text worker replay without copying message data. With Start held, the first visible status occurs after visit 131. The world requests its portrait on 132 and the later slot first submits on 133. On 138 the old zero selects pose one. Visits 167 through 169 switch in succession to two, one and two. Each fresh selection has seven visits remaining after this same-pass advancement. The portrait uses its separate selectors three and four.",
+    "The task retires after 215, with $1F50=0 and $1F51=1. World visits 216 through 265 latch the byte without advancing speech. The small actor clears the lock on 265. At 266 action four takes effect before the latch. A second test changes the mouth while $0060 is zero, then changes it after clearing the lock. Only the first value is consumed.",
+    "A delayed Start from world visit 221 produces nine status changes. The world reacts on visits 226, 255, 256, 257, 263, 292, 293, 294 and 303. The worker clears at 303. The camera and player restore call is on 391. This uses an independent text task with replayed suspension signals after the two actor scans. X2ArmorCapsuleHologramControl.Speak agrees on the previous-value test. Preserve the extra latch path when the worker is idle during window closure."
+  ],
+  "blocks": [
+    {
+      "at": "29B4BE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the current signal and choose the closed pose from the old zero",
+      "notes": {
+        "29B4BE": "Compare the current mouth byte against its latch.",
+        "29B4C0": "Equal keeps the same pose but still advances.",
+        "29B4C2": "Load the old byte to choose a new pose.",
+        "29B4C4": "A nonzero old value selects pose two.",
+        "29B4C6": "Zero selects pose one.",
+        "29B4C8": "Install that pose.",
+        "29B4CC": "Join the common advancement."
+      }
+    },
+    {
+      "at": "29B4CE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance and latch, including the separate idle entry",
+      "notes": {
+        "29B4CE": "Select pose two for an old nonzero value.",
+        "29B4D0": "Install the new animation.",
+        "29B4D4": "Advance the held or newly selected pose.",
+        "29B4D8": "Reload the current mouth signal, also reached directly when slot three is idle.",
+        "29B4DB": "Save the byte for the next comparison.",
+        "29B4DD": "Return to the world blink check."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Last observed mouth byte, retained after the lock clears.",
+      "refs": [
+        "29B4BE",
+        "29B4C2",
+        "29B4DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F51",
+      "size": 1,
+      "meaning": "Current text signal, also copied during the idle closing period.",
+      "refs": [
+        "29B4D8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29B4C9",
+      "width": 3,
+      "target": "08C690",
+      "use": "29B4C8",
+      "meaning": "Install that pose."
+    },
+    {
+      "at": "29B4D1",
+      "width": 3,
+      "target": "08C690",
+      "use": "29B4D0",
+      "meaning": "Install the new animation."
+    },
+    {
+      "at": "29B4D5",
+      "width": 3,
+      "target": "08C673",
+      "use": "29B4D4",
+      "meaning": "Advance the held or newly selected pose."
+    }
+  ]
+}

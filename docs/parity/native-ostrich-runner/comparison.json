@@ -1,0 +1,465 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs": "5ad35df43fe7c8ebb243c150fed971d945986d8654f9990b565095ef70df4d64",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs": "de908e29289ad55d9534b0a08c808e7632eea13d548a96b36e5424b0aa8c0415",
+    "XSharpShared/Serialization/SerializableAttribute.cs": "26809be8e22b06f432e6245bb161822456e26f13a2547549244eee1658e3a3b9",
+    "XSharpShared/Util/TupleExtensions.cs": "50caad5d478086f8583cf98a9c76f22b32355319fb431b95402e4bf690a8c0f9",
+    "XSharpShared/Math/Fixed/FixedDouble.cs": "32eb57aed45db7b2f836f15e53a3ee16d3db5f1e863cc23a94f4dbb1c2fdc1a6",
+    "XSharpShared/Math/Fixed/FixedSingle.cs": "feeacf4d82d0b47c27a95372f96ecae6861df9da2d1d7701282b88b70f415e6f",
+    "XSharpShared/Math/Fixed/FixedStringFormat.cs": "83eb37565ff2b2f394712880d6586afa8b0832a2fac312142008de4db94bd19a",
+    "XSharpShared/Math/Fixed/Interval.cs": "24ebbcfb461860f12c55b79247b26f09e77199ac8d1e52b4ebeb44925408da49",
+    "XSharpShared/Math/Fixed/RoundMode.cs": "b84dc53bf56032d675a94081fffbced0d6fcf3b43a9cd88cdd2993bd1c0b3408",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs": "742bdf4c14978d5160a21e99785d821a63f438767b56a023e93a9d438ecc510d",
+    "XSharpShared/Math/Fixed/Geometry/GeometrySet.cs": "6ef1f1c943f56dd0e4998b3c30e08bc418271aaf070f9edbc43579b1725b684d",
+    "XSharpShared/Math/Fixed/Geometry/HorizontalRay.cs": "2a12ca8ed39de4af167fd7e16f15844aab839b69e5ffc3f9773100920ca9ef9b",
+    "XSharpShared/Math/Fixed/Geometry/IGeometry.cs": "49147608d2f7665b1917639fd4be19a3e3d0eb40167676fca315bf0bbf498da5",
+    "XSharpShared/Math/Fixed/Geometry/LineSegment.cs": "4b81e675d7bd999fb9f29b1c659f726d22116573a5c8c34a6e48da3f672ee9dc",
+    "XSharpShared/Math/Fixed/Geometry/NinetyRotation.cs": "3caf741c6555ee6d6ce507171006491419e1dbde36084be1551de81921fb1be2",
+    "XSharpShared/Math/Fixed/Geometry/RightTriangle.cs": "01a3afd205c536a6d10105a81170854c4ce9e0bc1184a340205d337101df52dc",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs": "b5f905a568ff5a48bba504edc7b2494f9c21bb3d46de530bc1ff3ee0382f28bb",
+    "tools/parity/native_stream_comparison.py": "b8257da7440ca5178eea3fcbebd9461eba2ceb93333df6b1077168bb141ea98c",
+    "tools/parity/test_x2_boss_victory.py": "5dc77fa6e5e98dba2a174c8e980902cd6404e471ffcfd746de4aadd56d40cfbd",
+    "tools/parity/test_x2_bank08_ostrich_runner.py": "86e454747b09fead69c6378792fddad17a71e3d116727400958ce19e06d07f02",
+    "tools/parity/native_ostrich_runner.py": "a107a154cf23a7520d9cda6cb352bb1522baadc9b3b5a6248c10f5dee7ebca65",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "cpu": {
+      "visits": 174,
+      "phases": [
+        [
+          0,
+          3
+        ],
+        [
+          89,
+          5
+        ],
+        [
+          111,
+          6
+        ],
+        [
+          142,
+          7
+        ],
+        [
+          172,
+          8
+        ]
+      ],
+      "command": [
+        111
+      ],
+      "firstWait": 142,
+      "signal": 172,
+      "fall": 173,
+      "body": [
+        6226,
+        775,
+        -768
+      ]
+    },
+    "host": {
+      "visits": 175,
+      "phases": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          90,
+          4
+        ],
+        [
+          91,
+          5
+        ],
+        [
+          113,
+          6
+        ],
+        [
+          144,
+          7
+        ],
+        [
+          174,
+          8
+        ]
+      ],
+      "command": [
+        113
+      ],
+      "firstWait": 144,
+      "signal": 174,
+      "fall": 174,
+      "body": [
+        6226,
+        775,
+        -768
+      ],
+      "compared": 174,
+      "first": {
+        "mode": {
+          "t": 0,
+          "cpu": 3,
+          "managed": 1
+        },
+        "y256": {
+          "t": 0,
+          "cpu": 237056,
+          "managed": 235520
+        },
+        "vx": {
+          "t": 0,
+          "cpu": 2048,
+          "managed": 0
+        },
+        "right": {
+          "t": 0,
+          "cpu": 1,
+          "managed": 0
+        },
+        "group": {
+          "t": 0,
+          "cpu": 75,
+          "managed": 0
+        },
+        "frame": {
+          "t": 0,
+          "cpu": 21,
+          "managed": 0
+        },
+        "remaining": {
+          "t": 0,
+          "cpu": 4,
+          "managed": 0
+        },
+        "x": {
+          "t": 1,
+          "cpu": 6058,
+          "managed": 5920
+        },
+        "visible": {
+          "t": 1,
+          "cpu": 1,
+          "managed": 0
+        },
+        "marker": {
+          "t": 20,
+          "cpu": 128,
+          "managed": 0
+        },
+        "up": {
+          "t": 89,
+          "cpu": 1536,
+          "managed": 0
+        },
+        "timer": {
+          "t": 89,
+          "cpu": 2,
+          "managed": 0
+        },
+        "scale": {
+          "t": 89,
+          "cpu": 10752,
+          "managed": 0
+        },
+        "trailTicks": {
+          "t": 89,
+          "cpu": 3,
+          "managed": 0
+        },
+        "trailVisible": {
+          "t": 89,
+          "cpu": 1,
+          "managed": 0
+        },
+        "command": {
+          "t": 111,
+          "cpu": 115,
+          "managed": 0
+        },
+        "signal": {
+          "t": 172,
+          "cpu": 1,
+          "managed": 0
+        },
+        "fall": {
+          "t": 173,
+          "cpu": 1,
+          "managed": 0
+        },
+        "bodyX": {
+          "t": 173,
+          "cpu": 6226,
+          "managed": 5920
+        },
+        "bodyY": {
+          "t": 173,
+          "cpu": 775,
+          "managed": 920
+        },
+        "bodyUp": {
+          "t": 173,
+          "cpu": -768,
+          "managed": 0
+        }
+      },
+      "different": {
+        "mode": 9,
+        "x": 91,
+        "y256": 32,
+        "vx": 3,
+        "up": 33,
+        "right": 1,
+        "group": 3,
+        "frame": 31,
+        "remaining": 143,
+        "marker": 10,
+        "timer": 36,
+        "scale": 21,
+        "visible": 7,
+        "trailTicks": 4,
+        "trailVisible": 3,
+        "dust": 0,
+        "command": 2,
+        "signal": 1,
+        "fall": 1,
+        "bodyX": 1,
+        "bodyY": 1,
+        "bodyUp": 1
+      }
+    },
+    "jump-now": {
+      "visits": 174,
+      "phases": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          90,
+          5
+        ],
+        [
+          112,
+          6
+        ],
+        [
+          143,
+          7
+        ],
+        [
+          173,
+          8
+        ]
+      ],
+      "command": [
+        112
+      ],
+      "firstWait": 143,
+      "signal": 173,
+      "fall": 173,
+      "body": [
+        6226,
+        775,
+        -768
+      ],
+      "compared": 174,
+      "first": {
+        "mode": {
+          "t": 0,
+          "cpu": 3,
+          "managed": 1
+        },
+        "y256": {
+          "t": 0,
+          "cpu": 237056,
+          "managed": 235520
+        },
+        "vx": {
+          "t": 0,
+          "cpu": 2048,
+          "managed": 0
+        },
+        "right": {
+          "t": 0,
+          "cpu": 1,
+          "managed": 0
+        },
+        "group": {
+          "t": 0,
+          "cpu": 75,
+          "managed": 0
+        },
+        "frame": {
+          "t": 0,
+          "cpu": 21,
+          "managed": 0
+        },
+        "remaining": {
+          "t": 0,
+          "cpu": 4,
+          "managed": 0
+        },
+        "x": {
+          "t": 1,
+          "cpu": 6058,
+          "managed": 5920
+        },
+        "visible": {
+          "t": 1,
+          "cpu": 1,
+          "managed": 0
+        },
+        "marker": {
+          "t": 20,
+          "cpu": 128,
+          "managed": 0
+        },
+        "up": {
+          "t": 89,
+          "cpu": 1536,
+          "managed": 0
+        },
+        "timer": {
+          "t": 89,
+          "cpu": 2,
+          "managed": 0
+        },
+        "scale": {
+          "t": 89,
+          "cpu": 10752,
+          "managed": 0
+        },
+        "trailTicks": {
+          "t": 89,
+          "cpu": 3,
+          "managed": 0
+        },
+        "trailVisible": {
+          "t": 89,
+          "cpu": 1,
+          "managed": 0
+        },
+        "command": {
+          "t": 111,
+          "cpu": 115,
+          "managed": 0
+        },
+        "signal": {
+          "t": 172,
+          "cpu": 1,
+          "managed": 0
+        }
+      },
+      "different": {
+        "mode": 5,
+        "x": 90,
+        "y256": 31,
+        "vx": 2,
+        "up": 31,
+        "right": 1,
+        "group": 2,
+        "frame": 27,
+        "remaining": 141,
+        "marker": 9,
+        "timer": 34,
+        "scale": 19,
+        "visible": 4,
+        "trailTicks": 4,
+        "trailVisible": 2,
+        "dust": 0,
+        "command": 2,
+        "signal": 2,
+        "fall": 0,
+        "bodyX": 0,
+        "bodyY": 0,
+        "bodyUp": 0
+      }
+    },
+    "slot-order": {
+      "visits": 174,
+      "phases": [
+        [
+          0,
+          3
+        ],
+        [
+          89,
+          5
+        ],
+        [
+          111,
+          6
+        ],
+        [
+          142,
+          7
+        ],
+        [
+          172,
+          8
+        ]
+      ],
+      "command": [
+        111
+      ],
+      "firstWait": 142,
+      "signal": 172,
+      "fall": 173,
+      "body": [
+        6226,
+        775,
+        -768
+      ],
+      "compared": 174,
+      "first": {
+        "marker": {
+          "t": 172,
+          "cpu": 0,
+          "managed": 128
+        }
+      },
+      "different": {
+        "mode": 0,
+        "x": 0,
+        "y256": 0,
+        "vx": 0,
+        "up": 0,
+        "right": 0,
+        "group": 0,
+        "frame": 0,
+        "remaining": 0,
+        "marker": 2,
+        "timer": 0,
+        "scale": 0,
+        "visible": 0,
+        "trailTicks": 0,
+        "trailVisible": 0,
+        "dust": 0,
+        "command": 0,
+        "signal": 0,
+        "fall": 0,
+        "bodyX": 0,
+        "bodyY": 0,
+        "bodyUp": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 268,
+  "changed": 0,
+  "families": {
+    "x1_armor_choice": {
+      "cases": 1,
+      "fixtureSha256": "ddb38910cdef039153125790399cb0e52f501590b210a55bdbf625b74e255c57",
+      "recordedSha256": "b50867cfbd456e7f9aaee368fe5dec8a1afd46145295f24bbd856caa9be05eaa",
+      "measuredSha256": "b50867cfbd456e7f9aaee368fe5dec8a1afd46145295f24bbd856caa9be05eaa",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "door_geometry": {
+      "cases": 1,
+      "fixtureSha256": "22767af5e5798d2d05a410424dffeef150c950ca776e179176995f3cfdf1ea34",
+      "recordedSha256": "b46c90c41958723a0ae70ac2d10e10f80c3f770a5ebbfc7a622489c4ac5817aa",
+      "measuredSha256": "b46c90c41958723a0ae70ac2d10e10f80c3f770a5ebbfc7a622489c4ac5817aa",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x1_platform_comparison": {
+      "cases": 1,
+      "fixtureSha256": "ddf2fa63a1c6a07086d4be1e5ff63099287c2f69aa2d9e346abb303a360356dc",
+      "recordedSha256": "d555db33a24d71001623e86d4e6d480bc3ce0695961576d5d7e98ef76c60db2f",
+      "measuredSha256": "d555db33a24d71001623e86d4e6d480bc3ce0695961576d5d7e98ef76c60db2f",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x1_effect_comparison": {
+      "cases": 5,
+      "fixtureSha256": "99cd2d9fb1f32431dd7e85c5b76d03382e4b66bd0770c52a16d3dab9566833ee",
+      "recordedSha256": "fa1a76b8cdea2c20ca7c57f9aba223f01fcccf6d7da1e26638a86f86d5b100e5",
+      "measuredSha256": "fa1a76b8cdea2c20ca7c57f9aba223f01fcccf6d7da1e26638a86f86d5b100e5",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "boss_scatter": {
+      "cases": 12,
+      "fixtureSha256": "2be7156e07cf4e768d9725ff028c9ea6346dbcd768f8407915d125a1e6bdcbfa",
+      "recordedSha256": "a8d1a57b673d4afee8af739f6d5382280c65a971c0a2c11984a68c83cc6320f8",
+      "measuredSha256": "a8d1a57b673d4afee8af739f6d5382280c65a971c0a2c11984a68c83cc6320f8",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "crab_waterline": {
+      "cases": 6,
+      "fixtureSha256": "f9018cffbfaae4afd1db5b44a332f8a3783dde01f4c810960a55d63e4250feda",
+      "recordedSha256": "d780d719d774dae21ad31178b05241fe5630f80c303e8b9651c476dad302b0cd",
+      "measuredSha256": "d780d719d774dae21ad31178b05241fe5630f80c303e8b9651c476dad302b0cd",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "event_gates": {
+      "cases": 8,
+      "fixtureSha256": "efcd2e4adee352f0e4df4a944f277391b2c86503839811942c8a885fdda93e76",
+      "recordedSha256": "fff53d825dfbc9c163495b45af6238499a40a79cb87e6b1d2ac29637a1bade6e",
+      "measuredSha256": "fff53d825dfbc9c163495b45af6238499a40a79cb87e6b1d2ac29637a1bade6e",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "frog_swim": {
+      "cases": 22,
+      "fixtureSha256": "ace3e707824bf27d71b3a89b2744303d6f2feab2c8d9316e32ae4ba43b84768d",
+      "recordedSha256": "1251750949141490fb0dff025f6ff1a0258a4dbd3fdcf3a7e55bb27b70410bc6",
+      "measuredSha256": "1251750949141490fb0dff025f6ff1a0258a4dbd3fdcf3a7e55bb27b70410bc6",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "ice_handoff": {
+      "cases": 4,
+      "fixtureSha256": "df4df1d4398f80b6944afbca9915eeb754b674b4ed143f94e29cdeb0f515a991",
+      "recordedSha256": "a438d1c21272515084fc99e3ccfc42a4e5382a872b9c3fc8444e7297d80f47d0",
+      "measuredSha256": "a438d1c21272515084fc99e3ccfc42a4e5382a872b9c3fc8444e7297d80f47d0",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "kangaroo_inputs": {
+      "cases": 27,
+      "fixtureSha256": "9d6610c218056dc17be97b4b426a2ee18f6d3dcabc6175a04933ccce94fa97a0",
+      "recordedSha256": "267eef48677fd69da51a31f947e58207a2073b3d627769d7a388a8c002bede91",
+      "measuredSha256": "267eef48677fd69da51a31f947e58207a2073b3d627769d7a388a8c002bede91",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "officer_retreat": {
+      "cases": 2,
+      "fixtureSha256": "5bb97d4ab1e571519b4e1b5a2a8f56368b5949c823e53e2eb33163c105968590",
+      "recordedSha256": "c447c2aafddb910abc31da04797ba55e4c9c2fabb23a31f2e65b6e700ee365ad",
+      "measuredSha256": "c447c2aafddb910abc31da04797ba55e4c9c2fabb23a31f2e65b6e700ee365ad",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "pararoid_surfaces": {
+      "cases": 8,
+      "fixtureSha256": "68422faaf58a21a6797ca4043d956ebab436c23b0e4dc4e9e98187238f0eeda4",
+      "recordedSha256": "cec6fba9ca28f4fdd4c76c9baa03bae48cc054c58aa1333b445d56e5d9f14e7a",
+      "measuredSha256": "cec6fba9ca28f4fdd4c76c9baa03bae48cc054c58aa1333b445d56e5d9f14e7a",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "rideroid_contact": {
+      "cases": 2,
+      "fixtureSha256": "be09c775f5880df074aed07dd04a019c778b7cfd784448f2bedd9ecdeff2b70d",
+      "recordedSha256": "4c7d6389688ce8e2cecefa2f4532cde3df03bb54e7d1f219657711b0ffaed6bf",
+      "measuredSha256": "4c7d6389688ce8e2cecefa2f4532cde3df03bb54e7d1f219657711b0ffaed6bf",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "searchlight_bounds": {
+      "cases": 2,
+      "fixtureSha256": "f35ccf829b896483c096f8e95fcd05ccf793d952ce7632f0d67b98178dba3253",
+      "recordedSha256": "82503d4a0704afb6b37cf47c6d26c2992cb4b972b66440a2ae09860b48849f9c",
+      "measuredSha256": "82503d4a0704afb6b37cf47c6d26c2992cb4b972b66440a2ae09860b48849f9c",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "spike_profiles": {
+      "cases": 52,
+      "fixtureSha256": "046364b0d377a87b94f3633b7ee1af0a7cbb4b701557ceb3e9b1e9762e4a4a04",
+      "recordedSha256": "3ac3b61642e4555f08e2b0947fd2935c3d1d9603920c37d7b9220f8b01f822e6",
+      "measuredSha256": "3ac3b61642e4555f08e2b0947fd2935c3d1d9603920c37d7b9220f8b01f822e6",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "triad_clock": {
+      "cases": 4,
+      "fixtureSha256": "e52f69137ae74a7891551beaee5c71a053932ef5e6596c4b61d9a5152ba40d2c",
+      "recordedSha256": "4eec5ba318cd9bd59be713a91783d9b075245f3421d76229af49764feef22391",
+      "measuredSha256": "4eec5ba318cd9bd59be713a91783d9b075245f3421d76229af49764feef22391",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "wire_handoff": {
+      "cases": 3,
+      "fixtureSha256": "c80131d913f796c76778a8130a46c5caddb57b47dd13ef3c2de4cce1be798315",
+      "recordedSha256": "e2ab3f50b98f9978a98a004d1fc29ef09505e57cd8892ecd7a4714eae54a1f32",
+      "measuredSha256": "e2ab3f50b98f9978a98a004d1fc29ef09505e57cd8892ecd7a4714eae54a1f32",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "snail_slide": {
+      "cases": 4,
+      "fixtureSha256": "48717a1849bdc6d072791a2bb555495f018bf47a13d0af6abd2939d0d39b13d7",
+      "recordedSha256": "5d5241ed423a3cdd7e768cdfd67bff53667d346e572b98169b32b915ebb2b1be",
+      "measuredSha256": "5d5241ed423a3cdd7e768cdfd67bff53667d346e572b98169b32b915ebb2b1be",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "surface_jump": {
+      "cases": 69,
+      "fixtureSha256": "fdb14237d0e17a2b57ccadbd795cc6e1606282dad93c7d352a8714cc2e2c5050",
+      "recordedSha256": "175dca982897d4be5619dfa776d7f1c887851abf3f7381438fe98e35c1eed120",
+      "measuredSha256": "175dca982897d4be5619dfa776d7f1c887851abf3f7381438fe98e35c1eed120",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "crawfish_capture": {
+      "cases": 9,
+      "fixtureSha256": "567c5937ef6ade931cbeb9fafe416dd89458a0ce79dcfa85a6adbff15a4a2c3c",
+      "recordedSha256": "dd27d658c06e5aba72947ee74dec99fb414230205a2286f1c440b0152662e117",
+      "measuredSha256": "dd27d658c06e5aba72947ee74dec99fb414230205a2286f1c440b0152662e117",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "wall_admission": {
+      "cases": 2,
+      "fixtureSha256": "4c8ce4128859dc265831f123734e5be3a2bb31f3ff1770ef7a8bf430333e2cfb",
+      "recordedSha256": "7635ac4b0886307c96a342b0ae52a930c678a6b2909828b5c0e4e06869198871",
+      "measuredSha256": "7635ac4b0886307c96a342b0ae52a930c678a6b2909828b5c0e4e06869198871",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "floor_gun": {
+      "cases": 24,
+      "fixtureSha256": "fd23b74f3cfdaf3ce2f7938957b1f49a9340251bfca4a8a802d5992c9ecc6e26",
+      "recordedSha256": "a85daa0a8b8e2ddae9eeab4297ac2ea0f3df2ef872f40e5a54f7f08c01a49b69",
+      "measuredSha256": "a85daa0a8b8e2ddae9eeab4297ac2ea0f3df2ef872f40e5a54f7f08c01a49b69",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

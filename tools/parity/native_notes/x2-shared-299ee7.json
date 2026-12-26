@@ -1,0 +1,465 @@
+{
+  "id": "x2-shared-299ee7",
+  "title": "Serges platform, paired end contacts and rider correction",
+  "game": "X2",
+  "summary": "Entry `$29:9EE7` at file offset `$149EE7` in the unheadered image. Actor $56 dispatches role two from $29:9AE2. With D at the platform and DBR=$06, +$0C names the body. The body requests role two at $29:9B3D. This platform requests role four using the other entry of the same allocator. Body +$37 bit 6 selects how the platform follows. With the bit set the platform takes body X and body Y plus 28 and skips the contact sequence. With it clear the platform resolves support and both end contacts at the old position, then takes body X while keeping its own Y. +$2C bit zero authorizes the subsequent displacement of the rider.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-25.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-26.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-27.md",
+    "docs/parity/native-code/x2/x2-actor-1c.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_bank29_serges.py"
+  ],
+  "gaps": [
+    "Stage 01 row 116 with $1FD7=$21 admits the selector at $0D18 and the body at $0D58. The body setup requests the platform at $0D98. Visit one of descent initializes it, requests the role-four actor at $0DD8 and the same ascending scan initializes that actor. The control at $29:9F81 checks a different owner for retirement. See $29:A0E3 for player and resource boundaries.",
+    "Controlled contact uses platform (4048,683), next body (4051,601), descriptor $A153 and HP 16. Centered at Y=661 the player follows the three-pixel change. At 660 the player stays at X=4048. With body bit 6 set the platform instead goes to (4051,629) without support. In the same fixture at Y=683, starting player X offsets from -32 to 32 lead to one point of damage only for [-30,-2] and [2,30] after the preceding horizontal push. These are post-resolution observations. They are not raw hitbox widths.",
+    "Sequence seven and eight select cursors $BF81 and $BF86. Flag $81 selects eight because bit 7 wins over bit zero. Body state six schedules removal but the platform stays allocated until another dispatch. The reviewed X2BossesModule has no $56 actor registration. Check support order, box restoration and delayed removal in a future implementation. The event and linkage are specific to X2."
+  ],
+  "blocks": [
+    {
+      "at": "299E4D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second entry of the linked actor producer documented with introductory shot $27",
+      "notes": {
+        "299E4D": "Choose role four for the next child of this platform.",
+        "299E4F": "Scratch $0000 holds the role through the free-slot search.",
+        "299E52": "Reuse the allocator that stores D in child +$0C and this record’s +$0C in child +$3A."
+      }
+    },
+    {
+      "at": "299EE7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Platform phase offset dispatch",
+      "notes": {
+        "299EE7": "Load byte offset zero, two or four.",
+        "299EE9": "Local words select setup, tracking or release."
+      }
+    },
+    {
+      "at": "299EF2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a moving platform and request its companion",
+      "notes": {
+        "299EF2": "Common type 3 header setup.",
+        "299EF6": "Adjust the shared attribute byte.",
+        "299EF9": "Reset the local list selector.",
+        "299EFB": "Set unit values for the contact path.",
+        "299EFD": "Enable the +$27 gate.",
+        "299EFF": "Raw damage one.",
+        "299F01": "Widen A for the near pointer.",
+        "299F03": "Default rectangle in bank $06.",
+        "299F06": "Store the center descriptor.",
+        "299F08": "Restore byte A.",
+        "299F0A": "Request a second $56 actor with role four.",
+        "299F0D": "Select sequence seven.",
+        "299F0F": "Initialize the control cursor through $08:C690.",
+        "299F12": "Wait for a later visit before tracking."
+      }
+    },
+    {
+      "at": "299F13",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Read the body state and schedule deferred removal",
+      "notes": {
+        "299F13": "Use word X for the low WRAM owner.",
+        "299F15": "Body address from the platform parent link.",
+        "299F17": "Fetch byte state +$01.",
+        "299F1A": "Only six schedules release here.",
+        "299F1C": "Keep processing for any other value.",
+        "299F1E": "Choose release offset four.",
+        "299F20": "Keep the slot occupied until its next dispatch.",
+        "299F22": "Return with X still 16-bit along this edge."
+      }
+    },
+    {
+      "at": "299F23",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Bit seven takes precedence",
+      "notes": {
+        "299F23": "Read the parent flags.",
+        "299F26": "Nonnegative continues to bit zero.",
+        "299F28": "Choose cursor sequence eight.",
+        "299F2A": "Preserve status through the initializer.",
+        "299F2D": "Skip the lower-priority test."
+      }
+    },
+    {
+      "at": "299F2F",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Bit zero selects seven and bit six gates interactions",
+      "notes": {
+        "299F2F": "Re-read parent +$37.",
+        "299F32": "Move bit zero into carry.",
+        "299F33": "Clear leaves the existing sequence alone.",
+        "299F35": "Select cursor seven.",
+        "299F37": "Reinitialize even on consecutive matching visits.",
+        "299F3A": "Refresh word X from the parent link.",
+        "299F3C": "Clear the support flags for this visit.",
+        "299F3E": "BIT copies bit six to V.",
+        "299F41": "Skip all four contact calls while V is set."
+      }
+    },
+    {
+      "at": "299F43",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve support and then inspect the ends before following the parent",
+      "notes": {
+        "299F43": "Return to byte indices.",
+        "299F45": "Prepare the high-bit control for the shared solid resolver.",
+        "299F47": "On top contact the resolver can also set bit zero.",
+        "299F49": "Resolve central support with the old integer position.",
+        "299F4D": "Publish horizontal contact flags.",
+        "299F51": "Test both side rectangles and restore the default."
+      }
+    },
+    {
+      "at": "299F54",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Take parent X unconditionally and Y only in lock mode",
+      "notes": {
+        "299F54": "Force both widths to words. The direct branch from $9F41 arrives with X already wide.",
+        "299F56": "Reload body address.",
+        "299F58": "Body integer X.",
+        "299F5B": "Leave the platform X fraction intact.",
+        "299F5D": "Word BIT samples bit 6 of the high byte, body +$37.",
+        "299F60": "Retain the current Y when it is clear.",
+        "299F62": "Read body integer Y.",
+        "299F65": "Clear carry explicitly.",
+        "299F66": "Follow 28 pixels below the body.",
+        "299F69": "Store word Y without copying its fraction.",
+        "299F6B": "Both widths back to bytes."
+      }
+    },
+    {
+      "at": "299F6D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Carry a rider and advance the platform control cursor",
+      "notes": {
+        "299F6D": "Test this visit’s support byte.",
+        "299F6F": "C receives bit zero.",
+        "299F70": "Skip displacement when no rider was latched.",
+        "299F72": "Add the platform’s integer displacement since the $00:D211 snapshot to the player.",
+        "299F76": "Advance animation once.",
+        "299F79": "Tail to camera admission."
+      }
+    },
+    {
+      "at": "299F7D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release on a later visit",
+      "notes": {
+        "299F7D": "Tail to the common type 3 clear."
+      }
+    },
+    {
+      "at": "29A0BF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily install the negative-X end",
+      "notes": {
+        "29A0BF": "Widen X only.",
+        "29A0C1": "Offset (-19,-1), extents (5,6), before orientation.",
+        "29A0C4": "Replace the center rectangle.",
+        "29A0C6": "Use the standard contact service and its receiver gates."
+      }
+    },
+    {
+      "at": "29A0CA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the test for positive X",
+      "notes": {
+        "29A0CA": "Restore word indices after the first call.",
+        "29A0CC": "Offset (+19,-1) with the same extents.",
+        "29A0CF": "Select the other box.",
+        "29A0D1": "Recheck the same gates after the first end has had a chance to hit."
+      }
+    },
+    {
+      "at": "29A0D5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the central support descriptor",
+      "notes": {
+        "29A0D5": "Prepare another pointer.",
+        "29A0D7": "Offset (0,-1), extents (16,8).",
+        "29A0DA": "Restore the default, irrespective of which end made contact.",
+        "29A0DC": "Restore byte indices.",
+        "29A0DE": "Return to the position update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset. Body state six requests offset four for the following visit.",
+      "refs": [
+        "299EE7",
+        "299F20"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Body pointer, a low WRAM address.",
+      "refs": [
+        "299F15",
+        "299F3A",
+        "299F56"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near rectangle. Center for support, two temporary end descriptors for damage.",
+      "refs": [
+        "299F06",
+        "29A0C4",
+        "29A0CF",
+        "29A0DA"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Unit damage and nonzero contact gate.",
+      "refs": [
+        "299EFD",
+        "299EFF"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Support bit zero and bit seven suppressing a branch of the common resolver.",
+      "refs": [
+        "299F3C",
+        "299F47",
+        "299F6D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied every live update after contact logic.",
+      "refs": [
+        "299F5B"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y only copied and adjusted when body flag $40 is set.",
+      "refs": [
+        "299F69"
+      ]
+    },
+    {
+      "base": "Body via +$0C",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Bit 7 selects sequence eight, bit zero otherwise selects seven, and bit 6 locks the platform beneath the body.",
+      "refs": [
+        "299F23",
+        "299F2F",
+        "299F3E",
+        "299F5D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "299EEC",
+      "width": 2,
+      "bank": "29",
+      "target": "299EF2",
+      "use": "299EE9",
+      "meaning": "Phase offset 0."
+    },
+    {
+      "at": "299EEE",
+      "width": 2,
+      "bank": "29",
+      "target": "299F13",
+      "use": "299EE9",
+      "meaning": "Phase offset 2."
+    },
+    {
+      "at": "299EF0",
+      "width": 2,
+      "bank": "29",
+      "target": "299F7D",
+      "use": "299EE9",
+      "meaning": "Phase offset 4."
+    },
+    {
+      "at": "29A0D8",
+      "width": 2,
+      "bank": "06",
+      "target": "06D8CF",
+      "use": "29A0D7",
+      "meaning": "Near rectangle for the central support or one of its two ends."
+    },
+    {
+      "at": "29A0C2",
+      "width": 2,
+      "bank": "06",
+      "target": "06D8D3",
+      "use": "29A0C1",
+      "meaning": "Near rectangle for the central support or one of its two ends."
+    },
+    {
+      "at": "29A0CD",
+      "width": 2,
+      "bank": "06",
+      "target": "06D8D7",
+      "use": "29A0CC",
+      "meaning": "Near rectangle for the central support or one of its two ends."
+    },
+    {
+      "at": "299EF3",
+      "width": 3,
+      "target": "00DA22",
+      "use": "299EF2",
+      "meaning": "Common type 3 header setup."
+    },
+    {
+      "at": "299EF7",
+      "width": 2,
+      "bank": "29",
+      "target": "299EDE",
+      "use": "299EF6",
+      "meaning": "Adjust the shared attribute byte."
+    },
+    {
+      "at": "299F0B",
+      "width": 2,
+      "bank": "29",
+      "target": "299E4D",
+      "use": "299F0A",
+      "meaning": "Request a second $56 actor with role four."
+    },
+    {
+      "at": "299F10",
+      "width": 2,
+      "bank": "29",
+      "target": "29A286",
+      "use": "299F0F",
+      "meaning": "Initialize the control cursor through $08:C690."
+    },
+    {
+      "at": "299F2B",
+      "width": 2,
+      "bank": "29",
+      "target": "29A286",
+      "use": "299F2A",
+      "meaning": "Preserve status through the initializer."
+    },
+    {
+      "at": "299F38",
+      "width": 2,
+      "bank": "29",
+      "target": "29A286",
+      "use": "299F37",
+      "meaning": "Reinitialize even on consecutive matching visits."
+    },
+    {
+      "at": "299F4A",
+      "width": 3,
+      "target": "08CC7F",
+      "use": "299F49",
+      "meaning": "Resolve central support with the old integer position."
+    },
+    {
+      "at": "299F4E",
+      "width": 3,
+      "target": "08D651",
+      "use": "299F4D",
+      "meaning": "Publish horizontal contact flags."
+    },
+    {
+      "at": "299F52",
+      "width": 2,
+      "bank": "29",
+      "target": "29A0BF",
+      "use": "299F51",
+      "meaning": "Test both side rectangles and restore the default."
+    },
+    {
+      "at": "299F73",
+      "width": 3,
+      "target": "08CD2E",
+      "use": "299F72",
+      "meaning": "Add the platform’s integer displacement since the $00:D211 snapshot to the player."
+    },
+    {
+      "at": "299F77",
+      "width": 2,
+      "bank": "29",
+      "target": "29A28B",
+      "use": "299F76",
+      "meaning": "Advance animation once."
+    },
+    {
+      "at": "299F7A",
+      "width": 3,
+      "target": "00D859",
+      "use": "299F79",
+      "meaning": "Tail to camera admission."
+    },
+    {
+      "at": "299F7E",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "299F7D",
+      "meaning": "Tail to the common type 3 clear."
+    },
+    {
+      "at": "29A0C7",
+      "width": 3,
+      "target": "08D752",
+      "use": "29A0C6",
+      "meaning": "Use the standard contact service and its receiver gates."
+    },
+    {
+      "at": "29A0D2",
+      "width": 3,
+      "target": "08D752",
+      "use": "29A0D1",
+      "meaning": "Recheck the same gates after the first end has had a chance to hit."
+    }
+  ]
+}

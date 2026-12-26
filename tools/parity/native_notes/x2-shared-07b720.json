@@ -1,0 +1,551 @@
+{
+  "id": "x2-shared-07b720",
+  "title": "Crystal Snail hide and rise under weapon pulses, timer expiry and slow selection",
+  "game": "X2",
+  "summary": "Entry `$07:B720` at file offset `$03B720` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. Offsets two and six use distinct copies of a common windup. Both face the player and wait for two program markers. Hide then counts down while sheltered and spends a draw only for a nonzero weapon-allocation pulse with time left. Rise instead selects a vertical movement budget of 16..47 visits. The previously listed $07:B84B dispatch decision still moves on its expiry turn.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-fa37-0b.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-0c.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-shared-07c021.md",
+    "docs/bosses/review/crystal-snail/Projectiles.md",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "docs/parity/native-code/x2/x2-shared-07be9b.md",
+    "tools/parity/test_x2_bank07_snail_actions.py"
+  ],
+  "gaps": [
+    "hide_samples uses the first exposed idle of stage six, HP 32, body (5584,681+76/256), player (5424,687) facing left. The first ground-stock path at $08:A7FD receives a supplied marker and stock one at t1, two at t32, one at t33. Clear $1F1E before the player section just as $00:CE8F does, then run the actual allocator and initializer. $08:B06B publishes weapon ID plus one. The $00:CEAB weapon-to-boss pass sees 2,4,2 on those visits. A directed full pool of nine nonzero word headers prevents the pulse. No artificial weapon header is dispatched. Input and stock acquisition are outside this test.",
+    "Seeds one, one and eight give the same low draw bytes at those three requests. The reactive action at t1 still consumes one idle count, leaving 29. At t2 it faces the player, t11 sets shelter and t31 loads 30. The t32 pulse leaves 59 after decrement and extension. On t33 a zero low triple ends hiding with 58 still stored. Idle returns t61 and reloads its own 30 at t62. Direct controls show that one expires before any draw and that 227 decrements to 226 then adds 30 modulo 256. The resulting zero counts to 255 next time.",
+    "For the rise trace, seed one, HP nine and a forced-rush latch of eight through t1, then clear. At t31 the body chooses 17 and Y stays 681. At t48 it reaches Y=613 and selects slow time. Low bytes of old counts 256 and 512 also allow it, 257 blocks it and the rejoin bit overrides that test. With the same generator the second draw selects 61 at t81. The three part calls at t142 request 5,3,4 in order. The effect command at t189 precedes projectile $0C and fall begins with 599 left. The odd clock sets both $1F24 and $1F25. Two further transitions clear then set them. This harness logs the Cx4 output transfer selectors without emulating device data or rendering.",
+    "CrystalSnailControl.Choose, Retreat and SpinAttack agree on these phase and timer controls. CrystalSnail.OnThink derives its weapon pulse from managed entities and frame ages. Matching the three synthetic ground-stock inputs does not establish equivalent pulse lifetimes for other weapon producers or across load boundaries."
+  ],
+  "blocks": [
+    {
+      "at": "07B5E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Connect the reviewed action word to the existing combat dispatcher.",
+      "notes": {
+        "07B5E5": "X holds the even action byte. The body returns to the common contact pass."
+      }
+    },
+    {
+      "at": "07B720",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of the five hide phases.",
+      "notes": {
+        "07B720": "Load the even local phase.",
+        "07B722": "Jump through the five-word table."
+      }
+    },
+    {
+      "at": "07B7E1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link the remaining rise words to the established dispatcher.",
+      "notes": {
+        "07B7E1": "Offset six and its ascent are covered in x2-crystal-snail."
+      }
+    },
+    {
+      "at": "07B72F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hide starts the body windup.",
+      "notes": {
+        "07B731": "Set offset two.",
+        "07B735": "Initialize animation seven.",
+        "07B739": "Tail call unsigned facing toward the player."
+      }
+    },
+    {
+      "at": "07B73C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Hide enters the protected shell animation.",
+      "notes": {
+        "07B73C": "Read the program marker sign.",
+        "07B73E": "A nonterminal visit only advances the program.",
+        "07B742": "Select phase four.",
+        "07B746": "Set shelter bit six before the common contact pass.",
+        "07B74A": "Select group $2F.",
+        "07B74E": "Initialize its animation zero.",
+        "07B752": "Clear the selector before loading the source list.",
+        "07B754": "Point the reader at $05:A44B through +$31.",
+        "07B757": "Process the source list.",
+        "07B75B": "Advance the current program even on the switch."
+      }
+    },
+    {
+      "at": "07B7EC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rise starts the body windup.",
+      "notes": {
+        "07B7EE": "Set offset two.",
+        "07B7F2": "Initialize animation seven.",
+        "07B7F6": "Tail call unsigned facing toward the player."
+      }
+    },
+    {
+      "at": "07B7F9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Rise enters the protected shell animation.",
+      "notes": {
+        "07B7F9": "Read the program marker sign.",
+        "07B7FB": "A nonterminal visit only advances the program.",
+        "07B7FF": "Select phase four.",
+        "07B803": "Set shelter bit six before the common contact pass.",
+        "07B807": "Select group $2F.",
+        "07B80B": "Initialize its animation zero.",
+        "07B80F": "Clear the selector before loading the source list.",
+        "07B811": "Point the reader at $05:A44B through +$31.",
+        "07B814": "Process the source list.",
+        "07B818": "Advance the current program even on the switch."
+      }
+    },
+    {
+      "at": "07B760",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the hide duration on the second marker.",
+      "notes": {
+        "07B760": "Test the sign marker.",
+        "07B762": "Advance alone while clear.",
+        "07B766": "Select the timed phase.",
+        "07B76A": "Load 30 before the first counted visit.",
+        "07B76C": "Advance even after loading the timer."
+      }
+    },
+    {
+      "at": "07B771",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a count before considering another pulse.",
+      "notes": {
+        "07B771": "Decrement modulo 256.",
+        "07B773": "Only nonzero counts consult $1F1E. Zero falls through to the opening path in x2-shared-07be83."
+      }
+    },
+    {
+      "at": "07B780",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Extend the count or leave cover early.",
+      "notes": {
+        "07B780": "Read the current weapon-allocation pulse.",
+        "07B783": "A zero pulse returns without drawing.",
+        "07B785": "Read one byte from the shared generator.",
+        "07B789": "Select three bits.",
+        "07B78B": "Zero enters the standard opening transition.",
+        "07B78D": "Otherwise extend the already decremented count.",
+        "07B790": "Add 30 with carry clear.",
+        "07B792": "Wrap as a byte even when the result is zero."
+      }
+    },
+    {
+      "at": "07B795",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return to idle after opening.",
+      "notes": {
+        "07B795": "Read the marker sign.",
+        "07B797": "Keep waiting if clear.",
+        "07B799": "Set idle.",
+        "07B79B": "Clear local phase.",
+        "07B79D": "Advance the program even on return to idle."
+      }
+    },
+    {
+      "at": "07B81D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a vertical ascent instead of a timed hide.",
+      "notes": {
+        "07B81D": "Read the shell marker.",
+        "07B81F": "Without it, advance only.",
+        "07B823": "Enter the movement phase.",
+        "07B825": "Draw the ascent count.",
+        "07B829": "Select the low five bits.",
+        "07B82C": "Add sixteen.",
+        "07B82E": "Store the 16..47 movement visits.",
+        "07B830": "Widen A.",
+        "07B832": "Clear both rate and volley counter.",
+        "07B837": "Set upward speed four pixels.",
+        "07B839": "Restore byte A.",
+        "07B83D": "Initialize shell animation one.",
+        "07B841": "Submit the source list and return without moving."
+      }
+    },
+    {
+      "at": "07B846",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue waiting for the rise marker.",
+      "notes": {
+        "07B846": "Advance once before returning."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset reset to idle after hide.",
+      "refs": [
+        "07B799"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase shared by hide and rise.",
+      "refs": [
+        "07B720",
+        "07B731",
+        "07B742",
+        "07B766",
+        "07B79B",
+        "07B7EE",
+        "07B7FF",
+        "07B823"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven signals each transition.",
+      "refs": [
+        "07B73C",
+        "07B760",
+        "07B795",
+        "07B7F9",
+        "07B81D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Shell group.",
+      "refs": [
+        "07B74A",
+        "07B807"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Selector cleared before requesting the source list.",
+      "refs": [
+        "07B752",
+        "07B80F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed in signed 8.8 units.",
+      "refs": [
+        "07B837"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Hide countdown or movement budget.",
+      "refs": [
+        "07B76A",
+        "07B771",
+        "07B78D",
+        "07B792",
+        "07B82E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bit six suppresses body contact while sheltered.",
+      "refs": [
+        "07B746",
+        "07B803"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Rotation and volley overlay cleared before rising.",
+      "refs": [
+        "07B832"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Nonzero weapon-allocation pulse.",
+      "refs": [
+        "07B780"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B6A8",
+      "width": 2,
+      "bank": "07",
+      "target": "07B720",
+      "use": "07B5E5",
+      "meaning": "Combat offset $02 selects hide."
+    },
+    {
+      "at": "07B725",
+      "width": 2,
+      "bank": "07",
+      "target": "07B72F",
+      "use": "07B722",
+      "meaning": "Hide offset $00."
+    },
+    {
+      "at": "07B727",
+      "width": 2,
+      "bank": "07",
+      "target": "07B73C",
+      "use": "07B722",
+      "meaning": "Hide offset $02."
+    },
+    {
+      "at": "07B729",
+      "width": 2,
+      "bank": "07",
+      "target": "07B760",
+      "use": "07B722",
+      "meaning": "Hide offset $04."
+    },
+    {
+      "at": "07B72B",
+      "width": 2,
+      "bank": "07",
+      "target": "07B771",
+      "use": "07B722",
+      "meaning": "Hide offset $06."
+    },
+    {
+      "at": "07B72D",
+      "width": 2,
+      "bank": "07",
+      "target": "07B795",
+      "use": "07B722",
+      "meaning": "Hide offset $08."
+    },
+    {
+      "at": "07B7E4",
+      "width": 2,
+      "bank": "07",
+      "target": "07B7EC",
+      "use": "07B7E1",
+      "meaning": "Rise offset $00."
+    },
+    {
+      "at": "07B7E6",
+      "width": 2,
+      "bank": "07",
+      "target": "07B7F9",
+      "use": "07B7E1",
+      "meaning": "Rise offset $02."
+    },
+    {
+      "at": "07B7E8",
+      "width": 2,
+      "bank": "07",
+      "target": "07B81D",
+      "use": "07B7E1",
+      "meaning": "Rise offset $04."
+    },
+    {
+      "at": "07B736",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B735",
+      "meaning": "Initialize animation seven."
+    },
+    {
+      "at": "07B73A",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDB4",
+      "use": "07B739",
+      "meaning": "Tail call unsigned facing toward the player."
+    },
+    {
+      "at": "07B74F",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B74E",
+      "meaning": "Initialize its animation zero."
+    },
+    {
+      "at": "07B755",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE6F",
+      "use": "07B754",
+      "meaning": "Point the reader at $05:A44B through +$31."
+    },
+    {
+      "at": "07B758",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "07B757",
+      "meaning": "Process the source list."
+    },
+    {
+      "at": "07B75C",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B75B",
+      "meaning": "Advance the current program even on the switch."
+    },
+    {
+      "at": "07B7F3",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B7F2",
+      "meaning": "Initialize animation seven."
+    },
+    {
+      "at": "07B7F7",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDB4",
+      "use": "07B7F6",
+      "meaning": "Tail call unsigned facing toward the player."
+    },
+    {
+      "at": "07B80C",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B80B",
+      "meaning": "Initialize its animation zero."
+    },
+    {
+      "at": "07B812",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE6F",
+      "use": "07B811",
+      "meaning": "Point the reader at $05:A44B through +$31."
+    },
+    {
+      "at": "07B815",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "07B814",
+      "meaning": "Process the source list."
+    },
+    {
+      "at": "07B819",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B818",
+      "meaning": "Advance the current program even on the switch."
+    },
+    {
+      "at": "07B76D",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B76C",
+      "meaning": "Advance even after loading the timer."
+    },
+    {
+      "at": "07B786",
+      "width": 3,
+      "target": "08CB42",
+      "use": "07B785",
+      "meaning": "Read one byte from the shared generator."
+    },
+    {
+      "at": "07B79E",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B79D",
+      "meaning": "Advance the program even on return to idle."
+    },
+    {
+      "at": "07B826",
+      "width": 3,
+      "target": "08CB42",
+      "use": "07B825",
+      "meaning": "Draw the ascent count."
+    },
+    {
+      "at": "07B83E",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B83D",
+      "meaning": "Initialize shell animation one."
+    },
+    {
+      "at": "07B842",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "07B841",
+      "meaning": "Submit the source list and return without moving."
+    },
+    {
+      "at": "07B847",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B846",
+      "meaning": "Advance once before returning."
+    }
+  ]
+}

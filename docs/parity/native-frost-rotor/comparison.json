@@ -1,0 +1,86 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Weapons/X3FrostShieldWeapon.cs": "e702fb77ec9adba0fbb62a965454695e478558358fc37920020e0749f087c811",
+    "XSharp/Engine/Players/X3ChargedFrostShieldControl.cs": "b4097615b234fdaf22d5fa1df538bef4d0deba674bd690e6c3b63fad82d27d02",
+    "XSharp/Engine/Entities/INativeProjectileContact.cs": "5eb06e933342f1393257f18a75912582792685d1ad893294eda2076e2f635664",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommanderParts.cs": "2ddb08a9d69498190ecda1bcbeb6e698995560222997bca06edeb18d0cc8a99c",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommander.cs": "cc22cb152f40a206a4f77826782c606fb2a0101fdcfdf537b3e9dd19a72a47c8",
+    "XSharp.Enemies.Common/EnemyDefinition.cs": "3c71c04bfcff272e6ed7acdebd75341c7f3e9b000e5a7f02da6c00a104d0d763",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs": "19188da38eabd1ca34236d458621730414391ccb634c43f25f4d9348e4110b92",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "tools/parity/test_x3_frost_scan.py": "932595dff292a414d2d035a31da00fa46749b9534d429d109cd562307128e524",
+    "tools/parity/test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
+    "tools/parity/native_frost_rotor.py": "2d674b792e752a97623b8384ff56d671776340c9dfafa75b9317fb30abd77e52",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "rotor33": {
+      "boundsEqual": true,
+      "contactEqual": true,
+      "responseEqual": false,
+      "exclusionEqual": true,
+      "removalEqual": false
+    },
+    "rotor34": {
+      "boundsEqual": true,
+      "contactEqual": true,
+      "responseEqual": false,
+      "exclusionEqual": true,
+      "removalEqual": false
+    },
+    "rotor35": {
+      "boundsEqual": true,
+      "contactEqual": true,
+      "responseEqual": false,
+      "exclusionEqual": true,
+      "removalEqual": true
+    },
+    "probe33": {
+      "boundsEqual": true,
+      "contactEqual": false,
+      "responseEqual": true,
+      "exclusionEqual": true,
+      "removalEqual": true
+    },
+    "probe34": {
+      "boundsEqual": true,
+      "contactEqual": false,
+      "responseEqual": true,
+      "exclusionEqual": true,
+      "removalEqual": true
+    },
+    "probe35": {
+      "boundsEqual": true,
+      "contactEqual": false,
+      "responseEqual": true,
+      "exclusionEqual": true,
+      "removalEqual": true
+    },
+    "explicit33": {
+      "boundsEqual": true,
+      "contactEqual": true,
+      "responseEqual": true,
+      "exclusionEqual": true,
+      "removalEqual": true
+    },
+    "explicit34": {
+      "boundsEqual": true,
+      "contactEqual": true,
+      "responseEqual": true,
+      "exclusionEqual": true,
+      "removalEqual": true
+    },
+    "explicit35": {
+      "boundsEqual": true,
+      "contactEqual": true,
+      "responseEqual": true,
+      "exclusionEqual": true,
+      "removalEqual": true
+    }
+  }
+}

@@ -1,0 +1,514 @@
+{
+  "id": "x3-shared-03a85c",
+  "game": "X3",
+  "title": "Intro fixed actor, linked flight and release to the player",
+  "summary": "$03:A85C (headerless file offset $01A85C). Stage 00 CP0, D=$0CC8, DBR $06, M8/X8. Outer action zero indexes $03:A844 by raw +$02. Player step $14 increments this slot after its pass. On the next pass initialize relative to the new camera position. Integrate a jump, follow the same owner at a different offset from the player, detach at camera X=2512, then take the previously decoded saber swing. A separate floor contact opens a 60-visit delay. A window job, delayed departure and one more dispatch after visibility clears all precede the player release.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-09.md",
+    "docs/parity/native-code/x3/x3-event-0b.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-actor-17.md",
+    "docs/parity/native-code/x3/x3-pool-f527-13.md",
+    "docs/parity/native-code/x3/x3-pool-f527-12.md",
+    "docs/parity/native-code/x3/x3-pool-f527-0a.md",
+    "docs/parity/native-code/x3/x3-service-04b645.md",
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-shared-07fd20.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Logical/CameraIntro.cs",
+    "tests/XSharp.LevelSmoke/LevelAnimationSmoke.cs",
+    "docs/parity/native-code/x3/x3-shared-03aef9.md",
+    "docs/parity/native-code/x3/x3-shared-03b23b.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-02.md"
+  ],
+  "blocks": [
+    {
+      "at": "03A841",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Reuse the substep dispatch in x3-shared-03bb11.",
+      "notes": {
+        "03A841": "X already contains an even +$02. Prior notes document the swing, drop, window wait and exit motion."
+      }
+    },
+    {
+      "at": "03A85C",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Step zero. Choose the owner pose and palette requests, then place the actor beyond the camera.",
+      "notes": {
+        "03A85C": "Advance by two before any calls.",
+        "03A862": "Set +$18=$30.",
+        "03A864": "Set up the fixed owner used for the opening poses.",
+        "03A869": "Select $52, then refresh the animation data.",
+        "03A873": "Set +$11=$3C. The later saber allocation uses its high palette bits.",
+        "03A875": "X16 while A remains a byte. Load X and Y separately for each request.",
+        "03A87D": "Call the palette service with X=$0050, Y=$00D0.",
+        "03A887": "Second pair $0070, $00D2. These two calls precede position setup.",
+        "03A894": "Integer X = current camera X + 256. This is one camera update after the $0920 equality.",
+        "03A89D": "Integer Y = camera Y + 224. Both sums use explicit CLC.",
+        "03A8A2": "Initial upward speed $0700.",
+        "03A8A7": "Move left one pixel per pass.",
+        "03A8AC": "Vertical acceleration $40 and zero horizontal acceleration. Return in byte widths."
+      }
+    },
+    {
+      "at": "03A8B1",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Step $02. Test downward motion and then the new integer Y.",
+      "notes": {
+        "03A8B1": "Integrate the actor before both tests.",
+        "03A8B5": "The new speed must be negative. Do not accept the initial Y on ascent.",
+        "03A8BD": "M16 CMP threshold 376. After SEP, BMI still uses the sign of the word difference.",
+        "03A8C4": "Advance to step four. In the stage trace the new Y is already 385.",
+        "03A8CA": "Select pose $6F. Following the owner starts on the next pass.",
+        "03A8D2": "Tail to sprite processing on either path."
+      }
+    },
+    {
+      "at": "03A8D6",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Step $04. Follow the linked coordinates before deciding whether to separate.",
+      "notes": {
+        "03A8D8": "X16 loads the $1F57 address recorded by player script $04:9641. No local header test.",
+        "03A8DF": "Use owner X + 24 modulo 65536. The player instead uses owner X - 32.",
+        "03A8E7": "Exact owner Y here, versus Y - 16 for the player.",
+        "03A8EF": "Detach for nonnegative (camera X - 2512) in M16. No unsigned BCS.",
+        "03A8F3": "Otherwise advance the old pose and post it."
+      }
+    },
+    {
+      "at": "03A8F6",
+      "m": 16,
+      "x": 16,
+      "count": 9,
+      "role": "First qualifying follow sets velocities but does not move a second time.",
+      "notes": {
+        "03A8F9": "Horizontal speed +6 pixels per pass.",
+        "03A8FE": "Initial upward speed +3.5. The next step uses $02:D6F8.",
+        "03A902": "Advance to $06 in M8.",
+        "03A908": "Pose $72 through the common entry. Step $06 and the swing are in x3-shared-03bb11."
+      }
+    },
+    {
+      "at": "03A970",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Step $0A. Clamp, integrate, then test the fixed actor against the map.",
+      "notes": {
+        "03A970": "Apply the existing $FA80 velocity test before movement.",
+        "03A973": "Subtract acceleration as part of this step, even just after a clamp.",
+        "03A977": "Refresh the contact result here. The player has a different location and contact byte.",
+        "03A97D": "Bit 2 at +$2B indicates the actor reached the floor.",
+        "03A981": "No floor yet. Advance the pose and post."
+      }
+    },
+    {
+      "at": "03A984",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "First floor contact starts a separate timer.",
+      "notes": {
+        "03A984": "Advance to $0C.",
+        "03A98A": "Install 60. First decrement is on the following visit.",
+        "03A98E": "Select pose $50 and post. The player lands twelve visits later in this run."
+      }
+    },
+    {
+      "at": "03A991",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Step $0C. Tick the old pose during the 59 nonzero remainders.",
+      "notes": {
+        "03A991": "Predecrement in byte mode. A zero seed would wrap to $FF.",
+        "03A995": "This advance is bypassed on expiration.",
+        "03A999": "Post without returning to the caller in this bank."
+      }
+    },
+    {
+      "at": "03A99D",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Expiration. Post the request and hold the next delay across the window.",
+      "notes": {
+        "03A99D": "Advance to $0E. Its $03:BAD1 wait observes $1F3F before the window updates.",
+        "03A9A3": "Reload 60, consumed later by step $10 at $03:A9B4.",
+        "03A9A7": "A=$30 requests the stage window. There is no inline wait or result branch here.",
+        "03A9AD": "Save pose $50 for the transition out of the window wait.",
+        "03A9B1": "Select $87 immediately through $03:BB04."
+      }
+    },
+    {
+      "at": "03A9FF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Step $16, one visit after the visibility check at $03:A9F2 stopped posting.",
+      "notes": {
+        "03A9FF": "Only clear the fixed header. The player tests this same byte at $04:974D later on this pass.",
+        "03AA01": "Return long. The old +$02 remains $16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active header. Cleared separately after step $14 advances to $16.",
+      "refs": [
+        "03A9FF"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substep for outer action zero. No extra scaling or bound check in $A841.",
+      "refs": [
+        "03A85C",
+        "03A8C4",
+        "03A902",
+        "03A984",
+        "03A99D"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. First set from the camera, then read from the linked slot with a 24-pixel offset.",
+      "refs": [
+        "03A894",
+        "03A8E2"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y compared to $0178 during descent, then taken directly from the linked actor.",
+      "refs": [
+        "03A89D",
+        "03A8BB",
+        "03A8E7"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attributes $3C. Later masked during the saber effect request.",
+      "refs": [
+        "03A873"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Initial byte set to $30.",
+      "refs": [
+        "03A862"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X speed, starting at -1 then reset to +6 on detachment.",
+      "refs": [
+        "03A8A7",
+        "03A8F9"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 Y speed with positive upward. Test bit 7 of the high byte after applying gravity.",
+      "refs": [
+        "03A8A2",
+        "03A8B5",
+        "03A8FE"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical then horizontal acceleration bytes $40 and zero.",
+      "refs": [
+        "03A8AC"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit 2 from floor probe gates the first delay.",
+      "refs": [
+        "03A97B",
+        "03A97D"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte countdown to the window, then a second 60 visits deferred until after the window.",
+      "refs": [
+        "03A98A",
+        "03A991",
+        "03A9A3"
+      ]
+    },
+    {
+      "base": "Fixed actor D=$0CC8",
+      "offset": "+$43",
+      "size": 1,
+      "meaning": "Pose used when the window releases the actor.",
+      "refs": [
+        "03A9AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E5D",
+      "size": 2,
+      "meaning": "Current camera X, used at initialization and before the $09D0 split.",
+      "refs": [
+        "03A88D",
+        "03A8E9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E60",
+      "size": 2,
+      "meaning": "Current camera Y at activation.",
+      "refs": [
+        "03A896"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F57",
+      "size": 2,
+      "meaning": "Low address of the slot created by the player. The two indexed loads use DBR $06.",
+      "refs": [
+        "03A8D8",
+        "03A8DB",
+        "03A8E4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A844",
+      "width": 2,
+      "bank": "03",
+      "target": "03A85C",
+      "use": "03A841",
+      "meaning": "Initialize after the exact player trigger."
+    },
+    {
+      "at": "03A846",
+      "width": 2,
+      "bank": "03",
+      "target": "03A8B1",
+      "use": "03A841",
+      "meaning": "Integrate until descending at or below Y=376."
+    },
+    {
+      "at": "03A848",
+      "width": 2,
+      "bank": "03",
+      "target": "03A8D6",
+      "use": "03A841",
+      "meaning": "Read the linked owner and test camera X."
+    },
+    {
+      "at": "03A850",
+      "width": 2,
+      "bank": "03",
+      "target": "03A991",
+      "use": "03A841",
+      "meaning": "First post-landing delay."
+    },
+    {
+      "at": "03A85A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9FF",
+      "use": "03A841",
+      "meaning": "Release the fixed slot."
+    },
+    {
+      "at": "03A865",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03A864",
+      "meaning": "Set up the opening owner."
+    },
+    {
+      "at": "03A86A",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A869",
+      "meaning": "Select pose $52."
+    },
+    {
+      "at": "03A86E",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03A86D",
+      "meaning": "Refresh animation state."
+    },
+    {
+      "at": "03A87E",
+      "width": 3,
+      "target": "01804A",
+      "use": "03A87D",
+      "meaning": "First palette request."
+    },
+    {
+      "at": "03A888",
+      "width": 3,
+      "target": "01804A",
+      "use": "03A887",
+      "meaning": "Second palette request."
+    },
+    {
+      "at": "03A8B2",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03A8B1",
+      "meaning": "Advance and integrate."
+    },
+    {
+      "at": "03A8CB",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A8CA",
+      "meaning": "Select pose $6F."
+    },
+    {
+      "at": "03A8CF",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03A8CE",
+      "meaning": "Refresh animation state."
+    },
+    {
+      "at": "03A8D3",
+      "width": 3,
+      "target": "02D636",
+      "use": "03A8D2",
+      "meaning": "Post owner."
+    },
+    {
+      "at": "03A8F4",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03A8F3",
+      "meaning": "Advance the existing pose."
+    },
+    {
+      "at": "03A909",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03A908",
+      "meaning": "New motion pose."
+    },
+    {
+      "at": "03A971",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAF6",
+      "use": "03A970",
+      "meaning": "Clamp before this integration."
+    },
+    {
+      "at": "03A974",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03A973",
+      "meaning": "Apply motion."
+    },
+    {
+      "at": "03A978",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "03A977",
+      "meaning": "Refresh terrain contact."
+    },
+    {
+      "at": "03A982",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB11",
+      "use": "03A981",
+      "meaning": "Advance the airborne pose."
+    },
+    {
+      "at": "03A98F",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03A98E",
+      "meaning": "Set landing pose."
+    },
+    {
+      "at": "03A996",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03A995",
+      "meaning": "Advance pose during the first countdown."
+    },
+    {
+      "at": "03A99A",
+      "width": 3,
+      "target": "02D636",
+      "use": "03A999",
+      "meaning": "Post owner."
+    },
+    {
+      "at": "03A9A8",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "03A9A7",
+      "meaning": "Post window request $30."
+    },
+    {
+      "at": "03A9B2",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB04",
+      "use": "03A9B1",
+      "meaning": "Select pose while waiting."
+    }
+  ],
+  "gaps": [
+    "Regression. In test_x3_intro_flight the stage 00 CP0 player activates the slot at t878 after the fixed pass. Initialize at t879 from camera (2338,256). Advance at t908, detach at t966, start the swing at t971, leave it at t1015, and contact ground at t1135 at (2694,1191). These are dispatch counts starting at t0=$00:9C40 after READY. Direct controls include negative wrapped comparisons, a coordinate wrap and a linked record with inactive header.",
+    "The t1195 request sets $1F3F=$80. Slot $1818 runs #$2A. The $00:E624 task runs on t1287..1443 with held bit 7 supplied only to that job. The latch clears on t1493. Resume from $03:BAEE on t1494, leave the second delay on t1554, start departure on t1562, finish visibility on t1582. At t1583 $03:A9FF runs before $04:9752. The player then has delays of 20 and 220 before its last step.",
+    "Timing control. Start just request $30 through $00:E97B and grant each scheduler scan. A held bit available from the first admission gives 157 admissions to retirement. Delaying availability by 160 or 300 admissions gives 277 or 411, respectively. The no-hold run stops at $00:E7A9 on admission 177 with slot $60 still active. Do not generalize these isolated tests to an exact gameplay or video duration.",
+    "XSharp. CameraIntro and RunBackgroundCrossing model a pre-READY pan with no player. A handoff at the target camera position misses this post-contact dialogue, the visibility-dependent release, and a live player waiting for the fixed slot. The comparison is against source. START, effects under allocation pressure and visual equivalence are untested here."
+  ]
+}

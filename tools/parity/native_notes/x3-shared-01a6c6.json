@@ -1,0 +1,182 @@
+{
+  "id": "x3-shared-01a6c6",
+  "game": "X3",
+  "title": "Frost Shield muzzle material, windup and upload gate",
+  "summary": "$01:A6C6 (headerless file offset $00A6C6). Ordinary weapon $0D. The initial main dispatch enters $01:A683. The retained $01:A6AC..A6C4 listing in x3-frost-shield clears local offsets and reads the muzzle material before this continuation. Enter with D at the weapon, DBR $06, M8 and X8. Horizontal speed starts at ±16 subpixels. The material selects the windup script. The independent graphics-residency latch controls how soon the receiver gate opens.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-frost-shield.md",
+    "docs/parity/native-code/x3/x3-service-018ca4.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "docs/parity/native-code/x3/x3-shared-01bad9.md",
+    "XSharp/Engine/Entities/Weapons/X3FrostShieldWeapon.cs",
+    "XSharp/Engine/Players/X3FrostShieldControl.cs",
+    "XSharp.Tests/X3FrostShieldTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01A683",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Initialize the newly allocated slot",
+      "notes": {
+        "01A683": "Enter active routine two. The next weapon visit will dispatch $01:A702.",
+        "01A68D": "Seed the receiver gate with four visits.",
+        "01A693": "Negative upload cursor suppresses subsequent requests unless $1F64 was zero.",
+        "01A69A": "Copy the middle player attribute bits, retaining horizontal orientation.",
+        "01A6A0": "Resolve the initial muzzle from the player image before material sampling.",
+        "01A6AA": "Store −16 for left or +16 for right. The retained code clears +$29 and +$2A before $04:BE4F."
+      }
+    },
+    {
+      "at": "01A6C6",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Start the selected animation and inspect graphics residency",
+      "notes": {
+        "01A6C6": "Both sides of the material branch reconverge here.",
+        "01A6CB": "The helper now takes a full word. Bit six of +$11 negates −16 for a rightward launch.",
+        "01A6D1": "Vertical speed starts at zero. Neither position is moved by this block.",
+        "01A6D6": "Initial rectangle $06:B9EA. The later flight pointer depends on the material.",
+        "01A6DB": "Transfer directory offset $E485 in bank $05.",
+        "01A6E5": "Select zero for dry startup and two for either wet material.",
+        "01A6ED": "Any nonzero byte skips the first request and retains +$38=$FF."
+      }
+    },
+    {
+      "at": "01A6F2",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Cold request and common exit",
+      "notes": {
+        "01A6F2": "Latch immediately on request. The producer does not wait for VRAM completion.",
+        "01A6F7": "Cursor one means Y=$64 then $62 on the next two active visits.",
+        "01A6F9": "Y is already the byte displacement within the $06:97AD directory.",
+        "01A6FF": "$A9CB checks the area and retains animation flags for later cue changes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Initial horizontal and upward speeds in signed 8.8.",
+      "refs": [
+        "01A6CF",
+        "01A6D1"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Initial collision record offset in DBR $06.",
+      "refs": [
+        "01A6D6"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Four-visit gate for a resident image. Cold startup clears the remaining gate on the last request.",
+      "refs": [
+        "01A68F",
+        "01A6F7"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Frame transfer table offset.",
+      "refs": [
+        "01A6DB"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Signed upload cursor $FF or one, independent of windup timer.",
+      "refs": [
+        "01A695",
+        "01A6F7"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Variant saved from material $0D or $0E at the launch center.",
+      "refs": [
+        "01A6E3",
+        "01A6E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F64",
+      "size": 1,
+      "meaning": "Resident latch checked independently of variant and incremented only from zero.",
+      "refs": [
+        "01A6ED",
+        "01A6F2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01A6A1",
+      "width": 3,
+      "target": "018B99",
+      "use": "01A6A0",
+      "meaning": "Muzzle helper."
+    },
+    {
+      "at": "01A6A7",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01A6A6",
+      "meaning": "Signed byte transform."
+    },
+    {
+      "at": "01A6CC",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01A6CB",
+      "meaning": "Signed word transform."
+    },
+    {
+      "at": "01A6EA",
+      "width": 3,
+      "target": "04B967",
+      "use": "01A6E9",
+      "meaning": "First pose."
+    },
+    {
+      "at": "01A6FC",
+      "width": 3,
+      "target": "00872F",
+      "use": "01A6FB",
+      "meaning": "Queue Y=$66."
+    },
+    {
+      "at": "01A700",
+      "width": 2,
+      "bank": "01",
+      "target": "01A9CB",
+      "use": "01A6FF",
+      "meaning": "Common visibility and previous flags."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_successors uses a supplied player position on the original stage $04 foreground and a Shot edge. Left launches at X=2667. Y=959 returns material zero, selector zero and script $8B2F. Y=960 and 976 give $0E and $0D, selector two and $8BB4. With the weapon walker alone the first flight phase is visit 70 or 72 respectively. The cap is −1024 or −768 and the selected shape is $B9F4 or $B9FE.",
+    "At Y=960, holding Right on the press places the muzzle at X=2695 in material $3B. Recoil phase $0C starts on the next visit before horizontal displacement. The cold transfer descriptors request $400, $300 and $100 bytes at VRAM word offsets $6300, $6500 and $6700. The gate follows 4,3,0. With a supplied resident byte of one or $FF these requests disappear and the gate goes 4,3,2,1,0.",
+    "X3FrostShieldControl.Begin and Step implement the observed material selection and upload countdown. Verify XSharp world-to-material lookup at the boundary and the residency lifetime between separate shots. The placement control fixes the camera and omits room scripts, DMA completion and rendering. The older second-contact question is independent of this startup test."
+  ]
+}

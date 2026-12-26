@@ -1,0 +1,1028 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 268,
+  "changed": 104,
+  "families": {
+    "x1_armor_choice": {
+      "cases": 1,
+      "fixtureSha256": "fc55026b4bc9a0bf502d577727f17a457c89b5f30ed4f4123a9c207412795d41",
+      "recordedSha256": "b50867cfbd456e7f9aaee368fe5dec8a1afd46145295f24bbd856caa9be05eaa",
+      "measuredSha256": "b50867cfbd456e7f9aaee368fe5dec8a1afd46145295f24bbd856caa9be05eaa",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "door_geometry": {
+      "cases": 1,
+      "fixtureSha256": "22767af5e5798d2d05a410424dffeef150c950ca776e179176995f3cfdf1ea34",
+      "recordedSha256": "b46c90c41958723a0ae70ac2d10e10f80c3f770a5ebbfc7a622489c4ac5817aa",
+      "measuredSha256": "b46c90c41958723a0ae70ac2d10e10f80c3f770a5ebbfc7a622489c4ac5817aa",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x1_platform_comparison": {
+      "cases": 1,
+      "fixtureSha256": "ddf2fa63a1c6a07086d4be1e5ff63099287c2f69aa2d9e346abb303a360356dc",
+      "recordedSha256": "d555db33a24d71001623e86d4e6d480bc3ce0695961576d5d7e98ef76c60db2f",
+      "measuredSha256": "d555db33a24d71001623e86d4e6d480bc3ce0695961576d5d7e98ef76c60db2f",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x1_effect_comparison": {
+      "cases": 5,
+      "fixtureSha256": "99cd2d9fb1f32431dd7e85c5b76d03382e4b66bd0770c52a16d3dab9566833ee",
+      "recordedSha256": "fa1a76b8cdea2c20ca7c57f9aba223f01fcccf6d7da1e26638a86f86d5b100e5",
+      "measuredSha256": "fa1a76b8cdea2c20ca7c57f9aba223f01fcccf6d7da1e26638a86f86d5b100e5",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "boss_scatter": {
+      "cases": 12,
+      "fixtureSha256": "2be7156e07cf4e768d9725ff028c9ea6346dbcd768f8407915d125a1e6bdcbfa",
+      "recordedSha256": "a8d1a57b673d4afee8af739f6d5382280c65a971c0a2c11984a68c83cc6320f8",
+      "measuredSha256": "190c0ee7315d536fbb497e4b6229fba37ad2f3997ebd222ea5b88e9f68ab9ab9",
+      "changed": 5,
+      "firstChanges": {
+        "closing-1-1": {
+          "path": [
+            4,
+            2
+          ],
+          "recorded": 3,
+          "measured": 5
+        },
+        "closing-1-2": {
+          "path": [
+            4,
+            2
+          ],
+          "recorded": 3,
+          "measured": 5
+        },
+        "closing-3-0": {
+          "path": [
+            182,
+            2
+          ],
+          "recorded": 0,
+          "measured": 3
+        },
+        "closing-3-1": {
+          "path": [
+            2,
+            2
+          ],
+          "recorded": 3,
+          "measured": 5
+        },
+        "closing-3-2": {
+          "path": [
+            2,
+            2
+          ],
+          "recorded": 3,
+          "measured": 5
+        }
+      }
+    },
+    "crab_waterline": {
+      "cases": 6,
+      "fixtureSha256": "f9018cffbfaae4afd1db5b44a332f8a3783dde01f4c810960a55d63e4250feda",
+      "recordedSha256": "d780d719d774dae21ad31178b05241fe5630f80c303e8b9651c476dad302b0cd",
+      "measuredSha256": "d780d719d774dae21ad31178b05241fe5630f80c303e8b9651c476dad302b0cd",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "event_gates": {
+      "cases": 8,
+      "fixtureSha256": "efcd2e4adee352f0e4df4a944f277391b2c86503839811942c8a885fdda93e76",
+      "recordedSha256": "fff53d825dfbc9c163495b45af6238499a40a79cb87e6b1d2ac29637a1bade6e",
+      "measuredSha256": "9ccaedeca4d3fb96b40a8f3f4331de57047beff3dba1d3b08a02e8efab8f79c6",
+      "changed": 5,
+      "firstChanges": {
+        "white-1": {
+          "path": [
+            3,
+            3
+          ],
+          "recorded": 4660,
+          "measured": 41741
+        },
+        "white-0": {
+          "path": [
+            4,
+            3
+          ],
+          "recorded": 4660,
+          "measured": 41741
+        },
+        "white-254": {
+          "path": [
+            2,
+            3
+          ],
+          "recorded": 4660,
+          "measured": 59894
+        },
+        "defeat-0": {
+          "path": [
+            179,
+            3
+          ],
+          "recorded": 50859,
+          "measured": 21759
+        },
+        "defeat-13": {
+          "path": [
+            179,
+            3
+          ],
+          "recorded": 50859,
+          "measured": 21759
+        }
+      }
+    },
+    "frog_swim": {
+      "cases": 22,
+      "fixtureSha256": "ace3e707824bf27d71b3a89b2744303d6f2feab2c8d9316e32ae4ba43b84768d",
+      "recordedSha256": "1251750949141490fb0dff025f6ff1a0258a4dbd3fdcf3a7e55bb27b70410bc6",
+      "measuredSha256": "2404418cdd98a0e41829222d41f8b6706c50713ebafc87d44f132e4da1e762ea",
+      "changed": 21,
+      "firstChanges": {
+        "frog-384-0": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-6080-0": {
+          "path": [
+            7,
+            3
+          ],
+          "recorded": 248800,
+          "measured": 248768
+        },
+        "frog-384-28": {
+          "path": [
+            27,
+            2
+          ],
+          "recorded": 108080,
+          "measured": 108456
+        },
+        "frog-384-29": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-30": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-31": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-32": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-33": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-34": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-35": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-36": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-37": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-38": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-39": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-40": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-41": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-42": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-43": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-44": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-45": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        },
+        "frog-384-46": {
+          "path": [
+            27,
+            9
+          ],
+          "recorded": 15,
+          "measured": 16
+        }
+      }
+    },
+    "ice_handoff": {
+      "cases": 4,
+      "fixtureSha256": "df4df1d4398f80b6944afbca9915eeb754b674b4ed143f94e29cdeb0f515a991",
+      "recordedSha256": "a438d1c21272515084fc99e3ccfc42a4e5382a872b9c3fc8444e7297d80f47d0",
+      "measuredSha256": "e2fa8fc9ba3585d8e18605b9a3a5b251b140f5eab55b6c4b1fe961ae1c62f0d5",
+      "changed": 4,
+      "firstChanges": {
+        "ice-1-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 224312,
+          "measured": 223296
+        },
+        "ice-1-1": {
+          "path": [
+            1,
+            5
+          ],
+          "recorded": 1016,
+          "measured": 1024
+        },
+        "ice--1-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 840776,
+          "measured": 841792
+        },
+        "ice--1-1": {
+          "path": [
+            1,
+            5
+          ],
+          "recorded": -1016,
+          "measured": -1024
+        }
+      }
+    },
+    "kangaroo_inputs": {
+      "cases": 27,
+      "fixtureSha256": "9d6610c218056dc17be97b4b426a2ee18f6d3dcabc6175a04933ccce94fa97a0",
+      "recordedSha256": "267eef48677fd69da51a31f947e58207a2073b3d627769d7a388a8c002bede91",
+      "measuredSha256": "8c05e4563b13ef5aa153796e49abd7dcaa32fb9765f79e49b447f85e019b10e4",
+      "changed": 22,
+      "firstChanges": {
+        "ride-55-32768": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-55-49152": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 8,
+          "measured": 6
+        },
+        "ride-55-256": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 4,
+          "measured": 10
+        },
+        "ride-55-512": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 4,
+          "measured": 10
+        },
+        "ride-56-32768": {
+          "path": [
+            2,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-57-32768": {
+          "path": [
+            3,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-58-32768": {
+          "path": [
+            4,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-59-32768": {
+          "path": [
+            5,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-60-32768": {
+          "path": [
+            6,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-61-32768": {
+          "path": [
+            7,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-62-32768": {
+          "path": [
+            8,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-63-32768": {
+          "path": [
+            9,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-64-32768": {
+          "path": [
+            10,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-65-32768": {
+          "path": [
+            11,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-66-32768": {
+          "path": [
+            12,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-67-32768": {
+          "path": [
+            13,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-68-32768": {
+          "path": [
+            14,
+            1
+          ],
+          "recorded": 8,
+          "measured": 10
+        },
+        "ride-69-32768": {
+          "path": [
+            15,
+            1
+          ],
+          "recorded": 8,
+          "measured": 2
+        },
+        "ride-70-32768": {
+          "path": [
+            16,
+            5
+          ],
+          "recorded": -1363,
+          "measured": 0
+        },
+        "ride-0-0": {
+          "path": [
+            3,
+            5
+          ],
+          "recorded": -1363,
+          "measured": 0
+        },
+        "ride-0-256": {
+          "path": [
+            3,
+            5
+          ],
+          "recorded": -1363,
+          "measured": 0
+        },
+        "ride-0-512": {
+          "path": [
+            3,
+            5
+          ],
+          "recorded": -1363,
+          "measured": 0
+        }
+      }
+    },
+    "officer_retreat": {
+      "cases": 2,
+      "fixtureSha256": "5bb97d4ab1e571519b4e1b5a2a8f56368b5949c823e53e2eb33163c105968590",
+      "recordedSha256": "c447c2aafddb910abc31da04797ba55e4c9c2fabb23a31f2e65b6e700ee365ad",
+      "measuredSha256": "80557653585f70c8943070d54515ed56c1a5e626aba70d17e2c4dc8f962c9c78",
+      "changed": 2,
+      "firstChanges": {
+        "officer-175": {
+          "path": [
+            46,
+            3
+          ],
+          "recorded": 46,
+          "measured": 32
+        },
+        "officer-176": {
+          "path": [
+            46,
+            3
+          ],
+          "recorded": 46,
+          "measured": 32
+        }
+      }
+    },
+    "pararoid_surfaces": {
+      "cases": 8,
+      "fixtureSha256": "68422faaf58a21a6797ca4043d956ebab436c23b0e4dc4e9e98187238f0eeda4",
+      "recordedSha256": "cec6fba9ca28f4fdd4c76c9baa03bae48cc054c58aa1333b445d56e5d9f14e7a",
+      "measuredSha256": "9ab70b832758ce2f76fd3f25ebf5fc6e47d04d00f784f1688deedc493373ed29",
+      "changed": 8,
+      "firstChanges": {
+        "opening-2417-0": {
+          "path": [
+            219,
+            4
+          ],
+          "recorded": 1,
+          "measured": 6
+        },
+        "opening-2417-1": {
+          "path": [
+            219,
+            1
+          ],
+          "recorded": 4,
+          "measured": 6
+        },
+        "opening-2417-2": {
+          "path": [
+            219,
+            1
+          ],
+          "recorded": 6,
+          "measured": 4
+        },
+        "opening-2417-3": {
+          "path": [
+            219,
+            2
+          ],
+          "recorded": 753984,
+          "measured": 750144
+        },
+        "opening-2475-0": {
+          "path": [
+            219,
+            4
+          ],
+          "recorded": 1,
+          "measured": 6
+        },
+        "opening-2475-1": {
+          "path": [
+            219,
+            4
+          ],
+          "recorded": 1,
+          "measured": 6
+        },
+        "opening-2475-2": {
+          "path": [
+            219,
+            4
+          ],
+          "recorded": 1,
+          "measured": 6
+        },
+        "opening-2475-3": {
+          "path": [
+            219,
+            4
+          ],
+          "recorded": 1,
+          "measured": 6
+        }
+      }
+    },
+    "rideroid_contact": {
+      "cases": 2,
+      "fixtureSha256": "be09c775f5880df074aed07dd04a019c778b7cfd784448f2bedd9ecdeff2b70d",
+      "recordedSha256": "4c7d6389688ce8e2cecefa2f4532cde3df03bb54e7d1f219657711b0ffaed6bf",
+      "measuredSha256": "4c7d6389688ce8e2cecefa2f4532cde3df03bb54e7d1f219657711b0ffaed6bf",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "searchlight_bounds": {
+      "cases": 2,
+      "fixtureSha256": "f35ccf829b896483c096f8e95fcd05ccf793d952ce7632f0d67b98178dba3253",
+      "recordedSha256": "82503d4a0704afb6b37cf47c6d26c2992cb4b972b66440a2ae09860b48849f9c",
+      "measuredSha256": "a05dfda7f8ad435fa6bca4d24e152b18dfce7dfab5d8b29ab8087f982668d2ae",
+      "changed": 2,
+      "firstChanges": {
+        "search-0": {
+          "path": [
+            0,
+            3
+          ],
+          "recorded": 4,
+          "measured": 2
+        },
+        "search-1": {
+          "path": [
+            0,
+            3
+          ],
+          "recorded": 4,
+          "measured": 2
+        }
+      }
+    },
+    "spike_profiles": {
+      "cases": 52,
+      "fixtureSha256": "046364b0d377a87b94f3633b7ee1af0a7cbb4b701557ceb3e9b1e9762e4a4a04",
+      "recordedSha256": "3ac3b61642e4555f08e2b0947fd2935c3d1d9603920c37d7b9220f8b01f822e6",
+      "measuredSha256": "a3af84c48335f5e98e593d3f981ae9389aede3c6918b691131d1dcd6b6b679c1",
+      "changed": 26,
+      "firstChanges": {
+        "profile-x1-up-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 12,
+          "measured": 8
+        },
+        "profile-x1-up-2": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 14,
+          "measured": 12
+        },
+        "profile-x1-right-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 12,
+          "measured": 8
+        },
+        "profile-x1-right-2": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 14,
+          "measured": 12
+        },
+        "profile-x1-down-0": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 12,
+          "measured": 8
+        },
+        "profile-x1-down-2": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 14,
+          "measured": 12
+        },
+        "profile-x1-left-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 12,
+          "measured": 8
+        },
+        "profile-x1-left-2": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 14,
+          "measured": 12
+        },
+        "profile-x2-up-0": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 16,
+          "measured": 14
+        },
+        "profile-x2-up-2": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 16,
+          "measured": 15
+        },
+        "profile-x2-right-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 12,
+          "measured": 14
+        },
+        "profile-x2-right-2": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 13,
+          "measured": 15
+        },
+        "profile-x2-down-0": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 12,
+          "measured": 14
+        },
+        "profile-x2-down-2": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 13,
+          "measured": 15
+        },
+        "profile-x2-left-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 12,
+          "measured": 14
+        },
+        "profile-x2-left-2": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 13,
+          "measured": 15
+        },
+        "profile-x3-up-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 12,
+          "measured": 14
+        },
+        "profile-x3-up-2": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 14,
+          "measured": 15
+        },
+        "profile-x3-right-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 12,
+          "measured": 14
+        },
+        "profile-x3-right-2": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 14,
+          "measured": 15
+        },
+        "profile-x3-down-0": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 12,
+          "measured": 14
+        },
+        "profile-x3-down-2": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 14,
+          "measured": 15
+        },
+        "profile-x3-left-0": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 12,
+          "measured": 14
+        },
+        "profile-x3-left-2": {
+          "path": [
+            1,
+            1
+          ],
+          "recorded": 14,
+          "measured": 15
+        },
+        "profile-x2-manual-0": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 12,
+          "measured": 14
+        },
+        "profile-x2-manual-2": {
+          "path": [
+            0,
+            1
+          ],
+          "recorded": 13,
+          "measured": 15
+        }
+      }
+    },
+    "triad_clock": {
+      "cases": 4,
+      "fixtureSha256": "e52f69137ae74a7891551beaee5c71a053932ef5e6596c4b61d9a5152ba40d2c",
+      "recordedSha256": "4eec5ba318cd9bd59be713a91783d9b075245f3421d76229af49764feef22391",
+      "measuredSha256": "4eec5ba318cd9bd59be713a91783d9b075245f3421d76229af49764feef22391",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "wire_handoff": {
+      "cases": 3,
+      "fixtureSha256": "c80131d913f796c76778a8130a46c5caddb57b47dd13ef3c2de4cce1be798315",
+      "recordedSha256": "e2ab3f50b98f9978a98a004d1fc29ef09505e57cd8892ecd7a4714eae54a1f32",
+      "measuredSha256": "e2ab3f50b98f9978a98a004d1fc29ef09505e57cd8892ecd7a4714eae54a1f32",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "snail_slide": {
+      "cases": 4,
+      "fixtureSha256": "48717a1849bdc6d072791a2bb555495f018bf47a13d0af6abd2939d0d39b13d7",
+      "recordedSha256": "5d5241ed423a3cdd7e768cdfd67bff53667d346e572b98169b32b915ebb2b1be",
+      "measuredSha256": "5d5241ed423a3cdd7e768cdfd67bff53667d346e572b98169b32b915ebb2b1be",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "surface_jump": {
+      "cases": 69,
+      "fixtureSha256": "fdb14237d0e17a2b57ccadbd795cc6e1606282dad93c7d352a8714cc2e2c5050",
+      "recordedSha256": "175dca982897d4be5619dfa776d7f1c887851abf3f7381438fe98e35c1eed120",
+      "measuredSha256": "76341eda427a88ca3ba63afdd4a038b279bdb8644450c8597249ec8e4b75bb11",
+      "changed": 9,
+      "firstChanges": {
+        "hold993": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 254208,
+          "measured": 254241
+        },
+        "hold994": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 254464,
+          "measured": 254497
+        },
+        "hold995": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 254720,
+          "measured": 254753
+        },
+        "hold996": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 254976,
+          "measured": 255009
+        },
+        "hold997": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 255232,
+          "measured": 255265
+        },
+        "hold998": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 255488,
+          "measured": 255521
+        },
+        "hold999": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 255744,
+          "measured": 255777
+        },
+        "hold1000": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 256000,
+          "measured": 256033
+        },
+        "hold1024": {
+          "path": [
+            0,
+            2
+          ],
+          "recorded": 262144,
+          "measured": 262177
+        }
+      }
+    },
+    "crawfish_capture": {
+      "cases": 9,
+      "fixtureSha256": "567c5937ef6ade931cbeb9fafe416dd89458a0ce79dcfa85a6adbff15a4a2c3c",
+      "recordedSha256": "dd27d658c06e5aba72947ee74dec99fb414230205a2286f1c440b0152662e117",
+      "measuredSha256": "dd27d658c06e5aba72947ee74dec99fb414230205a2286f1c440b0152662e117",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "wall_admission": {
+      "cases": 2,
+      "fixtureSha256": "4c8ce4128859dc265831f123734e5be3a2bb31f3ff1770ef7a8bf430333e2cfb",
+      "recordedSha256": "7635ac4b0886307c96a342b0ae52a930c678a6b2909828b5c0e4e06869198871",
+      "measuredSha256": "7635ac4b0886307c96a342b0ae52a930c678a6b2909828b5c0e4e06869198871",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "floor_gun": {
+      "cases": 24,
+      "fixtureSha256": "fd23b74f3cfdaf3ce2f7938957b1f49a9340251bfca4a8a802d5992c9ecc6e26",
+      "recordedSha256": "a85daa0a8b8e2ddae9eeab4297ac2ea0f3df2ef872f40e5a54f7f08c01a49b69",
+      "measuredSha256": "a85daa0a8b8e2ddae9eeab4297ac2ea0f3df2ef872f40e5a54f7f08c01a49b69",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

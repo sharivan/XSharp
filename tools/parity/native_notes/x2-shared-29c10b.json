@@ -1,0 +1,399 @@
+{
+  "id": "x2-shared-29c10b",
+  "title": "Complete parts, three scene effects and a bounded eight-fragment burst",
+  "game": "X2",
+  "summary": "Entry `$29:C10B` at file offset `$14C10B` in the unheadered image. At stage $05 event 47, ID $68 mode six starts when the three inventory high bits are all set after selector $31 is requested. D is the actor, DBR=$06, A and indices enter in byte mode. The mode-six table at $29:C0DE waits for the first window to close, sets action two and installs pose $0C. $29:C10B issues command $63 before the previously reviewed $3F/$04 effect and the left-wall change. The next two countdowns request the same type with different step pairs. A fourth action consumes 48 visits, tries one effect then eight fragment records, relocates the actor and arms a 60-visit pause.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-shared-29c740.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "tools/parity/native_map_programs.py",
+    "tools/parity/test_x2_bank29_reunion.py"
+  ],
+  "gaps": [
+    "The integrated test extends the stage 05 fixture at $29:BAD6. From visit four it executes the actual $08:9428 player pass before enemies and small effects with an active player, standing descriptor $A153 and transfer pointer $9609. It holds Start only in a separate text worker and feeds status back after small scans. The first request is on visit 384, worker registration on 475 and lock release on 695. The three effects are requested on 696, 716 and 736. The initial relative foreground program is selector $0D at $04:E4A3 with origin (3584,416). Its three words match the independent map decoder.",
+    "The allocation caller stores step words $0510, $0510 and $0611 at returned X plus two even on failure. In an artificially full pool X reaches $1D18 and these words reach $1D1A. The first call at $29:C11D and the shared $29:C60D allocator were already listed. In contrast, each $2A:D034 fragment attempt checks failure. Empty, one-, four- and nine-slot controls see the prefix of one ID $02 argument $05 then ID $37 arguments $B7..$BE at (3760,441) before relocation. Full-pool behavior is a boundary test, not a frequency measurement.",
+    "On visit 784 the body reappears at (3520,442) with positive X velocity $0380. On 844 it selects pose six, starts two attached effects and checks $1F39 before issuing command $21. With the small pool full both attachment pointer writes inside $29:C631 reach $1D36. This checkout has no $68 scene controller. Preserve ordering and finite capacity in comparison fixtures. The tests do not infer a rendered appearance, command content or cartridge load duration."
+  ],
+  "blocks": [
+    {
+      "at": "29C10B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the scene command before allocating the first effect",
+      "notes": {
+        "29C10B": "Load command $63.",
+        "29C10D": "Issue the command before the existing attachment setup."
+      }
+    },
+    {
+      "at": "29C12D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Write the left wall origin and execute the relative program",
+      "notes": {
+        "29C12D": "Widen A for origin words.",
+        "29C12F": "Load 3584.",
+        "29C132": "Store the X origin.",
+        "29C135": "Load 416.",
+        "29C138": "Store the Y origin.",
+        "29C13B": "Restore byte A.",
+        "29C13D": "Select program thirteen.",
+        "29C13F": "Apply the relative map change before loading 20."
+      }
+    },
+    {
+      "at": "29C14B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Second effect after 20 visits",
+      "notes": {
+        "29C14B": "Decrement the timer.",
+        "29C14D": "Wait until zero.",
+        "29C14F": "Select action four.",
+        "29C151": "Publish it.",
+        "29C153": "Widen X and Y.",
+        "29C155": "Load argument four.",
+        "29C157": "Pass it to the effect allocator.",
+        "29C15A": "Read the current attributes.",
+        "29C15C": "Pass them in scratch.",
+        "29C15F": "Attempt a $3F allocation.",
+        "29C163": "Load step $10.",
+        "29C165": "Write through X without checking allocation.",
+        "29C168": "Load substep five.",
+        "29C16A": "Write the adjacent byte as well.",
+        "29C16D": "Return to byte indices.",
+        "29C16F": "Load 20.",
+        "29C171": "Arm the second delay.",
+        "29C173": "Return."
+      }
+    },
+    {
+      "at": "29C174",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Third effect after a second 20 visits",
+      "notes": {
+        "29C174": "Consume the second timer.",
+        "29C176": "Wait for zero.",
+        "29C178": "Select action six.",
+        "29C17A": "Publish it.",
+        "29C17C": "Widen indices.",
+        "29C17E": "Load argument four again.",
+        "29C180": "Store the argument.",
+        "29C183": "Read the attributes.",
+        "29C185": "Store the attributes.",
+        "29C188": "Attempt another $3F allocation.",
+        "29C18C": "Load step $11.",
+        "29C18E": "Store without checking X.",
+        "29C191": "Load substep six.",
+        "29C193": "Store the adjacent byte.",
+        "29C196": "Restore byte indices.",
+        "29C198": "Load 48.",
+        "29C19A": "Arm the longer delay.",
+        "29C19C": "Return."
+      }
+    },
+    {
+      "at": "29C19D",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the burst at the old location before relocation",
+      "notes": {
+        "29C19D": "Decrement the 48-visit delay.",
+        "29C19F": "Wait until zero.",
+        "29C1A1": "Load action eight.",
+        "29C1A3": "Commit the change.",
+        "29C1A5": "Request the initial effect at the old coordinates.",
+        "29C1A9": "Clear the attribute adjustment for the fragment calls.",
+        "29C1AC": "Load argument $37.",
+        "29C1AE": "Attempt the first fragment.",
+        "29C1B2": "Load $38.",
+        "29C1B4": "Attempt the second fragment.",
+        "29C1B8": "Load $39.",
+        "29C1BA": "Attempt the third fragment.",
+        "29C1BE": "Load $3A.",
+        "29C1C0": "Attempt the fourth fragment.",
+        "29C1C4": "Load $3B.",
+        "29C1C6": "Attempt the fifth fragment.",
+        "29C1CA": "Load $3C.",
+        "29C1CC": "Attempt the sixth fragment.",
+        "29C1D0": "Load $3D.",
+        "29C1D2": "Attempt the seventh fragment.",
+        "29C1D6": "Load $3E.",
+        "29C1D8": "Attempt the eighth fragment.",
+        "29C1DC": "Select 60 visits.",
+        "29C1DE": "Store the pause.",
+        "29C1E0": "Widen A.",
+        "29C1E2": "Load X=3520.",
+        "29C1E5": "Relocate horizontally.",
+        "29C1E7": "Load Y=442.",
+        "29C1EA": "Relocate vertically.",
+        "29C1EC": "Load +896 subpixels per visit.",
+        "29C1EF": "Install horizontal velocity.",
+        "29C1F1": "Clear vertical velocity.",
+        "29C1F3": "Restore byte A.",
+        "29C1F5": "Return."
+      }
+    },
+    {
+      "at": "29C1F6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Pause expiry, palette and facing update",
+      "notes": {
+        "29C1F6": "Consume the 60-visit pause.",
+        "29C1F8": "Return before changing pose while nonzero.",
+        "29C1FA": "Select action ten.",
+        "29C1FC": "Commit the change.",
+        "29C1FE": "Read attributes.",
+        "29C200": "Clear palette bits.",
+        "29C202": "Install $0A.",
+        "29C204": "Invert facing.",
+        "29C206": "Save the attributes.",
+        "29C208": "Load pose six.",
+        "29C20A": "Install it before the two attachments."
+      }
+    },
+    {
+      "at": "29C217",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional command after the attachment setup",
+      "notes": {
+        "29C217": "Read the scene gate after the active latch has been set.",
+        "29C21B": "A zero skips this command.",
+        "29C21D": "Load command $21.",
+        "29C21F": "Issue it.",
+        "29C223": "Return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Successive complete-parts actions four through ten.",
+      "refs": [
+        "29C151",
+        "29C17A",
+        "29C1A3",
+        "29C1FC"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X replaced after the effects.",
+      "refs": [
+        "29C1E5"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y replaced after the effects.",
+      "refs": [
+        "29C1EA"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes supplied before the later appearance change.",
+      "refs": [
+        "29C15A",
+        "29C183",
+        "29C1FE",
+        "29C206"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Positive horizontal rate.",
+      "refs": [
+        "29C1EF"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Zero vertical rate.",
+      "refs": [
+        "29C1F1"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Post-window countdown chain.",
+      "refs": [
+        "29C14B",
+        "29C171",
+        "29C174",
+        "29C19A",
+        "29C19D",
+        "29C1DE",
+        "29C1F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Relative map program origin.",
+      "refs": [
+        "29C132",
+        "29C138"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Command gate after attachment.",
+      "refs": [
+        "29C217"
+      ]
+    },
+    {
+      "base": "Returned X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Step pair written unconditionally, including when X reaches the pool end.",
+      "refs": [
+        "29C165",
+        "29C16A",
+        "29C18E",
+        "29C193"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29C10E",
+      "width": 3,
+      "target": "00849D",
+      "use": "29C10D",
+      "meaning": "Issue the command before the existing attachment setup."
+    },
+    {
+      "at": "29C140",
+      "width": 3,
+      "target": "2AA811",
+      "use": "29C13F",
+      "meaning": "Apply the relative map change before loading 20."
+    },
+    {
+      "at": "29C160",
+      "width": 3,
+      "target": "29C60D",
+      "use": "29C15F",
+      "meaning": "Attempt a $3F allocation."
+    },
+    {
+      "at": "29C189",
+      "width": 3,
+      "target": "29C60D",
+      "use": "29C188",
+      "meaning": "Attempt another $3F allocation."
+    },
+    {
+      "at": "29C1A6",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "29C1A5",
+      "meaning": "Request the initial effect at the old coordinates."
+    },
+    {
+      "at": "29C1AF",
+      "width": 3,
+      "target": "2AD034",
+      "use": "29C1AE",
+      "meaning": "Attempt the first fragment."
+    },
+    {
+      "at": "29C1B5",
+      "width": 3,
+      "target": "2AD034",
+      "use": "29C1B4",
+      "meaning": "Attempt the second fragment."
+    },
+    {
+      "at": "29C1BB",
+      "width": 3,
+      "target": "2AD034",
+      "use": "29C1BA",
+      "meaning": "Attempt the third fragment."
+    },
+    {
+      "at": "29C1C1",
+      "width": 3,
+      "target": "2AD034",
+      "use": "29C1C0",
+      "meaning": "Attempt the fourth fragment."
+    },
+    {
+      "at": "29C1C7",
+      "width": 3,
+      "target": "2AD034",
+      "use": "29C1C6",
+      "meaning": "Attempt the fifth fragment."
+    },
+    {
+      "at": "29C1CD",
+      "width": 3,
+      "target": "2AD034",
+      "use": "29C1CC",
+      "meaning": "Attempt the sixth fragment."
+    },
+    {
+      "at": "29C1D3",
+      "width": 3,
+      "target": "2AD034",
+      "use": "29C1D2",
+      "meaning": "Attempt the seventh fragment."
+    },
+    {
+      "at": "29C1D9",
+      "width": 3,
+      "target": "2AD034",
+      "use": "29C1D8",
+      "meaning": "Attempt the eighth fragment."
+    },
+    {
+      "at": "29C20B",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C20A",
+      "meaning": "Install it before the two attachments."
+    },
+    {
+      "at": "29C220",
+      "width": 3,
+      "target": "008457",
+      "use": "29C21F",
+      "meaning": "Issue it."
+    }
+  ]
+}

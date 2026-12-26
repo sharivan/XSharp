@@ -2,14 +2,16 @@
   "id": "x1-pool-f336-10",
   "game": "X1",
   "title": "Stage 05 delayed falling supports",
-  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 0 selector $10 in the $80:F336 table is a rideable support. Stage 05 rows 94 through 96 are its only static placements in the reviewed inventory. Admission requires unsigned player X strictly below support X. The waiting state samples the previous rider latch or the shared $1F45 before recomputing contact. Either trigger arms a sixteen-update delay. Gravity is first applied on the seventeenth following update. Normal dispatch enters with byte A and indexes. Absolute data descriptors use the normal $86 bank. The same numeric ID in another pool does not establish identity.",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 0 selector $10 in the $80:F336 table is a rideable support. Stage 05 rows 94 through 96 are its only static placements in the reviewed inventory. Admission requires unsigned player X strictly below support X. The waiting state samples the previous rider latch or the shared $1F45 before recomputing contact. Either trigger arms a sixteen-update delay. Gravity is first applied on the seventeenth following update. Normal dispatch enters with byte A and indexes. Absolute data descriptors use the normal $86 bank. The same numeric ID in another pool does not establish identity. In test_x1_eagle_scroll the first active $2F from checkpoint 1 remains live during controlled rightward scans. Stage $05 rows 94, 95 and 96 claim $1628, $1658 and $1688. The ordinary pass from $80:D25A runs the supports before the small effects. With player Y held at 120 and camera (5584,96), only row 96 remains on the crossing. Moving player X from 5712 to 5713 gives $87:EEE9 before $83:FCEB. The wait sees zero, then $2F writes two to $1F45 and requests the camera shake at $84:A311. Number that call zero. Without rider contact the next visit sets state four and delay 16. Visit 17 leaves zero delay at Y=272. Visit 18 executes $87:EF14, writes speed $FFC0 and advances Y by 64/256 pixel. The --replay control includes every intervening camera X from 5184 to 5584 and agrees with the sparse samples from the crossing onward.",
   "sources": [
     "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
     "docs/parity/native-code/x1/x1-proximity.md",
     "docs/parity/native-code/x1/x1-shotgun-ice.md",
     "docs/parity/x1-shotgun-ice/README.md",
     "docs/parity/iceless/landing-fix/README.md",
-    "XSharp/Engine/IO/LevelEntityLoader.cs"
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "tools/parity/test_x1_eagle_scroll.py",
+    "tools/parity/test_x1_stage_admission.py"
   ],
   "blocks": [
     {
@@ -736,7 +738,7 @@
   ],
   "gaps": [
     "The three native stage records have no matching coordinate pair in the packaged entities array checked here. The inspected LevelEntityLoader type-zero special case is for another game. Native records alone do not establish an enabled XSharp route or a complete comparison with a moving support.",
-    "The small $2F path directly writes two to $1F45 on the position crossing shown below. Stage 05 also contains small $2F records. Whether any one of these writers is active at that crossing, and when the shared byte is reset, need a trace. Contact alone suffices to arm the support.",
-    "The actor assigns a second rectangle at +$20 after the rider call. No downstream use of that rectangle is inferred merely from the store. No emulator, live carry or display test was run."
+    "The crossing uses selected player and camera coordinates with player terrain disabled and only the local admission scans. It establishes slot order and trigger consumption. A played route, rider behavior at this crossing and the complete $1F45 reset schedule remain to be measured.",
+    "The actor assigns a second rectangle at +$20 after the rider call. No downstream use is inferred merely from the store. The controlled sweep does not test visible output."
   ]
 }

@@ -1,0 +1,278 @@
+{
+  "id": "x2-shared-07c846",
+  "title": "Bubble Crab shared dash, timer edge and Guard interruption",
+  "game": "X2",
+  "summary": "Entry `$07:C846` at file offset `$03C846` in the unheadered image. X2 USA. D selects the type 3 ID $1E body, DBR=$06, M8 X8, decimal clear. The Special table selects the 32-visit long dash at +$03=4 and 21-visit short dash at +$03=6. The nested tables indexed by +$3B both converge here and at $07:C880. The first visit sets $7F:CD93 and decrements before moving. With no walls or Guard there are exactly 31 or 20 translations of three pixels and one stationary exit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-shared-07ca3d.md",
+    "docs/parity/native-code/x2/x2-shared-07c0bf.md",
+    "docs/bosses/review/X2-BubbleCrab.md",
+    "docs/bosses/review/bubble-crab/Contact.md",
+    "XSharp.Bosses.X2/BubbleCrab.cs",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Tests/X2BubbleCrabContactTests.cs",
+    "docs/parity/native-code/x2/x2-shared-07c34d.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank07_crab_dash.py"
+  ],
+  "gaps": [
+    "The tests reuse $07:C82A..C845 from x2-bubble-crab. Stage 3 and stage 12 begin at room-relative (128.5,175.125) on the actual foreground, flight set and player at X=255 or 1. Long right reaches X=221.5 at t30, exits t31 at the same X. Short left reaches X=68.5 at t19 and exits t20. Count from the first initialization as t0. Every visit advances the pose, including the stationary exit.",
+    "At room X=40 leftward the wall ends the dash at integer X=34 on t2, flags 6, timer 29. At X=211 rightward it ends at X=221 on t3, flags 5, timer 28. The timer survives a wall stop. Both release paths clear $7F:CD93 and leave +$3B=2 stale.",
+    "The live player gate uses post-move absolute integer distance strictly below 24. Deltas ±26 produce Guard with $7F:CD93 still one, while ±27 continue. A zero delta chooses right. Player HP 0 and $80 both suppress this interruption. BubbleCrabControl.StartWalk and ContinueWalk follow the same pre-decrement and release order by inspection. SetAction(Guard) leaves BarrierEffect set, as observed here. A scheduled barrier actor, subsequent effect consumption and display timing remain separate tests."
+  ],
+  "blocks": [
+    {
+      "at": "07C82A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing nested dispatcher for the shared update",
+      "notes": {
+        "07C82A": "Read the local dash step.",
+        "07C82C": "The 32-visit path indexes its own near table in bank $07."
+      }
+    },
+    {
+      "at": "07C833",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing nested dispatcher for the shared update",
+      "notes": {
+        "07C833": "Read the local dash step.",
+        "07C835": "The 21-visit path indexes its own near table in bank $07."
+      }
+    },
+    {
+      "at": "07C846",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize first dash visit",
+      "notes": {
+        "07C846": "Clear flight.",
+        "07C84A": "Advance the nested selector for subsequent visits.",
+        "07C84C": "Widen A only.",
+        "07C84E": "Load the normal shape in bank $06.",
+        "07C851": "Store the descriptor.",
+        "07C856": "Clear +$11 bit 6 in a word operation. The adjacent byte is retained.",
+        "07C858": "Read player integer X.",
+        "07C85B": "Subtract body integer X for N, ignoring both fractions.",
+        "07C85D": "Negative keeps left, equality falls through.",
+        "07C862": "Set the facing bit for the right side.",
+        "07C864": "Default speed +768.",
+        "07C867": "BIT reads V from bit 6 in +$11.",
+        "07C869": "Right retains positive speed.",
+        "07C86B": "Left uses −768.",
+        "07C86E": "Write the horizontal delta.",
+        "07C870": "Zero vertical speed.",
+        "07C872": "Resume byte operations.",
+        "07C876": "Select pose 1 in the current group.",
+        "07C87C": "Publish the active effect latch before the first decrement."
+      }
+    },
+    {
+      "at": "07C880",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move while nonzero and unwind on either wall",
+      "notes": {
+        "07C880": "Decrement the eight-bit countdown, including on setup.",
+        "07C882": "Zero skips both motion and terrain.",
+        "07C884": "Translate using current velocities, with no gravity call.",
+        "07C888": "Resolve the new position on the loaded foreground.",
+        "07C88C": "Read this move’s terrain bits.",
+        "07C88E": "Only side contact ends the dash early.",
+        "07C890": "No walls skips all release stores.",
+        "07C892": "Enter Decide on expiry or wall contact.",
+        "07C894": "Clear the outer step, retaining the nested step.",
+        "07C898": "Drop the effect latch on ordinary release.",
+        "07C89C": "Advance the pose for either outcome.",
+        "07C8A0": "Return M8 X8. Guard substitution at $07:C2EB occurs later in this visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Current action and outer attack, both zeroed on regular release.",
+      "refs": [
+        "07C892",
+        "07C894"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal integer coordinate only.",
+      "refs": [
+        "07C85B",
+        "07C884"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6. The adjacent bytes participate in different overlapping word instructions.",
+      "refs": [
+        "07C856",
+        "07C862",
+        "07C867"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity ±768, not cleared on ordinary release.",
+      "refs": [
+        "07C86E",
+        "07C884"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity cleared on launch.",
+      "refs": [
+        "07C870",
+        "07C884"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Normal bank $06 descriptor.",
+      "refs": [
+        "07C84E",
+        "07C851",
+        "07C888"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact byte sampled after motion on nonterminal timer values.",
+      "refs": [
+        "07C88C",
+        "07C88E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Flight byte cleared before selecting pose 1.",
+      "refs": [
+        "07C846"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown initialized by the preceding long or short branch.",
+      "refs": [
+        "07C880",
+        "07C882"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Local step 0 on launch, 2 during and after the dash until reinitialized.",
+      "refs": [
+        "07C82A",
+        "07C833",
+        "07C84A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Whole player X controls the first facing decision.",
+      "refs": [
+        "07C858",
+        "07C85B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD93",
+      "size": 1,
+      "meaning": "Effect latch around dash movement. An external Guard override bypasses the clear.",
+      "refs": [
+        "07C87C",
+        "07C898"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07C831",
+      "width": 2,
+      "bank": "07",
+      "target": "07C880",
+      "use": "07C82C",
+      "meaning": "Step 2 enters the same decrement for the 32-visit path."
+    },
+    {
+      "at": "07C83A",
+      "width": 2,
+      "bank": "07",
+      "target": "07C880",
+      "use": "07C835",
+      "meaning": "Step 2 enters the same decrement for the 21-visit path."
+    },
+    {
+      "at": "07C84F",
+      "width": 2,
+      "bank": "06",
+      "target": "06C644",
+      "use": "07C84E",
+      "meaning": "Normal ten-byte body descriptor in bank $06."
+    },
+    {
+      "at": "07C877",
+      "width": 3,
+      "target": "08C690",
+      "use": "07C876",
+      "meaning": "Select pose 1 in the current group."
+    },
+    {
+      "at": "07C885",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "07C884",
+      "meaning": "Translate using current velocities, with no gravity call."
+    },
+    {
+      "at": "07C889",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07C888",
+      "meaning": "Resolve the new position on the loaded foreground."
+    },
+    {
+      "at": "07C89D",
+      "width": 3,
+      "target": "08C673",
+      "use": "07C89C",
+      "meaning": "Advance the pose for either outcome."
+    }
+  ]
+}

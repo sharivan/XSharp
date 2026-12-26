@@ -1,0 +1,117 @@
+{
+  "id": "x2-shared-08d589",
+  "game": "X2",
+  "title": "X2 class $11 floor sinking and fractional carry",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c, $08:D589 at headerless file offset $045589. The lower terrain lookup multiplies the six-bit class by two and keeps the actor base in $002C. Table offset $22 selects a fixed sink with a successful support return. The 13 base foreground layouts have no decoded material $11 placements. The handler is exercised through the genuine dispatch table with controlled inputs. No gameplay placement is inferred from code identity or from inactive directory rows.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-service-08cb60.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-layouts/README.md",
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "tools/parity/test_x1_mud.py",
+    "tools/parity/test_x2_mud.py"
+  ],
+  "blocks": [
+    {
+      "at": "08D18E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Shared floor dispatcher. The terrain-slopes review covers the surrounding sample and common success path.",
+      "notes": {
+        "08D18E": "JSR through the program-bank table at $08:D1AA. Class $11 arrives with X=$0022. On return, Z clear sets actor +$2B bit 2 in the common caller."
+      }
+    },
+    {
+      "at": "08D589",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Class $11 with direct page zero, DBR=$06, byte accumulator and word indices. Enter with binary arithmetic.",
+      "notes": {
+        "08D589": "Select a word accumulator and clear carry regardless of the incoming condition.",
+        "08D58B": "Recover the full actor pointer in X.",
+        "08D58D": "Read fractional Y and the low integer byte together.",
+        "08D58F": "Add 32 subpixels, one eighth of a pixel. A crossing of the low 16 bits sets carry.",
+        "08D592": "Write the low word without changing carry.",
+        "08D594": "Return to byte A and keep C.",
+        "08D596": "Load the high integer byte.",
+        "08D598": "Propagate carry to the high byte. Final C indicates wrap of all 24 bits.",
+        "08D59A": "Preserve the wrapped high byte.",
+        "08D59C": "The repeated width selection leaves A at eight bits.",
+        "08D59E": "Use a nonzero value independent of the original displacement.",
+        "08D5A0": "Write actor +$2F. The next reach calculation can observe this gate.",
+        "08D5A2": "Load the scratch marker, not the material class.",
+        "08D5A4": "Set scratch $001E. The raw material byte stored on the actor remains unchanged.",
+        "08D5A6": "Report success. N and Z are clear, C and V still reflect the high-byte addition.",
+        "08D5A8": "Return to the table caller in the same bank. X holds the slot, Y is unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scratch at D=0",
+      "offset": "$2C",
+      "size": 2,
+      "meaning": "Actor base saved by the sample. Regression uses the player record at $09D8.",
+      "refs": [
+        "08D58B"
+      ]
+    },
+    {
+      "base": "Actor indexed by X",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian Y in 1/256 pixel units. The addition uses a 16-bit low result and an 8-bit high update.",
+      "refs": [
+        "08D58D",
+        "08D592",
+        "08D596",
+        "08D59A"
+      ]
+    },
+    {
+      "base": "Actor indexed by X",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set to eight without subtraction here. Distinct from the support bit in +$2B.",
+      "refs": [
+        "08D5A0"
+      ]
+    },
+    {
+      "base": "Scratch at D=0",
+      "offset": "$1E",
+      "size": 1,
+      "meaning": "Set to $63 even if the addition wraps. This handler does not test the previous value.",
+      "refs": [
+        "08D5A4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08D1CC",
+      "width": 2,
+      "bank": "08",
+      "target": "08D589",
+      "use": "08D18E",
+      "meaning": "Word at byte offset $22 for class $11. Fractional sinking."
+    },
+    {
+      "at": "08D1E2",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08D18E",
+      "meaning": "Word at byte offset $38 for class $1C. Empty response returning A=0. The controlled negative case retains all three bytes of Y."
+    }
+  ],
+  "gaps": [
+    "Regression case. At $08:D18E use class $11 and Y=$66FFF0. The 24-bit result is $670010. Class $1C through $08:D351 leaves Y unchanged. The support bit and scratch $1E distinguish these cases even when the low bytes happen to agree. A live map mutation introducing class $11 remains unverified.",
+    "All 32 handler bytes match X1 $84:992C, X2 $08:D589 and X3 $04:C95C. Their program-bank table words are at $84:963E, $08:D1CC and $04:C575. The tests check arithmetic overflow and the alternate $1C selection on each image. The base census separates 104 unsupported map occurrences in X1 and two in X2. It excludes later mutations, unused rows and secondary layouts.",
+    "CollisionData.IsMud also accepts TOP_MUD ($1C) and the managed terrain code can apply the same sinking increment to either type. The ROM table gives $1C the zero return. No matching $1C placement was identified among the decoded base cells, so this is a conditional difference in classification. The use of the $63 scratch value beyond this dispatch remains open."
+  ]
+}

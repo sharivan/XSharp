@@ -1,0 +1,295 @@
+{
+  "id": "x2-shared-29bcf7",
+  "title": "Zero combat, reflection priority and one-HP exit",
+  "game": "X2",
+  "summary": "Entry `$29:BCF7` at file offset `$14BCF7` in the unheadered image. Combat mode two dispatches to $29:BCE6. D is the $68 actor, DBR=$06, A and indices are bytes. The action selected by +$02 runs before the player contact at $29:BCF3. A literal zero in player HP now inhibits weapon reception. Action $0A selects row zero, otherwise the previous recovery count selects row five when positive or row $1A when clear. $08:D79A masks HP and returns V for reflection, Z for no positive damage. The actor tests V first. A reflected hit replaces facing, cancels the active effect and selects $0A step zero. A damaging hit with less than two HP remaining normalizes the meter to one, writes $1F1D=1 and enters mode eight. Both a lethal subtraction and exactly one remaining HP reach this route.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-shared-298083.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2e.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "tools/parity/test_x2_bank29_violen.py",
+    "tools/parity/test_x2_bank29_fortress.py"
+  ],
+  "gaps": [
+    "The receiver reads row offsets at $06:F3A4 plus twice the row, then a weapon byte in the selected row. Rows zero, five and $1A start at $06:F456, $06:F430 and $06:F74D. For weapon zero, row $1A reflects to shot state four. Row five instead produces a zero-damage hit and shot state eight. The update marker still sets on this latter path. Action $0A takes precedence over a nonzero recovery counter. With raw player HP $80 the inhibit store is skipped, whereas $00 sets it. The action tail at $29:BE17 separately masks HP, so the raw test is a local observation.",
+    "The regression branches from the actual visit 921 of the missing-parts route. It places a first-slot shot for the following weapon pass. From 32 HP, ID $00 reflects, $01 takes one and $0E takes two. An ordinary successful hit reloads 60 then consumes the first recovery tick immediately, leaving 59. An ID $01 hit at three HP leaves $82 in mode two. Both two and one HP enter mode eight with +$27=1. A separate carry control sees $08:DC3C release the player without clearing the actor's +$3B here.",
+    "Module.cs has no $68 controller here. Preserve both V and Z, the high update bit and the order of action, receiver and palette countdown. A zero-damage hit must be distinguished from a miss even when neither rearms the timer. The palette test checks attribute bits only. A displayed color and a second simultaneous shot remain unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "29BCF7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check raw player HP and give the guard action priority",
+      "notes": {
+        "29BCF7": "Read the full player HP byte after body contact.",
+        "29BCFA": "Any nonzero value bypasses the inhibit store.",
+        "29BCFC": "A now becomes one.",
+        "29BCFD": "Set the receiver inhibit byte.",
+        "29BCFF": "Read the post-action selector.",
+        "29BD01": "Test action ten.",
+        "29BD03": "Other actions inspect the old timer.",
+        "29BD05": "Force row zero.",
+        "29BD07": "Skip timer priority."
+      }
+    },
+    {
+      "at": "29BD09",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Select the receiver row and consume the V response first",
+      "notes": {
+        "29BD09": "Default to row 26.",
+        "29BD0B": "Load the remaining recovery count.",
+        "29BD0D": "Zero keeps the default.",
+        "29BD0F": "Otherwise select row five.",
+        "29BD11": "Publish the chosen damage row.",
+        "29BD13": "Clear the per-visit damage latch.",
+        "29BD15": "Scan eligible weapon records from $10D8.",
+        "29BD19": "When V is clear, the existing tail tests Z.",
+        "29BD1B": "Check whether the player was attached.",
+        "29BD1D": "Skip the release call when clear.",
+        "29BD1F": "Release player control without clearing the local carry byte here.",
+        "29BD23": "Load the facing mask.",
+        "29BD25": "Clear the old direction.",
+        "29BD27": "Read the incoming-shot side.",
+        "29BD2A": "Merge it into the actor attributes.",
+        "29BD2C": "Prepare zero.",
+        "29BD2E": "Cancel the active effect flag.",
+        "29BD32": "Select the guard action.",
+        "29BD34": "Replace the current action.",
+        "29BD36": "Restart at its first step.",
+        "29BD38": "Skip the damage test and join recovery."
+      }
+    },
+    {
+      "at": "29BD46",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm on nonterminal damage and run the common recovery tail",
+      "notes": {
+        "29BD46": "Load 60 after the prior masked HP check admitted at least two.",
+        "29BD48": "Store the new recovery count.",
+        "29BD4A": "Consume a tick, including the first on a fresh hit.",
+        "29BD4D": "Submit the actor.",
+        "29BD51": "Return to the dispatcher."
+      }
+    },
+    {
+      "at": "29BD52",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Install the shot side before the one-HP mode-eight handoff",
+      "notes": {
+        "29BD52": "Load the facing mask.",
+        "29BD54": "Clear the old bit.",
+        "29BD56": "Read the shot side.",
+        "29BD59": "Install it before the shared exit path normalizes HP."
+      }
+    },
+    {
+      "at": "29C59F",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery flicker with action two bypass and final normalization",
+      "notes": {
+        "29C59F": "Read the post-receiver count.",
+        "29C5A1": "A zero leaves attributes untouched.",
+        "29C5A3": "Check the current action.",
+        "29C5A5": "Compare with action two.",
+        "29C5A7": "This action skips the per-tick flicker.",
+        "29C5A9": "Read attributes.",
+        "29C5AB": "Clear bits one through three.",
+        "29C5AD": "Restore the saved palette bits.",
+        "29C5AF": "Save the result before the clock check.",
+        "29C5B1": "Read the global actor clock.",
+        "29C5B4": "Discard bit zero.",
+        "29C5B5": "Put bit one into carry.",
+        "29C5B6": "Leave the saved bits in place when clear.",
+        "29C5B8": "Select the palette mask.",
+        "29C5BA": "Clear these bits for this visit.",
+        "29C5BC": "Decrement regardless of action.",
+        "29C5BE": "Return before normalization if more ticks remain.",
+        "29C5C0": "Reload the current attributes.",
+        "29C5C2": "Remove palette bits.",
+        "29C5C4": "Merge the saved bits even on action two.",
+        "29C5C6": "Save the final normal attributes.",
+        "29C5C8": "Return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current combat action, with $0A overriding the timer.",
+      "refs": [
+        "29BCFF",
+        "29BD34",
+        "29C5A3"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Guard substep reset after reflection.",
+      "refs": [
+        "29BD36"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing and palette bits, modified independently.",
+      "refs": [
+        "29BD25",
+        "29BD2A",
+        "29BD54",
+        "29BD59",
+        "29C5AF",
+        "29C5BA",
+        "29C5C6"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Row selector consumed by the weapon scan.",
+      "refs": [
+        "29BD11",
+        "29BD15"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Hit inhibition set when player HP is literally zero.",
+      "refs": [
+        "29BCFD"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved palette mask from initialization.",
+      "refs": [
+        "29C5AD",
+        "29C5C4"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Recovery timer, tested before damage and decremented after.",
+      "refs": [
+        "29BD0B",
+        "29BD48",
+        "29C59F",
+        "29C5BC"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "One-visit damage indicator cleared before the scan.",
+      "refs": [
+        "29BD13"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Carry latch checked before a reflection release.",
+      "refs": [
+        "29BD1B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Raw player HP including the update marker.",
+      "refs": [
+        "29BCF7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Direction supplied by the accepted shot.",
+      "refs": [
+        "29BD27",
+        "29BD56"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Bit one controls palette clearing while recovering.",
+      "refs": [
+        "29C5B1"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Active effect flag cleared on reflection.",
+      "refs": [
+        "29BD2E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29BD16",
+      "width": 3,
+      "target": "08D79A",
+      "use": "29BD15",
+      "meaning": "Scan eligible weapon records from $10D8."
+    },
+    {
+      "at": "29BD20",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "29BD1F",
+      "meaning": "Release player control without clearing the local carry byte here."
+    },
+    {
+      "at": "29BD4B",
+      "width": 2,
+      "bank": "29",
+      "target": "29C59F",
+      "use": "29BD4A",
+      "meaning": "Consume a tick, including the first on a fresh hit."
+    },
+    {
+      "at": "29BD4E",
+      "width": 3,
+      "target": "00D859",
+      "use": "29BD4D",
+      "meaning": "Submit the actor."
+    }
+  ]
+}

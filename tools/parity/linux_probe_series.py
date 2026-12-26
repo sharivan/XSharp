@@ -23,6 +23,7 @@ class Trial:
     seed: int = 0
     pilot_hash: str = ""
     windowed: str = ""
+    snes9x: bool = False
 
 
 def sealed(text, trial):
@@ -42,8 +43,18 @@ def render(name, text, base, trial):
     return text
 
 
-def core(game):
+def core(game, trial=None):
+    """Keep older X1 BSNES receipts readable and use Snes9x for new X1 routes."""
+    if trial and trial.snes9x:
+        require(game == "X1", "Snes9x series must use X1")
+        return None
     return "BSNESv115+" if game == "X1" else None
+
+
+def series_core(game, trials):
+    selected = {audit.selected_core(game, core(game, t)) for t in trials.values()}
+    require(len(selected) == 1, "Missing trials or mixed cores")
+    return selected.pop()
 
 
 def check_inputs(game, rom, firmware):
@@ -63,6 +74,7 @@ def capture(base, game, trials, opt):
     require(sys.platform == "linux" and opt.private_recipes and opt.emulator and opt.emulator.is_file()
             and opt.emulator.name == "EmuHawk.exe" and opt.rom and opt.timeout > 0,
             "Require Linux, recipes, EmuHawk.exe, ROM and the matching firmware where applicable")
+    series_core(game, trials)
     check_inputs(game, opt.rom, opt.cx4)
     recipes = private(opt.private_recipes)
     scripts = {}
@@ -81,8 +93,8 @@ def capture(base, game, trials, opt):
         if spec.route:
             route_check(folder, spec)
         audit.capture(folder, opt.emulator, None, opt.rom, opt.cx4, game, "normal", opt.timeout,
-                      script_text=code, core_override=core(game))
-        audit.playback_checks(folder, "normal", game, core_override=core(game))
+                      script_text=code, core_override=core(game, spec))
+        audit.playback_checks(folder, "normal", game, core_override=core(game, spec))
         route_check(folder, spec)
 
 
@@ -93,12 +105,13 @@ def process(folder, game, trial):
     check_inputs(game, folder/"source.sfc", portable/"Firmware/SNES_cx4.rom")
     require(not (folder/"recording.bk2").exists() and not (folder/"error.txt").exists(),
             f"Unexpected inputs or errors in {folder.name}")
-    module = audit.MODULES[audit.selected_core(game, core(game))]
+    module = audit.MODULES[audit.selected_core(game, core(game, trial))]
     build = (digest(portable/"EmuHawk.exe"), digest(portable/"dll"/(module+".zst")))
-    return build, audit.playback_checks(folder, "normal", game, core_override=core(game))
+    return build, audit.playback_checks(folder, "normal", game, core_override=core(game, trial))
 
 
 def provenance(folders, game, trials):
+    selected = series_core(game, trials)
     builds, warnings = set(), {}
     for name, trial in trials.items():
         folder = private(folders[name])
@@ -111,15 +124,16 @@ def provenance(folders, game, trials):
             require(digest(folder/"stage.csv") == trial.pilot_hash, f"Changed route in {name}")
     require(len(builds) == 1, "Mixed executable or core")
     executable, module = builds.pop()
+    label = "snes9xWbxZstSha256" if selected == "Snes9x" else "bsnesWbxZstSha256"
     return dict(game=game, romSha1=audit.REVISIONS[game], emulator="BizHawk 2.11 Linux",
-                core="BSNESv115+", emuHawkSha256=executable, bsnesWbxZstSha256=module,
+                core=selected, emuHawkSha256=executable, **{label: module},
                 warnings=warnings,
                 routes={k: t.pilot_hash for k, t in trials.items() if t.pilot_hash})
 
 
-def records(folder, fields, expected):
+def records(folder, fields, expected, domains=SIZES):
     rows = list(csv.reader((folder/"frames.csv").read_text("ascii").splitlines()))
-    require(rows and rows[0] == fields + list(SIZES) and all(len(r) == len(rows[0]) for r in rows)
+    require(rows and rows[0] == fields + list(domains) and all(len(r) == len(rows[0]) for r in rows)
             and [int(r[0]) for r in rows[1:]] == expected, f"Missing or unordered samples in {folder.name}")
     result = {}
     for r in rows[1:]:
@@ -129,16 +143,16 @@ def records(folder, fields, expected):
     return result
 
 
-def layers(folders, group, planes, fields, expected):
+def layers(folders, group, planes, fields, expected, domains=SIZES):
     controls = {p: folders[group+"-"+p] for p in planes}
     require(len({digest(f/"frames.csv") for f in controls.values()}) == 1,
             f"Different memory or timing in {group}")
-    return controls, records(controls["normal"], fields, expected)
+    return controls, records(controls["normal"], fields, expected, domains)
 
 
-def memory(folder, index, row):
+def memory(folder, index, row, domains=SIZES):
     blocks = {}
-    for name, size in SIZES.items():
+    for name, size in domains.items():
         if name == "APURAM":
             continue  # An in-core hash in each replay. There is no sound dump.
         data = (folder/f"{index}-{name}.bin").read_bytes()
@@ -220,7 +234,7 @@ def verify_repeat(folders, other, game, trials):
 
 
 def main(game, trials, analyze, guide):
-    parser = argparse.ArgumentParser(description="Collect or verify a private BSNESv115+ cold-start series")
+    parser = argparse.ArgumentParser(description="Collect or verify a private SNES cold-start series")
     parser.add_argument("directory", type=Path)
     parser.add_argument("--capture", action="store_true")
     parser.add_argument("--emulator", type=Path)

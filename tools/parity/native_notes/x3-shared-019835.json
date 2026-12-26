@@ -1,0 +1,390 @@
+{
+  "id": "x3-shared-019835",
+  "game": "X3",
+  "title": "Parasitic Bomb carrier search, target order and steering",
+  "summary": "$01:9835 (headerless file offset $009835). Seek reaction $02 in weapon ID $1E. After $01:982A increments the timer and rejects $B4 or higher, enter with D at the carrier, DBR $06 and both widths eight. Every fourth update searches until a lock exists. An empty scan changes velocity but skips integration and pose advancement. A successful scan moves immediately. Later aim visits reuse the original address. At ordinary distances the first qualifying enemy record wins even if the second is closer on both axes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f8a4-02.md",
+    "docs/parity/native-code/x3/x3-actor-blady.md",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp/Engine/NativeParasiticBomb.cs",
+    "XSharp.Tests/ParasiticBombTests.cs",
+    "docs/parity/native-code/x3/x3-pool-f7a8-11.md",
+    "docs/parity/native-code/x3/x3-actor-earth-commander.md",
+    "docs/parity/native-code/x3/x3-actor-wall-cancer.md"
+  ],
+  "blocks": [
+    {
+      "at": "019835",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Unlocked carrier and modulo-four gate",
+      "notes": {
+        "019835": "Wrap completion copied reaction $02 to +$02, cleared +$03 and zeroed both velocities.",
+        "01983D": "Nonzero low bits take the common motion path, even before any heading has been chosen.",
+        "019841": "Scan the fifteen enemy records. C clear means no match. Both widths remain sixteen on RTS."
+      }
+    },
+    {
+      "at": "019846",
+      "m": 16,
+      "x": 16,
+      "count": 22,
+      "role": "Empty scan turns once, then leaves without a step",
+      "notes": {
+        "019848": "First successful auxiliary allocation reset this angle to zero. Advance before lookup.",
+        "01984D": "The mask limits the shifted index to $00..7C in multiples of four.",
+        "019858": "LSR followed by sign restoration implements arithmetic right shift, including odd negative inputs.",
+        "019863": "Use the signed upward component in the second word.",
+        "019872": "The common tail normalizes widths, tests +$0E and may call $02:D636. No motion or pose call here."
+      }
+    },
+    {
+      "at": "019875",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Take the returned slot and latch it",
+      "notes": {
+        "019875": "The selector returned an enemy direct-page address in A16.",
+        "019879": "Increment the byte from zero once. The stored address is read even if its occupant changes."
+      }
+    },
+    {
+      "at": "01987D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Already locked",
+      "notes": {
+        "01987D": "This side tests only the timer phase, with no activity, mode, row or coordinate validity check."
+      }
+    },
+    {
+      "at": "019883",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Aim from current integer centers and double both speed components",
+      "notes": {
+        "019883": "REP normalizes both widths. The first lock can arrive here with X16.",
+        "01988C": "DBR $06 maps absolute $0000..0006 into the low WRAM mirror.",
+        "019891": "Use coordinates from the latched address. Enemy movement runs outside these weapon-only probes.",
+        "01989D": "Get the heading from absolute source and target words. Only the low byte survives.",
+        "0198A7": "Use the second movement table. The unlocked table has a different base magnitude.",
+        "0198B2": "Positive native vertical speed moves upward."
+      }
+    },
+    {
+      "at": "0198B5",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Motion, pose and common area tail",
+      "notes": {
+        "0198B5": "Off-phase entry has M8 and X8. Aiming enters M16 and X16. SEP normalizes only M here.",
+        "0198B7": "Apply 8.8 velocity to the three-byte coordinates.",
+        "0198BF": "Common $979C forces both widths eight before it checks visibility."
+      }
+    },
+    {
+      "at": "019927",
+      "m": 16,
+      "x": 16,
+      "count": 9,
+      "role": "Build a list of eligible records",
+      "notes": {
+        "019927": "JSR from $9841, D still points to the carrier. Clear the list byte count.",
+        "019933": "Scratch $0000 contains the carrier column ($1E), zero extended.",
+        "019939": "Skip the captured actor by address even if it otherwise passes the filters."
+      }
+    },
+    {
+      "at": "01993D",
+      "m": 16,
+      "x": 16,
+      "count": 25,
+      "role": "Receiver gate and response lookup",
+      "notes": {
+        "019942": "Both +$00 and +$0E must be nonzero. +$01 must equal two.",
+        "019950": "Unlike charged $01:B025, this loop has no +$30 gate and no four-word reservation check.",
+        "01995A": "Read a row-relative byte offset via twice the low byte of +$28.",
+        "019963": "The second word load uses the same base plus that offset and the carrier column.",
+        "01996A": "Only the low byte matters. $80 is a match.",
+        "01996F": "Pack two-byte enemy addresses from offset zero in scan order."
+      }
+    },
+    {
+      "at": "019977",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Advance by one enemy record",
+      "notes": {
+        "019977": "Rejoin from either M8 or M16. No path changes the index width.",
+        "01997E": "Exclusive end is the first weapon slot. The last possible enemy address is $1098."
+      }
+    },
+    {
+      "at": "019986",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Empty result",
+      "notes": {
+        "019986": "The count controls the result, so stale bytes beyond the list are immaterial. Return C clear with A zero."
+      }
+    },
+    {
+      "at": "01998C",
+      "m": 16,
+      "x": 16,
+      "count": 41,
+      "role": "Two absolute differences and the list readback",
+      "notes": {
+        "01998C": "Default Y is the first list offset, zero. Initialize both comparison words to $7FFF.",
+        "01999E": "X starts as a list offset. TAX then makes it the enemy record address.",
+        "0199AB": "Two’s-complement magnitude of a wrapped 16-bit difference. $8000 remains $8000.",
+        "0199C7": "BMI skips replacement on a smaller ordinary X magnitude. The branch uses N.",
+        "0199CF": "Y magnitude must also avoid the negative comparison result.",
+        "0199DA": "The exceptional update saves the enemy address itself to Y after TAX replaced the list offset.",
+        "0199E4": "The independent byte cursor in $0010 advances by two and is bounded by $001E.",
+        "0199E9": "For ordinary screen distances Y stayed zero. Return list[0] in A with C set."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Seek latch. Zero until $9927 returns carry set.",
+      "refs": [
+        "019835",
+        "019879"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Elapsed visits since wrap completion, incremented before entry. Low two bits select scans or updates to the heading.",
+      "refs": [
+        "019839",
+        "01987D"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Captured enemy address excluded by CPY.",
+      "refs": [
+        "019939"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Selected address retained across subsequent visits.",
+      "refs": [
+        "019875",
+        "019885"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Candidate byte count. Two bytes per match and at most fifteen records.",
+      "refs": [
+        "01992C",
+        "01996D",
+        "0199E4"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Unlocked angle incremented only on an empty scan and masked to five bits.",
+      "refs": [
+        "019848",
+        "01984D"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed velocity pair, positive Y upward.",
+      "refs": [
+        "019861",
+        "019870",
+        "0198AC",
+        "0198B3"
+      ]
+    },
+    {
+      "base": "Enemy Y",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row. The read spans two bytes before masking.",
+      "refs": [
+        "019952"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:B800",
+      "size": 30,
+      "meaning": "Candidate words in ascending enemy address order. Charged cursors instead reserve the first four words.",
+      "refs": [
+        "01996F",
+        "01999E",
+        "0199E9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Column, then comparison bounds and magnitudes. Reused for source and target centers before the aiming call.",
+      "refs": [
+        "019933",
+        "019998",
+        "0199AF",
+        "019889"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Cursor for the candidate list, independent of the enemy address in X.",
+      "refs": [
+        "019992",
+        "0199DB",
+        "0199E1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "019842",
+      "width": 2,
+      "bank": "01",
+      "target": "019927",
+      "use": "019841",
+      "meaning": "Eligibility and ordered list readback."
+    },
+    {
+      "at": "019873",
+      "width": 2,
+      "bank": "01",
+      "target": "01979C",
+      "use": "019872",
+      "meaning": "No-target tail."
+    },
+    {
+      "at": "01989E",
+      "width": 3,
+      "target": "04D323",
+      "use": "01989D",
+      "meaning": "32-heading selector."
+    },
+    {
+      "at": "0198B8",
+      "width": 3,
+      "target": "02D78E",
+      "use": "0198B7",
+      "meaning": "Velocity integration."
+    },
+    {
+      "at": "0198BC",
+      "width": 3,
+      "target": "04B94A",
+      "use": "0198BB",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "0198C0",
+      "width": 2,
+      "bank": "01",
+      "target": "01979C",
+      "use": "0198BF",
+      "meaning": "Visibility and camera checks."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_weapon_pool_gaps starts with a supplied overlap, actual $04:CB74 and $04:D00E attachment, then the weapon walker. Earth Commander gives Seek and Wall Cancer gives Anchor. The former reaches $99EF at carry update 180 after 44 empty scans and 135 motion calls. Anchor initializes on its first visit and expires at 241. These are termination signals. Two subsequent weapon visits release the Seek slot and counters.",
+    "The selector controls supply target records. With both magnitudes at least $7FFF the artificial half-range case makes $99DA reachable and returns a sentinel from $7F:B800 plus the record address. It is a readback test only. No ordinary stage encounter is asserted. A separate forced auxiliary shortage preserves injected timer and angle bytes, with expiration on visit one for a starting timer of 179. Check natural allocator residue before assigning this case gameplay importance.",
+    "XSharp at 62966228 applies BombVelocity and moves on every targetless visit. FindTarget calls Improves when either axis gets closer, and ValidTarget permits another search after retirement. The native tests keep $0D58 ahead of $0D98 for ordinary distances, including the farther-first and retirement controls. On timer expiry the managed anchor also uses a common 240-update threshold. See the independent native_bomb_seek comparison for isolated controller measurements.",
+    "X3-specific weapon. The charged $01:B025 selector supplies a same-game control. Capture a live case with overlapping charged reservations and an uncharged search before inferring effects of shared $7F:B800 storage."
+  ],
+  "dataReads": [
+    {
+      "at": "06E10E",
+      "uses": [
+        "019854",
+        "019863"
+      ],
+      "count": 32,
+      "stride": 4,
+      "meaning": "Signed X and upward speeds for unlocked rotation. Divide both by two with sign extension."
+    },
+    {
+      "at": "06E18E",
+      "uses": [
+        "0198A7",
+        "0198AE"
+      ],
+      "count": 32,
+      "stride": 4,
+      "meaning": "Signed components for locked aim. Multiply both by two."
+    },
+    {
+      "at": "06E4A5",
+      "use": "01995A",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 6,
+      "meaning": "Tested row pointer $03."
+    },
+    {
+      "at": "06E4A5",
+      "use": "01995A",
+      "count": 2,
+      "stride": 2,
+      "firstIndex": 14,
+      "meaning": "Tested adjacent row pointers $07 and $08. Other receiver rows exist."
+    },
+    {
+      "at": "06E4A5",
+      "use": "019963",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 252,
+      "meaning": "Row 3, column $1E. Retain only the low byte."
+    },
+    {
+      "at": "06E4A5",
+      "use": "019963",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 594,
+      "meaning": "Row 7, column $1E. Retain only the low byte."
+    },
+    {
+      "at": "06E4A5",
+      "use": "019963",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 632,
+      "meaning": "Row 8, column $1E. Retain only the low byte."
+    }
+  ]
+}

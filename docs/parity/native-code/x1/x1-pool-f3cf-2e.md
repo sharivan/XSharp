@@ -1,6 +1,6 @@
 # X1 — Stage 05 two-channel window controller
 
-X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The type 1 directory at $80:F3CF selects $80:F531 through $80:F42B and reaches $87:F110. Both raw stage $05 records have parameter zero. Event 36 at $85:92B7 is (1264,640), and event 47 at $85:930C is (1904,640). Both have packed flags four. Their five-byte markers begin at $7E:FAB6 and $7E:FAED. The packaged events match. Neither coordinate appears as an explicit entity origin in the package's entity list. Its separate type 3 rows numbered $2E belong to another dispatch table. Both type 1 markers select the same fixed region with top and bottom Y 562 and 651 and X edges 1408 and 1919. Neither marker position controls these edges. A peer with the same ID and parameter causes the currently initializing slot to drop out. Two simultaneous new duplicates can therefore leave the later slot alive in ascending scan order. The first accepted update selects a channel and immediately computes the region. The second publishes layer settings, then the third and subsequent calls require player X in [1232,2080). No local countdown gates these phases. With a negative parameter the controller instead observes Y only while player X is below 1024. Y bands [1008,1200), [1264,1456) and [1520,65536) attempt to allocate child parameters four, six and eight on entry. The intervening bands and Y below 1008 write phase six to the current link. Failed allocation preserves the link and does not retry until a band change. A child at a later slot can run in this sweep. An earlier slot has already passed. The normal absolute tables use DBR $86, consistent with startup at $80:801B. The two MVN instructions restore DBR after their copies. Control dispatch uses M8/X8, while a retained phase-four call can return M16. The next REP normalizes the projection path.
+X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The type 1 directory at $80:F3CF selects $80:F531 through $80:F42B and reaches $87:F110. Both raw stage $05 records have parameter zero. Event 36 at $85:92B7 is (1264,640), and event 47 at $85:930C is (1904,640). Both have packed flags four. Their five-byte markers begin at $7E:FAB6 and $7E:FAED. The packaged events match. Neither coordinate appears as an explicit entity origin in the package's entity list. Its separate type 3 rows numbered $2E belong to another dispatch table. Both type 1 markers select the same fixed region with top and bottom Y 562 and 651 and X edges 1408 and 1919. Neither marker position controls these edges. A peer with the same ID and parameter causes the currently initializing slot to drop out. Two simultaneous new duplicates can therefore leave the later slot alive in ascending scan order. The first accepted update selects a channel and immediately computes the region. The second publishes layer settings, then the third and subsequent calls require player X in [1232,2080). No local countdown gates these phases. With a negative parameter the controller instead observes Y only while player X is below 1024. Y bands [1008,1200), [1264,1456) and [1520,65536) attempt to allocate child parameters four, six and eight on entry. The intervening bands and Y below 1008 write phase six to the current link. Failed allocation preserves the link and does not retry until a band change. A child at a later slot can run in this sweep. An earlier slot has already passed. The normal absolute tables use DBR $86, consistent with startup at $80:801B. The two MVN instructions restore DBR after their copies. Control dispatch uses M8/X8, while a retained phase-four call can return M16. The next REP normalizes the projection path. $87:F110 maps to file $03F110. In test_x1_eagle_windows, stage $05 rows 36 and 47 both use offset zero. A later copy of that parameter releases its own claim, returning from the bridge with M8/X16. The live region, natural range release and tested supervisor calls return M8/X8. On the third visit, 1231 or 2080 releases the claim and 1232 or 2079 retains it. The ordinary NMI publisher at $80:83D9 uses channels 7 and 6, direct mode zero to $2128/$2129, lists $00:0AD2 and $00:0ADD. A seeded busy bit six selects channels 5 and 4 to $2126/$2127 at $00:0AE8 and $00:0AF3 even when bit seven was set as well. The first pair and the $2F indirect channel can be published together with $420C=$C8. A controlled upward crossing starts with checkpoint 0 and the $80:DDF1 camera. Locks 4 and 18 request top zero and bottom 799. The horizontal scan at (992,736) misses row 36. The upward step from Y=673 to 672 at X=1280 admits it into $1988. With player X=1408 the projected edges are 128 and 255. At camera Y=512 the run lengths are 50 outside, 89 inside and 85 outside. At Y=562 the first count is zero. At Y=435 the 127 split inserts a zero before the requested interior. Y=650 produces one outside line and a zero. At Y=651 the negative top becomes one but the bottom becomes zero. The byte subtraction writes $FF, which requests one value on each of 127 lines in direct mode. That needs more than the allocated 11 bytes. Both the working list and the published copy show these count bytes. No transfer beyond the list is simulated. Data receipts cover $86:E1F5..E262 (file $0361F5..036262) under three distinct conditions. The stage markers consume geometry offset zero. A deliberately seeded negative selector reads five Y thresholds and produces child offsets four, six and eight. The ordinary sweep reaches a later child immediately. Offsets two and ten were tested only by seeding individual regions without a supervisor. All six offsets were observed in word reads of the six arrays.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -78,6 +78,22 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:82B3` | `D3 82` | `82` | `82:82D3` | `82:82AE` | Family one uses the same free-slot search as the linked supervisor. |
 | `85:82CC` | `A8 91` | `85` | `85:91A8` | `80:DB9D` | Stage $05 begins at $85:91A8. Its 106 records end before stage $06 at $85:94D4. |
 | `80:DD67` | `AC 82 82` | encoded | `82:82AC` | `80:DD66` | Type-specific free-slot selection. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:E1F5` | `0361F5` | `87:F17D` | 14 | 1 | 1 | 14 | First channel pair to $0AA1..0AAE from a real marker. |
+| `86:E203` | `036203` | `87:F193` | 14 | 1 | 1 | 14 | Second pair to $0AAF..0ABC from a real marker with the first owner bit seeded. |
+| `86:E211` | `036211` | `87:F124` | 6 | 2 | 2 | 12 | Top Y. Byte offset zero is placed, four through eight use the artificial supervisor and two and ten are isolated controls. |
+| `86:E21D` | `03621D` | `87:F12A` | 6 | 2 | 2 | 12 | Bottom Y. Byte offset zero is placed, four through eight use the artificial supervisor and two and ten are isolated controls. |
+| `86:E229` | `036229` | `87:F130` | 6 | 2 | 2 | 12 | Left X. Byte offset zero is placed, four through eight use the artificial supervisor and two and ten are isolated controls. |
+| `86:E235` | `036235` | `87:F136` | 6 | 2 | 2 | 12 | Right X. Byte offset zero is placed, four through eight use the artificial supervisor and two and ten are isolated controls. |
+| `86:E241` | `036241` | `87:F1E4` | 6 | 2 | 2 | 12 | Inclusive player X minimum. Byte offset zero is placed, four through eight use the artificial supervisor and two and ten are isolated controls. |
+| `86:E24D` | `03624D` | `87:F1E9` | 6 | 2 | 2 | 12 | Exclusive player X maximum. Byte offset zero is placed, four through eight use the artificial supervisor and two and ten are isolated controls. |
+| `86:E259` | `036259` | `87:F361` | 5 | 2 | 2 | 10 | All five word thresholds consumed by the isolated negative-parameter path with X below 1024. |
 
 ## Annotated 65C816 instructions
 
@@ -527,7 +543,7 @@ Build the leading, active and trailing control runs.
 87:F2EA   8   8   BCC $87:F2EE
 87:F2EC   8   8   LDA #$E0          ; Clamp the nonnegative low byte to 224.
 87:F2EE   8   8   SEC
-87:F2EF   8   8   SBC $000A         ; Subtract the start to get the active run length.
+87:F2EF   8   8   SBC $000A         ; Subtract the start in M8. At camera Y=651 the offset-zero region yields 0 - 1 = $FF.
 87:F2F2   8   8   STA $0B22,X
 87:F2F5   8   8   STA $0B22,Y       ; Both lists receive the same run count.
 87:F2F8   8   8   CLC
@@ -837,10 +853,13 @@ Allocate by family and copy an admitted placement.
 - `docs/parity/native-code/x1/x1-event-dispatch.md`
 - `docs/parity/native-code/x1/x1-actor-amenhopper.md`
 - `EnemyExtractor/RomImage.cs`
+- `tools/parity/test_x1_eagle_windows.py`
+- `tools/parity/test_x1_eagle_scroll.py`
+- `tools/parity/test_x1_stage_admission.py`
+- `tools/parity/native_hdma_tables.py`
 
 ## Open questions
 
-- No signed-parameter producer is established here. The two stage rows alone cannot exercise the supervisor, offsets two or ten, or the possible stale link on a first release or failed allocation. No local validation protects +$0C on a release request. Directly spawned children do not initialize their own +$0C in this helper.
-- Rows use the raw byte offset. Odd and out-of-range parameters have no local guard. The vertical projection checks the word sign and then the low byte, so negative and zero starts differ. Equality at 127 can create an internal zero count. The effects of unusual camera ranges are unmeasured.
-- Both channel releases overwrite shared control shadows. Setup sets $80 or $20 in $00C8, but release clears $40 or $80 respectively. The occupancy check also does not reject a busy second channel. This is static register behavior. It does not establish a visible defect, simultaneous use or any renderer result.
-- Only static source and package evidence was checked. The XSharp package and HunterBaseStudio's event metadata conventions preserve the category distinction. Admission timing, any additional host handling of these markers and end-to-end behavior remain unverified.
+- No stage producer was established for the signed supervisor or direct offsets two and ten. No unaligned or out-of-range selector was executed. A full pool preserves the seeded +$0C and suppresses retry within the band. The next release band writes phase six to that valid laboratory slot. No uncontrolled pointer was used.
+- The follow case uses controlled player coordinates and selected strip scans, with terrain and tile uploads excluded. The route to the short and overlong lists during ordinary play and the visible output remain open. The two release masks were verified separately. Setup sets $80 or $20 in $00C8 while release clears $40 or $80 respectively. Whether two real regions can overlap and affect one another is unresolved.
+- The XSharp package and HunterBaseStudio metadata preserve the category distinction. Check admission, window registers, mask handling and per-line behavior in the engine. Neither an emulated PPU nor a managed runtime was used for this comparison.

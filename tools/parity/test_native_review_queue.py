@@ -219,6 +219,10 @@ class ReviewTests(unittest.TestCase):
                                ("X2", (470, 1704, 64, 128, 123, 75, 5277)),
                                ("X3", (506, 993, 65, 325, 189, 104, 6776))):
             self.assertEqual(tuple(report["games"][game][k] for k in actor_keys), expected)
+        door_keys = ("doorPlacements", "doorScenarios", "doorDmaRequests", "doorSourceBytes", "doorLayoutBytes")
+        for game, expected in (("X1", (30, 36, 1278, 1287, 921)), ("X2", (30, 30, 1080, 1650, 1116)),
+                               ("X3", (65, 74, 2640, 1685, 1136))):
+            self.assertEqual(tuple(report["games"][game][key] for key in door_keys), expected)
         inventory = report["frontier"]
         self.assertTrue(inventory["followUps"])
         for item in inventory["followUps"]:

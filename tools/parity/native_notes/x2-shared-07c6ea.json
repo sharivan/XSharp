@@ -1,0 +1,349 @@
+{
+  "id": "x2-shared-07c6ea",
+  "title": "Bubble Crab Spin Wheel recoil, floor precedence and counterattack",
+  "game": "X2",
+  "summary": "Entry `$07:C6EA` at file offset `$03C6EA` in the unheadered image. X2 USA. D selects the type 3 ID $1E body, DBR=$06, M8 X8, decimal clear. The existing $07:C310 hit tail saves the receiver column in +$3E, enters action $14 on a surviving hit and leaves +$39 at 59. Recovery uses step bytes 0, 2, 4. Test the preceding pose marker only after landing. Column 10 selects the long dash directly and clears its nested step, bypassing both random draws and the barrier gate. Other columns return to Decide.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-shared-07ca3d.md",
+    "docs/parity/native-code/x2/x2-shared-07c0bf.md",
+    "docs/bosses/review/X2-BubbleCrab.md",
+    "docs/bosses/review/bubble-crab/Contact.md",
+    "XSharp.Bosses.X2/BubbleCrab.cs",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Tests/X2BubbleCrabContactTests.cs",
+    "docs/parity/native-code/x2/x2-shared-07c34d.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank07_crab_dash.py"
+  ],
+  "gaps": [
+    "The seeded unprotected body starts at (128.5,175.125) relative to camera (3840,512) on stage 3 or (256,1024) on stage 12. Water equals camera Y+175, +$37=96, HP=32. Seed an expiring dash, player X 46 pixels to either side at the same whole Y and a Spin Wheel object. The first launch blocks collision. Call the weapon then body pass on t0.. with queue releases between calls, observing the first enabled contact at t0. Each side starts facing away from the player. No live player input, moving water or barrier actor is simulated.",
+    "The first enabled shot center is 25 pixels toward the boss from player X and six pixels up. Center offsets ±2 at $06:C644, radius 16, and shot radii 9 and 7 at $06:B754 and $06:B9DD yield inclusive player distances 52 and 50 facing the player, 48 and 46 facing away. Stage 3 tests both signs exactly at each limit and one pixel beyond. Only the accepted hit supplies the new facing.",
+    "With the player on the left and +$2F=0, t1 starts pose 17, moves to relative X=129.5 and leaves upward velocity 449. Land on t9 at X=137.5, Y=175+215/256. Read the negative marker on t18. With the player on the right and +$2F=1 at the same height the pose is 26, landing t11 at X=117.5, Y=175+117/256 and transition t15. These are controlled flag variants. Both rooms agree. Counterattack moves on the next visit at t19 or t16. The charged column leaves +$3B=2 stale when selecting Decide.",
+    "BubbleCrabControl.Hurt likewise tests the floor before the walls and uses lastWeapon==10. BubbleCrabControl stores its current substate separately and clears it on Decide. The stale CPU nested step has no effect here because the special chooser and wheel counter both initialize it explicitly. The test checks native receiver, timers and state, leaving managed scheduling, repeated shots, audio and pixel parity open."
+  ],
+  "blocks": [
+    {
+      "at": "07C2A3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing action dispatcher for this word",
+      "notes": {
+        "07C2A3": "Load the current even action selector.",
+        "07C2A5": "Use the byte displacement in bank $07. On RTS the caller samples water and tests guard range."
+      }
+    },
+    {
+      "at": "07C6EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil step dispatch",
+      "notes": {
+        "07C6EA": "Select by even step byte.",
+        "07C6EC": "Tail jump through words in bank $07. Each target returns to the active body caller."
+      }
+    },
+    {
+      "at": "07C6F5",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero, initialize position deltas and pose",
+      "notes": {
+        "07C6F5": "Next step is 2.",
+        "07C6F9": "Widen A, retain X8.",
+        "07C6FB": "Default to +256.",
+        "07C6FE": "V copies bit 6 of +$11 from the high byte at +$10.",
+        "07C700": "Facing left keeps positive recoil.",
+        "07C702": "Facing right recoils at −256.",
+        "07C705": "Store the signed 8.8 horizontal velocity.",
+        "07C70A": "Upward velocity 545 before the first gravity update.",
+        "07C70C": "Normal shape in bank $06.",
+        "07C70F": "Discard any raised-claw descriptor.",
+        "07C711": "Return to byte operations.",
+        "07C713": "Ground recoil pose 17.",
+        "07C715": "Existing flight flag also selects the recoil pose.",
+        "07C719": "Nonzero picks pose 26.",
+        "07C71C": "Select the pose, then enter movement without another dispatch."
+      }
+    },
+    {
+      "at": "07C720",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step two, floor wins shared contacts",
+      "notes": {
+        "07C720": "Read the previous gravity sample.",
+        "07C722": "Copy the byte into the movement parameter.",
+        "07C724": "Apply gravity and position deltas with signed 8.8 velocities.",
+        "07C728": "Resolve the resulting terrain probes against the active map.",
+        "07C72E": "Mask floor bit 2 before lateral bits.",
+        "07C730": "No floor continues at the wall test.",
+        "07C732": "Clear both bytes of upward velocity.",
+        "07C738": "Start step 4, deferring marker inspection to a later visit.",
+        "07C73A": "Keep horizontal velocity even if wall contact was simultaneous."
+      }
+    },
+    {
+      "at": "07C73C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step two, side stop and common animation",
+      "notes": {
+        "07C73C": "Reload contacts.",
+        "07C73E": "Either side counts.",
+        "07C740": "No wall preserves both velocities.",
+        "07C742": "Clear both bytes of horizontal velocity only.",
+        "07C746": "Advance after each move, including the landing move.",
+        "07C74A": "Return M8 X8 to the water and player range checks."
+      }
+    },
+    {
+      "at": "07C74B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step four, wheel exception",
+      "notes": {
+        "07C74B": "Sample the previous pose marker.",
+        "07C74D": "N clear keeps waiting, with one animation call.",
+        "07C74F": "Read the weapon column saved on hit.",
+        "07C751": "Regular Spin Wheel is decimal 10.",
+        "07C753": "Any other column, including charged 19, returns to Decide.",
+        "07C757": "Publish Special directly.",
+        "07C75B": "Select the long dash.",
+        "07C75D": "Its local step must be zero, regardless of the interrupted attack.",
+        "07C75F": "Skip Decide. Guard can still preempt this choice in the caller."
+      }
+    },
+    {
+      "at": "07C761",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Other columns and marker wait tail",
+      "notes": {
+        "07C761": "Enter Decide.",
+        "07C763": "Reset outer step only.",
+        "07C765": "Advance the old animation even on the transition visit.",
+        "07C769": "Return with M8 X8. No action RNG has been drawn."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action $14, step byte 0, 2 or 4. Counterattack publishes $16,$04.",
+      "refs": [
+        "07C2A3",
+        "07C6EA",
+        "07C6F7",
+        "07C738",
+        "07C757",
+        "07C75B",
+        "07C761",
+        "07C763"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative ends the wait after contact.",
+      "refs": [
+        "07C74B",
+        "07C74D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6, facing saved by the previous damage path.",
+      "refs": [
+        "07C6FE",
+        "07C700"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed. A pure lateral correction stops recoil.",
+      "refs": [
+        "07C705",
+        "07C742",
+        "07C744"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed before gravity, zeroed on floor.",
+      "refs": [
+        "07C70A",
+        "07C732",
+        "07C734"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Current movement gravity.",
+      "refs": [
+        "07C722",
+        "07C724"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 shape reset to $C644.",
+      "refs": [
+        "07C70C",
+        "07C70F",
+        "07C728"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain bits 0 and 1 for sides, bit 2 for floor.",
+      "refs": [
+        "07C72C",
+        "07C72E",
+        "07C73C",
+        "07C73E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Flight flag before recoil chooses one of two animation streams.",
+      "refs": [
+        "07C715",
+        "07C717",
+        "07C719"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Previous sample, refreshed by the caller after displacement.",
+      "refs": [
+        "07C720"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Nested Special step, cleared for the forced long dash.",
+      "refs": [
+        "07C75D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Weapon column from $1F2F on the accepted hit.",
+      "refs": [
+        "07C74F",
+        "07C751"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07C387",
+      "width": 2,
+      "bank": "07",
+      "target": "07C6EA",
+      "use": "07C2A5",
+      "meaning": "Action $14 runs surviving-hit recovery."
+    },
+    {
+      "at": "07C6EF",
+      "width": 2,
+      "bank": "07",
+      "target": "07C6F5",
+      "use": "07C6EC",
+      "meaning": "Step 0 of Hurt, initialize recoil."
+    },
+    {
+      "at": "07C6F1",
+      "width": 2,
+      "bank": "07",
+      "target": "07C720",
+      "use": "07C6EC",
+      "meaning": "Step 2 of Hurt, move before testing contact."
+    },
+    {
+      "at": "07C6F3",
+      "width": 2,
+      "bank": "07",
+      "target": "07C74B",
+      "use": "07C6EC",
+      "meaning": "Step 4 of Hurt, wait for the prior pose marker."
+    },
+    {
+      "at": "07C70D",
+      "width": 2,
+      "bank": "06",
+      "target": "06C644",
+      "use": "07C70C",
+      "meaning": "Normal ten-byte body descriptor in bank $06."
+    },
+    {
+      "at": "07C71D",
+      "width": 3,
+      "target": "08C690",
+      "use": "07C71C",
+      "meaning": "Select the pose, then enter movement without another dispatch."
+    },
+    {
+      "at": "07C725",
+      "width": 3,
+      "target": "00D98D",
+      "use": "07C724",
+      "meaning": "Apply gravity and position deltas with signed 8.8 velocities."
+    },
+    {
+      "at": "07C729",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07C728",
+      "meaning": "Resolve the resulting terrain probes against the active map."
+    },
+    {
+      "at": "07C747",
+      "width": 3,
+      "target": "08C673",
+      "use": "07C746",
+      "meaning": "Advance after each move, including the landing move."
+    },
+    {
+      "at": "07C766",
+      "width": 3,
+      "target": "08C673",
+      "use": "07C765",
+      "meaning": "Advance the old animation even on the transition visit."
+    }
+  ]
+}

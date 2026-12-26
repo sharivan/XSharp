@@ -1,6 +1,6 @@
 # X1 — Highway traffic admission, speed and exhaust order
 
-X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. Type 1 selector $21 is a passing highway car. The first visit admits only cars with integer X strictly greater than player X, then runs the ordinary moving path immediately. A damaged car requests smoke on each global eight-tick boundary, including a qualifying first update or its final out-of-range step. Allocation precedes two random draws and movement. The order matters to the shared effect pool and the next actor consuming RNG. The four stage-zero records are 1 at $8582EB with $11 and (319,360), 2 at $8582F3 with $05 and (383,368), 3 at $8582FB with $11 and (479,360), 5 at $85830A with $27 and (511,363).
+X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. Type 1 selector $21 is a passing highway car. The first visit admits only cars with integer X strictly greater than player X, then runs the ordinary moving path immediately. A damaged car requests smoke on each global eight-tick boundary, including a qualifying first update or its final out-of-range step. Allocation precedes two random draws and movement. The order matters to the shared effect pool and the next actor consuming RNG. The four stage-zero records are 1 at $8582EB with $11 and (319,360), 2 at $8582F3 with $05 and (383,368), 3 at $8582FB with $11 and (479,360), 5 at $85830A with $27 and (511,363). Stage 00 event indices 1, 2, 3 and 5 are at $85:82EB, $85:82F3, $85:82FB and $85:830A (file $0282EB, $0282F3, $0282FB and $02830A). The reviewed speed and model reads span $86:DE9B..DEB5 (file $035E9B..035EB5). The scanner sets the flag at $7E:FA02+5*i before dispatch. The first car update reaches $82:F54D (file $01754D) with M8/X8, D at the 32-byte slot and DBR $86. CMP uses the integer word. Carry set, including equality, discards the body before any model or speed read. Unlike the Bee Blader body release, this branch jumps straight to $82:8398 without clearing the flag.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -26,6 +26,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Smoke record indexed by X | +$0C | 1 | Cleared as a byte. No parent address is written in the emission routine. | `82:F5DB` |
 | Smoke record indexed by X | +$05 | 2 | Integer X from the pre-move car, 17 through 32 pixels to the right. | `82:F5F4`, `82:F5FB`, `82:F5FE` |
 | Smoke record indexed by X | +$08 | 2 | Integer Y four through nineteen pixels above the pre-move car. | `82:F601`, `82:F604`, `82:F608`, `82:F60B` |
+| Car direct page | +$0C | 2 | Scanner backlink. $80:DDA7 writes the low word of $7E:FA02+5*i. Direct retirement clears the words at +$00, +$02 and +$0E only. The flag and this backlink survive both car retirement branches. | `82:F55C`, `82:F5B9`, `82:8398` |
 
 ## Pointers
 
@@ -49,6 +50,19 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:F5EB` | `86 90 84` | encoded | `84:9086` | `82:F5EA` | Make a separate draw for Y. |
 | `80:F485` | `F1 EF 81` | encoded | `81:EFF1` | `80:F484` | Long-call the small-effect smoke handler. |
 | `81:F013` | `07 8F 84` | encoded | `84:8F07` | `81:F012` | Initialize the selected script. |
+| `82:F585` | `9B DE` | `86` | `86:DE9B` | `82:F584` | Three used object-set keys. Test the two-bit selector only for the three models actually placed. |
+| `82:F568` | `9E DE` | `86` | `86:DE9E` | `82:F567` | Display priority by parameter & 7. Markers cover 1, 5 and 7. Controlled cases exercise 0, 2, 3, 4 and 6. |
+| `82:F572` | `A6 DE` | `86` | `86:DEA6` | `82:F571` | Signed horizontal speed words. X8 is twice the low three bits. All eight verified with M16. Only three indexes are placed. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DE9B` | `035E9B` | `82:F584` | 3 | 1 | 1 | 3 | Three used object-set keys. Test the two-bit selector only for the three models actually placed. |
+| `86:DE9E` | `035E9E` | `82:F567` | 8 | 1 | 1 | 8 | Display priority by parameter & 7. Markers cover 1, 5 and 7. Controlled cases exercise 0, 2, 3, 4 and 6. |
+| `86:DEA6` | `035EA6` | `82:F571` | 8 | 2 | 2 | 16 | Signed horizontal speed words. X8 is twice the low three bits. All eight verified with M16. Only three indexes are placed. |
 
 ## Annotated 65C816 instructions
 
@@ -165,7 +179,7 @@ Admit traffic once, before decoding the model.
 82:F556  16   8   CMP $05           ; Unsigned comparison of player integer X against the car's integer X.
 82:F558  16   8   SEP #$20
 82:F55A   8   8   BCC $82:F560      ; Preserve carry across SEP. Borrow admits the car.
-82:F55C   8   8   JML $828398       ; Equality and a player farther right both immediately release the slot.
+82:F55C   8   8   JML $828398       ; Equality or a player farther right releases the slot through the common header clear. The marker remains claimed.
 ```
 
 ### 82:F560
@@ -224,7 +238,7 @@ Emit before moving and decide retirement after moving.
 82:F5B1   8   8   JSL $82808F       ; Test the moved car against the expanded camera rectangle.
 82:F5B5   8   8   LDA $0E
 82:F5B7   8   8   BNE $82:F5BD      ; Nonzero presentation status permits animation.
-82:F5B9   8   8   JML $828398       ; Release on a zero result even if smoke was just created.
+82:F5B9   8   8   JML $828398       ; Release on a zero result, even after emitting smoke. This exit also leaves the placement flag set.
 ```
 
 ### 82:F5BD
@@ -473,9 +487,15 @@ Release a skipped or culled car.
 - `XSharp/Engine/Entities/Player.cs`
 - `XSharp.Tests/RoadAttackerSpawnTests.cs`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
+- `tools/parity/test_x1_highway_emitters.py`
+- `XSharp/Engine/Entities/CameraEventSpawner.cs`
+- `XSharp.Enemies.X1/Module.cs`
+- `tools/parity/native_traffic_reentry.py`
 
 ## Open questions
 
 - These four type 1 records were decoded from the stage streams, not from an executed movie. Their model and speed combinations are compact at -2 pixels per update, standard at -2 and damaged at -3.5. No unplaced model is inferred from the two-bit mask.
 - HighwayCar.OnThink and X1BossSmoke.EmitExhaust follow the first-update test, pre-move offsets and allocation-before-RNG order. The managed camera uses configurable dimensions while the ROM uses fixed bounds with 16-bit wrap. Negative or wrapped positions and a missing player could distinguish them.
-- The ordinary pass scans ascending addresses. A later child slot can be visited during the same pass while an earlier one has already been skipped. Exact host scheduling, pool exhaustion and RNG state were not replayed. Script internals and rendering are outside the reviewed path. Absolute table reads assume DBR $86.
+- test_x1_highway_emitters.py uses the original camera walker, four markers and set zero metadata. A later $09/80 child reaches $81:EFF1 in the same ascending pass. An earlier free slot waits. At clock 8, seed $45F1 produces $D1C2 and $7537 and writes the integer pair (530,351) before the damaged car moves. No free slot means zero draws. The restricted pass can refresh visibility without advancing a positive activity byte.
+- For event 2 at X=383, a rightward step from 95 to 96 or a leftward step from 384 to 383 reserves the car before testing player X. Rejection leaves the placement claimed through a step away and back. Holding the camera still also retires an accepted car after 192 or 49 calls respectively and leaves the flag set. An initially full pool instead leaves the marker free. Releasing its final slot permits admission on the next crossing. The controls move the player and camera directly and do not establish a normal route or a lifetime beyond the sampled interval.
+- native_traffic_reentry.py measures event 2 against the historical HighwayCar callbacks on both edges. The recorded 18 pairs agree through first dispatch and removal. After equality rejection or normal expiration the repeat scan reclaims the managed slot while the cartridge leaves it free. Ten comparisons diverge at that checkpoint only. The eight active or capacity controls agree throughout. The exported prop_highway_car has Respawnable enabled and RetireForProximity marks an offscreen kill. The $86:DE9B..DEB5 layout and the eight-word speed vector have no verbatim copies in the approved X2 and X3 images. This does not exclude other encodings or similar behavior.

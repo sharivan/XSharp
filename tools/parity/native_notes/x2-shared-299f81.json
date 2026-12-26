@@ -1,0 +1,257 @@
+{
+  "id": "x2-shared-299f81",
+  "title": "Serges role four, two owners and a timed receiver",
+  "game": "X2",
+  "summary": "Entry `$29:9F81` at file offset `$149F81` in the unheadered image. The third word of the $29:9AE0 table at $29:9AE4 routes role four to $29:9F81. With DBR=$06, D on this record and byte registers on entry, it follows the platform at +$0C but checks the body at +$3A for occupancy. A mapped rising edge $4000 starts a 70-count interval. After decrement, only values 59 down to zero write body +$30 and test incoming hits. Camera submission occurs on odd values of $09CC inside that interval. This timer runs independently of the body’s 60-count action eight.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-25.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-26.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-27.md",
+    "docs/parity/native-code/x2/x2-actor-1c.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_bank29_serges.py"
+  ],
+  "gaps": [
+    "Use the stage 01 row 116 fixture of $29:A0E3 with $09CC initially zero. D=$0DD8 points at $0D98 for position and $0D58 for lifetime and timer output. At visit 198 supply mapped current $4000, previous zero via $00:E55A. Keep it held so the edge lasts one scan. The body chooses eight at 198 and clears it at 259. The receiver stores 69 on 198, begins calling $08:D79A at 208 and calls it 60 times through 267 inclusive. The 30 camera requests run from 209 through 267 every other visit.",
+    "Command $77 is requested at visits 219, 235, 251 and 267 when the decremented count is 48, 32, 16 and zero. The last write and test on zero occur only when entering with one. A subsequent visit with initial zero skips both. No sound data or playback timing is inferred.",
+    "The retirement control supplies a live platform, an absent body and a simultaneous edge. Platform coordinates and the new timer 70 are stored before the release jump. No decrement occurs. The receiver rectangle and timing are consistent with protection attached to the platform. Reflection, visuals and response to each player weapon still require live contact tests. The reviewed X2BossesModule lacks an actor $56 registration."
+  ],
+  "blocks": [
+    {
+      "at": "299F81",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the platform companion on the first slot visit",
+      "notes": {
+        "299F81": "Read the phase byte.",
+        "299F83": "Any nonzero phase takes the live path.",
+        "299F85": "Initialize the common actor header.",
+        "299F89": "Clear +$28.",
+        "299F8B": "Set the receiver value to 127.",
+        "299F8D": "Store at +$27.",
+        "299F8F": "Clear the list selector.",
+        "299F91": "Widen A for the contact descriptor.",
+        "299F93": "Rectangle offset (0,-29), extents (24,21).",
+        "299F96": "Set the near descriptor.",
+        "299F98": "Restore byte A.",
+        "299F9A": "Disarm the timer.",
+        "299F9C": "Select local sequence twelve.",
+        "299F9E": "Initialize animation.",
+        "299FA1": "No owner check or input read on this visit."
+      }
+    },
+    {
+      "at": "299FA2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Position from the platform, then read input and check the body",
+      "notes": {
+        "299FA2": "Use word positions and links.",
+        "299FA4": "Platform link.",
+        "299FA6": "Read integer platform X.",
+        "299FA9": "Copy X without its fraction.",
+        "299FAB": "Read integer platform Y.",
+        "299FAE": "Copy Y without its fraction.",
+        "299FB0": "Narrow A only.",
+        "299FB2": "High byte of the current mapped edge word.",
+        "299FB5": "Test $4000 via the high byte.",
+        "299FB7": "No matching edge preserves the timer.",
+        "299FB9": "Start at 70 on every matching edge.",
+        "299FBB": "Store before checking for body release.",
+        "299FBD": "Second link, the original body.",
+        "299FBF": "Read the occupancy byte through word X.",
+        "299FC2": "Nonzero permits timer processing."
+      }
+    },
+    {
+      "at": "299FC4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Missing body",
+      "notes": {
+        "299FC4": "Release immediately even when the platform remains live."
+      }
+    },
+    {
+      "at": "299FC8",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Run the active window and report the countdown to the body",
+      "notes": {
+        "299FC8": "Read the timer as a byte.",
+        "299FCA": "Zero on entry is idle.",
+        "299FCC": "Decrement once, including the edge visit.",
+        "299FCE": "Reload the new value.",
+        "299FD0": "Compare to 60 unsigned.",
+        "299FD2": "Values 69 through 60 do not publish or test hits.",
+        "299FD4": "Test divisibility by sixteen.",
+        "299FD6": "Nonmultiples skip the command only.",
+        "299FD8": "Supply command $77 for 48, 32, 16 and zero.",
+        "299FDA": "Request the service with word X preserved.",
+        "299FDE": "Reload the decremented count.",
+        "299FE0": "Write body +$30. The body ran earlier in the measured slot order.",
+        "299FE3": "Narrow X before receiver processing."
+      }
+    },
+    {
+      "at": "299FE5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test every active visit but submit on alternate visits",
+      "notes": {
+        "299FE5": "Check incoming hits. This caller does not branch on the returned result.",
+        "299FE9": "Sample the shared actor clock.",
+        "299FEC": "Transfer its low bit to carry.",
+        "299FED": "Even clock skips the camera call."
+      }
+    },
+    {
+      "at": "299FEF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Odd clock submission",
+      "notes": {
+        "299FEF": "Use the common camera and draw service."
+      }
+    },
+    {
+      "at": "299FF3",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return without submission",
+      "notes": {
+        "299FF3": "Early timer branches return with X16. The even-clock return after receiver processing uses X8. RTL consumes no index-width-dependent operand."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Platform link used only for the two integer coordinates here.",
+      "refs": [
+        "299FA4"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Body link used to check occupancy and write back the countdown.",
+      "refs": [
+        "299FBD"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near offset for the timed receiver rectangle.",
+      "refs": [
+        "299F96"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "70 on each fresh edge, 69 immediately after decrement. The final 60 decrements are active.",
+      "refs": [
+        "299F9A",
+        "299FBB",
+        "299FC8",
+        "299FCC",
+        "299FDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "High byte of the mapped input edges. Bit 6 arms the count.",
+      "refs": [
+        "299FB2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Odd clock values admit a camera request after hit testing.",
+      "refs": [
+        "299FE9"
+      ]
+    },
+    {
+      "base": "Body via +$3A",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Decremented value during the active window, including terminal zero.",
+      "refs": [
+        "299FE0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "299F94",
+      "width": 2,
+      "bank": "06",
+      "target": "06D8DB",
+      "use": "299F93",
+      "meaning": "Role-four receiver in bank $06."
+    },
+    {
+      "at": "299F86",
+      "width": 3,
+      "target": "00DA22",
+      "use": "299F85",
+      "meaning": "Initialize the common actor header."
+    },
+    {
+      "at": "299F9F",
+      "width": 2,
+      "bank": "29",
+      "target": "29A286",
+      "use": "299F9E",
+      "meaning": "Initialize animation."
+    },
+    {
+      "at": "299FC5",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "299FC4",
+      "meaning": "Release immediately even when the platform remains live."
+    },
+    {
+      "at": "299FDB",
+      "width": 3,
+      "target": "00851E",
+      "use": "299FDA",
+      "meaning": "Request the service with word X preserved."
+    },
+    {
+      "at": "299FE6",
+      "width": 3,
+      "target": "08D79A",
+      "use": "299FE5",
+      "meaning": "Check incoming hits. This caller does not branch on the returned result."
+    },
+    {
+      "at": "299FF0",
+      "width": 3,
+      "target": "00D859",
+      "use": "299FEF",
+      "meaning": "Use the common camera and draw service."
+    }
+  ]
+}

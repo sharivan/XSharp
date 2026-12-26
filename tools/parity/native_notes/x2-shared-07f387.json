@@ -1,0 +1,324 @@
+{
+  "id": "x2-shared-07f387",
+  "title": "Opening group palette children, launch interval and two restore paths",
+  "game": "X2",
+  "summary": "Entry `$07:F387` at file offset `$03F387` in the unheadered image. X2 USA. D is one moving item of type 0 ID $09. DBR=$06, M8 X8 at dispatch, decimal clear. Existing substate 2 increments +$2B by two. Only results below eight and member 0 or 1 reach this gate. With group bit 1 and camera X < integer item X ≤ camera X + 256 each can allocate a type 1 ID $33 scene slot. Parameters 2 and 4 drive palette programs for colors 92..94 and 79. Substate 4 clears saved slots and restores fixed words before the following scene scan.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-event-07.md",
+    "docs/parity/native-code/x2/x2-event-06.md",
+    "docs/parity/native-code/x2/x2-pool-f653-15.md",
+    "docs/parity/native-code/x2/x2-pool-f653-33.md",
+    "docs/parity/native-code/x2/x2-shared-07f4f9.md",
+    "docs/parity/native-code/x2/x2-shared-018115.md",
+    "docs/parity/native-palette-cycles/README.md",
+    "ROMExporter/NativePalettePrograms.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharp.RomCompatibility/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "tools/parity/native_palette_cycles.py",
+    "tools/parity/test_x2_bank02_actors.py",
+    "tools/parity/test_x2_bank07_scene_follower.py"
+  ],
+  "gaps": [
+    "From admitted stage 00 event 38 ($29:D516), use the type 2 constructor and first batch in test_x2_bank02_actors.intro_setup. Let t0 be the first subsequent item pass. Keep a live player at (5552,924), camera Y=800 and camera X=5424 until t109, then use X=5424+floor(688×(t−109)/300) through t409 and hold 6112. Set $1F2B=1 to supply this camera and skip independent player correction. Run $00:CEAB through the ordinary scene scan stopping before $00:CF3C. The second marker, further type 2 passes, external enemies, PPU and NMI timing are outside this probe.",
+    "At t7 the middle member supplies the attached actor route. Members zero and one reach (5600,972), (5871,942) and (6145,973) together on t34,220,407. Each time the scene slots $1838/$1858 initialize in the same pass, first publish on the next pass, then restore on t124,310,497. At t543 the next signal reaches eight and skips both allocations. The ordinary placements of type 1 ID $33 in stage 00 have selectors 3,1,0,1,0,3 and do not account for the generated pair.",
+    "With a live player the first staging writes are one scan after allocation. Program 2 at $05:80B2 traverses three eight-visit frames, program 4 at $05:80D1 eight four-visit frames. Both publish again at age 89. The age 90 item pass restores in descending word order for member zero, then the one word for member one, before either scene slot can run. A dead player prevents first publication. $1F2C suppresses the running clock after its first publication. Neither condition stops the independently admitted parent countdown. Observe the low-WRAM staging bytes here. Pixel presentation is unmeasured.",
+    "The reviewed X2/00.xlevel carries programs 00, 01, 03. opening_inventory reports 02 and 04 absent and verifies their content against the ROM if definitions are added. MMXCoreLoader has no type-zero $09 item case in its reviewed switch. PaletteAnimation supports a player rectangle, start delay and duplicate check, but those settings alone do not generate the two selectors, phase-dependent lifetime or word restores. Check other engine publishers before attributing a visible mismatch.",
+    "A synthetic higher duplicate retires the lower slot in $01:F1E0. Member one can then reuse it for another selector. The first parent retains its old +$2E and clears the replacement header when its countdown ends. The code reads no owner ID or generation at retirement. No duplicate of either selector occurs in the single-batch route. Overlapping batches, pool pressure and camera pacing in live play remain unverified. The X1 and X3 palette tables use their own actor routes."
+  ],
+  "blocks": [
+    {
+      "at": "07F387",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 2, group and camera gates before one allocation",
+      "notes": {
+        "07F387": "Read the group byte offset attached to this member.",
+        "07F389": "Load the group flags from bank $7F.",
+        "07F38D": "Immediate BIT tests bit 1 in the accumulator via Z.",
+        "07F38F": "Clear bit skips the allocation.",
+        "07F391": "Widen A, keep the index byte-sized.",
+        "07F393": "Read camera left in whole pixels.",
+        "07F396": "Unsigned compare with item X.",
+        "07F398": "Carry set excludes the left edge and all points to its left.",
+        "07F39B": "Add 256 modulo 65536. The tested room never wraps.",
+        "07F39E": "Compare the right endpoint with item X.",
+        "07F3A0": "Carry clear excludes points beyond the right edge. Equality remains eligible.",
+        "07F3A2": "Return to byte A for the allocator.",
+        "07F3A4": "Find the lowest zero header word in $1818..1D17, stride 32. A8 X16 on return."
+      }
+    },
+    {
+      "at": "07F3A8",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Allocator status in byte A and word X",
+      "notes": {
+        "07F3A8": "Z clear reports exhaustion. Both outcomes enter substate 4 without retry."
+      }
+    },
+    {
+      "at": "07F3AA",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Success, save the link and initialize a type 1 program slot",
+      "notes": {
+        "07F3AA": "Save the word address for eventual cleanup.",
+        "07F3AC": "Increment the zero low header byte to one.",
+        "07F3B1": "Install type 1 ID $33.",
+        "07F3B4": "Read member 0 or 1.",
+        "07F3B6": "Double the member index.",
+        "07F3B8": "Add two with C clear, selecting program 2 or 4.",
+        "07F3BA": "Write the full parameter byte.",
+        "07F3BD": "Clear all three phase bytes. The allocator does not clear the rest of this record.",
+        "07F3C6": "Widen A for coordinate copies.",
+        "07F3CA": "Copy integer X alone.",
+        "07F3CF": "Copy integer Y. The known $07:F3D2 tail normalizes A and selects substate 4. X stays 16 until $07:F4D9 for these two members."
+      }
+    },
+    {
+      "at": "07F3D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 4, decrement before testing",
+      "notes": {
+        "07F3D9": "Byte decrement of the previously selected delay.",
+        "07F3DB": "Z set processes cleanup in this visit.",
+        "07F3DD": "Return M8 X8 while still waiting."
+      }
+    },
+    {
+      "at": "07F3DE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Member zero, clear four header bytes then restore three words",
+      "notes": {
+        "07F3DE": "Read member number.",
+        "07F3E0": "Other members enter the second test.",
+        "07F3E2": "Widen A and indexes together.",
+        "07F3E4": "Fetch the saved scene slot address.",
+        "07F3E6": "Zero bypasses both cleanup and palette writes.",
+        "07F3E8": "Clear target +$00..01 without verifying its present owner.",
+        "07F3EB": "Clear +$02..03 only.",
+        "07F3EE": "Drop the saved pointer.",
+        "07F3F0": "Start the descending loop at byte displacement four.",
+        "07F3F3": "Read in bank $05 at offsets 4, 2, 0.",
+        "07F3F7": "Stage the three words in colors 94, 93 and 92.",
+        "07F3FC": "Two decrements turn zero into $FFFE. N then ends the loop.",
+        "07F3FE": "Increment the word at $00A1, carrying into the adjacent byte if needed.",
+        "07F401": "Enter the common movement or fall decision. $07:F423 restores M8 X8."
+      }
+    },
+    {
+      "at": "07F403",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Member one, single word restore",
+      "notes": {
+        "07F403": "Keep A byte-sized from the nonzero member branch.",
+        "07F405": "Reload the member.",
+        "07F409": "Only member 1 owns the second restoration.",
+        "07F40B": "Widen both registers for header cleanup.",
+        "07F40D": "Fetch the saved target.",
+        "07F40F": "A missing target bypasses the entire restore.",
+        "07F411": "Clear the target header word.",
+        "07F414": "Clear the other two phase bytes.",
+        "07F417": "Forget the slot.",
+        "07F419": "Read one fixed word in bank $05.",
+        "07F41D": "Stage color 79.",
+        "07F420": "Increment the same pending word. Fall through to the previously listed $07:F423."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 ID $09 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole item X. The eligible interval excludes the left coordinate and includes left plus 256.",
+      "refs": [
+        "07F396",
+        "07F39E",
+        "07F3C8"
+      ]
+    },
+    {
+      "base": "Type 0 ID $09 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole item Y copied without adjustment.",
+      "refs": [
+        "07F3CD",
+        "07F3CF"
+      ]
+    },
+    {
+      "base": "Type 0 ID $09 at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Member number. Zero supplies 2 and one supplies 4, with separate release paths.",
+      "refs": [
+        "07F3B4",
+        "07F3DE",
+        "07F405"
+      ]
+    },
+    {
+      "base": "Type 0 ID $09 at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Delay chosen by the preceding item code. The three observed allocations all begin at 90.",
+      "refs": [
+        "07F3D9",
+        "07F3DB"
+      ]
+    },
+    {
+      "base": "Type 0 ID $09 at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Group flag index, read as one byte.",
+      "refs": [
+        "07F387",
+        "07F389"
+      ]
+    },
+    {
+      "base": "Type 0 ID $09 at D",
+      "offset": "+$2E",
+      "size": 2,
+      "meaning": "Saved scene address. The earlier initialization zeros it, cleanup tests only for zero.",
+      "refs": [
+        "07F3AA",
+        "07F3E4",
+        "07F3EE",
+        "07F40D",
+        "07F417"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD70+X",
+      "size": 1,
+      "meaning": "Bit 1 enables the additional program.",
+      "refs": [
+        "07F389",
+        "07F38D"
+      ]
+    },
+    {
+      "base": "Scene at X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Activation byte then three initialized state bytes. Cleanup zeros both words together.",
+      "refs": [
+        "07F3AC",
+        "07F3BD",
+        "07F3C0",
+        "07F3C3",
+        "07F3E8",
+        "07F3EB",
+        "07F411",
+        "07F414"
+      ]
+    },
+    {
+      "base": "Scene at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole X copied from the item.",
+      "refs": [
+        "07F3CA"
+      ]
+    },
+    {
+      "base": "Scene at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole Y copied from the item.",
+      "refs": [
+        "07F3CF"
+      ]
+    },
+    {
+      "base": "Scene at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type 1 ID $33 followed by raw program selector.",
+      "refs": [
+        "07F3B1",
+        "07F3BA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Whole camera X for both interval tests.",
+      "refs": [
+        "07F393",
+        "07F396",
+        "07F39E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$03B8",
+      "size": 6,
+      "meaning": "Staging range for colors 92..94.",
+      "refs": [
+        "07F3F7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$039E",
+      "size": 2,
+      "meaning": "Staging word for color 79.",
+      "refs": [
+        "07F41D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Pending update increments as a word here. The program interpreter increments the low byte only.",
+      "refs": [
+        "07F3FE",
+        "07F420"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07F41A",
+      "width": 3,
+      "target": "05D35E",
+      "use": "07F419",
+      "meaning": "Single restoration word for member one, independent of its final frame."
+    },
+    {
+      "at": "07F3A5",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07F3A4",
+      "meaning": "Find the lowest zero header word in $1818..1D17, stride 32. A8 X16 on return."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "05D378",
+      "use": "07F3F3",
+      "count": 3,
+      "stride": 2,
+      "meaning": "Three fixed words read with X=4, 2 and 0 from the explicit long bank."
+    }
+  ]
+}

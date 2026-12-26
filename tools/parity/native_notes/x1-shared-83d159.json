@@ -1,0 +1,1104 @@
+{
+  "id": "x1-shared-83d159",
+  "game": "X1",
+  "title": "Vile’s two Ride Armors, pursuit, punch, jump reversal and fall",
+  "summary": "X1 USA v1.0, $83:D159 at headerless file offset $01D159. Intro $32 actions $06, $08, $0A and $14 have counterparts at $83:E9C4 (file $01E9C4) and following for fortress $67 actions $02, $04, $06 and $10. Both act in M8/X8 with DBR $86, D at the slot and decimal mode clear. The paired code uses the same distances, signed subpixel speeds and animation group $52. Pursuit samples the range on both sides of movement. Punch samples the countdown on entry. Jump reads the high byte of a 16-bit BIT spanning the animation marker. Fall clamps speed before subtracting gravity.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-armor-soldier.md",
+    "docs/parity/native-code/x1/x1-shared-8382ff.md",
+    "docs/parity/native-code/x1/x1-shared-83cd41.md",
+    "docs/parity/native-code/x1/x1-shared-83cbb2.md",
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-shared-83e813.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "tools/parity/test_x1_armor_choice.py",
+    "tools/parity/test_x1_armor_handoff.py",
+    "tools/parity/native_x1_armor_choice.py",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEncounter.cs",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "tools/parity/test_x1_armor_motion.py"
+  ],
+  "blocks": [
+    {
+      "at": "83CFB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 active selector.",
+      "notes": {
+        "83CFB4": "Load the current even byte offset.",
+        "83CFB6": "Call the 16-bit address from the program bank."
+      }
+    },
+    {
+      "at": "83D159",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 walk setup and floor gate.",
+      "notes": {
+        "83D159": "Load the substep. Zero selects the initial visit.",
+        "83D15B": "A nonzero value skips animation initialization.",
+        "83D15D": "Persist one as the active walking substep.",
+        "83D15F": "Use group $52 selector zero.",
+        "83D161": "Start the walking sequence.",
+        "83D165": "Examine the previous contact mask.",
+        "83D167": "Floor contact is bit 2.",
+        "83D169": "With a floor, choose direction before moving.",
+        "83D16B": "Clear both bytes of upward speed.",
+        "83D16F": "Request fall $14 without stepping this visit.",
+        "83D171": "Reset the substep and skip the capture gate."
+      }
+    },
+    {
+      "at": "83D174",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 pursuit and post-movement near gate.",
+      "notes": {
+        "83D174": "Refresh +$33, set vx to +376 or −376 subpixels towards the player.",
+        "83D177": "Classify integer separation before moving.",
+        "83D17A": "Save the range offset in absolute scratch, outside the actor.",
+        "83D17D": "Add the signed horizontal speed including the fraction.",
+        "83D181": "Classify again using the new integer X.",
+        "83D184": "Set Z if the two range offsets match.",
+        "83D187": "Keep the walk on equal offsets, subject to the independent near gate.",
+        "83D189": "A change initially requests decision $04.",
+        "83D18B": "Only +$02 is overwritten. A far-to-middle crossing retains substep one.",
+        "83D18F": "Clear the hidden accumulator high byte for a 16-bit argument.",
+        "83D190": "Pass threshold 32.",
+        "83D192": "Compare absolute displacement with that threshold. Scratch $0000 is now free.",
+        "83D195": "Carry set at 32 and above keeps the current result.",
+        "83D197": "Below 32 choose punch $08 or low-HP retreat $18. This tail bypasses capture."
+      }
+    },
+    {
+      "at": "83D19A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 walk marker and late capture test.",
+      "notes": {
+        "83D19A": "Advance group $52 before reading the marker.",
+        "83D1A0": "Only the two least significant bits participate.",
+        "83D1A2": "Skip the command on marker zero.",
+        "83D1A4": "Form command $39 or $3A on ordinary visits 12 and 36.",
+        "83D1A6": "Submit one command. Device effects are outside the probe.",
+        "83D1AA": "Run the readiness check even if the next action has changed."
+      }
+    },
+    {
+      "at": "83D1AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 punch substeps.",
+      "notes": {
+        "83D1AD": "Read an even byte offset.",
+        "83D1AF": "The bank-local dispatch does not push a new return."
+      }
+    },
+    {
+      "at": "83D1B8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 punch windup entry.",
+      "notes": {
+        "83D1B8": "Advance directly to the wait row.",
+        "83D1BC": "Draw once, including when HP later changes.",
+        "83D1C0": "Retain values 0–15.",
+        "83D1C2": "Force carry clear before the addition.",
+        "83D1C3": "The initial count is 15–30.",
+        "83D1C5": "Store the byte before animation setup.",
+        "83D1C9": "Start selector two, then fall straight into DEC."
+      }
+    },
+    {
+      "at": "83D1CD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 punch wait, including the entry visit.",
+      "notes": {
+        "83D1CD": "Decrement on every visit. The first returned count is 14–29.",
+        "83D1CF": "A nonzero result returns without advancing the sequence.",
+        "83D1D1": "Selector one is the actual attack.",
+        "83D1D7": "Store substep four on expiry.",
+        "83D1DB": "Even the expiry visit returns without checking capture."
+      }
+    },
+    {
+      "at": "83D1DC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 punch completion check.",
+      "notes": {
+        "83D1DC": "Read the marker before the hitbox or animation changes.",
+        "83D1DE": "N clear permits an active visit.",
+        "83D1E0": "Terminal entry requests decision $04.",
+        "83D1E2": "Return through the setter without testing readiness."
+      }
+    },
+    {
+      "at": "83D1E5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 active punch.",
+      "notes": {
+        "83D1E5": "$83:CB6C tests bit 6 and uses bits 4–5 to select a temporary box. Its damage byte is three.",
+        "83D1E8": "Advance after the contact attempt. The active row lasts 24 visits in this sequence.",
+        "83D1EC": "Allow capture after each active visit, including the one exposing the terminal marker."
+      }
+    },
+    {
+      "at": "83D1EF",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 jump initiation. M16 reads +$0F and +$10 as a single word.",
+      "notes": {
+        "83D1EF": "Check whether this jump has already launched.",
+        "83D1F1": "Continuation does not revisit the reversal flag.",
+        "83D1F3": "Store substep one.",
+        "83D1F5": "Widen the accumulator only.",
+        "83D1F7": "Reuse the previous signed horizontal speed.",
+        "83D1F9": "N comes from +$10 bit 7. The marker sign at +$0F cannot select this branch.",
+        "83D1FB": "When the flag is clear, preserve both speed bytes.",
+        "83D1FD": "Complement the speed.",
+        "83D200": "Complete the two’s-complement reversal.",
+        "83D201": "Persist the resulting vx.",
+        "83D203": "Start with upward speed 1363 before gravity.",
+        "83D208": "Restore M8 before clearing a byte flag.",
+        "83D20A": "Only the high bit is consumed.",
+        "83D20C": "Clear +$10 bit 7 and preserve the others.",
+        "83D210": "Request command $38 once.",
+        "83D216": "Request linked effect $2C/$0C through the existing helper.",
+        "83D219": "Select sequence three.",
+        "83D21B": "Initialize the jump and continue into the first movement test."
+      }
+    },
+    {
+      "at": "83D21F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 jump termination, before gravity.",
+      "notes": {
+        "83D21F": "Read the high byte of the signed upward speed.",
+        "83D221": "A prior negative result requests fall immediately.",
+        "83D225": "Ceiling contact is bit 3.",
+        "83D227": "Move only if both exit conditions are clear.",
+        "83D229": "Request fall $14.",
+        "83D22B": "Skip both motion and the readiness check on transition."
+      }
+    },
+    {
+      "at": "83D22E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 airborne integration.",
+      "notes": {
+        "83D22E": "Apply gravity 64 before movement. Upward speed becomes 1299 on launch.",
+        "83D232": "Return without a capture check."
+      }
+    },
+    {
+      "at": "83D36C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 fall entry and landing.",
+      "notes": {
+        "83D36C": "Test substep before setup.",
+        "83D36E": "Keep the current sequence on later visits.",
+        "83D370": "Arm the falling substep.",
+        "83D372": "Initialize selector three even on the first grounded visit.",
+        "83D378": "Read the previous contact result.",
+        "83D37C": "No floor permits another step.",
+        "83D37E": "With a floor, select landing $16 as covered in x1-shared-8382ff.",
+        "83D380": "Return without adding motion or gravity."
+      }
+    },
+    {
+      "at": "83D383",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 fall speed limit.",
+      "notes": {
+        "83D383": "Widen A for the speed word.",
+        "83D385": "$FA80 represents −1408 subpixels in the upward convention.",
+        "83D388": "Compute flags for −1408 minus current speed.",
+        "83D38A": "Test N only. Within the observed movement range this skips the clamp for speeds above −1408.",
+        "83D38C": "Set the downward limit before integration.",
+        "83D38E": "Return to M8.",
+        "83D390": "Subtract 64, giving −1472 at the saturated step.",
+        "83D394": "Return with both widths at eight."
+      }
+    },
+    {
+      "at": "83E866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 active selector.",
+      "notes": {
+        "83E866": "Load the current even byte offset.",
+        "83E868": "Call the 16-bit address from the program bank."
+      }
+    },
+    {
+      "at": "83E9C4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 walk setup and floor gate.",
+      "notes": {
+        "83E9C4": "Load the substep. Zero selects the initial visit.",
+        "83E9C6": "A nonzero value skips animation initialization.",
+        "83E9C8": "Persist one as the active walking substep.",
+        "83E9CA": "Use group $52 selector zero.",
+        "83E9CC": "Start the walking sequence.",
+        "83E9D0": "Examine the previous contact mask.",
+        "83E9D2": "Floor contact is bit 2.",
+        "83E9D4": "With a floor, choose direction before moving.",
+        "83E9D6": "Clear both bytes of upward speed.",
+        "83E9DA": "Request fall $10 without stepping this visit.",
+        "83E9DC": "Reset the substep and skip the capture gate."
+      }
+    },
+    {
+      "at": "83E9DF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 pursuit and post-movement near gate.",
+      "notes": {
+        "83E9DF": "Refresh +$33, set vx to +376 or −376 subpixels towards the player.",
+        "83E9E2": "Classify integer separation before moving.",
+        "83E9E5": "Save the range offset in absolute scratch, outside the actor.",
+        "83E9E8": "Add the signed horizontal speed including the fraction.",
+        "83E9EC": "Classify again using the new integer X.",
+        "83E9EF": "Set Z if the two range offsets match.",
+        "83E9F2": "Keep the walk on equal offsets, subject to the independent near gate.",
+        "83E9F4": "A change initially requests decision $00.",
+        "83E9F6": "Only +$02 is overwritten. A far-to-middle crossing retains substep one.",
+        "83E9FA": "Clear the hidden accumulator high byte for a 16-bit argument.",
+        "83E9FB": "Pass threshold 32.",
+        "83E9FD": "Compare absolute displacement with that threshold. Scratch $0000 is now free.",
+        "83EA00": "Carry set at 32 and above keeps the current result.",
+        "83EA02": "Below 32 choose punch $04 or low-HP retreat $14. This tail bypasses capture."
+      }
+    },
+    {
+      "at": "83EA05",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 walk marker and late capture test.",
+      "notes": {
+        "83EA05": "Advance group $52 before reading the marker.",
+        "83EA0B": "Only the two least significant bits participate.",
+        "83EA0D": "Skip the command on marker zero.",
+        "83EA0F": "Form command $39 or $3A on ordinary visits 12 and 36.",
+        "83EA11": "Submit one command. Device effects are outside the probe.",
+        "83EA15": "Run the readiness check even if the next action has changed."
+      }
+    },
+    {
+      "at": "83EA18",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 punch substeps.",
+      "notes": {
+        "83EA18": "Read an even byte offset.",
+        "83EA1A": "The bank-local dispatch does not push a new return."
+      }
+    },
+    {
+      "at": "83EA23",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 punch windup entry.",
+      "notes": {
+        "83EA23": "Advance directly to the wait row.",
+        "83EA27": "Draw once, including when HP later changes.",
+        "83EA2B": "Retain values 0–15.",
+        "83EA2D": "Force carry clear before the addition.",
+        "83EA2E": "The initial count is 15–30.",
+        "83EA30": "Store the byte before animation setup.",
+        "83EA34": "Start selector two, then fall straight into DEC."
+      }
+    },
+    {
+      "at": "83EA38",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 punch wait, including the entry visit.",
+      "notes": {
+        "83EA38": "Decrement on every visit. The first returned count is 14–29.",
+        "83EA3A": "A nonzero result returns without advancing the sequence.",
+        "83EA3C": "Selector one is the actual attack.",
+        "83EA42": "Store substep four on expiry.",
+        "83EA46": "Even the expiry visit returns without checking capture."
+      }
+    },
+    {
+      "at": "83EA47",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 punch completion check.",
+      "notes": {
+        "83EA47": "Read the marker before the hitbox or animation changes.",
+        "83EA49": "N clear permits an active visit.",
+        "83EA4B": "Terminal entry requests decision $00.",
+        "83EA4D": "Return through the setter without testing readiness."
+      }
+    },
+    {
+      "at": "83EA50",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 active punch.",
+      "notes": {
+        "83EA50": "$83:CB6C tests bit 6 and uses bits 4–5 to select a temporary box. Its damage byte is six.",
+        "83EA53": "Advance after the contact attempt. The active row lasts 24 visits in this sequence.",
+        "83EA57": "Allow capture after each active visit, including the one exposing the terminal marker."
+      }
+    },
+    {
+      "at": "83EA5A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 jump initiation. M16 reads +$0F and +$10 as a single word.",
+      "notes": {
+        "83EA5A": "Check whether this jump has already launched.",
+        "83EA5C": "Continuation does not revisit the reversal flag.",
+        "83EA5E": "Store substep one.",
+        "83EA60": "Widen the accumulator only.",
+        "83EA62": "Reuse the previous signed horizontal speed.",
+        "83EA64": "N comes from +$10 bit 7. The marker sign at +$0F cannot select this branch.",
+        "83EA66": "When the flag is clear, preserve both speed bytes.",
+        "83EA68": "Complement the speed.",
+        "83EA6B": "Complete the two’s-complement reversal.",
+        "83EA6C": "Persist the resulting vx.",
+        "83EA6E": "Start with upward speed 1363 before gravity.",
+        "83EA73": "Restore M8 before clearing a byte flag.",
+        "83EA75": "Only the high bit is consumed.",
+        "83EA77": "Clear +$10 bit 7 and preserve the others.",
+        "83EA7B": "Request command $38 once.",
+        "83EA81": "Request linked effect $2C/$0C through the existing helper.",
+        "83EA84": "Select sequence three.",
+        "83EA86": "Initialize the jump and continue into the first movement test."
+      }
+    },
+    {
+      "at": "83EA8A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 jump termination, before gravity.",
+      "notes": {
+        "83EA8A": "Read the high byte of the signed upward speed.",
+        "83EA8C": "A prior negative result requests fall immediately.",
+        "83EA90": "Ceiling contact is bit 3.",
+        "83EA92": "Move only if both exit conditions are clear.",
+        "83EA94": "Request fall $10.",
+        "83EA96": "Skip both motion and the readiness check on transition."
+      }
+    },
+    {
+      "at": "83EA99",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 airborne integration.",
+      "notes": {
+        "83EA99": "Apply gravity 64 before movement. Upward speed becomes 1299 on launch.",
+        "83EA9D": "Return without a capture check."
+      }
+    },
+    {
+      "at": "83EBD7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 fall entry and landing.",
+      "notes": {
+        "83EBD7": "Test substep before setup.",
+        "83EBD9": "Keep the current sequence on later visits.",
+        "83EBDB": "Arm the falling substep.",
+        "83EBDD": "Initialize selector three even on the first grounded visit.",
+        "83EBE3": "Read the previous contact result.",
+        "83EBE7": "No floor permits another step.",
+        "83EBE9": "With a floor, select landing $12 as covered in x1-shared-8382ff.",
+        "83EBEB": "Return without adding motion or gravity."
+      }
+    },
+    {
+      "at": "83EBEE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 fall speed limit.",
+      "notes": {
+        "83EBEE": "Widen A for the speed word.",
+        "83EBF0": "$FA80 represents −1408 subpixels in the upward convention.",
+        "83EBF3": "Compute flags for −1408 minus current speed.",
+        "83EBF5": "Test N only. Within the observed movement range this skips the clamp for speeds above −1408.",
+        "83EBF7": "Set the downward limit before integration.",
+        "83EBF9": "Return to M8.",
+        "83EBFB": "Subtract 64, giving −1472 at the saturated step.",
+        "83EBFF": "Return with both widths at eight."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action displacement. The range-crossing store leaves substep one intact.",
+      "refs": [
+        "83D18B",
+        "83E9F6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Walk, jump and fall use 0 and 1. Punch selects 0, 2 and 4.",
+      "refs": [
+        "83D159",
+        "83D1AD",
+        "83D1BA",
+        "83D1D9",
+        "83D1EF",
+        "83D36C",
+        "83E9C4",
+        "83EA18",
+        "83EA25",
+        "83EA44",
+        "83EA5A",
+        "83EBD7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bits 0 and 1 select walk commands. Bit 7 ends the punch.",
+      "refs": [
+        "83D19E",
+        "83D1DC",
+        "83EA09",
+        "83EA47"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "One-shot reversal in bit 7. BIT reads this as the high byte of +$0F.",
+      "refs": [
+        "83D1F9",
+        "83D20C",
+        "83EA64",
+        "83EA77"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in subpixels per update. The jump preserves magnitude.",
+      "refs": [
+        "83D1F7",
+        "83D201",
+        "83EA62",
+        "83EA6C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. The high byte alone controls the jump sign test.",
+      "refs": [
+        "83D16B",
+        "83D16D",
+        "83D206",
+        "83D21F",
+        "83D388",
+        "83D38C",
+        "83E9D6",
+        "83E9D8",
+        "83EA71",
+        "83EA8A",
+        "83EBF3",
+        "83EBF7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Latched contact flags. Floor $04 and ceiling $08 are distinct.",
+      "refs": [
+        "83D165",
+        "83D223",
+        "83D378",
+        "83E9D0",
+        "83EA8E",
+        "83EBE3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Punch delay. Decremented on the same visit as initialization.",
+      "refs": [
+        "83D1C5",
+        "83D1CD",
+        "83EA30",
+        "83EA38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Range byte before the walk step. The later comparison helper reuses this scratch.",
+      "refs": [
+        "83D17A",
+        "83D184",
+        "83E9E5",
+        "83E9EF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83D042",
+      "width": 2,
+      "bank": "83",
+      "target": "83D159",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $06, walk."
+    },
+    {
+      "at": "83D044",
+      "width": 2,
+      "bank": "83",
+      "target": "83D1AD",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $08, punch."
+    },
+    {
+      "at": "83D046",
+      "width": 2,
+      "bank": "83",
+      "target": "83D1EF",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $0A, jump."
+    },
+    {
+      "at": "83D050",
+      "width": 2,
+      "bank": "83",
+      "target": "83D36C",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $14, fall."
+    },
+    {
+      "at": "83D1B2",
+      "width": 2,
+      "bank": "83",
+      "target": "83D1B8",
+      "use": "83D1AF",
+      "meaning": "Intro $32 punch entry."
+    },
+    {
+      "at": "83D1B4",
+      "width": 2,
+      "bank": "83",
+      "target": "83D1CD",
+      "use": "83D1AF",
+      "meaning": "Intro $32 punch wait."
+    },
+    {
+      "at": "83D1B6",
+      "width": 2,
+      "bank": "83",
+      "target": "83D1DC",
+      "use": "83D1AF",
+      "meaning": "Intro $32 punch attack."
+    },
+    {
+      "at": "83D162",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D161",
+      "meaning": "Intro $32 sequence setup."
+    },
+    {
+      "at": "83D1CA",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D1C9",
+      "meaning": "Intro $32 sequence setup."
+    },
+    {
+      "at": "83D1D4",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D1D3",
+      "meaning": "Intro $32 sequence setup."
+    },
+    {
+      "at": "83D21C",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D21B",
+      "meaning": "Intro $32 sequence setup."
+    },
+    {
+      "at": "83D375",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D374",
+      "meaning": "Intro $32 sequence setup."
+    },
+    {
+      "at": "83D172",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D171",
+      "meaning": "Intro $32 action and substep setter."
+    },
+    {
+      "at": "83D1E3",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D1E2",
+      "meaning": "Intro $32 action and substep setter."
+    },
+    {
+      "at": "83D22C",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D22B",
+      "meaning": "Intro $32 action and substep setter."
+    },
+    {
+      "at": "83D381",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D380",
+      "meaning": "Intro $32 action and substep setter."
+    },
+    {
+      "at": "83D178",
+      "width": 2,
+      "bank": "83",
+      "target": "83D6E7",
+      "use": "83D177",
+      "meaning": "Intro $32 range classifier."
+    },
+    {
+      "at": "83D182",
+      "width": 2,
+      "bank": "83",
+      "target": "83D6E7",
+      "use": "83D181",
+      "meaning": "Intro $32 range classifier."
+    },
+    {
+      "at": "83D19B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D19A",
+      "meaning": "Intro $32 advance animation."
+    },
+    {
+      "at": "83D1E9",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D1E8",
+      "meaning": "Intro $32 advance animation."
+    },
+    {
+      "at": "83D1AB",
+      "width": 2,
+      "bank": "83",
+      "target": "83D755",
+      "use": "83D1AA",
+      "meaning": "Intro $32 late capture gate."
+    },
+    {
+      "at": "83D1ED",
+      "width": 2,
+      "bank": "83",
+      "target": "83D755",
+      "use": "83D1EC",
+      "meaning": "Intro $32 late capture gate."
+    },
+    {
+      "at": "83D22F",
+      "width": 3,
+      "target": "828174",
+      "use": "83D22E",
+      "meaning": "Intro $32 gravity and fixed-point motion."
+    },
+    {
+      "at": "83D391",
+      "width": 3,
+      "target": "828174",
+      "use": "83D390",
+      "meaning": "Intro $32 gravity and fixed-point motion."
+    },
+    {
+      "at": "83D1A7",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83D1A6",
+      "meaning": "Intro $32 command queue."
+    },
+    {
+      "at": "83D211",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83D210",
+      "meaning": "Intro $32 command queue."
+    },
+    {
+      "at": "83D175",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB17",
+      "use": "83D174",
+      "meaning": "Intro $32 pursuit velocity."
+    },
+    {
+      "at": "83D17E",
+      "width": 3,
+      "target": "82823E",
+      "use": "83D17D",
+      "meaning": "Intro $32 fractional X integration."
+    },
+    {
+      "at": "83D193",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB2B",
+      "use": "83D192",
+      "meaning": "Intro $32 distance comparison."
+    },
+    {
+      "at": "83D198",
+      "width": 2,
+      "bank": "83",
+      "target": "83D714",
+      "use": "83D197",
+      "meaning": "Intro $32 low-HP gate."
+    },
+    {
+      "at": "83D1BD",
+      "width": 3,
+      "target": "849086",
+      "use": "83D1BC",
+      "meaning": "Intro $32 next random value."
+    },
+    {
+      "at": "83D1E6",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB6C",
+      "use": "83D1E5",
+      "meaning": "Intro $32 punch contact."
+    },
+    {
+      "at": "83D217",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD18",
+      "use": "83D216",
+      "meaning": "Intro $32 linked effect request."
+    },
+    {
+      "at": "83E8C8",
+      "width": 2,
+      "bank": "83",
+      "target": "83E9C4",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $02, walk."
+    },
+    {
+      "at": "83E8CA",
+      "width": 2,
+      "bank": "83",
+      "target": "83EA18",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $04, punch."
+    },
+    {
+      "at": "83E8CC",
+      "width": 2,
+      "bank": "83",
+      "target": "83EA5A",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $06, jump."
+    },
+    {
+      "at": "83E8D6",
+      "width": 2,
+      "bank": "83",
+      "target": "83EBD7",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $10, fall."
+    },
+    {
+      "at": "83EA1D",
+      "width": 2,
+      "bank": "83",
+      "target": "83EA23",
+      "use": "83EA1A",
+      "meaning": "Fortress $67 punch entry."
+    },
+    {
+      "at": "83EA1F",
+      "width": 2,
+      "bank": "83",
+      "target": "83EA38",
+      "use": "83EA1A",
+      "meaning": "Fortress $67 punch wait."
+    },
+    {
+      "at": "83EA21",
+      "width": 2,
+      "bank": "83",
+      "target": "83EA47",
+      "use": "83EA1A",
+      "meaning": "Fortress $67 punch attack."
+    },
+    {
+      "at": "83E9CD",
+      "width": 3,
+      "target": "848F07",
+      "use": "83E9CC",
+      "meaning": "Fortress $67 sequence setup."
+    },
+    {
+      "at": "83EA35",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EA34",
+      "meaning": "Fortress $67 sequence setup."
+    },
+    {
+      "at": "83EA3F",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EA3E",
+      "meaning": "Fortress $67 sequence setup."
+    },
+    {
+      "at": "83EA87",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EA86",
+      "meaning": "Fortress $67 sequence setup."
+    },
+    {
+      "at": "83EBE0",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EBDF",
+      "meaning": "Fortress $67 sequence setup."
+    },
+    {
+      "at": "83E9DD",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83E9DC",
+      "meaning": "Fortress $67 action and substep setter."
+    },
+    {
+      "at": "83EA4E",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EA4D",
+      "meaning": "Fortress $67 action and substep setter."
+    },
+    {
+      "at": "83EA97",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EA96",
+      "meaning": "Fortress $67 action and substep setter."
+    },
+    {
+      "at": "83EBEC",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EBEB",
+      "meaning": "Fortress $67 action and substep setter."
+    },
+    {
+      "at": "83E9E3",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE55",
+      "use": "83E9E2",
+      "meaning": "Fortress $67 range classifier."
+    },
+    {
+      "at": "83E9ED",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE55",
+      "use": "83E9EC",
+      "meaning": "Fortress $67 range classifier."
+    },
+    {
+      "at": "83EA06",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EA05",
+      "meaning": "Fortress $67 advance animation."
+    },
+    {
+      "at": "83EA54",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EA53",
+      "meaning": "Fortress $67 advance animation."
+    },
+    {
+      "at": "83EA16",
+      "width": 2,
+      "bank": "83",
+      "target": "83EEC3",
+      "use": "83EA15",
+      "meaning": "Fortress $67 late capture gate."
+    },
+    {
+      "at": "83EA58",
+      "width": 2,
+      "bank": "83",
+      "target": "83EEC3",
+      "use": "83EA57",
+      "meaning": "Fortress $67 late capture gate."
+    },
+    {
+      "at": "83EA9A",
+      "width": 3,
+      "target": "828174",
+      "use": "83EA99",
+      "meaning": "Fortress $67 gravity and fixed-point motion."
+    },
+    {
+      "at": "83EBFC",
+      "width": 3,
+      "target": "828174",
+      "use": "83EBFB",
+      "meaning": "Fortress $67 gravity and fixed-point motion."
+    },
+    {
+      "at": "83EA12",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83EA11",
+      "meaning": "Fortress $67 command queue."
+    },
+    {
+      "at": "83EA7C",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83EA7B",
+      "meaning": "Fortress $67 command queue."
+    },
+    {
+      "at": "83E9E0",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB17",
+      "use": "83E9DF",
+      "meaning": "Fortress $67 pursuit velocity."
+    },
+    {
+      "at": "83E9E9",
+      "width": 3,
+      "target": "82823E",
+      "use": "83E9E8",
+      "meaning": "Fortress $67 fractional X integration."
+    },
+    {
+      "at": "83E9FE",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB2B",
+      "use": "83E9FD",
+      "meaning": "Fortress $67 distance comparison."
+    },
+    {
+      "at": "83EA03",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE82",
+      "use": "83EA02",
+      "meaning": "Fortress $67 low-HP gate."
+    },
+    {
+      "at": "83EA28",
+      "width": 3,
+      "target": "849086",
+      "use": "83EA27",
+      "meaning": "Fortress $67 next random value."
+    },
+    {
+      "at": "83EA51",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB6C",
+      "use": "83EA50",
+      "meaning": "Fortress $67 punch contact."
+    },
+    {
+      "at": "83EA82",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD18",
+      "use": "83EA81",
+      "meaning": "Fortress $67 linked effect request."
+    }
+  ],
+  "gaps": [
+    "Verified in test_x1_armor_motion.py on both actors. From integer X=400, a target at +33 remains outside the near branch after walking while −33 enters it. Far-to-middle crossings at +160 and −161 leave step one. IntroArmorCombat.Advance case 6 uses Enter(4), which clears Step. A target reversal before the following decision exposes the native skipped facing call. Test the frequency of this crossing against actual movement.",
+    "test_x1_armor_handoff.py starts from the recorded release coordinates and seed 5920 with HP 16, no incoming weapon or body contact and player X fixed at 7451 or 7529. Dash, punch and near jump selector match the measured C# states through visit 46. Visit 47 enters with vx −1024 or +1024. The negative BIT flag reverses it, giving +1024 or −1024. IntroArmorCombat.Advance case 10 keeps the incoming horizontal sign. Positions differ by eight pixels immediately and sixteen on visit 48. See native_x1_armor_choice.py for paired rows. This is a controlled actor trajectory.",
+    "A floor-free jump reaches up=19 after step 21 and −45 after step 22. Visit 23 selects fall without moving. A synthetic long fall starting below −1408 also exposes the clamp. IntroArmorCombat.AirStep subtracts 64 with no local cap. A stage route reaching that high downward speed still needs confirmation.",
+    "The near walk exit, launch, fall and punch wait all bypass the player readiness test. The measured early-stun example concerns the separate firing exit in x1-actor-scrap-robo. Do not extend its timing result to these other branches without an aligned capture case. No equivalent X2 or X3 attack table is assumed."
+  ]
+}

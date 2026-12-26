@@ -1,0 +1,220 @@
+{
+  "id": "x2-shared-08c182",
+  "title": "Wall-slide dust • independent water gates, pool timing and particle origin",
+  "game": "X2",
+  "summary": "Entry `$08:C182` at file offset `$044182` in the unheadered image. X2 USA. After the wall-slide movement, $08:C171 checks player +$70 bit 0, the already-decremented +$77 and the low two bits of $09CC. With D=$09D8, DBR=$06, M8/X8 and decimal mode clear, the surviving path checks the shared waterline and attempts a 32-byte slot before drawing random jitter. The assigned ID and parameter are $10/$0D. The source Y is the integer center plus 12. X uses the stored side in +$4E, while the copied orientation comes from +$11. The caller has integrated position, and the terrain resolution at $00:CF10 is still pending. Both success and failure return M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/parity/native-code/x2/x2-shared-08d509.md",
+    "docs/parity/native-code/x2/x2-actor-disk-boy08.md",
+    "docs/parity/native-code/x2/x2-shared-08c00b.md",
+    "tools/parity/test_x2_bank08_spikes.py",
+    "tools/parity/test_x2_bank08_player.py",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp/Engine/Collision/SpriteCollider.cs",
+    "XSharp.Gameplay.X2/PlayerWeaponController.cs",
+    "XSharp.Gameplay.X2/X2WallSlideDustControl.cs",
+    "docs/parity/native-code/x2/x2-pool-f653-44.md",
+    "docs/parity/x2-wall-slide-dust-source.json",
+    "XSharp.Tests/Fixtures/X2/wall-slide-dust-gap.csv",
+    "XSharp.Tests/X2WallSlideDustTests.cs",
+    "XSharp.Gameplay.X2/NativeWallSlideDust.cs",
+    "tools/parity/test_x2_bank08_slide_water.py"
+  ],
+  "gaps": [
+    "Use player Y=100, zero delay and a four-aligned logic counter. With +$70 bit 0 clear, $1F40=0, 100 or 101 reaches $00:DA97, while 99 skips it. The zero-line case works with either incoming carry because BEQ precedes BCC. A full pool or either water gate preserves seed 35201. An accepted request advances to 39965 and uses jitter 1. The extreme X=$FFFF right-wall control wraps to 12.",
+    "The existing Stag fixture supplies the position before movement and the seed. A bounded replay of the eight retained calls with the same origin and side reaches the first draw at counter 128. The left-wall effect has (5674,132) and +$11=$44. Mirroring just the direction and held input yields (5700,132) and $04. The first $00:D008 pass initializes duration 6 and address $C69B without $00:D859. Passes 2..25 reach the submission routine. Pass 25 has +$0F=$80, duration 2 and address $C6AD. Pass 26 clears the slot without consuming that duration.",
+    "The full player-pass test starts in a fall at X=136, seed 35201, $09CC=117. Hold toward either adjacent wall, next to a static $0E surface at Y=192. Contact requests the slide on visit 3. Calls 4..11 decrement the hold from 8 to 0. Starting at Y=168 gives one draw on 11 and a two-pixel descent on 12. Starting at Y=169 gives no draw and a one-pixel descent. See $08:D0F1 and $08:D4EB for the static latch and rate stores.",
+    "X2WallSlideDustControl.Step accepts one submerged Boolean. The controller timing and location agree in the dry controls. In the native-wall-water recording, initial Y=169..174 on both sides produces 12 additional managed requests at visit 11. At Y=169 the positions and velocities agree through 11. The managed player still reports dry after the third pass and requests a particle at (122,182) or (151,182) with the same seed. Inspect the static fluid sampling before changing the age gate or random arithmetic.",
+    "The managed comparison drives the real X2 player and invokes Step with its reported values. It assumes a free slot. It does not measure live player input, the complete host update, rendering, other titles or a route into these supplied poses."
+  ],
+  "blocks": [
+    {
+      "at": "08C182",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The common water helper returns Z for a disabled line or equality. Its nonzero compare is unsigned.",
+      "notes": {
+        "08C182": "Call the previously reviewed word comparison at $08:C01D.",
+        "08C185": "Accept zero or equality even if carry was previously clear.",
+        "08C187": "Reject a nonzero line strictly below the player Y in numerical order.",
+        "08C189": "Scan $1818..$1CF8. Return with M8/X16 and Z set on success."
+      }
+    },
+    {
+      "at": "08C18D",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "With a free slot, write identity, attributes and Y before consuming one RNG call.",
+      "notes": {
+        "08C18D": "Exhaustion skips all initialization and the random draw.",
+        "08C18F": "Activate the free byte by incrementing it.",
+        "08C194": "Small-effect ID $10.",
+        "08C199": "Parameter $0D selects this dust script.",
+        "08C19E": "Clear bits 1..3 while keeping facing, high attributes and bit zero.",
+        "08C1A2": "Force bit two in the child copy.",
+        "08C1A5": "REP clears carry and widens A.",
+        "08C1AC": "Store integer Y plus 12. Leave the fractional byte untouched.",
+        "08C1AF": "Advance $09D6 once. PHP and PLP in the helper restore M16/X16.",
+        "08C1B3": "Use accumulator bits 0..1 only.",
+        "08C1B6": "Save jitter at absolute low WRAM.",
+        "08C1BC": "Word BIT puts bit six of the high byte +$4E into V."
+      }
+    },
+    {
+      "at": "08C1BE",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Use the retained wall side to choose a signed offset. Carries do not propagate across the two additions.",
+      "notes": {
+        "08C1BE": "V=1 retains positive 12.",
+        "08C1C0": "Otherwise use minus 12.",
+        "08C1C4": "Add the nonnegative jitter word.",
+        "08C1C7": "Clear carry before adding world X.",
+        "08C1CA": "Store the wrapped integer X. Leave the low fraction in place."
+      }
+    },
+    {
+      "at": "08C1CD",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success arrives M16/X16. Early gates arrive M8/X8 or M8/X16. SEP normalizes every case.",
+      "notes": {
+        "08C1CD": "Return both widths to eight.",
+        "08C1CF": "RTS to the action caller. No common Boolean is guaranteed."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Pre-correction X integer.",
+      "refs": [
+        "08C1C8"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Pre-correction Y integer. Shared-line test uses the same word.",
+      "refs": [
+        "08C1A7"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Source attributes including the current facing bit.",
+      "refs": [
+        "08C19C"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$4D",
+      "size": 2,
+      "meaning": "Only high-byte bit 6 controls the retained side.",
+      "refs": [
+        "08C1BC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Jitter scratch from the RNG accumulator low two bits.",
+      "refs": [
+        "08C1B6",
+        "08C1C4"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation on a free record.",
+      "refs": [
+        "08C18F"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X after side offset and jitter.",
+      "refs": [
+        "08C1CA"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y plus 12.",
+      "refs": [
+        "08C1AC"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $10.",
+      "refs": [
+        "08C194"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $0D.",
+      "refs": [
+        "08C199"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attributes with low bits adjusted.",
+      "refs": [
+        "08C1A2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08C183",
+      "width": 2,
+      "bank": "08",
+      "target": "08C01D",
+      "use": "08C182",
+      "meaning": "Call the previously reviewed word comparison at $08:C01D."
+    },
+    {
+      "at": "08C18A",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08C189",
+      "meaning": "Scan $1818..$1CF8. Return with M8/X16 and Z set on success."
+    },
+    {
+      "at": "08C1B0",
+      "width": 3,
+      "target": "08CB42",
+      "use": "08C1AF",
+      "meaning": "Advance $09D6 once. PHP and PLP in the helper restore M16/X16."
+    }
+  ]
+}

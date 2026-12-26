@@ -1,0 +1,266 @@
+{
+  "id": "x2-shared-07ba2d",
+  "title": "Crystal Snail attached and detached falls, floor-latched landing and idle return",
+  "game": "X2",
+  "summary": "Entry `$07:BA2D` at file offset `$03BA2D` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. The shared $07:BE9B gate chooses action twelve when the previous collision byte has no floor. Setup clears horizontal velocity. Every falling turn reads the prior floor flag before deciding to integrate. The first grounded turn changes programs and queues command nine without another movement. The attached and detached forms use different animation pairs.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-fa37-0b.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-0c.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-shared-07c021.md",
+    "docs/bosses/review/crystal-snail/Projectiles.md",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "docs/parity/native-code/x2/x2-shared-07be9b.md",
+    "tools/parity/test_x2_bank07_snail_actions.py"
+  ],
+  "gaps": [
+    "The normal slow-time trace leaves $07:BB45 in action twelve on t189 and enters phase two at t190. A separate phase test starts group $2E directly at Y=640 and incident horizontal speed one. It injects the floor flag after one gravity step to compare both forms. With a vertical acceleration of 64, the first move leaves Y=640+64/256, speed −64. Setting the previous floor flag leaves that fraction and speed untouched on landing.",
+    "In the direct test the initial pose indices are 131 and 163, landing 129 and 161 for attached and detached respectively. Twelve further program visits assert bit seven in both cases. The following call clears action and phase, then advances once. CrystalSnailControl.Fight uses the same program pairs and pre-movement check. Timing a floor contact against a moving player or a modified foreground remains outside these controls."
+  ],
+  "blocks": [
+    {
+      "at": "07B5E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Connect the reviewed action word to the existing combat dispatcher.",
+      "notes": {
+        "07B5E5": "X holds the even action byte. The body returns to the common contact pass."
+      }
+    },
+    {
+      "at": "07BA2D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three fall phases.",
+      "notes": {
+        "07BA2D": "Load the even phase.",
+        "07BA2F": "Jump through the local words."
+      }
+    },
+    {
+      "at": "07BA38",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Clear horizontal speed and select the falling program.",
+      "notes": {
+        "07BA3A": "Store phase two.",
+        "07BA3C": "Widen A.",
+        "07BA3E": "Stop the full horizontal component.",
+        "07BA40": "Restore byte A.",
+        "07BA42": "Default to animation three.",
+        "07BA44": "Separation is bit seven.",
+        "07BA46": "An attached body keeps the default.",
+        "07BA48": "A detached body selects fifteen.",
+        "07BA4A": "Initialize the chosen program without movement."
+      }
+    },
+    {
+      "at": "07BA4F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Landing consumes the prior floor bit before gravity.",
+      "notes": {
+        "07BA4F": "Read the preceding collision byte.",
+        "07BA51": "Test bit two.",
+        "07BA53": "A clear floor flag allows integration.",
+        "07BA57": "Select phase four.",
+        "07BA5B": "Queue landing command nine.",
+        "07BA5F": "Default to animation one.",
+        "07BA61": "Test separation again.",
+        "07BA63": "An attached body keeps the default.",
+        "07BA65": "Select thirteen for the detached form.",
+        "07BA67": "Start the landing animation and return immediately."
+      }
+    },
+    {
+      "at": "07BA6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No floor. Integrate before limiting speed.",
+      "notes": {
+        "07BA6C": "Apply acceleration and advance position.",
+        "07BA70": "Tail call the high-byte vertical speed limiter."
+      }
+    },
+    {
+      "at": "07BA73",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the landing marker and advance once.",
+      "notes": {
+        "07BA73": "Read the current marker.",
+        "07BA75": "A nonnegative marker only advances animation.",
+        "07BA77": "Select idle.",
+        "07BA79": "Reset local phase.",
+        "07BA7B": "Advance the current animation even on the idle transition."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action reset to idle.",
+      "refs": [
+        "07BA77"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Setup, falling and landing phase.",
+      "refs": [
+        "07BA2D",
+        "07BA3A",
+        "07BA57",
+        "07BA79"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven completes landing.",
+      "refs": [
+        "07BA73"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity stopped on setup.",
+      "refs": [
+        "07BA3E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior floor flag in bit two.",
+      "refs": [
+        "07BA4F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Separation sign selects both programs independently.",
+      "refs": [
+        "07BA44",
+        "07BA61"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B6B2",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA2D",
+      "use": "07B5E5",
+      "meaning": "Combat offset $0C selects fall."
+    },
+    {
+      "at": "07BA32",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA38",
+      "use": "07BA2F",
+      "meaning": "Fall offset $00."
+    },
+    {
+      "at": "07BA34",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA4F",
+      "use": "07BA2F",
+      "meaning": "Fall offset $02."
+    },
+    {
+      "at": "07BA36",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA73",
+      "use": "07BA2F",
+      "meaning": "Fall offset $04."
+    },
+    {
+      "at": "07BA4B",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BA4A",
+      "meaning": "Initialize the chosen program without movement."
+    },
+    {
+      "at": "07BA5C",
+      "width": 3,
+      "target": "00851E",
+      "use": "07BA5B",
+      "meaning": "Queue landing command nine."
+    },
+    {
+      "at": "07BA68",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BA67",
+      "meaning": "Start the landing animation and return immediately."
+    },
+    {
+      "at": "07BA6D",
+      "width": 3,
+      "target": "00D919",
+      "use": "07BA6C",
+      "meaning": "Apply acceleration and advance position."
+    },
+    {
+      "at": "07BA71",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD8E",
+      "use": "07BA70",
+      "meaning": "Tail call the high-byte vertical speed limiter."
+    },
+    {
+      "at": "07BA7C",
+      "width": 3,
+      "target": "08C673",
+      "use": "07BA7B",
+      "meaning": "Advance the current animation even on the idle transition."
+    }
+  ]
+}

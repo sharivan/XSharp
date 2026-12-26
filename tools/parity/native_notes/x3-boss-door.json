@@ -1319,8 +1319,10 @@
     }
   ],
   "gaps": [
-    "Static reachability does not establish which exceptional player states or parameter combinations occur in ordinary gameplay. No emulator or runtime comparison was performed.",
+    "The original static review covered exceptional states and parameters without establishing their reachability. The stage 04 controls below isolate selected branches.",
     "The $11/$0A deferred exit is visible in the door logic. Timing of the external release, camera convergence, foreground rendering and full encounter admission are outside this trace.",
-    "Descriptor addresses assume the normal data bank $06. The initialization at $00:8038 establishes that value, but this review does not trace every intervening bank change."
+    "Descriptor addresses assume the normal data bank $06. The initialization at $00:8038 establishes that value, but this review does not trace every intervening bank change.",
+    "Regression. test_x3_foreground_climb.py supplies stage 04 records #34 and #6 with the player and scroll tasks held. Door $11/$09 at (2040,615) uses $06:D597. With the player rectangle at $06:B404, action $08/02 and pending movement suppressed, the tested inclusive integer limits are X=2021..2059 and Y=608..642. X=2020+255/256 fails the box test. Y=607+255/256 fails the earlier height gate. Matching these contacts in XSharp requires both the RoomPanel height test in BossDoor.OnStartTrigger and the caller’s contact check.",
+    "In the same $00:D957 pass at X=2032, admission at Y=608 queues $98 and sets $1F2A before the event sweep. The restricted sweep skips positive event #6 and preserves TM/TS/CGWSEL/CGADSUB=$13/$10/$02/$4B. Rejection at Y=607 permits the ordinary sweep to release the event immediately, giving $13/$00/$00/$00. At Y=612, actions $12 or $58, bit zero of $1F5F, bit four of $0A7D and active hurt without blink each reject individually. A nonzero blink byte reopens the hurt gate. These are controlled positions, independent of the optional input route in native_x3_foreground_climb.py."
   ]
 }

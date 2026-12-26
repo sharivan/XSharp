@@ -3,16 +3,69 @@
 The [review ledger](status.md) records the current result for every assignment.
 For the implementation handoff, see the [controlled XSharp comparisons](engine-findings.md)
 and [machine-readable cases](engine-findings.json).
+Compare the [managed replays on two engine revisions](../native-managed-replay/README.md)
+before applying an earlier finding to the current game.
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 See the [Linux playback receipts](linux-movies.json) and [paired movie checks](engine-replies.md#linux-reproduction-check-december-26) before comparing an initial display.
 See the [full recording checks](engine-replies.md#full-length-linux-recordings-december-26) and [WRAM and trace hashes](linux-wram.json) for the sixteen compatible recordings.
 See the [X2 water comparison](engine-replies.md#x2-stage-03-water-in-the-recorded-scene) and its [layer controls](linux-x2-water.json) for the HUD and world-sprite colors.
 See the [two transfers to Bubble Crab](linux-x2-rematch.md) for the rematch latch, reader delay and the first image with the settled water line.
-Use the [X1 water and light controls](linux-x1-light.md) to separate a wet player pixel from a sprite protected against fixed-color subtraction.
+See [the X1 Chameleon and fortress pools](linux-x1-pools.md) for the surface tiles, contact sprites, BG2 blend and the Linux Snes9x green conversion.
+See [the X1 water and Hotarion rerun](linux-x1-glow.md) for stage-specific tile checks, first HDMA timing and the last visible window.
+Use the [original X1 water and light controls](linux-x1-light.md#scope-correction) only within their mixed-stage limits.
 Compare [X3 stage 01 after the second door and after a life](linux-x3-checkpoint.md) for the palette, checkpoint and visible layer timing.
 For X3, the [stage 04 layer probes](linux-x3-water.md) trace the first interior line, the drain and the last TM write.
+Compare [the last water column](linux-x3-drain.md) across six input routes, actor and DMA controls, and the two distinct phases within dot 128.
 Inspect [the separate X3 foreground event](linux-x3-foreground.md) for the four controlled bounds, the visible OBJ samples and delayed door cleanup.
+For the ID 07 door controls, see the [CPU writes](../native-door-maps/README.md) and [managed geometry](../native-door-geometry/README.md).
+Check the [jump and capture gates in X1](../native-x1-armor-choice/README.md), the X2 [runner](../native-ostrich-runner/README.md), [motion](../native-ostrich-motion/README.md) and [battle gauge](../native-ostrich-battle/README.md), and [charged Triad Thunder](../native-triad-clock/README.md) for measured differences with XSharp.
+For X1 see the [moving platforms and Flamer](../native-x1-platforms/README.md) and [recoil and thaw effects](../native-x1-effects/README.md).
+Check [X2 gun poses on landing](../native-floor-gun/README.md) before comparing the first projectile position.
+Compare the [end of the ice slope in X2](../native-snail-slide/README.md) with the [X3 ice handoff](../native-ice-handoff/README.md).
+In X3, [surface jumps](../native-surface-jump/README.md) and [Crush Crawfish capture](../native-crawfish-capture/README.md) expose differences in contact ordering. The [stage 10 wall](../native-wall-admission/README.md) tests actor registration separately.
+
+See the [controlled X2 stored-shot turn](../native-buffer-turn/README.md) and the
+[Scrambler and Wire Sponge launch velocities](../native-launch-controllers/README.md) for checks of the first weapon visit.
+For X1 see [the observed rectangle stores](../native-x1-contact-boxes/README.md).
+The [X3 Frost Shield scan](../native-code/x3/x3-shared-04cc0e.md) follows real projectiles through slot reuse.
+Compare the [rotor's response](../native-frost-rotor/README.md) with two test projectiles of identical geometry.
+Check the [isolated X2 wall kick](../native-arm-kick/README.md) and [fortress pad controls](../native-arm-shaft/README.md) for the aerial charge handoff.
+The [HG51B listing](../native-cx4-programs/README.md) and [command 08 controls](../native-cx4-programs/segments.md) follow the CX4 after host publication.
+
+For the [Stage Select preview](../native-cx4-preview/README.md) test two successive cursors before comparing arrival time.
+Check [Zero's slot admission](../native-zero-admission/README.md), [sliding on a submerged wall](../native-wall-water/README.md)
+and the [charged shield's water transition](../native-frost-float/README.md) for tests of the first differing visit.
+See the [CX4 heading and velocity controls](../native-cx4-polar/README.md) for the saved angle and signed product checks.
+See the [second airborne shot](../native-arm-secondary/README.md) for the X3 gate before the first firing step.
+
+See [CX4 window boundaries](../native-cx4-windows/README.md) for X3 staging and damage checks.
+The [Sea Canthller recording](../native-cx4-windows/movie.md) tests the same device command in X2.
+The [X2 weapon change](../native-charge-switch/README.md) compares charge on both sides of a shoulder input.
+The [Bee Blader controls](../native-bee-capacity/README.md) distinguish object pressure from missing event space.
+The [Serges helper comparison](../native-serges-slots/README.md) covers reused fractions in X2.
+The [X3 reward study](../native-drop-rows/README.md) separates reachable rows from injected controls.
+
+
+The [highway re-entry study](../native-traffic-reentry/README.md) follows the same X1 marker across a second crossing.
+[Bee Blader admission](../native-bee-admission/README.md) checks the first attempt to reserve its rotor.
+The [Violen comparison](../native-violen-particles/README.md) separates accepted and rejected X2 fragments.
+The [Victoroid drop comparison](../native-victoroid-drop/README.md) tests how X3 selects an item after defeat.
+[Gravity Well](../native-gravity-reactions/README.md) follows X3 enemies through attachment and release.
+The [X3 attract entry](../native-code/x3/x3-shared-008c65.md) follows the scene from checkpoint preparation to its first input.
+The [X2 dialogue timeline](../native-hologram-window/README.md) tests the queue state read at the capsule.
+The [capsule recording](../native-hologram-window/movie.md) dates the request and font transfer to separate frames.
+The [X3 cold boot](../native-attract-inputs/movie.md) identifies the first automatic input and the wait through READY.
+
+The [Anglerge contact records](../native-x1-contact-boxes/README.md) test when one projectile can reach two receivers.
+The [X2 fortress encounter](../native-code/x2/x2-shared-29bad6.md) leads to [two reunion routes](../native-code/x2/x2-shared-29c10b.md).
+The [X3 opening selector](../native-code/x3/x3-shared-008913.md) follows the handoff from the title to stage 00.
+[Parasitic Bomb](../native-bomb-seek/README.md) tests the X3 target search and motion.
+[Tornado Fang](../native-fang-ricochet/README.md) checks the attachment deadline and release direction.
+The [X3 Heart Tank timing](../native-x3-heart-timing/README.md) separates the two increases from release.
+The [X2 Hunter rotation](../native-code/x2/x2-hunter-rotation.md) now tests the short branch through the live map path.
+The [Sigma Virus controls](../native-code/x2/x2-shared-2adbd3.md) trace the CPU reads after the CX4 request.
+The [X3 opening](../native-attract-inputs/intro.md) and [natural exit](../native-attract-inputs/exit.md) cover the cold title scene on BSNESv115+.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
@@ -25,6 +78,7 @@ in [execution.json](execution.json) to locate tested paths without a listing.
 The rows below preserve the original classifications for reproducible comparisons.
 
 See [X1 water and powered sections](../native-x1-stage-composition/README.md) for layer masks, color operands and ordered window samples.
+See [the flooded pools](../native-x1-flooded-pools/README.md) for the Chameleon surface selector and the distinct fortress BG2 transfer.
 Check [X1 checkpoint admission](../native-camera-preload/README.md) for the order of the initial 44 scans and the two splitter records at the vertical edges.
 The [post-Sigma scene scroll](../native-x1-scene-scroll/README.md) separates the text worker settings from the caller's clock.
 For the [X1 stage 01 columns](../native-x1-stage01-columns/README.md), compare the eight map words and the 32-pixel offset before checking the linked children.
@@ -86,6 +140,7 @@ Start from the indicated caller, check the runtime bank, direct page and M/X wid
 - Record the base commit and game revision. See the [XSharp repository rules](https://github.com/sharivan/XSharp/blob/research/snes-trilogy-native-routines/AGENTS.md).
 - For a review in isolation, use one report per game and address. Propose changes to the canonical notes separately. Do not hand-edit the generated call indexes, range catalogs or aggregate coverage.
 - With the three configured test images, run `python -B tools/parity/annotated_routines.py` and `python -B tools/parity/test_annotated_routines.py` from the repository root to check the base. An address with a listing can still lack a behavioral test.
+- For a small follow-up batch, run `python -B tools/parity/native_batch_check.py test_x3_drain_timing test_x2_crab_rematch`. Substitute the names from `native_review_batches.json`. This command checks the pinned images, instruction ownership, runtime addresses and executed test methods. It reports all invalid entries in the selection and leaves the global totals unchanged. Use `native_review_queue.py` for the complete audit.
 - Apply accepted findings to the local implementation with regression tests before claiming runtime equivalence. Sync the reviewed documentation to HunterBaseStudio after consolidation.
 
 ## X1

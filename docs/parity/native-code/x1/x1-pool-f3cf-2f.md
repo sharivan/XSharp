@@ -1,6 +1,6 @@
 # X1 — Stage 05 rotating background scroll and camera crossing
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 1 ID $2F has three parameter-zero placements in stage 05. Records $85:91FB, $85:9342 and $85:94BD match package indices 11, 54 and 103 at (576,1024), (3440,128) and (6800,128). One surviving controller updates 32 accumulated row offsets, alternates two indirect buffers, and selects signed rates using a 1280-update command cycle. Base scroll and the row output precede changes to the rates. Crossing from X <= 5712 to X > 5712 can change the camera bound and begin acceleration. The normal and restricted dispatchers share the same directory word.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 1 ID $2F has three parameter-zero placements in stage 05. Records $85:91FB, $85:9342 and $85:94BD match package indices 11, 54 and 103 at (576,1024), (3440,128) and (6800,128). One surviving controller updates 32 accumulated row offsets, alternates two indirect buffers, and selects signed rates using a 1280-update command cycle. Base scroll and the row output precede changes to the rates. Crossing from X <= 5712 to X > 5712 can change the camera bound and begin acceleration. The normal and restricted dispatchers share the same directory word. The entry at $83:FACF maps to file $01FACF. In test_x1_eagle_scroll the stage $05 READY path admits row 54 into $1948 at checkpoint 1 or row 103 into $1928 at checkpoint 2 on sweep four. The first effect visit is t11 from the bounded $80:9976 entry at t0. Both replace the initial Y of 128 with zero before producing the first scroll (1025,0). Row 11 instead keeps the high byte four from Y=1024. With camera (320,900) after a step from X=319 the first output is (2,-799) from a zero horizontal seed. X below 800 and Y at least 1183 disable the channel and rearm that placement. The duplicate at row 54 rearms only its own placement if an earlier controller survives. Both release exits from the bridge return M8/X16. A retained visit returns M8/X8. The $80:83D9 publisher installs channel 3, indirect mode $42 to $210F, list $00:0B02 in bank zero and data bank $7F. The seven 32-line records use the same buffer in each pass. The one-line tail references $D040 even in the $D042 pass. Canaries at $D040 and $D082 survive. The test module accepts --replay to compare all 32 signed increments, 24-bit accumulators, rotated sums, rates and selected lists through 1408 consecutive visits. Ordinary tests also check the command edges with shortened waits. $86:E263..E2C2 (file $036263..0362C2) is the union of measured reads. The low byte at $E2C2 resets the cursor and selects the first command again in the same call. A controlled crossing after checkpoint 1 leaves support 96 waiting on the call which writes two to $1F45. See x1-pool-f336-10 for the following effect on its delay. On checkpoint 2 entry, the seeded previous player X at $0BCA survives through t10. A previous X of zero or 5712, then 6800 at t11, lowers the left camera bound from 6656 to 5584 and selects mode two. With 5713 or 6800 as previous X the limit stays at 6656. $1F42 is sampled after the speed step. A nonzero value selects mode four for the next update, with no retroactive change to displacement.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -30,6 +30,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Low WRAM mirror | $1E8C | 3 | Background horizontal accumulator with integer word at $1E8D. Camera difference is added after local drift. | `83:FC8D`, `83:FC97`, `83:FCA4`, `83:FCA7` |
 | Low WRAM mirror | $1E90 | 2 | Background Y = floor(camera Y / 4) minus the old local integer Y modulo 65536. Low five bits rotate the output. | `83:FB8B`, `83:FCB5` |
 | Low WRAM mirror | $1F45 | 1 | A nonzero byte suppresses the crossing request. On entry it receives two. | `83:FCE2`, `83:FCEB` |
+| Low WRAM mirror | $1F42 | 1 | Late mode-four request. The stage $05 boss sets bit zero at $87:D9E5 in the separate victory test. This reader accepts any nonzero byte. | `83:FD58` |
 
 ## Pointers
 
@@ -66,6 +67,18 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `83:FD1C` | `86 90 84` | encoded | `84:9086` | `83:FD1B` | First capped draw. |
 | `83:FD33` | `86 90 84` | encoded | `84:9086` | `83:FD32` | Conditional second draw. |
 | `83:FD3E` | `1A A3 84` | encoded | `84:A31A` | `83:FD3D` | Parameterized shake entry. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:E263` | `036263` | `83:FAF2` | 7 | 1 | 1 | 7 | Indirect HDMA record copied to $0ABD before the live and initial-retirement paths. |
+| `86:E26A` | `03626A` | `83:FB5E` | 32 | 2 | 2 | 64 | Descending X=$3E..0. Initialization plus four positive reloads through visit 1408. |
+| `86:E26A` | `03626A` | `83:FC6F` | 32 | 2 | 2 | 64 | The same 64 bytes are read and negated on three negative reloads. Count the source range once. |
+| `86:E2AA` | `0362AA` | `83:FC4C` | 12 | 2 | 2 | 24 | The twelve duration and mode words consumed before the next low-byte sentinel. |
+| `86:E2C2` | `0362C2` | `83:FC3B` | 1 | 1 | 1 | 1 | Operand `86:E2AA`, first byte index 24. Only the low byte of the next position is inspected. No read of $86:E2C3 is implied. |
 
 ## Annotated 65C816 instructions
 
@@ -208,7 +221,7 @@ Install the indirect background transfer and initialize scroll accumulators.
 83:FB04  16  16   STA $1A           ; Set the horizontal increment to $0100.
 83:FB06  16  16   LDA #$0080
 83:FB09  16  16   STA $1C           ; Set the vertical increment to $0080.
-83:FB0B  16  16   STZ $07           ; Clear only +$07 and +$08. The high byte at +$09 is not cleared here.
+83:FB0B  16  16   STZ $07           ; Clear +$07 and +$08 only. Row 11 retains +$09=$04, rows 54 and 103 retain zero.
 ```
 
 ### 83:FB0D
@@ -550,7 +563,7 @@ Trigger the first rightward crossing of X 5712.
 83:FCE5   8  16   BNE $83:FCFE      ; Do nothing if the global latch is nonzero.
 83:FCE7   8  16   LDA #$02
 83:FCE9   8  16   STA $03           ; Install mode two before the current mode dispatch.
-83:FCEB   8  16   STA $1F45         ; Write two to the global latch.
+83:FCEB   8  16   STA $1F45         ; Write two after the ordinary support pass. Its first unlatched $10 consumer arms on the next pass.
 83:FCEE   8  16   LDA #$FF
 83:FCF0   8  16   JSL $84A311       ; Call the shared shake parameter helper with duration byte $FF.
 83:FCF4   8  16   LDA #$D0
@@ -681,8 +694,14 @@ Connect the working list to the pointer installed on admission.
 - `XSharp.Bosses.X1/EagleRoom.cs`
 - `docs/parity/native-code/x1/x1-checkpoint-loader.md`
 - `docs/parity/native-code/x1/x1-actor-hotarion.md`
+- `tools/parity/test_x1_eagle_scroll.py`
+- `tools/parity/test_x1_eagle_windows.py`
+- `tools/parity/test_x1_stage_admission.py`
+- `tools/parity/native_hdma_tables.py`
+- `tools/parity/test_x1_boss_victory.py`
 
 ## Open questions
 
 - The package declares env_background_follow with HalfX,Hold. BackgroundFollow.Advance handles a single vector. The reviewed method does not implement the rotating 32-row routine. A separate host path was not ruled out. The type 2 EagleRoom is independent of this type 1 entry.
-- The exact active channel schedule, visible raster output, interruption by other transfer users, initial high byte at +$09 and sources of $1F42 and $1F45 were not traced live. The code assumes the caller data bank is $86. Only static control and descriptor semantics were checked.
+- The native checkpoint cases omit rendering, player terrain during the crossing, asynchronous jobs and device effects. They do not establish which previous X survives an actual death or restart. The uninterrupted crossing control supplies the player and camera positions, including the one-pixel step past 5712. The source of $1F42 was checked in test_x1_boss_victory, while this regression injects the flag to isolate the consumer. The complete life of $1F45 remains open.
+- The row buffer and HDMA descriptor checks end at CPU writes. Verify the displayed lines, the trailing $D040 read, other channel users and any visible effect of adding a negative speed without sign extension on hardware or a full core.

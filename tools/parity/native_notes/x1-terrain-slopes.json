@@ -2,12 +2,14 @@
   "id": "x1-terrain-slopes",
   "game": "X1",
   "title": "Floor sampling, slope resolution and center resampling",
-  "summary": "Static X1 USA analysis on the SHA-1 pinned by romlab. The normal path checks the center before either edge. A material selects a bank-local handler by its low six bits. For codes $01 through $0C the integer surface height H uses the one-based horizontal sample. Contact requires the center flag and local Y strictly greater than H. Ordinary nonwrapping snaps write cellTop + H - 1 - footOffset into integer Y. The minus one is explicit for $01 and $02 and comes from the carry into SBC for the other ten shapes. Material bit 6 can additionally request a fixed-point X displacement and a fresh horizontal collision check. A center probe on a slope base redispatches the upper cell with synthetic local Y. SnesSlopeSurface implements the height function. Probe admission, the carry chain and nested dispatch are separate behaviors to test.",
+  "summary": "Static X1 USA analysis on the SHA-1 pinned by romlab. The normal path checks the center before either edge. A material selects a bank-local handler by its low six bits. For codes $01 through $0C the integer surface height H uses the one-based horizontal sample. Contact requires the center flag and local Y strictly greater than H. Ordinary nonwrapping snaps write cellTop + H - 1 - footOffset into integer Y. The minus one is explicit for $01 and $02 and comes from the carry into SBC for the other ten shapes. Material bit 6 can additionally request a fixed-point X displacement and a fresh horizontal collision check. A center probe on a slope base redispatches the upper cell with synthetic local Y. SnesSlopeSurface implements the height function. Probe admission, the carry chain and nested dispatch are separate behaviors to test. Seven profiles below have observed floor reads of +5 through +8. The first horizontal center is reflected when bit six of +$11 is set. The floor route adds half height. A supported probe adds four pixels of reach under ordinary stage conditions. The selected readings establish no use of the next byte in these profiles.",
   "sources": [
     "MegaEDXCore/Research/mmx1-slope-contact.json",
     "docs/parity/penguin-stage-begin/slope-fix/README.md",
     "XSharpShared/Engine/Collision/SnesSlopeSurface.cs",
-    "XSharp/Engine/Entities/PlayerSlopeContact.cs"
+    "XSharp/Engine/Entities/PlayerSlopeContact.cs",
+    "tools/parity/test_x1_actor_terrain.py",
+    "XSharp/Engine/Entities/Items/Item.cs"
   ],
   "blocks": [
     {
@@ -1185,6 +1187,101 @@
     "Static instruction and table review only. No live trajectories or full-controller equivalence were measured. The arithmetic descriptions assume native binary mode and ordinary in-range world coordinates.",
     "The $91DE exceptional exit with nonzero scratch $14 and the upstream writers of +$1C, +$2F and $1F1C need caller-specific review. Do not generalize the ordinary miss condition to a path that restores coordinates.",
     "The slope-base setup and edge paths at $9816 through $9873, plus the flat and conveyor handlers and horizontal recheck, are treated separately in x1_world-5. The valid stage combinations for stacked bases or a nonslope upper cell were not established.",
-    "The managed TrySampleSlope also checks the absolute correction against reach. The reviewed native slope branches test penetration directly. Test deep overlap, flagged slopes, stationary probes and base-to-slope seams before inferring a gameplay difference."
+    "The managed TrySampleSlope also checks the absolute correction against reach. The reviewed native slope branches test penetration directly. Test deep overlap, flagged slopes, stationary probes and base-to-slope seams before inferring a gameplay difference.",
+    "The command python -B tools/parity/test_x1_actor_terrain.py --replay runs ten controller cases. Each row requires a ROM-selected word store at +$20 and all listed byte reads through Y in one scenario and slot, possibly over multiple visits. Writes by test setup or a restored pointer invalidate the source. The fast empty-cell controls supply the pointer explicitly and add no bytes to the intervals. Reach in a controller test does not establish natural occurrence at a particular clock.",
+    "ProbeRecoveryTerrain in Item.cs builds a zero-centered box with the small or large health radius. The life at $D8B3 is already covered in x1-drop-motion, center (1, -2) with half extents (6, 9). Test that profile independently of its combat rectangle. The two permanent tanks use the same terrain bounds in the trials. The side inset is outside these floor reads."
+  ],
+  "dataReads": [
+    {
+      "at": "860005",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ],
+      "firstIndex": 50221,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Chill Penguin admission. x1-shared-81b536 loads $C42D at $81:B55B and stores it at $81:B55E. Center (0, 2), half extents (14, 17)."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ],
+      "firstIndex": 55187,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sigma final fall. x1-actor-65 loads $D793 at $88:CDBD and stores it at $88:CDC0. Center (0, -2), half extents (25, 28)."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ],
+      "firstIndex": 55451,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Small health. x1-shared-82e3ff loads $D89B at $82:E36B and stores it at $82:E36E. Center (0, 0), half extents (4, 4)."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ],
+      "firstIndex": 55461,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Large health. x1-shared-82e3ff loads $D8A5 at $82:E362 and stores it at $82:E36E. Center (0, 0), half extents (6, 6)."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ],
+      "firstIndex": 55485,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sub-tank. x1-shared-81e4cd loads $D8BD at $81:E4EC and stores it at $81:E4EF. Center (0, 0), half extents (6, 8)."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ],
+      "firstIndex": 55971,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Heart Tank. x1-shared-81e998 loads $DAA3 at $81:E9BB and stores it at $81:E9BE. Center (0, 0), half extents (6, 8)."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "849266",
+        "84925D",
+        "84928A",
+        "849261"
+      ],
+      "firstIndex": 56142,
+      "count": 1,
+      "stride": 4,
+      "meaning": "RT-55J room falling piece. x1-event-1d loads $DB4E at $87:EF3B and stores it at $87:EF3E. Center (0, 0), half extents (15, 15)."
+    }
   ]
 }

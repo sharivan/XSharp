@@ -1,0 +1,407 @@
+{
+  "id": "x1-shared-83ec30",
+  "game": "X1",
+  "title": "Stage 09 Ride Armor retreat, firing pose and stun shot allocation",
+  "summary": "X1 USA v1.0, $83:EC30 at headerless file offset $01EC30. Actor $67 at placement index 48 uses action $14 for the low-HP retreat. The airborne substep updates position once even on the visit that detects the floor. The firing exit tries one $16 slot and returns to decision $00 regardless of allocation or player readiness. This is the fortress counterpart to Intro $32 action $18 at $83:D3C5 in x1-actor-scrap-robo. M8/X8, DBR $86, D at the actor and decimal clear at dispatch and return.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-shared-83e813.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "docs/parity/native-code/x1/x1-shared-81b3f9.md",
+    "docs/parity/native-code/x1/x1-actor-2e.md",
+    "tools/parity/test_x1_bank83_riders.py",
+    "tools/parity/test_x1_armor_choice.py",
+    "tools/parity/test_x1_armor_handoff.py",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/RideArmorVile.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "tools/parity/test_x1_armor_dash.py"
+  ],
+  "blocks": [
+    {
+      "at": "83E866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active dispatch after the dialogue latch clears.",
+      "notes": {
+        "83E866": "Load the action. The near HP gate can write $14 when masked player HP is below seven.",
+        "83E868": "Use a word from the same program bank."
+      }
+    },
+    {
+      "at": "83EC30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Three substep words.",
+      "notes": {
+        "83EC30": "Read a byte offset, without doubling it.",
+        "83EC32": "Indirect jump leaves the return address of the active dispatcher in place."
+      }
+    },
+    {
+      "at": "83EC3B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the jump without moving.",
+      "notes": {
+        "83EC3B": "Set the airborne substep to two.",
+        "83EC3F": "Store the same byte as the terrain airborne state.",
+        "83EC41": "Widen both A and the indices.",
+        "83EC43": "Prepare zero horizontal movement.",
+        "83EC46": "Obtain the full random accumulator.",
+        "83EC4A": "Test the low three bits without modifying A.",
+        "83EC4D": "Z set keeps X=0 regardless of facing.",
+        "83EC4F": "A left-facing actor retreats right at 376 subpixels per update.",
+        "83EC52": "Word BIT +$32 gets V from +$33 bit 6.",
+        "83EC54": "Left-facing keeps the positive speed.",
+        "83EC56": "A right-facing actor retreats left.",
+        "83EC59": "Save horizontal speed including the zero outcome.",
+        "83EC5B": "Set upward speed to 1363.",
+        "83EC60": "Restore byte widths before setting the sequence.",
+        "83EC62": "Select sequence three in group $52.",
+        "83EC68": "The first movement is on the next visit."
+      }
+    },
+    {
+      "at": "83EC69",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne update with a final step on landing.",
+      "notes": {
+        "83EC69": "Read the previous contact flags.",
+        "83EC6B": "Mask the floor bit.",
+        "83EC6D": "No floor goes directly to movement.",
+        "83EC6F": "Set the firing substep before the final step.",
+        "83EC73": "Clear the airborne byte.",
+        "83EC75": "Initialize selector $0F and continue into the common movement call.",
+        "83EC7B": "Apply gravity and motion, even on the transition. The outer phase runs the terrain pass afterward.",
+        "83EC7F": "No test of player readiness."
+      }
+    },
+    {
+      "at": "83EC80",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Firing pose, terminal entry.",
+      "notes": {
+        "83EC80": "Sample the marker sign before advancing.",
+        "83EC82": "Clear bit 7 permits another advance.",
+        "83EC84": "Attempt one stun projectile, with no capacity retry.",
+        "83EC87": "Request decision $00 on either result.",
+        "83EC89": "Clear the substep and return. The ready check at $83:EEC3 is bypassed."
+      }
+    },
+    {
+      "at": "83EC8C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Firing pose, nonterminal entry.",
+      "notes": {
+        "83EC8C": "Advance the animation without moving the actor.",
+        "83EC90": "The new marker is first tested on the following visit."
+      }
+    },
+    {
+      "at": "83EE93",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "One allocation request.",
+      "notes": {
+        "83EE93": "Scan eight $40-byte slots at $1428 through $15E8. A nonzero status word is busy. Both exits have M8/X16."
+      }
+    },
+    {
+      "at": "83EE97",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Handle failure before initializing any projectile fields.",
+      "notes": {
+        "83EE97": "Z clear means full pool. Skip all stores.",
+        "83EE99": "Increment the status low byte to one at the free X16 slot.",
+        "83EE9C": "Use projectile $16. Its next update initializes the native aim path.",
+        "83EEA1": "Read the armor facing byte.",
+        "83EEA3": "Copy it to projectile +$11."
+      }
+    },
+    {
+      "at": "83EEA6",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Integer origin only.",
+      "notes": {
+        "83EEA6": "Set M16 and clear carry, leaving X16.",
+        "83EEA8": "Prepare a 22-pixel rightward offset.",
+        "83EEAB": "Read facing through V. BIT preserves the carry cleared by REP.",
+        "83EEAD": "Right retains +22.",
+        "83EEAF": "Left substitutes −22.",
+        "83EEB2": "Add integer actor X.",
+        "83EEB4": "Store projectile integer X. Fraction +$04 is untouched.",
+        "83EEB7": "Read actor integer Y.",
+        "83EEB9": "Discard the carry from the X calculation.",
+        "83EEBA": "Subtract 30 pixels.",
+        "83EEBD": "Store projectile integer Y without replacing fraction +$07."
+      }
+    },
+    {
+      "at": "83EEC0",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Merge M16/X16 on success and M8/X16 on failure.",
+      "notes": {
+        "83EEC0": "SEP is independent of incoming widths. Restore M8/X8.",
+        "83EEC2": "Return to the unconditional decision request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset $14 during retreat and $00 after firing.",
+      "refs": [
+        "83E866"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Retreat substeps 0, 2 and 4.",
+      "refs": [
+        "83EC30",
+        "83EC3D",
+        "83EC71"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer actor X.",
+      "refs": [
+        "83EEB2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer actor Y.",
+      "refs": [
+        "83EEB7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative marker on entry permits firing.",
+      "refs": [
+        "83EC80"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed 0, +376 or −376.",
+      "refs": [
+        "83EC59"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed, initially 1363.",
+      "refs": [
+        "83EC5E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Latched floor flag in bit 2.",
+      "refs": [
+        "83EC69"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne counter starts at two and is cleared before the last integration.",
+      "refs": [
+        "83EC3F",
+        "83EC73"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing from bit 6 controls the retreat and the opposite shot offset.",
+      "refs": [
+        "83EC52",
+        "83EEA1",
+        "83EEAB"
+      ]
+    },
+    {
+      "base": "Projectile slot in X16",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status low byte, initialized by INC.",
+      "refs": [
+        "83EE99"
+      ]
+    },
+    {
+      "base": "Projectile slot in X16",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, actor X plus or minus 22.",
+      "refs": [
+        "83EEB4"
+      ]
+    },
+    {
+      "base": "Projectile slot in X16",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, actor Y minus 30.",
+      "refs": [
+        "83EEBD"
+      ]
+    },
+    {
+      "base": "Projectile slot in X16",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Stun shot ID $16.",
+      "refs": [
+        "83EE9E"
+      ]
+    },
+    {
+      "base": "Projectile slot in X16",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy of armor +$33.",
+      "refs": [
+        "83EEA3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83E8DA",
+      "width": 2,
+      "bank": "83",
+      "target": "83EC30",
+      "use": "83E868",
+      "meaning": "Action $14, retreat and shot."
+    },
+    {
+      "at": "83EC35",
+      "width": 2,
+      "bank": "83",
+      "target": "83EC3B",
+      "use": "83EC32",
+      "meaning": "Retreat substep 0."
+    },
+    {
+      "at": "83EC37",
+      "width": 2,
+      "bank": "83",
+      "target": "83EC69",
+      "use": "83EC32",
+      "meaning": "Retreat substep 2."
+    },
+    {
+      "at": "83EC39",
+      "width": 2,
+      "bank": "83",
+      "target": "83EC80",
+      "use": "83EC32",
+      "meaning": "Retreat substep 4."
+    },
+    {
+      "at": "83EC47",
+      "width": 3,
+      "target": "849086",
+      "use": "83EC46",
+      "meaning": "Random draw."
+    },
+    {
+      "at": "83EC65",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EC64",
+      "meaning": "Jump sequence."
+    },
+    {
+      "at": "83EC78",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EC77",
+      "meaning": "Firing sequence."
+    },
+    {
+      "at": "83EC7C",
+      "width": 3,
+      "target": "828174",
+      "use": "83EC7B",
+      "meaning": "Gravity and integration."
+    },
+    {
+      "at": "83EC85",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE93",
+      "use": "83EC84",
+      "meaning": "Allocate the shot."
+    },
+    {
+      "at": "83EC8A",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EC89",
+      "meaning": "Set action and clear substep."
+    },
+    {
+      "at": "83EC8D",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EC8C",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "83EE94",
+      "width": 3,
+      "target": "828358",
+      "use": "83EE93",
+      "meaning": "Shared eight-slot projectile allocator."
+    }
+  ],
+  "gaps": [
+    "Regression in test_x1_armor_dash.py. Start from the $67 placement at (2864,1422) on stage 09, supply the window completion and choose a target 24 pixels away with HP six and seed one. Number the first retreat visit one. The selector reaches substep four on 44, after 43 movement calls. The observed position is 733184 ± 16168 and 364175 subpixels. The terminal marker is exposed on 52. Visit 53 fires 30 pixels above the integer origin, preserving seeded fractions 87 and 179.",
+    "With seven occupied status high bytes only the final slot is used. All eight busy leaves the pool untouched. Both branches write action zero on 53 even with player +$7E negative. Visit 54 then selects capture $16. Check the Intro counterpart with test_x1_armor_handoff.py, which uses separate state and release timing.",
+    "BaseEngine routes X1 $67 to RideArmorVile, whose subclass has no local attack override in this checkout. IntroArmorCombat.Retreat handles the separate $32 encounter. Its timing does not establish parity for the fortress action. Test the equivalent stage 09 enemy under load before attributing any fallback behavior to the generic boss class.",
+    "The map and actor placement are native. The test controls target, starting seed and dialogue completion and omits other pools and presentation. This is not a replay through the entire room. No equivalent action assignment is inferred for X2 or X3."
+  ]
+}

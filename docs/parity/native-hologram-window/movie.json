@@ -1,0 +1,81 @@
+{
+  "movieSha256": "5D939C0C7274B4C7812AB7060F68FCF40A1E244DB99D5189B8AFCD348D3A0C26",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "core": "BSNESv115+",
+  "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+  "coreFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "frames": 968,
+  "modes": [
+    "normal",
+    "paused-a"
+  ],
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544",
+    "APURAM:65536"
+  ],
+  "lowSha256": "A7198BCCB680212CC83B7BB89175DF72A6F156DACACDA74B22EFF8C691A48034",
+  "callbacks": 50,
+  "fontFrame": 494,
+  "busy": [
+    0,
+    8,
+    16,
+    0
+  ],
+  "hashes": {
+    "events.csv": "66D565EF57C867D0309A3D5DCACA012D6EE8FB3F676E9C17525057AA9B68174A",
+    "frames.csv": "98CED84998D1ACC483DC35B653A4AD50F02BA00DED26E169A0114785D3BE4139",
+    "domains.csv": "FEE30C534F942625784E92F19A5E5AC8BE30B0795F3FFF49576BEEAD4E9CAAA7"
+  },
+  "pngListSha256": "5123042ed2d7d2c85c1c6517e0831e07b268a7892debb069ece01e71c60ae92f",
+  "rgbaListSha256": "3baa408593265976d41f292f45a879efbdc2c687db7179456afec4f279ce31ed",
+  "owner": [
+    456,
+    846
+  ],
+  "window": [
+    493,
+    808
+  ],
+  "portrait": [
+    587,
+    759
+  ],
+  "task": [
+    585,
+    758
+  ],
+  "text": [
+    586,
+    758
+  ],
+  "startEdges": [
+    676,
+    788
+  ],
+  "textChanges": [
+    680,
+    709,
+    710,
+    711,
+    717,
+    746,
+    747,
+    748,
+    757
+  ],
+  "warnings": {
+    "normal": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    },
+    "paused-a": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    }
+  }
+}

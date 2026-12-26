@@ -1,0 +1,130 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Bosses.X2/Controllers/WireSpongeProjectile.cs": "fa491c6204155bd14257f24872708802980beb97c869486dd5c5b8514af02350",
+    "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs": "fafa6f32d29bdc7e1ac03f214b8526d208d2bbc46fd5517b794600e1b07eb470",
+    "XSharp.Bosses.X2/Controllers/WireSpongeTerrain.cs": "0ea12dacc674374de4d004bd9efdab6cdc9c68475dd5c4540c3bcef62287b5da",
+    "XSharp.Bosses.X2/Controllers/WireSpongeAnimation.cs": "4147b21da1ecb8dbe0927c6f2d5c0db5d27071acf8b51fb56927940a9d1e598c",
+    "XSharp.Enemies.X2/Enemies/Functional/ScramblerMotion.cs": "3ec5dec8b3126b28b90cac090426c281783d34dd70e36e085eea826a27c0b020",
+    "XSharp.Enemies.X2/Enemies/Functional/ScramblerAnimation.cs": "2b888c7127e906d9eadc6f01d98dde96d6bc6512965bf965268fe2b7b975d574",
+    "XSharp.Enemies.X2/Enemies/AclandaAimData.cs": "ee258de4adb1fafa08489d7feaa82c45ffe70b8eb0f6410fdaa8dfac56916b63",
+    "XSharp.Enemies.X2/Enemies/AclandaHead.cs": "d1ab11890065c3dcfe1049187eb73bcb9a347d79abdeec04d617168c3aaa17b7",
+    "XSharpShared/Math/Fixed/Physics/MovementUtil.Discrete.cs": "6d8db17156c676db40558adf3df0bfd8809920d55c62b780a1cd2ca73db47a46",
+    "XSharpShared/Math/Fixed/FixedSingle.cs": "feeacf4d82d0b47c27a95372f96ecae6861df9da2d1d7701282b88b70f415e6f",
+    "XSharp.Tests/X2WireSpongeProjectileTests.cs": "36dfffe5553c25ec12f3f0cd27f099b5834a96a73915c5480acd108ff87fea76",
+    "XSharp.Tests/X2ScramblerReviewTests.cs": "df487b3494bf3590346e252fff762b398acf9e5bea1450763b3168afafc6a80f",
+    "XSharp.Tests/AclandaHeadTests.cs": "a786092e515fa5114fb8c2786bb639db64cc1d12aba89a08b77f32fbb2cb7984",
+    "XSharp.Tests/Fixtures/X2/aclanda-aim.csv": "6bc1fa7417490cc6ce9cf7de6352b15fdf0f17dbadfb7d6d2022895ec79734f9",
+    "tools/parity/test_x2_launch_controllers.py": "36eeb494e4dc3f891a8405c5caeabdc320e89d9f29b77f5bc9be82cb89ca6eab",
+    "tools/parity/test_x3_launch_solver.py": "911453722a90f42c017d18793345bd2f822b6cc14e64b1c71464bfad78a55f90",
+    "tools/parity/native_launch_controllers.py": "ffc84635c943fccc83ad4ef19a8df6dbf21d48cf3b543b84832eff1e40eb4813",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "velocities": {
+      "seed": {
+        "count": 8,
+        "differing": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "commonDiffering": []
+      },
+      "dive": {
+        "count": 7,
+        "differing": [
+          1,
+          2,
+          3
+        ],
+        "commonDiffering": []
+      },
+      "head": {
+        "count": 50,
+        "differing": [],
+        "commonDiffering": []
+      }
+    },
+    "trajectories": {
+      "seedFlight": {
+        "count": 12,
+        "differing": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "first": {
+          "x256": {
+            "visit": 1,
+            "cpu": 25862,
+            "managed": 25881
+          },
+          "y256": {
+            "visit": 1,
+            "cpu": 31319,
+            "managed": 31323
+          },
+          "vx": {
+            "visit": 1,
+            "cpu": 262,
+            "managed": 281
+          },
+          "vy": {
+            "visit": 1,
+            "cpu": -1449,
+            "managed": -1445
+          }
+        }
+      },
+      "diveFlight": {
+        "count": 26,
+        "differing": [
+          25,
+          26
+        ],
+        "first": {
+          "x256": {
+            "visit": 26,
+            "cpu": 76800,
+            "managed": 76820
+          },
+          "y256": {
+            "visit": 26,
+            "cpu": 77184,
+            "managed": 77183
+          },
+          "vx": {
+            "visit": 25,
+            "cpu": 0,
+            "managed": 20
+          },
+          "vy": {
+            "visit": 25,
+            "cpu": 1664,
+            "managed": 1663
+          },
+          "state": null,
+          "step": null,
+          "expanded": null
+        }
+      }
+    }
+  }
+}

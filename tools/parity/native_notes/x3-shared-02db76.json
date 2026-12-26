@@ -1,0 +1,383 @@
+{
+  "id": "x3-shared-02db76",
+  "game": "X3",
+  "title": "Gravity Well pull, capture window and four signed speed bands",
+  "summary": "$02:DB76 (headerless file offset $015B76). Reaction one continues the table at $02:DB50. The ordinary scan at $01:A506 uses column 12, sets primary mode six and supplies 60 in +$30. Blady decrements this delay on each ordinary pass until the 60th visit enters $02:DB3F. Call this t0. The next 30 pulls require a qualifying source. The final 29 pulls retain the field slot as a coordinate source even if its active byte becomes zero. The t60 visit selects defeat. Enemy movement uses signed 16.8 coordinates and leaves both velocity words untouched.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-02df64.md",
+    "docs/parity/native-code/x3/x3-actor-blady.md",
+    "docs/parity/native-code/x3/x3-actor-tombort.md",
+    "docs/parity/native-code/x3/x3-actor-wall-cancer.md",
+    "docs/parity/native-code/x3/x3-actor-helit.md",
+    "XSharp/Engine/Players/X3GravityReaction.cs",
+    "XSharp/Engine/Entities/Enemies/EnemyGravityWell.cs",
+    "XSharp/Engine/Players/X3GravityWellData.g.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.GravityWell.cs",
+    "XSharp.Tests/GravityWellReceiverTests.cs",
+    "docs/parity/native-code/x3/x3-actor-trapper.md",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp/Engine/RNG.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02DB50",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Recover the indexed call site from the reviewed common wrapper.",
+      "notes": {
+        "02DB50": "M8/X8, DBR $06, D = captured slot. PHP at $02:DB4F saves widths. X = 2 × ((+$33 & 7) − 1), scratch $0000 = (+$33 & $18) >> 2.",
+        "02DB53": "Carry set requests $02:D636. Both paths restore P before the outer $02:D58A camera check."
+      }
+    },
+    {
+      "at": "02DB76",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reaction one indexes three reachable inner states.",
+      "notes": {
+        "02DB76": "Reload the phase displacement with X8.",
+        "02DB79": "Use the word in program bank $02 directly. No phase bounds check. Phase zero reaches the existing $02:DB82 setup."
+      }
+    },
+    {
+      "at": "02DB92",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "The first movement phase samples the weapon before decrement.",
+      "notes": {
+        "02DB92": "$02:DDD3 accepts an active $10D8 record with +$30 zero, ID $15 or ID $0C with +$0E nonzero.",
+        "02DB95": "Carry clear falls through to $02:DB97. Set +$01 to eight, clear the delay, request a draw and wait for the next enemy pass to resume."
+      }
+    },
+    {
+      "at": "02DB9F",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Slow pull through the transition tick.",
+      "notes": {
+        "02DB9F": "The first 30 active visits count down from 30. Test the source even at one.",
+        "02DBA3": "On expiry replace phase 1 by phase 2, retaining the other bits.",
+        "02DBAD": "Reload 30. The advance below still uses quarter speed.",
+        "02DBB3": "Choose an angle from integer positions and scale its index by four.",
+        "02DBB6": "Signed 8.8 horizontal speed. The logical shifts lose the sign bits. $02:DD7D repairs them after both lookups.",
+        "02DBBF": "Signed upward speed, also divided by four.",
+        "02DBC8": "Apply both displacements once.",
+        "02DBCB": "Request a post. The wrapper restores M8/X8 after this wide return."
+      }
+    },
+    {
+      "at": "02DBCD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "A zero result on the second countdown ends movement.",
+      "notes": {
+        "02DBCD": "No active-source test in this phase.",
+        "02DBD1": "Shared with shake expiry. Select 04/00 and clear carry to skip the visibility request."
+      }
+    },
+    {
+      "at": "02DBD9",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Choose the speed band by post-decrement value.",
+      "notes": {
+        "02DBDB": "Read coordinates even if the source has been retired. Keep the index in Y too.",
+        "02DBDF": "Clear the fragment selector after the angle helper has finished using scratch.",
+        "02DBE7": "For counts 22..29 use the first vector table at full speed.",
+        "02DBEC": "For 14..21 use the second table unscaled.",
+        "02DBF1": "For counts 1..13 double both signed components from $06:E18E."
+      }
+    },
+    {
+      "at": "02DC03",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Middle band.",
+      "notes": {
+        "02DC03": "Only equality with 14 requests fragment index one.",
+        "02DC08": "Unscaled second-table components."
+      }
+    },
+    {
+      "at": "02DC18",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "First fast band and the common advance.",
+      "notes": {
+        "02DC18": "Only equality with 22 requests fragment index two.",
+        "02DC20": "Use the same table as slow pull without the shift.",
+        "02DC2F": "Move first. A successful fragment copies the new integer position.",
+        "02DC32": "Scratch $0008 holds zero, one or two."
+      }
+    },
+    {
+      "at": "02DC37",
+      "m": 16,
+      "x": 16,
+      "count": 8,
+      "role": "The two milestones share a request with the shake handler.",
+      "notes": {
+        "02DC37": "Try a fragment after motion at t38 and t46.",
+        "02DC3A": "Also reached directly without a request. SEP normalizes M even when $02:DC4D already returned byte A.",
+        "02DC40": "Use the remaining-count parity.",
+        "02DC42": "Odd. Restore the attribute bits via the actor header or projectile path."
+      }
+    },
+    {
+      "at": "02DC47",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Even remaining counts clear attribute bits 1..3.",
+      "notes": {
+        "02DC49": "Preserve unrelated bits. Return carry set to request the usual visibility call."
+      }
+    },
+    {
+      "at": "02DD5C",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Aim at the first weapon slot from the current integer body position.",
+      "notes": {
+        "02DD5C": "M16/X16. Pass the field position in $0004/06 and the actor in $0000/02.",
+        "02DD72": "The 32-direction helper uses $06:B42C. Only the low five bits of its result matter.",
+        "02DD79": "Two signed words per angle. X is a byte displacement from 0 to 124."
+      }
+    },
+    {
+      "at": "02DD7D",
+      "m": 16,
+      "x": 16,
+      "count": 37,
+      "role": "Correct a shifted sign and apply two independent 24-bit displacements.",
+      "notes": {
+        "02DD7D": "Preserve width and flags around movement.",
+        "02DD83": "With the reviewed tables, bits 13..15 nonzero identify a negative component, including after two logical shifts.",
+        "02DD88": "Restore the high two bits to obtain arithmetic right shift, rounding negative fractions down.",
+        "02DD91": "Repair the vertical component independently.",
+        "02DD9C": "X += dx. Add the low two bytes first.",
+        "02DDA8": "BIT preserves carry. Convert a negative high byte to a sign extension of $FF.",
+        "02DDAE": "Apply the retained carry to the high position byte.",
+        "02DDB4": "Y -= dy. A positive vector moves upward.",
+        "02DDBE": "Use scratch zero or $FF for sign extension without losing the borrow.",
+        "02DDCB": "Propagate subtraction through the third byte. Both positions wrap modulo 2^24."
+      }
+    },
+    {
+      "at": "02DDD1",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return to the movement or fragment caller.",
+      "notes": {
+        "02DDD1": "The observed displacement callers entered with M16/X16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Captured actor D",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "04/00 starts the defeat routine. The source-loss handler instead requests mode eight.",
+      "refs": [
+        "02DBD3",
+        "02DBD5"
+      ]
+    },
+    {
+      "base": "Captured actor D",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "16.8 X and Y, fractional byte first on each axis. Stored velocity words are not rewritten.",
+      "refs": [
+        "02DD68",
+        "02DD6D",
+        "02DDA2",
+        "02DDB0",
+        "02DDBA",
+        "02DDCE"
+      ]
+    },
+    {
+      "base": "Captured actor D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Delay, then two countdowns of 30. The decrement precedes the speed checks.",
+      "refs": [
+        "02DB9F",
+        "02DBAF",
+        "02DBCD",
+        "02DBE2",
+        "02DC3C"
+      ]
+    },
+    {
+      "base": "Captured actor D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Inner phase bits 3..4 change from eight to $10 at the end of the checked phase.",
+      "refs": [
+        "02DBA5",
+        "02DBAB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$10DD",
+      "size": 5,
+      "meaning": "Integer X at $10DD and Y at $10E0. The intervening fraction is ignored.",
+      "refs": [
+        "02DD5C",
+        "02DD62"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Fast phase debris selector. Zero except on the two boundary visits.",
+      "refs": [
+        "02DBDF",
+        "02DC05",
+        "02DC1D",
+        "02DC32"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02DB6C",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB76",
+      "use": "02DB50",
+      "meaning": "Reaction one, ordinary pull on reviewed actors $03 and $1F."
+    },
+    {
+      "at": "02DB7C",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB82",
+      "use": "02DB79",
+      "meaning": "Install 30 and phase one, preserving the reaction code."
+    },
+    {
+      "at": "02DB7E",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB92",
+      "use": "02DB79",
+      "meaning": "Require an active source and apply the slow vector."
+    },
+    {
+      "at": "02DB80",
+      "width": 2,
+      "bank": "02",
+      "target": "02DBCD",
+      "use": "02DB79",
+      "meaning": "Faster pull followed by defeat."
+    },
+    {
+      "at": "02DB93",
+      "width": 2,
+      "bank": "02",
+      "target": "02DDD3",
+      "use": "02DB92",
+      "meaning": "Check the first weapon slot."
+    },
+    {
+      "at": "02DBB4",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD5C",
+      "use": "02DBB3",
+      "meaning": "Slow phase direction."
+    },
+    {
+      "at": "02DBC9",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD7D",
+      "use": "02DBC8",
+      "meaning": "Apply quarter speed."
+    },
+    {
+      "at": "02DBDC",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD5C",
+      "use": "02DBDB",
+      "meaning": "Fast phase direction."
+    },
+    {
+      "at": "02DC30",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD7D",
+      "use": "02DC2F",
+      "meaning": "Apply the selected speed."
+    },
+    {
+      "at": "02DC38",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC4D",
+      "use": "02DC37",
+      "meaning": "Request a moving part."
+    },
+    {
+      "at": "02DC43",
+      "width": 2,
+      "bank": "02",
+      "target": "02DEA7",
+      "use": "02DC42",
+      "meaning": "Restore the palette bits."
+    },
+    {
+      "at": "02DD73",
+      "width": 3,
+      "target": "04D323",
+      "use": "02DD72",
+      "meaning": "Resolve relative direction from four integer words."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_gravity_reactions checks all 32 sectors at each of four speeds, plus a wrapped diagonal from zero to $FFFF/$FFFF yielding displacement (−68,−67) in 1/256 pixels. An axial pull uses 96 at t1..30, 384 at t31..38, 512 at t39..46 and 1024 at t47..59. The t60 defeat has no additional displacement.",
+    "Stage 03 control. Place the first Blady at its original (3184,2384) marker with the original foreground. Supply player (3088,2384), camera (3056,2272) and active field (3120,2360). Run the real delay. Passes 1..59 execute ordinary movement. At 60 the body at (3125,2391) enters capture. Clearing the source before pass 61 selects mode eight, leaving movement until pass 62 reaches (3124,2392). The route and activation inputs are supplied.",
+    "XSharp. X3GravityReaction.Step uses the same four bands and integer direction selection. EnemyGravityWell calls the ordinary frame during the release visit. docs/parity/native-gravity-reactions compares that timing with a managed test receiver. The controlled late-loss case retains the stored coordinates. Subsequent reuse of the field slot requires separate measurement.",
+    "This is the X3 USA weapon response. NativeAim32 shares the integer selector with X1, but the reaction and speed records are specific to this comparison."
+  ],
+  "dataReads": [
+    {
+      "at": "06E10E",
+      "uses": [
+        "02DBB6",
+        "02DBBF"
+      ],
+      "count": 32,
+      "stride": 4,
+      "meaning": "Signed X and upward Y, nominal magnitude 384 subpixels per pass."
+    },
+    {
+      "at": "06E18E",
+      "uses": [
+        "02DC08",
+        "02DC0F"
+      ],
+      "count": 32,
+      "stride": 4,
+      "meaning": "Faster signed X and upward Y, nominal magnitude 512 subpixels per pass."
+    }
+  ]
+}

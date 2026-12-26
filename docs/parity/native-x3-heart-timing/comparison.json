@@ -1,0 +1,308 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/PlayerProfiles.cs": "c2d5dc03de75928be462b9ee19fb19822500c8a9550d704e6e002b099a3d48c6",
+    "XSharp/Engine/Players/PlayerProfile.cs": "278488a23a59b6d58b39637b161eda33ec2cdb17d57e9d37f923e4344fb1c7f8",
+    "XSharp/Engine/FrameAdmission.cs": "eee228e78c8a219ca7cba9a4e98b94a49bf7b59df652025441f1720f8574e63d",
+    "XSharp/Engine/Entities/Items/HeartTank.cs": "158c5c27096ad7aba05a97d4a6615aaea1f3950b7532f63728d59bdf3673e9f0",
+    "XSharp/Engine/Entities/Items/Item.cs": "0cbbbd7e8dd17c4273f902903813ede4ed3baa7e16703b05d40b7c8a5fa43169",
+    "XSharp/Engine/Games/GameManager.cs": "7165c9b564ed8d99ec9ed798fea5e8c6afb198024bf4cf3f35a2bd424c166b67",
+    "XSharp/Engine/PlayerHealth.cs": "2ff1d4d8c1d0144564e7feec75cc785a797586ab92ef06ca0062303fdb445ccf",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp.Tests/PlayerWeaponSchedulingTests.cs": "e3b29e8bfef8dca744999bca6f644a2b78a619aac849221a5a5c9217ef341c7f",
+    "XSharp.Tests/X1HeartTankTimingTests.cs": "85b81bb658e78a450c7de3065659392ab0644cc8c8f3f4106532e1c87a1258eb",
+    "tools/parity/test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
+    "tools/parity/test_x3_life_successors.py": "b0c0d2b80a97a5281da8007a2034c0703e6135b657807177e0d5c762239800ec",
+    "tools/parity/native_x3_heart_timing.py": "91213d3f92eb32db551207b10a0447e387675426db14d519f3602dedc47937af",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "heart-partial": {
+      "native": {
+        "hpChanges": [
+          84,
+          88
+        ],
+        "capacityChanges": [
+          84,
+          88
+        ],
+        "held": 89,
+        "firstFree": 89,
+        "final": [
+          10,
+          18
+        ]
+      },
+      "managed": {
+        "hpChanges": [
+          85,
+          90
+        ],
+        "capacityChanges": [
+          85,
+          90
+        ],
+        "held": 90,
+        "firstFree": 90,
+        "final": [
+          10,
+          18
+        ]
+      },
+      "hp": {
+        "different": 3,
+        "first": [
+          84,
+          9,
+          8
+        ]
+      },
+      "capacity": {
+        "different": 3,
+        "first": [
+          84,
+          17,
+          16
+        ]
+      },
+      "hold": {
+        "different": 1,
+        "first": [
+          89,
+          0,
+          1
+        ]
+      }
+    },
+    "heart-full": {
+      "native": {
+        "hpChanges": [
+          84,
+          88
+        ],
+        "capacityChanges": [
+          84,
+          88
+        ],
+        "held": 89,
+        "firstFree": 89,
+        "final": [
+          18,
+          18
+        ]
+      },
+      "managed": {
+        "hpChanges": [
+          85,
+          90
+        ],
+        "capacityChanges": [
+          85,
+          90
+        ],
+        "held": 90,
+        "firstFree": 90,
+        "final": [
+          18,
+          18
+        ]
+      },
+      "hp": {
+        "different": 3,
+        "first": [
+          84,
+          17,
+          16
+        ]
+      },
+      "capacity": {
+        "different": 3,
+        "first": [
+          84,
+          17,
+          16
+        ]
+      },
+      "hold": {
+        "different": 1,
+        "first": [
+          89,
+          0,
+          1
+        ]
+      }
+    },
+    "heart-last": {
+      "native": {
+        "hpChanges": [
+          84,
+          88
+        ],
+        "capacityChanges": [
+          84,
+          88
+        ],
+        "held": 89,
+        "firstFree": 89,
+        "final": [
+          32,
+          32
+        ]
+      },
+      "managed": {
+        "hpChanges": [
+          85,
+          90
+        ],
+        "capacityChanges": [
+          85,
+          90
+        ],
+        "held": 90,
+        "firstFree": 90,
+        "final": [
+          32,
+          32
+        ]
+      },
+      "hp": {
+        "different": 3,
+        "first": [
+          84,
+          31,
+          30
+        ]
+      },
+      "capacity": {
+        "different": 3,
+        "first": [
+          84,
+          31,
+          30
+        ]
+      },
+      "hold": {
+        "different": 1,
+        "first": [
+          89,
+          0,
+          1
+        ]
+      }
+    },
+    "heart-odd": {
+      "native": {
+        "hpChanges": [
+          84
+        ],
+        "capacityChanges": [
+          84
+        ],
+        "held": 85,
+        "firstFree": 85,
+        "final": [
+          9,
+          32
+        ]
+      },
+      "managed": {
+        "hpChanges": [
+          85,
+          90
+        ],
+        "capacityChanges": [
+          85,
+          90
+        ],
+        "held": 90,
+        "firstFree": 90,
+        "final": [
+          10,
+          33
+        ]
+      },
+      "hp": {
+        "different": 3,
+        "first": [
+          84,
+          9,
+          8
+        ]
+      },
+      "capacity": {
+        "different": 3,
+        "first": [
+          84,
+          32,
+          31
+        ]
+      },
+      "hold": {
+        "different": 5,
+        "first": [
+          85,
+          0,
+          1
+        ]
+      }
+    },
+    "heart-capped": {
+      "native": {
+        "hpChanges": [],
+        "capacityChanges": [],
+        "held": 0,
+        "firstFree": 0,
+        "final": [
+          8,
+          32
+        ]
+      },
+      "managed": {
+        "hpChanges": [
+          85,
+          90
+        ],
+        "capacityChanges": [
+          85,
+          90
+        ],
+        "held": 90,
+        "firstFree": 90,
+        "final": [
+          10,
+          34
+        ]
+      },
+      "hp": {
+        "different": 7,
+        "first": [
+          85,
+          8,
+          9
+        ]
+      },
+      "capacity": {
+        "different": 7,
+        "first": [
+          85,
+          32,
+          33
+        ]
+      },
+      "hold": {
+        "different": 90,
+        "first": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  }
+}

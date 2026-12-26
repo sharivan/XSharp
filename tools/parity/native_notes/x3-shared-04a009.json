@@ -1,0 +1,149 @@
+{
+  "id": "x3-shared-04a009",
+  "game": "X3",
+  "title": "Ride armor pilot animation follows the vehicle visit",
+  "summary": "$04:A009 (headerless file offset $022009). The mounted player receives pending $AC. Action $2C initializes only when the pilot substate is zero, then advances the selected animation in that same visit. The vehicle can clear that substate again before the player task. The controlled jump changes the pilot selector one visit after the input and begins moving eight visits after that selector change.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03960e.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-22.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "tools/parity/test_x3_vehicle_controls.py"
+  ],
+  "blocks": [
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Read the current player action in byte mode after the request gate. D=$09D8, DBR=$06, M8/X8.",
+      "notes": {
+        "04823F": "Load an even byte offset. Admission at $04:822B has already cleared the substate.",
+        "048241": "The table is read in program bank $04. The selected routine returns here through RTS."
+      }
+    },
+    {
+      "at": "03A267",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Vehicle direct page $0CC8. The successful path changes two player bytes before returning.",
+      "notes": {
+        "03A267": "Read vehicle +$3E. LDX preserves the selector in byte A.",
+        "03A269": "A nonzero value suppresses both stores.",
+        "03A26B": "Write the selector to player +$7B. Pending action is the distinct player +$A3.",
+        "03A26E": "Reset player +$03. A later action $2C in the same scheduler pass reads this zero."
+      }
+    },
+    {
+      "at": "04A009",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Player direct page $09D8. Initialize on zero and then advance once.",
+      "notes": {
+        "04A009": "LDX reads player +$03 in byte width.",
+        "04A00B": "A nonzero substate skips the reset and initialization, even if the selected pose did not change.",
+        "04A00D": "The initialized substate is a one-byte latch set to one.",
+        "04A011": "Clear bit two of player +$AC. TRB also sets Z from the old bit, which is not tested here.",
+        "04A013": "Clear player +$BE before selecting the animation.",
+        "04A015": "Read $0A53 as an animation selector.",
+        "04A017": "Store it at +$AD and install the script via $04:B967.",
+        "04A01A": "Tail jump to the animation clock. The first visible timer is already decremented."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Gate for both pilot writes.",
+      "refs": [
+        "03A267"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero requests reinitialization. The active state holds one.",
+      "refs": [
+        "03A26E",
+        "04A009",
+        "04A00D"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$7B",
+      "size": 1,
+      "meaning": "Vehicle-selected pose, zero initially and three after the jump request in the fixture.",
+      "refs": [
+        "03A26B",
+        "04A015"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Player flag byte at $0A84. Bit two clears on initialization.",
+      "refs": [
+        "04A011"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$BE",
+      "size": 1,
+      "meaning": "Player byte at $0A96 cleared when the substate was zero. Its wider purpose remains open.",
+      "refs": [
+        "04A013"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$AD",
+      "size": 1,
+      "meaning": "Cached animation selector at $0A85.",
+      "refs": [
+        "04A017"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048277",
+      "width": 2,
+      "bank": "04",
+      "target": "04A009",
+      "use": "048241",
+      "meaning": "Pending $AC resolves to action $2C when the request gate accepts it."
+    },
+    {
+      "at": "04A018",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A017",
+      "meaning": "Install the script selected by the vehicle."
+    },
+    {
+      "at": "04A01B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "04A01A",
+      "meaning": "Advance on both first and continuing visits."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_player_requests.py resumes the regular scheduler with the first model boarded, the omitted player visit still pending and no unrelated actors. At t1 and t5 $03:A26E precedes $04:A009, $04:A017 and $04:A01A. The player is in $2C/01 after every visit from t1 to t13. Supplying the mapped Jump edge at t4 selects vehicle phase $08/00, then $08/02 at t5 and $08/04 at t13. The integer anchors remain equal and both Y values change from 1439 to 1433 at t13.",
+    "The pilot marker is $80 through t4. Reinitialization at t5 gives timer three and marker zero. Images are 0 through t7, 16 through t11 and 18 at t12 with marker $81. This is a separate animation from the vehicle body. On this path the vehicle runs before the player. The separate dialogue and capsule writers in the companion tests run afterwards.",
+    "Player.MountVehicle hides the player while ChimeraRideArmor.SynchronizeRider aligns its position and the vehicle selects its own pose. Position agreement does not establish corresponding pilot image or marker timing. Verify the composite presentation and order of vehicle input delivery in engine traces. The supplied mapped buttons and skipped pre-boarding player visits leave the earlier approach open."
+  ]
+}

@@ -13,7 +13,10 @@
     "docs/parity/native-code/x3/x3-service-7e2043.md",
     "docs/parity/native-code/x3/x3-event-07.md",
     "docs/parity/native-code/x3/x3-interrupts.md",
-    "XSharp/Engine/Demos/X3StageOpening.cs"
+    "XSharp/Engine/Demos/X3StageOpening.cs",
+    "tools/parity/native_cx4_windows.py",
+    "tools/parity/test_x3_cx4_windows.py",
+    "docs/parity/native-cx4-windows/README.md"
   ],
   "blocks": [
     {
@@ -559,7 +562,7 @@
   "gaps": [
     "Regression. Run both checkpoint callers through state four with the copied command service and synthetic device inputs. Exercise the $01FF to zero wrap, verify $1518+$1A reaches $0200, and check both angle turns, buffer parity, first-update delay and guarded copy into the two live table addresses.",
     "X3StageOpening.ReadRemaining only recognizes stage five checkpoint zero. That clock cannot reconstruct this stage zero controller. A resume path needs the independent angle, delay, scroll snapshot and both buffers, even when the outer wait is unchanged.",
-    "Confirm the initial $1519 value, eventual cleanup and the availability of each device result in a live scene. A nonzero $1F75 lets the display service overwrite parts of $0972..$0979 before transfer. The tests isolate that consumer with the gate clear. Device timing, chip output and the visible boundary remain unverified."
+    "Confirm the initial $1519 value, eventual cleanup and the availability of each device result in a live scene. A nonzero $1F75 lets the display service overwrite parts of $0972..$0979 before transfer. The tests isolate that consumer with the gate clear. The command study checks 194 submissions including output and reverse staging. The first nonempty computed interval precedes the first nonempty copied interval by 11 visits at the fixed scroll. Device timing and the visible boundary remain open."
   ],
   "dataReads": [
     {

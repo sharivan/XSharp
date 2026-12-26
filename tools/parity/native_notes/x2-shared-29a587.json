@@ -1,0 +1,586 @@
+{
+  "id": "x2-shared-29a587",
+  "title": "Violen, three round trips before calling the weapon back",
+  "game": "X2",
+  "summary": "Entry `$29:A587` at file offset `$14A587` in the unheadered image. D points to the $5A body during actions $0A and $0C, DBR=$06 and byte registers. Their four-word tables use +$03 as a byte offset. Both start with +$37=3, withdraw completion bit six at +$38 and set active bit seven. One outward and one reverse command form a pair. Only a completed reverse decrements the count. The third pair requests recall. When the next observed bit six completes recall, the body clears the action, phase and active bit but leaves completion set. Command and acknowledgement use opposite directions of the reciprocal +$0C link.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-shared-29ae4b.md",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_bank29_weapon.py"
+  ],
+  "gaps": [
+    "With stage 09 event 103, a stationary player at (2624,164), seed $634B and visits counted from one after initialization, the actor scan picks action $0A on 256. The body sends attachment steps 2, 4, 8, 4, 8, 4 and 6 on visits 257, 317, 351, 402, 452, 503 and 553. The first wall acknowledgement is at 316. ID $5A body $0D18 runs ahead of attachment $0D58, so each completed segment is consumed on the following visit.",
+    "The two linear attacks begin on 257 and 586, receive recall acknowledgements on 583 and 853 and release on 584 and 854. The arc begins on 856 and uses steps $0A, $0C, $10, $0C, $10, $0C and $0E. Its release is on 1000. The test runs the forty-slot pass after the actors to preserve impact RNG consumption. $09CB is the low byte of the visit. Player motion and resource service are isolated and no real-time cadence is implied.",
+    "X2BossesModule does not register the body. Preserve the asymmetry of the command sequence. Only the first outward command refreshes the linked attributes and waits 30 visits. The reverse and two repeat commands do not each restart that wait."
+  ],
+  "blocks": [
+    {
+      "at": "29A587",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linear body phase directory",
+      "notes": {
+        "29A587": "Read the byte index in the body.",
+        "29A589": "Dispatch to the current near word."
+      }
+    },
+    {
+      "at": "29A594",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Linear opening command",
+      "notes": {
+        "29A594": "Select the first wait.",
+        "29A596": "Publish substep two.",
+        "29A598": "Three pairs of throws.",
+        "29A59A": "Reload the pair count.",
+        "29A59C": "Select the previous completion bit.",
+        "29A59E": "Clear the old acknowledgement.",
+        "29A5A0": "Select the active bit.",
+        "29A5A2": "Mark the weapon away.",
+        "29A5A4": "Load pose seven.",
+        "29A5A6": "Use the full-delay outward step two.",
+        "29A5A8": "Send pose and attachment step through the shared link."
+      }
+    },
+    {
+      "at": "29A5AB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Linear first impact",
+      "notes": {
+        "29A5AB": "BIT copies the completion bit to V.",
+        "29A5AD": "V clear waits without resending the command.",
+        "29A5AF": "Advance to the reverse wait.",
+        "29A5B1": "Store body step four.",
+        "29A5B3": "Select bit six.",
+        "29A5B5": "Consume acknowledgement.",
+        "29A5B7": "Load pose eight.",
+        "29A5B9": "Send reverse step four.",
+        "29A5BB": "Apply the linked command."
+      }
+    },
+    {
+      "at": "29A5BE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Linear wait for the outward leg",
+      "notes": {
+        "29A5BE": "Advance the body pose."
+      }
+    },
+    {
+      "at": "29A5C1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Linear reverse impact and final recall",
+      "notes": {
+        "29A5C1": "Read the completion bit into V.",
+        "29A5C3": "Wait on V clear.",
+        "29A5C5": "Consume one completed pair.",
+        "29A5C7": "A nonzero count selects the abbreviated outward leg.",
+        "29A5C9": "Advance to the recall wait.",
+        "29A5CB": "Store body step six.",
+        "29A5CD": "Select bit six.",
+        "29A5CF": "Consume the reverse acknowledgement.",
+        "29A5D1": "Select pose eight.",
+        "29A5D3": "Send recall step six.",
+        "29A5D5": "Apply the linked command."
+      }
+    },
+    {
+      "at": "29A5D8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Linear repeat without the initial delay",
+      "notes": {
+        "29A5D8": "Return to the first wait.",
+        "29A5DA": "Store body step two.",
+        "29A5DC": "Select bit six.",
+        "29A5DE": "Consume the reverse acknowledgement.",
+        "29A5E0": "Load pose seven.",
+        "29A5E2": "Use repeat step eight.",
+        "29A5E4": "Apply the linked command."
+      }
+    },
+    {
+      "at": "29A5E7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Linear wait for the reverse leg",
+      "notes": {
+        "29A5E7": "Advance the body pose."
+      }
+    },
+    {
+      "at": "29A5EA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Linear release after recall",
+      "notes": {
+        "29A5EA": "Observe the completion bit in V.",
+        "29A5EC": "Without acknowledgement keep waiting.",
+        "29A5EE": "Restore action selection.",
+        "29A5F0": "Reset the phase.",
+        "29A5F2": "Select only the active bit.",
+        "29A5F4": "Clear active and leave completion set.",
+        "29A5F6": "Return to the normal terrain pass."
+      }
+    },
+    {
+      "at": "29A5F7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Arc body phase directory",
+      "notes": {
+        "29A5F7": "Read the byte index in the body.",
+        "29A5F9": "Dispatch to the current near word."
+      }
+    },
+    {
+      "at": "29A604",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Arc opening command",
+      "notes": {
+        "29A604": "Select the first wait.",
+        "29A606": "Publish substep two.",
+        "29A608": "Three pairs of throws.",
+        "29A60A": "Reload the pair count.",
+        "29A60C": "Select the previous completion bit.",
+        "29A60E": "Clear the old acknowledgement.",
+        "29A610": "Select the active bit.",
+        "29A612": "Mark the weapon away.",
+        "29A614": "Refresh facing through the existing body helper.",
+        "29A618": "Load pose nine.",
+        "29A61A": "Use the full-delay outward step $0A.",
+        "29A61C": "Send pose and attachment step through the shared link."
+      }
+    },
+    {
+      "at": "29A61F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Arc first impact",
+      "notes": {
+        "29A61F": "BIT copies the completion bit to V.",
+        "29A621": "V clear waits without resending the command.",
+        "29A623": "Advance to the reverse wait.",
+        "29A625": "Store body step four.",
+        "29A627": "Select bit six.",
+        "29A629": "Consume acknowledgement.",
+        "29A62B": "Load pose ten.",
+        "29A62D": "Send reverse step $0C.",
+        "29A62F": "Apply the linked command."
+      }
+    },
+    {
+      "at": "29A632",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Arc wait for the outward leg",
+      "notes": {
+        "29A632": "Advance the body pose."
+      }
+    },
+    {
+      "at": "29A635",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Arc reverse impact and final recall",
+      "notes": {
+        "29A635": "Read the completion bit into V.",
+        "29A637": "Wait on V clear.",
+        "29A639": "Consume one completed pair.",
+        "29A63B": "A nonzero count selects the abbreviated outward leg.",
+        "29A63D": "Advance to the recall wait.",
+        "29A63F": "Store body step six.",
+        "29A641": "Select bit six.",
+        "29A643": "Consume the reverse acknowledgement.",
+        "29A645": "Select pose eight.",
+        "29A647": "Send recall step $0E.",
+        "29A649": "Apply the linked command."
+      }
+    },
+    {
+      "at": "29A64C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arc repeat without the initial delay",
+      "notes": {
+        "29A64C": "Return to the first wait.",
+        "29A64E": "Store body step two.",
+        "29A650": "Select bit six.",
+        "29A652": "Consume the reverse acknowledgement.",
+        "29A654": "Load pose nine.",
+        "29A656": "Use repeat step $10.",
+        "29A658": "Apply the linked command."
+      }
+    },
+    {
+      "at": "29A65B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Arc wait for the reverse leg",
+      "notes": {
+        "29A65B": "Advance the body pose."
+      }
+    },
+    {
+      "at": "29A65E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arc release after recall",
+      "notes": {
+        "29A65E": "Observe the completion bit in V.",
+        "29A660": "Without acknowledgement keep waiting.",
+        "29A662": "Restore action selection.",
+        "29A664": "Reset the phase.",
+        "29A666": "Select only the active bit.",
+        "29A668": "Clear active and leave completion set.",
+        "29A66A": "Return to the normal terrain pass."
+      }
+    },
+    {
+      "at": "29AC2C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Body writes an attachment command, then selects its own pose",
+      "notes": {
+        "29AC2C": "Widen indexes while keeping the command byte sized.",
+        "29AC2E": "Fetch the linked weapon address.",
+        "29AC30": "Store the requested pose on the weapon.",
+        "29AC33": "Save the pose.",
+        "29AC34": "Copy the low byte of the requested weapon step.",
+        "29AC35": "Set the attachment action.",
+        "29AC38": "Restart its phase.",
+        "29AC3B": "Restore the pose.",
+        "29AC3C": "Narrow indexes.",
+        "29AC3E": "Branch to the shared body pose selector."
+      }
+    },
+    {
+      "at": "29ACF4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon acknowledges the body",
+      "notes": {
+        "29ACF4": "Widen indexes for the reciprocal link.",
+        "29ACF6": "Read the body address.",
+        "29ACF8": "Preserve the current parent flags.",
+        "29ACFB": "Set completion without clearing the active bit.",
+        "29ACFD": "Store the result on the body.",
+        "29AD00": "Restore byte indexes.",
+        "29AD02": "Return to the attachment dispatcher."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Body attack selection.",
+      "refs": [
+        "29A5EE",
+        "29A662"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Body phase offset in either four-word directory.",
+      "refs": [
+        "29A587",
+        "29A596",
+        "29A5B1",
+        "29A5CB",
+        "29A5DA",
+        "29A5F0",
+        "29A5F7",
+        "29A606",
+        "29A625",
+        "29A63F",
+        "29A64E",
+        "29A664"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the other role, with $AC2C called by the body and $ACF4 by the weapon.",
+      "refs": [
+        "29AC2E",
+        "29ACF6"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Number of pairs left, consumed on a completed reverse leg.",
+      "refs": [
+        "29A59A",
+        "29A5C5",
+        "29A60A",
+        "29A639"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Body flags. Bit seven denotes an active throw and bit six completion.",
+      "refs": [
+        "29A59E",
+        "29A5A2",
+        "29A5AB",
+        "29A5B5",
+        "29A5C1",
+        "29A5CF",
+        "29A5DE",
+        "29A5EA",
+        "29A5F4",
+        "29A60E",
+        "29A612",
+        "29A61F",
+        "29A629",
+        "29A635",
+        "29A643",
+        "29A652",
+        "29A65E",
+        "29A668"
+      ]
+    },
+    {
+      "base": "Linked attachment",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Command pose.",
+      "refs": [
+        "29AC30"
+      ]
+    },
+    {
+      "base": "Linked attachment",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Weapon action.",
+      "refs": [
+        "29AC35"
+      ]
+    },
+    {
+      "base": "Linked attachment",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Start phase of the selected action.",
+      "refs": [
+        "29AC38"
+      ]
+    },
+    {
+      "base": "Linked body",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Completion bit set by the weapon.",
+      "refs": [
+        "29ACF8",
+        "29ACFD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A58C",
+      "width": 2,
+      "bank": "29",
+      "target": "29A594",
+      "use": "29A589",
+      "meaning": "Offset $00. Set up the first linear throw."
+    },
+    {
+      "at": "29A58E",
+      "width": 2,
+      "bank": "29",
+      "target": "29A5AB",
+      "use": "29A589",
+      "meaning": "Offset $02. Wait for its first impact."
+    },
+    {
+      "at": "29A590",
+      "width": 2,
+      "bank": "29",
+      "target": "29A5C1",
+      "use": "29A589",
+      "meaning": "Offset $04. Wait for the reverse leg."
+    },
+    {
+      "at": "29A592",
+      "width": 2,
+      "bank": "29",
+      "target": "29A5EA",
+      "use": "29A589",
+      "meaning": "Offset $06. Wait for recall."
+    },
+    {
+      "at": "29A5FC",
+      "width": 2,
+      "bank": "29",
+      "target": "29A604",
+      "use": "29A5F9",
+      "meaning": "Offset $00. Set up the first arc throw."
+    },
+    {
+      "at": "29A5FE",
+      "width": 2,
+      "bank": "29",
+      "target": "29A61F",
+      "use": "29A5F9",
+      "meaning": "Offset $02. Wait for its first impact."
+    },
+    {
+      "at": "29A600",
+      "width": 2,
+      "bank": "29",
+      "target": "29A635",
+      "use": "29A5F9",
+      "meaning": "Offset $04. Wait for the reverse leg."
+    },
+    {
+      "at": "29A602",
+      "width": 2,
+      "bank": "29",
+      "target": "29A65E",
+      "use": "29A5F9",
+      "meaning": "Offset $06. Wait for recall."
+    },
+    {
+      "at": "29A5A9",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A5A8",
+      "meaning": "Send pose and attachment step through the shared link."
+    },
+    {
+      "at": "29A5BC",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A5BB",
+      "meaning": "Apply the linked command."
+    },
+    {
+      "at": "29A5BF",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC54",
+      "use": "29A5BE",
+      "meaning": "Advance the body pose."
+    },
+    {
+      "at": "29A5D6",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A5D5",
+      "meaning": "Apply the linked command."
+    },
+    {
+      "at": "29A5E5",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A5E4",
+      "meaning": "Apply the linked command."
+    },
+    {
+      "at": "29A5E8",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC54",
+      "use": "29A5E7",
+      "meaning": "Advance the body pose."
+    },
+    {
+      "at": "29A615",
+      "width": 3,
+      "target": "04BCBA",
+      "use": "29A614",
+      "meaning": "Refresh facing through the existing body helper."
+    },
+    {
+      "at": "29A61D",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A61C",
+      "meaning": "Send pose and attachment step through the shared link."
+    },
+    {
+      "at": "29A630",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A62F",
+      "meaning": "Apply the linked command."
+    },
+    {
+      "at": "29A633",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC54",
+      "use": "29A632",
+      "meaning": "Advance the body pose."
+    },
+    {
+      "at": "29A64A",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A649",
+      "meaning": "Apply the linked command."
+    },
+    {
+      "at": "29A659",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC2C",
+      "use": "29A658",
+      "meaning": "Apply the linked command."
+    },
+    {
+      "at": "29A65C",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC54",
+      "use": "29A65B",
+      "meaning": "Advance the body pose."
+    }
+  ]
+}

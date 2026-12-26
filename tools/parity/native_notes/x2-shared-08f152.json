@@ -1,0 +1,539 @@
+{
+  "id": "x2-shared-08f152",
+  "title": "Overdrive Ostrich runner projection, crossing and three submissions",
+  "game": "X2",
+  "summary": "Entry `$08:F152` at file offset `$047152` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. For role 4, $08:E6FE selects the word at $08:E706. The role sets up and decrements its delay on the same visit. The opening reaches Run immediately, then advances on t1. A returning runner reaches Run on t119 and first advances on t120. With camera (6048,792), player X=6184 and opening X=5920, the first displayed X is 6058. The strict crossing at camera left +184 rejects X=6232 on t88 and accepts X=6234 on t89. The runner requests role 2, submits its final pose on the crossing and twice more, and retires at t92. The ascending actor pass can run the new child on t89.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-shared-08ca5c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs",
+    "XSharp.Tests/X2OverdriveRunnerControlTests.cs",
+    "XSharp.Bosses.X2/OverdriveAtlas.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank08_ostrich_runner.py"
+  ],
+  "gaps": [
+    "Let L be camera left and T the integer track. The 24-bit track adds its signed 8.8 velocity and the old camera minus L. Let u=(T−L) mod 65536. The projection adds ((u | (u >> 1)) & $C000) | (u >> 2) to L, then the normal X update adds another ±8. For ordinary signed camera distances this behaves like a signed shift. A directed +32 camera move on t1 and t2 gives X=6074,6076 and returning the camera on t3 gives 6062. Very large positive offsets with bit 14 set would preserve an extra high bit. Reachability there is unproven.",
+    "OverdriveRunnerControl.Run tracks the common projection, horizontal step, dust phase and directional return crossing. The ROM requests dust on $09CC divisible by four, t4 through t88 in this fixture. OverdriveOstrich.OnThink displays Runner.Visible and does not directly draw the separate TrailVisible or use Runner.Dust. The ROM still submits the prior role for t89–91. Verify final OAM, effects and pixels independently.",
+    "The allocator scans 15 words at $0040-byte intervals from $0D18. A directed capacity check reaches both edge slots and, with all 15 busy, X=$10D8 and Z clear. The caller still increments the next family’s first byte and copies the role there. Normal room occupancy at that boundary is unproven."
+  ],
+  "blocks": [
+    {
+      "at": "08F152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Role 4 local dispatch",
+      "notes": {
+        "08F152": "Steps are already even byte offsets.",
+        "08F154": "Invoke setup, delay, running or retirement.",
+        "08F157": "Return to $08:E701."
+      }
+    },
+    {
+      "at": "08F160",
+      "count": 51,
+      "m": 8,
+      "x": 8,
+      "role": "Load the runner and choose direction",
+      "notes": {
+        "08F162": "Enter delay.",
+        "08F164": "Obtain resource tile and attribute bytes for key $4F.",
+        "08F16E": "Combine the high incoming flags and live resource attributes.",
+        "08F177": "Save the adjusted flags.",
+        "08F17F": "Install resource key $4F.",
+        "08F183": "Set the two local control bytes to 4.",
+        "08F18E": "Default to signed speed −$0800.",
+        "08F190": "No vertical speed.",
+        "08F192": "Bank $05 frame directory consumed through +$31 by $08:C9B8.",
+        "08F19A": "Clear facing bit 6.",
+        "08F19F": "N from player X minus departing X chooses the side.",
+        "08F1A1": "A negative difference leaves the default left motion.",
+        "08F1A6": "Equality and a positive difference face right.",
+        "08F1AE": "Negate the speed to +$0800.",
+        "08F1B7": "Integer Y follows camera top plus 134 at setup.",
+        "08F1BD": "Use animation group $4B.",
+        "08F1C1": "Select script 4, initial frame 21 with duration 4.",
+        "08F1C7": "Default delay 1.",
+        "08F1CB": "Nonzero opening flag skips the long delay.",
+        "08F1CF": "A return requests 120 visits including this one."
+      }
+    },
+    {
+      "at": "08F1D1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement immediately and establish the travelling coordinate",
+      "notes": {
+        "08F1D1": "Consume one delay visit before testing.",
+        "08F1D3": "Nonzero exits without a motion or submission.",
+        "08F1DA": "Word BIT maps facing to V.",
+        "08F1DC": "Right starts at camera left.",
+        "08F1DE": "Left starts 1024 pixels farther right. ADC relies on clear carry at the normal delayed dispatch.",
+        "08F1E1": "Save the integer track.",
+        "08F1E8": "Remember camera left for the next correction.",
+        "08F1F0": "Clear the subpixel.",
+        "08F1F6": "Arm Run without advancing X.",
+        "08F1F8": "Return to $08:F157."
+      }
+    },
+    {
+      "at": "08F1F9",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Move the track, project, then move the sprite",
+      "notes": {
+        "08F1FB": "Load the fractional byte and low pixel byte.",
+        "08F1FF": "Add the signed horizontal rate. Normal dispatch ASL of ID $35 at $00:D223 supplies C=0.",
+        "08F209": "Sign test preserves the carry from that addition.",
+        "08F20D": "Use $FF for the negative extension.",
+        "08F20E": "Propagate carry into the high coordinate byte.",
+        "08F21D": "Compute previous camera minus current camera.",
+        "08F221": "Add the integer track.",
+        "08F225": "Store it before the relative projection.",
+        "08F22A": "Make the 16-bit coordinate relative to camera left.",
+        "08F231": "OR its first logical shift back into scratch to retain sign information.",
+        "08F235": "Store the twice-shifted low part.",
+        "08F23B": "Retain bits 14 and 15 of the combined value.",
+        "08F242": "Return to world coordinates.",
+        "08F245": "This X is also the potential dust origin.",
+        "08F24A": "Update the previous camera.",
+        "08F250": "Request dust only when the global logic counter is a multiple of four.",
+        "08F253": "Ordinary X integration adds another ±8 pixels before the crossing test.",
+        "08F259": "A returning runner compares against player X instead.",
+        "08F25B": "Widen A and clear carry together.",
+        "08F263": "Compare camera left plus 184 against the post-motion X.",
+        "08F267": "N set crosses. Equality stays in Run.",
+        "08F269": "Submit the runner without creating a child."
+      }
+    },
+    {
+      "at": "08F26B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Directional return crossing and common child request",
+      "notes": {
+        "08F26B": "Carry stays set before the rightward crossing or through equality going left.",
+        "08F26F": "With carry clear, accept rightward equality or a strictly lower X going left.",
+        "08F271": "Obtain M8 X16. The caller consumes X on both allocator exits."
+      }
+    },
+    {
+      "at": "08F275",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Pass the runner state to role 2",
+      "notes": {
+        "08F275": "Activate at the returned slot unconditionally.",
+        "08F27A": "Reuse ID $35.",
+        "08F27F": "Role 2 jumps and ultimately signals the primary.",
+        "08F284": "Preserve flags.",
+        "08F28B": "Copy the post-step X.",
+        "08F290": "Copy integer Y.",
+        "08F295": "Pass horizontal speed, later cleared by role 2.",
+        "08F298": "Restore M8 X8.",
+        "08F29C": "Three submissions remain including this visit.",
+        "08F2A0": "Enter the trailing phase."
+      }
+    },
+    {
+      "at": "08F2A2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the moving role",
+      "notes": {
+        "08F2A2": "Advance the current animation script.",
+        "08F2A5": "Apply any dirty frame upload through the bank $05 directory.",
+        "08F2A9": "Test the screen window and submit the actor.",
+        "08F2AD": "Return to the dispatcher."
+      }
+    },
+    {
+      "at": "08F2AE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on the third following turn",
+      "notes": {
+        "08F2AE": "Decrement before testing.",
+        "08F2B0": "Counts 2 and 1 resubmit the same pose.",
+        "08F2B2": "Release only this role at zero.",
+        "08F2B6": "No submission after removal."
+      }
+    },
+    {
+      "at": "08F2B7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the last frame",
+      "notes": {
+        "08F2B7": "Repeat the window test without advancing animation or motion.",
+        "08F2BB": "Return to the dispatcher."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Role 4 step displacement.",
+      "refs": [
+        "08F152",
+        "08F162",
+        "08F1F6",
+        "08F2A0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Departing, projected and post-motion integer X.",
+      "refs": [
+        "08F19F",
+        "08F245",
+        "08F263",
+        "08F289"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Runner integer Y.",
+      "refs": [
+        "08F1B7",
+        "08F28E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Resource key. Word BIT reads bit 6 of the adjacent flags.",
+      "refs": [
+        "08F17F",
+        "08F1DA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes and direction.",
+      "refs": [
+        "08F16A",
+        "08F177",
+        "08F19A",
+        "08F1A6",
+        "08F282"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group.",
+      "refs": [
+        "08F1BD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal rate.",
+      "refs": [
+        "08F18E",
+        "08F1A8",
+        "08F1AE",
+        "08F1FF",
+        "08F209",
+        "08F293"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Frame directory near address.",
+      "refs": [
+        "08F195"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Nonzero opening, zero return.",
+      "refs": [
+        "08F1C9",
+        "08F257"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Initial delay and later the trailing submission count.",
+      "refs": [
+        "08F1C7",
+        "08F1CF",
+        "08F1D1",
+        "08F29C",
+        "08F2AE"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation.",
+      "refs": [
+        "08F275"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $35 and role 2.",
+      "refs": [
+        "08F27A",
+        "08F27F"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Transferred horizontal speed.",
+      "refs": [
+        "08F295"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X at setup.",
+      "refs": [
+        "08F19C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera left.",
+      "refs": [
+        "08F1D7",
+        "08F1E5",
+        "08F21D",
+        "08F22A",
+        "08F242",
+        "08F247",
+        "08F25D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top.",
+      "refs": [
+        "08F1B0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two scratch words for the projection.",
+      "refs": [
+        "08F22D",
+        "08F231",
+        "08F235",
+        "08F238",
+        "08F23E"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD97",
+      "size": 3,
+      "meaning": "Travelling X as fractional byte then integer word.",
+      "refs": [
+        "08F1E1",
+        "08F1F0",
+        "08F1FB",
+        "08F201",
+        "08F20E",
+        "08F212",
+        "08F221",
+        "08F225"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD9A",
+      "size": 2,
+      "meaning": "Previous camera left.",
+      "refs": [
+        "08F1E8",
+        "08F218",
+        "08F24A"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:824F",
+      "size": 1,
+      "meaning": "Live tile byte.",
+      "refs": [
+        "08F164"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:834F",
+      "size": 1,
+      "meaning": "Live attribute byte.",
+      "refs": [
+        "08F16E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08F158",
+      "width": 2,
+      "bank": "08",
+      "target": "08F160",
+      "use": "08F154",
+      "meaning": "Setup step for role 4."
+    },
+    {
+      "at": "08F15A",
+      "width": 2,
+      "bank": "08",
+      "target": "08F1D1",
+      "use": "08F154",
+      "meaning": "Delay step for role 4."
+    },
+    {
+      "at": "08F15C",
+      "width": 2,
+      "bank": "08",
+      "target": "08F1F9",
+      "use": "08F154",
+      "meaning": "Run step for role 4."
+    },
+    {
+      "at": "08F15E",
+      "width": 2,
+      "bank": "08",
+      "target": "08F2AE",
+      "use": "08F154",
+      "meaning": "Retirement step for role 4."
+    },
+    {
+      "at": "08F193",
+      "width": 2,
+      "bank": "05",
+      "target": "05A568",
+      "use": "08F192",
+      "meaning": "Bank $05 frame directory loaded into +$31."
+    },
+    {
+      "at": "08F1C2",
+      "width": 3,
+      "target": "08C690",
+      "use": "08F1C1",
+      "meaning": "Select script 4, initial frame 21 with duration 4."
+    },
+    {
+      "at": "08F251",
+      "width": 2,
+      "bank": "08",
+      "target": "08F538",
+      "use": "08F250",
+      "meaning": "Request dust only when the global logic counter is a multiple of four."
+    },
+    {
+      "at": "08F254",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "08F253",
+      "meaning": "Ordinary X integration adds another ±8 pixels before the crossing test."
+    },
+    {
+      "at": "08F26C",
+      "width": 3,
+      "target": "08F625",
+      "use": "08F26B",
+      "meaning": "Carry stays set before the rightward crossing or through equality going left."
+    },
+    {
+      "at": "08F272",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "08F271",
+      "meaning": "Obtain M8 X16. The caller consumes X on both allocator exits."
+    },
+    {
+      "at": "08F2A3",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08F2A2",
+      "meaning": "Advance the current animation script."
+    },
+    {
+      "at": "08F2A6",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "08F2A5",
+      "meaning": "Apply any dirty frame upload through the bank $05 directory."
+    },
+    {
+      "at": "08F2AA",
+      "width": 3,
+      "target": "00D859",
+      "use": "08F2A9",
+      "meaning": "Test the screen window and submit the actor."
+    },
+    {
+      "at": "08F2B3",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "08F2B2",
+      "meaning": "Release only this role at zero."
+    },
+    {
+      "at": "08F2B8",
+      "width": 3,
+      "target": "00D859",
+      "use": "08F2B7",
+      "meaning": "Repeat the window test without advancing animation or motion."
+    }
+  ]
+}

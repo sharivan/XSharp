@@ -1,0 +1,335 @@
+{
+  "id": "x3-shared-01a08f",
+  "game": "X3",
+  "title": "Spinning Blade pair, reversal and final movement",
+  "summary": "$01:A08F (headerless file offset $00A08F). Ordinary ID $0A selects $01:A035 from $00:F826. The initialization, direction helpers and sibling allocation are in x3-service-018ca4. This continuation completes setup and follows both blades through motion, hit and release. D is the current weapon record, DBR $06. The two entries for phases $00 and $02 of active motion both point to $01:A109. Passing horizontal speed zero changes the phase but keeps the same equation.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-018ca4.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-13.md",
+    "docs/parity/native-code/x3/x3-actor-earth-commander.md",
+    "XSharp/Engine/Entities/Weapons/X3SpinningBladeWeapon.cs",
+    "XSharp/Engine/NativeSpinningBlade.cs",
+    "XSharp.Tests/SpinningBladeTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01A08F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Post-acceleration command",
+      "notes": {
+        "01A08F": "Both subtypes send $3F. Each request gets its own queue word.",
+        "01A091": "The command routine preserves widths. Continue through the speed stores at $A095..A0A7 in x3-service-018ca4."
+      }
+    },
+    {
+      "at": "01A0A9",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Install collision and transfer records",
+      "notes": {
+        "01A0A9": "Both use the bank-$06 rectangle at $B9BC with half-extents 13 and 10.",
+        "01A0AE": "The transfer reader resolves this offset in bank $05.",
+        "01A0B5": "Ignore the adjacent byte in the subtype load. The vertical sibling skips only this direct transfer request.",
+        "01A0BE": "Long jump to common visibility and submission."
+      }
+    },
+    {
+      "at": "01A100",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch active blade by phase",
+      "notes": {
+        "01A100": "Both valid offsets lead to the same signed acceleration call."
+      }
+    },
+    {
+      "at": "01A109",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Integrate both axes, then cap stored downward speed",
+      "notes": {
+        "01A109": "Sign-extend +$1E and +$1F and subtract each from the corresponding velocity. Integrate the resulting velocities before the clamp.",
+        "01A10F": "With M16, BIT tests bit seven of +$11 via N.",
+        "01A113": "For the lower blade cap upward-positive velocity at −192. On update 13 the position already used −208.",
+        "01A118": "BMI skips the store when $FF40 minus velocity is negative."
+      }
+    },
+    {
+      "at": "01A11E",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Upper blade counterpart",
+      "notes": {
+        "01A11E": "BPL skips the store while signed upward speed is at most 192 in this range."
+      }
+    },
+    {
+      "at": "01A127",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Record the zero crossing",
+      "notes": {
+        "01A127": "The exact launch sequence reaches zero on movement visit 32.",
+        "01A12D": "Advance the phase byte by two, once. Launch +$38 remains 30 throughout the tested trajectories.",
+        "01A131": "The horizontal nonzero branch reaches the same BRA with M16."
+      }
+    },
+    {
+      "at": "01A13D",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Read the previous visibility after motion",
+      "notes": {
+        "01A13D": "The zero-crossing visit arrives M8, the other trajectories M16.",
+        "01A143": "One more integration already occurred. Defer counters and release until the next weapon dispatch."
+      }
+    },
+    {
+      "at": "01A148",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Advance pose and publish visibility",
+      "notes": {
+        "01A148": "The camera tail updates +$0E for the next visit."
+      }
+    },
+    {
+      "at": "01A150",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Shared hit states $04, $06 and $08",
+      "notes": {
+        "01A150": "Enter cleanup mode at once. The sibling follows its own dispatch.",
+        "01A154": "Issue the common hit effect before consulting the fragment count.",
+        "01A15D": "BPL after subtracting ten rejects ordinary counts ten and above. It tests N, so the rule is range-dependent.",
+        "01A161": "Pass priority four and the two orientation bits through scratch.",
+        "01A16D": "The first call attempts effect $37, parameter one.",
+        "01A173": "Two further requests use parameter two on successful allocation.",
+        "01A177": "No new count check. At nine entries all three can be admitted, reaching twelve."
+      }
+    },
+    {
+      "at": "01A17C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Release one blade",
+      "notes": {
+        "01A17C": "Send command $39 on cleanup.",
+        "01A182": "Clear the subtype and decrement the player weapon count before the shared slot reset."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Blade D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active byte offset zero, then two at the exact horizontal zero crossing.",
+      "refs": [
+        "01A100",
+        "01A12D",
+        "01A12F"
+      ]
+    },
+    {
+      "base": "Blade D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Primary zero or vertical sibling one.",
+      "refs": [
+        "01A0B3",
+        "01A182"
+      ]
+    },
+    {
+      "base": "Blade D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior camera result, sampled after the signed movement call.",
+      "refs": [
+        "01A13F",
+        "01A14C"
+      ]
+    },
+    {
+      "base": "Blade D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "High bit selects the vertical clamp. High pair feeds hit effects.",
+      "refs": [
+        "01A10F",
+        "01A164"
+      ]
+    },
+    {
+      "base": "Blade D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward speeds, signed in 1/256 pixels. The vertical clamp applies to the stored word.",
+      "refs": [
+        "01A109",
+        "01A116",
+        "01A125",
+        "01A127"
+      ]
+    },
+    {
+      "base": "Blade D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision rectangle pointer in DBR $06.",
+      "refs": [
+        "01A0AC"
+      ]
+    },
+    {
+      "base": "Blade D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Per-image transfer directory offset.",
+      "refs": [
+        "01A0B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Count consulted once before the three calls, increased only on successful effect allocations.",
+      "refs": [
+        "01A158",
+        "01A16D",
+        "01A177"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "One active-weapon count per successfully spawned blade.",
+      "refs": [
+        "01A184"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01A092",
+      "width": 3,
+      "target": "01802B",
+      "use": "01A091",
+      "meaning": "Queue the spawn command."
+    },
+    {
+      "at": "01A0BB",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "01A0BA",
+      "meaning": "Primary transfer request."
+    },
+    {
+      "at": "01A0BF",
+      "width": 3,
+      "target": "02D636",
+      "use": "01A0BE",
+      "meaning": "Initial area test."
+    },
+    {
+      "at": "01A10A",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "01A109",
+      "meaning": "Signed acceleration and position."
+    },
+    {
+      "at": "01A149",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01A148",
+      "meaning": "Animation update."
+    },
+    {
+      "at": "01A14D",
+      "width": 3,
+      "target": "02D636",
+      "use": "01A14C",
+      "meaning": "Post-movement area test."
+    },
+    {
+      "at": "01A155",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "01A154",
+      "meaning": "Common impact effect."
+    },
+    {
+      "at": "01A16E",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A16D",
+      "meaning": "First fragment request."
+    },
+    {
+      "at": "01A174",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A173",
+      "meaning": "Second fragment request."
+    },
+    {
+      "at": "01A178",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A177",
+      "meaning": "Third fragment request."
+    },
+    {
+      "at": "01A17F",
+      "width": 3,
+      "target": "01802B",
+      "use": "01A17E",
+      "meaning": "Cleanup command."
+    },
+    {
+      "at": "01A188",
+      "width": 3,
+      "target": "02D933",
+      "use": "01A187",
+      "meaning": "Release the weapon slot."
+    },
+    {
+      "at": "01A105",
+      "width": 2,
+      "bank": "01",
+      "target": "01A109",
+      "use": "01A102",
+      "meaning": "Initial motion."
+    },
+    {
+      "at": "01A107",
+      "width": 2,
+      "bank": "01",
+      "target": "01A109",
+      "use": "01A102",
+      "meaning": "Same motion after the turn."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_successors uses Shot with and without Right on the original stage $01 floor. It runs both records in the launch pass and holds the camera fixed for the weapon-only tail. Both reverse after 32 steps. Left launch loses visibility on 85, requests release on 86 and clears both slots on 87. Right launch reaches the same milestones at 101, 102 and 103. A full sibling pool is a separate injected control.",
+    "A supplied Earth Commander overlap selects mode six. It tests the fragment threshold at 9 and 10 and zero, one, two or three available fragment records. On failure of the second call, the last attempt receives one and also fails. Determine whether another caller ever reaches the decrement fragment at $01:A133. The normal two-word directory has no such entry.",
+    "The tested motion and image sequence agree with X3SpinningBladeWeapon.Sample before visibility loss. OnThink checks the camera before incrementing age. The ROM performs another step on the first dispatch with +$0E already zero. Measure managed release, the $39 cleanup command and the final hit window together before inferring a gameplay difference."
+  ]
+}

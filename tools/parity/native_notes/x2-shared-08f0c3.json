@@ -1,0 +1,326 @@
+{
+  "id": "x2-shared-08f0c3",
+  "title": "Overdrive Ostrich return runner and delayed player alignment",
+  "game": "X2",
+  "summary": "Entry `$08:F0C3` at file offset `$0470C3` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. The live body dispatcher $08:E98B takes action $0C via $08:EA5E to $08:F0B8. The first step copies the departing integer coordinates to a fresh role 4 before parking the primary at camera (+128,−128). Role 4 has opening flag zero. Step 2 merely latches readiness into step 4. Step 4 then samples the current player X, uses the saved child Y and resumes action $0A step $0A with downward velocity 5 pixels per update. This is a different read path from the opening at $08:E851.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-shared-08ca5c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs",
+    "XSharp.Tests/X2OverdriveRunnerControlTests.cs",
+    "XSharp.Bosses.X2/OverdriveAtlas.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank08_ostrich_runner.py"
+  ],
+  "gaps": [
+    "Regression starts with body, runner and jumper at $0D18, $0D58 and $0D98 and a fixed player X=6176. Departures at X=6000 and 6368 first move on t120 and cross on t179 and t180. Signals arrive on t262 and t263. The body latches on t263 and t264, then resumes at (6176,775) facing left on t264 and t265. The crossing X and latest child X differ on both paths.",
+    "OverdriveOstrichControl.Leave saves returnY when a result arrives and Return reads the current input one turn later. Its Face rule agrees at equality. Compare the actual delivery tick in the scene because OverdriveOstrich.OnThink steps an existing runner before testing the body. The adjacent byte at $7F:CD96 is also rewritten by $08:EA24 on a live body submission. Only the low flags byte at $7F:CD95 is consumed here.",
+    "The allocator scans 15 words at $0040-byte intervals from $0D18. A directed capacity check reaches both edge slots and, with all 15 busy, X=$10D8 and Z clear. The caller still increments the next family’s first byte and copies the role there. Normal room occupancy at that boundary is unproven."
+  ],
+  "blocks": [
+    {
+      "at": "08F0B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C uses the current step",
+      "notes": {
+        "08F0B8": "X gets a byte displacement.",
+        "08F0BA": "Tail dispatch. Each step returns to the live body after $08:E98B."
+      }
+    },
+    {
+      "at": "08F0C3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the returning actor",
+      "notes": {
+        "08F0C3": "Return M8 X16 from the slot scan and fall straight into activation."
+      }
+    },
+    {
+      "at": "08F0C7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Copy departure before moving the primary off screen",
+      "notes": {
+        "08F0C7": "Activate even if the scan reported exhaustion.",
+        "08F0CC": "Repeat ID $35.",
+        "08F0D1": "Use role 4 for the running actor.",
+        "08F0D6": "Pass facing and presentation bits.",
+        "08F0D9": "Zero selects the long delay at $08:F1CD.",
+        "08F0DE": "Clear the completion signal.",
+        "08F0E6": "Copy integer X to the new record.",
+        "08F0EB": "Copy integer Y before parking the primary.",
+        "08F0EE": "Restore X8 with M still 16.",
+        "08F0F7": "Park at camera left plus 128.",
+        "08F100": "Park at camera top minus 128.",
+        "08F106": "Enter the wait step and poll once immediately."
+      }
+    },
+    {
+      "at": "08F108",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the signal for the next turn",
+      "notes": {
+        "08F108": "Check the same byte as the opening.",
+        "08F10C": "Z retains step 2.",
+        "08F110": "Nonzero advances the step only.",
+        "08F112": "Both routes go through the live body epilogue."
+      }
+    },
+    {
+      "at": "08F113",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Place the body over the player and enter the downward volley step",
+      "notes": {
+        "08F115": "Select pose $11.",
+        "08F11B": "Read the player integer X at this visit.",
+        "08F120": "Read only the child’s Y coordinate.",
+        "08F129": "Signed upward rate −$0500.",
+        "08F12B": "Clear the horizontal rate.",
+        "08F131": "Replace only bit 6.",
+        "08F139": "Install the saved direction as an intermediate value.",
+        "08F13D": "Gravity $40.",
+        "08F141": "Enter action $0A.",
+        "08F143": "Reuse $0A as its step.",
+        "08F145": "Compare body and player with direction. The copied X guarantees equality here.",
+        "08F149": "C set already faces left. C clear means right at equality.",
+        "08F14D": "Toggle only that right-facing case.",
+        "08F151": "Leave M8 X8 and rejoin the body epilogue."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action displacement $0C → $0A.",
+      "refs": [
+        "08F141"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step displacement 0 → 2 → 4 → $0A.",
+      "refs": [
+        "08F0B8",
+        "08F106",
+        "08F110",
+        "08F143"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Departure X, then parking X and new player X.",
+      "refs": [
+        "08F0E4",
+        "08F0F7",
+        "08F11E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Departure Y, then parking Y and saved child Y.",
+      "refs": [
+        "08F0E9",
+        "08F100",
+        "08F124"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Presentation and direction bit 6.",
+      "refs": [
+        "08F0D4",
+        "08F131",
+        "08F139",
+        "08F14B",
+        "08F14F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate.",
+      "refs": [
+        "08F12B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward rate.",
+      "refs": [
+        "08F129"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity.",
+      "refs": [
+        "08F13D"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte.",
+      "refs": [
+        "08F0C7"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID, then role.",
+      "refs": [
+        "08F0CC",
+        "08F0D1"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Zero for the return.",
+      "refs": [
+        "08F0D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera left.",
+      "refs": [
+        "08F0F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top.",
+      "refs": [
+        "08F0F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Current player X.",
+      "refs": [
+        "08F11B"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Ready byte.",
+      "refs": [
+        "08F0DE",
+        "08F108"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD93",
+      "size": 2,
+      "meaning": "Saved jump height.",
+      "refs": [
+        "08F120"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD95",
+      "size": 1,
+      "meaning": "Saved flags.",
+      "refs": [
+        "08F133"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08F0BD",
+      "width": 2,
+      "bank": "08",
+      "target": "08F0C3",
+      "use": "08F0BA",
+      "meaning": "Step 0 requests the returning runner."
+    },
+    {
+      "at": "08F0BF",
+      "width": 2,
+      "bank": "08",
+      "target": "08F108",
+      "use": "08F0BA",
+      "meaning": "Step 2 tests readiness."
+    },
+    {
+      "at": "08F0C1",
+      "width": 2,
+      "bank": "08",
+      "target": "08F113",
+      "use": "08F0BA",
+      "meaning": "Step 4 resumes over the player."
+    },
+    {
+      "at": "08F0C4",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "08F0C3",
+      "meaning": "Return M8 X16 from the slot scan and fall straight into activation."
+    },
+    {
+      "at": "08F116",
+      "width": 3,
+      "target": "08C690",
+      "use": "08F115",
+      "meaning": "Select pose $11."
+    },
+    {
+      "at": "08F146",
+      "width": 3,
+      "target": "08F625",
+      "use": "08F145",
+      "meaning": "Compare body and player with direction. The copied X guarantees equality here."
+    }
+  ]
+}

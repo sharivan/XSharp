@@ -829,7 +829,8 @@ recordings. The pilot does not boot through the stage selection screen.
   4608 at 4741. The current Y shadow changes at 4742 and the first
   interior row moves to 1 at 4743. Row 223 survives at 4965. Only
   column zero remains at 4966–4995. On 4996 `$39:B826` removes BG3
-  from TM at V=43, H=168. Rows 0–42 retain the change at X=0. At
+  from TM. The callback at H=168 precedes completion at V=43, H=170.
+  Rows 0–42 retain the change at X=0. At
   4997 that column is clear too. At both 4741 and 4996 the player
   stays at (1186631,372506) in 256ths, action `$1E/$04` and marker
   zero. The selected image changes from `$00/$01` to `$00/$00`.
@@ -993,6 +994,10 @@ registered at the start has been acknowledged at visit 3. The
 actual duration of that worker is outside this experiment.
 
 ## X1 on Linux, questions 1 and 4
+
+**Scope correction.** These BSNES samples retained the introduction
+character upload. See [the resource check](linux-x1-light.md#scope-correction)
+before using the observations below.
 
 Rechecked the Windows questions in `c92ca0dc`. These two native
 references use the X1 USA image pinned by XSharp, with no recording.
@@ -1249,3 +1254,740 @@ action `$1C`. Keep the effect until `$39:BA03` on 5093, then clear
 the video values on 5094. A horizontal crossing alone would turn
 it off 188 advances early. The edge views have no changed pixels,
 so use the register taps there. Windows scene parity remains open.
+
+## X1 character job and X3 TM timing corrections, December 26
+
+Read `8b55be082cd51cbf4cadb55d0af5de5a6eadd650` again at `3d662c00`.
+Two corrections affect the earlier Linux references.
+
+- `x1-map-load`, X1 USA 1.0. Retain the original BSNES runs as
+  [mixed-stage controls](linux-x1-light.md#scope-correction).
+  Across 46 stage 01 and 66 stage 06 VRAM observations per run, all
+  18,432 bytes starting at `$2200` match the introduction resource
+  `$1B`. The intended uploads are `$27` and `$60`. This limits the
+  old tile and composition examples, including the samples at 1015
+  and 2718. The recorded sprite and timing observations remain
+  measurements of those prepared inputs. Do not use their scenery
+  for stage parity. The earlier Windows results remain your own
+  measurements. This does not establish which jobs Windows loaded.
+- For follow-up 4 the initial stage 02 and 11 layer controls also
+  retained `$1B`. In particular, the presence of BG1 word `$27A1`
+  alone cannot certify the pattern at the surface. On the Snes9x
+  route select `$1F7A` after the initial clear, before `$80:9952`.
+  Use the staging ID at `$98` and compare the upload at byte `$2200`
+  against the native worker. Only then use the stage patterns.
+  Set the checkpoint after `$80:995D`. Waiting until `$D2/$D3=04/00`
+  to select the stage itself is too late.
+- `drain-clock`, X3 USA. On advance 4996 `$39:B826` reaches the
+  `$212C` write callback at V=43, H=168. The bus transfer finishes
+  six master clocks later, V=43, H=170. The preceding result of
+  43 pixels at X=0 stands for this route. At `$39:B860` the slot
+  still starts with `$41`. `$08D1` and the wet bit are zero, while
+  `$C4` remains `$80`. The `$39:B84A` jump to `$02:D917` follows
+  the return and clears the slot. The next NMI rolls a zero mask.
+
+## X3 stage 04, last column and master clocks
+
+Read `8b55be082cd51cbf4cadb55d0af5de5a6eadd650` again at `6d321a5e`.
+For follow-up 1 see [six exits and controlled variations](linux-x3-drain.md)
+and the [per-NMI visits, registers and timings](linux-x3-drain.json).
+Two independent runs matched all 105 CSV files, 208 images, 464 memory
+blocks and 52 event logs. No recorded movie or XSharp playback is involved.
+
+- Walk exits on 4996, 109668 master clocks after `$7E:2000` at
+  V=43, H=170. Five input variations including the original walk
+  retain 43 pixels, and holding Y retains 46 on 5026 at 114002 clocks,
+  V=46, H=226. All six take 970 clocks from `$39:B861`. On the
+  charged path include the active `$0B48` record and a 96-byte
+  palette transfer before the event.
+- For the fast PPU and this single-column window, use the completed
+  TM store and retain the **raw horizontal phase**. The observed
+  prefix length is V minus one through clock 512, then V. The
+  length-528 walk and length-500 charge controls report H=128
+  at raw clocks 512 and 514. They leave 42 of V=43 and 46 of V=46
+  rows respectively. These OAM lengths were deliberate interventions.
+  Do not use them as gameplay constants.
+- Actor budget, branch and transfer controls move the boundary.
+  Omitting one or eight type `$33` records gives 42 or 36 rows.
+  At `$04:D1EF`, both the `$09DA=$1C` and `$0A7D=$10` alternatives
+  give 42 rows on the walking route and change the pending action.
+  The write hook precedes the actual store by six clocks. Individual
+  DMA and HDMA reductions depend on alignment. The report records
+  raw PC intervals and distinguishes inferred refresh delays.
+  Hardware behavior outside this core and scene remains unverified.
+
+## Native controls for the December 26 follow-ups
+
+Read Windows revision `8b55be082cd51cbf4cadb55d0af5de5a6eadd650` again
+at `94f1cd3a`. The [engine feedback](engine-feedback.md) is unchanged.
+These controls exercise the original CPU. They do not establish whole-scene parity.
+
+- For follow-up 1, the [X3 event](../native-code/x3/x3-shared-39b876.md)
+  consumes 31, 26 or 21 instruction visits from `$39:B861` through
+  `STA $212C`. The shorter paths select bit 4 of `$0A7D` or an action
+  other than `$1E`. They change the pending action too. The direct
+  page is the event's actual slot. The controlled record at `$1D18`
+  and the live exit at `$1D78` have the same field offsets. Measure
+  elapsed clocks from the same NMI before selecting a line. See the
+  [paired clock controls](linux-x3-drain.md) for the separate DMA
+  and display measurements.
+- For follow-up 2, [`$07:C0BF`](../native-code/x2/x2-shared-07c0bf.md)
+  and `test_x2_crab_rematch.py` cover the ordinary X2 pads 1 and 4.
+  Keep the reader before the writer. Height is still zero on arming.
+  The first publication is 1263. The [paired live checks](linux-x2-rematch.md)
+  include the following display. The release gate tests for an already
+  expired timer before allowing contact to land.
+- For follow-up 3, [X3 record 6](../native-code/x3/x3-shared-39b9fd.md)
+  can keep its slot while the door intervenes. To compare the
+  [climb](linux-x3-foreground.md), use
+  `python -B tools/parity/native_x3_foreground_climb.py --compare STAGE`
+  on the private climb log. A pass on every image first gives X=1569
+  against 1566 on image 2650. The logic byte `$09CC` repeats on
+  2650, 2655, 2662, 2666, 2679, 2684 and 2740. The separate
+  `--repeat-logic` control uses those observations. With that schedule
+  all 19 compared fields agree on 3069 state samples (2086..5154).
+  Health uses its low seven bits. The refresh bit differs on **all**
+  samples, starting with `$88` against `$08`. The CPU model still
+  needs an independent schedule and a consumer for the display flag.
+- For follow-up 4, see [the X1 pool tables](../native-x1-flooded-pools/README.md)
+  and [camera writer](../native-code/x1/x1-shared-80dfca.md). On
+  stage `$02` the variant selects BG1 and the palette cycles. A
+  splash can add objects. On package 11 (stage `$0B`) the high
+  priority BG2 pattern and the active math region have separate
+  limits. The native half sums use five-bit components. Check which
+  graphics resource was loaded before comparing a renderer.
+
+### Additional controller checks
+
+- `snail-recovery`, X2. Use `recovery_samples` in
+  `test_x2_bank07_snail_recovery.py` with the original image for
+  the [shell contact](../native-code/x2/x2-shared-07b5e8.md) and
+  [pursuit](../native-code/x2/x2-shared-07bd21.md). The two runs
+  match through visit 218. Player velocity −512 at 219 allows
+  removal at 221 and clears separation at 222. With −768 the kick
+  request at 219 launches at 220. The restart gates then fire at
+  221 and 258. Use raw velocity units of 1/256 pixel per visit.
+- `press-width`, X3. The [Press Disposer listing](../native-code/x3/x3-shared-13d1ed.md)
+  at `$13:C64B` (file `$09C64B`) assumes 8-bit indices. Allocation
+  failure returns through `$13:CD31` to `$13:CD50` without
+  `SEP #$30`. In M8/X16 the next LDY takes the JSR opcode as the
+  second operand byte, giving `$2002`, `$2003` or `$2004` with zero,
+  one or two vacancies. These alternate instruction starts overlap
+  the ordinary bytes and should count only once. See
+  `test_press_attachment_exhaustion_changes_immediate_lengths_before_next_child`.
+  The directed test stops before `$13:C658 AND $60CD` would read
+  `$06:60CD`. Actual exhaustion in the room, the device read and
+  subsequent control flow remain open.
+
+### Coverage at this checkpoint
+
+The [ledger](../../reverse-engineering-coverage.md) now has 1,574
+annotated reviews across the three images. The 41 original decisions
+and 2,544 [additional entries](follow-ups.md) were checked again.
+The [bounded tests](execution.md) reached 33,982 of the 84,056 listed
+instruction starts in X1, 42,227 of 97,024 in X2 and 37,887 of 97,207
+in X3. The byte union grew by 4,359 distinct ROM offsets across the
+three images. No managed scene was promoted to the movie registry.
+
+## X1 follow-up 4 in the emulator
+
+Reread [engine feedback](engine-feedback.md) at Windows revision
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` after the refresh before
+`e165b03c`. The four questions are unchanged. For the new X1 evidence
+use the [paired Snes9x report](linux-x1-pools.md) and its
+[108 per-image controls](linux-x1-pools.json). The two runs used
+separate cold starts, the project ROM and muted 100% playback.
+
+- `chameleon-plane`. Choose stage `02` before the `$80:9952` worker.
+  At the `04/00` gate the stage-dependent resource must already be
+  `$0D`. Then set `$1F88=$5C` or `$00`. At advance 1351 the wet tile
+  at world (288,705), screen (96,192), is BG1 word `$27A1`.
+  It remains with OBJ disabled. In the dry case the word is zero.
+  No extra full-screen water blend was observed here.
+- `chameleon-sprites`. On 1347..1349 the flooded player is higher
+  by 1, 2 and 1 pixels. On 1350 the positions match, with action
+  `$08` wet and `$04` dry. Removing the type 1 ID `$18` follower
+  before 1340 first changes the image on 1352. Clearing ID `$0C`
+  records before each visit first changes it on 1350. The joint
+  control changes 4,777 pixels in all, with no change to the sampled
+  player trajectory, camera, palette or VRAM.
+- `fortress-plane`. On stage `$0B`, CP4, advance 1500, screen
+  (103,114), high BG2 `$7357` mixes with OBJ `$40C4` to give
+  `$5A0D`. Removing OBJ gives `$3DEB`. Compare CP3 and CP4 in the
+  table before applying one rule to both shafts.
+- `snes9x-green`. Linux Snes9x expands green into six bits before
+  halving. The 1,755 one-step terrain differences against pure
+  five-bit arithmetic are accounted for by this conversion. Keep
+  that distinction when comparing output drivers with hardware.
+
+These controls do not use the supplied Rev 1 inputs. Pictures, states,
+scripts and memory files stay in private storage.
+
+## Door geometry and controller timing across X1, X2 and X3
+
+Checked [the Windows file](engine-feedback.md) after updating both
+research refs at `f43501f1` and `82ab6f9`. Its latest change is still
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. Keep the paired X1
+pool results above for request 4. The new
+[stage transfer tests](../../../tools/parity/test_x1_stage_pattern_window.py)
+pin the difference between stage selection, the start of a new worker
+at `$80:9952` and the later checkpoint gate. The following cases are
+separate implementation leads.
+
+### Doors
+
+- `door-owners`. The [CPU probes](../native-door-maps/README.md) cover
+  125 door placements and 140 scenarios across the three releases.
+  [The XSharp comparison](../native-door-geometry/README.md) covers
+  the 89 standard ID `07` doors. All 534 local cells agree after
+  repeated opening. Another 30 cells differ at other world locations
+  sharing the edited scene. In X1 stage 1 event 60, (7176,423) changes
+  native map 337 to 595 and material `3D` to `0D`. The local write
+  in XSharp leaves map 337 at this second location. Also check
+  X1 stage 1 event 64 and X3 stage 10 events 105, 107, 122 and 124.
+- `door-bypass`. In X3 stage 9 event 32, parameter `$11` bypasses
+  the native close at `$01:E21D`. Calling `OnStartClosed(true)`
+  places six cells. In stage 10 event 43, parameter `$43` skips
+  only the initial opening call. The repeat supplies the missing
+  write. Check actual callback admission before changing the map
+  writer. These comparisons call the callbacks in isolation.
+
+### X1
+
+- `armor-facing`. In the [Intro Vile controls](../native-x1-armor-choice/README.md)
+  the first 46 visits agree. At `$83:D1F9`, M16 `BIT $0F` reads
+  bit 7 of the following byte. At player X=7451, visit 47 therefore
+  moves right at 1024/256 when the controller goes left. X=7529
+  reverses the result. The position gaps after the two moves are
+  8 and 16 pixels. Check the sign before horizontal integration.
+- `armor-ready`. In the altered launch 40 pixels earlier, the
+  accepted hit is at 761 on both sides. At 792 the CPU ends the
+  second firing visit in `04/00`. XSharp selects `1A/00`. The
+  `$83:D755` check belongs to the next decision. The controls at
+  zero and 38 pixels agree. The 21 different dispatch decisions in
+  192 controlled rows all have the ready bit set. This is a
+  sensitivity test, without a recorded route to the shifted launch.
+
+### X2
+
+- `ostrich-order`. For stage 7 compare [allocation order](../native-ostrich-runner/README.md)
+  with the [battle handoff](../native-ostrich-battle/README.md).
+  Processing the two later slots in their allocation scans and
+  deferring the body read by one scan aligns the measured controller
+  fields over 445 visits, apart from the gauge test. CPU fall and
+  gauge request both occur at 173. Host order gives 174 and 379.
+  Correcting order alone moves the latter to 378. The gauge is a
+  Boolean in the fixture. Visible pixels remain untested.
+- `ostrich-rematch`. The [pad 8 route](../../../tools/parity/test_x2_ostrich_rematch.py)
+  starts with the same stage 12 hub as request 2. The pad is touched
+  at 207 and CP8 is requested at 257. Restart the counter upon room
+  arrival. At 482, `$08:E91A` requests (0,3840,1816,1816).
+  The effective limits are (1534,1538,1810,1810), while the camera
+  is still (1536,1808). At 483 it reaches (1534,1810) on the first
+  Run. Compare the disabled-pad and blocked-contact controls too.
+- `ostrich-shape`. The [eight movement cases](../native-ostrich-motion/README.md)
+  match motion and animation across 1,118 visits. The running
+  descriptor differs on visits 1..42 in six runs. Four individual
+  visits queue both `$70` and `$72` in that order. The single
+  managed command field retains only the last one.
+
+### X3
+
+- `triad-floor`. [Charged Triad Thunder](../native-triad-clock/README.md)
+  first encounters the floor on visits 0 and 2 at five and six
+  pixels of separation. XSharp first reports it on 6 and 7.
+  The grounded and 97-pixel controls agree at 0 and 28 respectively.
+  After alignment to floor contact, pose, markers and contact enable
+  agree across 840 visits. Keep the separate Y traces when checking
+  terrain timing. No target was struck.
+- `action-directory`. [The player dispatcher](../native-code/x3/x3-shared-04823f.md)
+  has 62 word entries, 61 distinct destinations and 13 immediate
+  returns. Reachability of an action from ordinary input is separate
+  from the presence of its table entry. The
+  [character switch](../native-code/x3/x3-shared-048d6d.md) and
+  [escape request](../native-code/x3/x3-shared-0486f8.md) have
+  independent tests. None of these experiments certifies a full scene.
+
+### Verification
+
+With this batch the [inventory](status.md) retains all 41 decisions.
+The [additional entry probes](follow-ups.md) cover 2,772 entries in
+1,953 test methods. The [instruction totals](execution.md) count
+34,882 starts in X1, 44,082 in X2 and 39,345 in X3. They count
+executed instructions in controlled calls and give no estimate of
+whole-game semantic coverage. The new door, X1 armor and X3 Triad
+comparisons also reproduced their saved managed results in a fresh
+.NET 9 run of those six test cases.
+
+## X1 stage 01 water and stage 06 Hotarion
+
+Read [the local feedback](engine-feedback.md) again after updating
+both research branches. The last Windows message is still
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. The existing stage
+02 and 11 controls answer item 4. These adjacent cases use
+[Snes9x with the verified stage jobs](linux-x1-glow.md) on
+X1 USA 1.0. The full [observations](linux-x1-glow.json) include
+image hashes, actor position, animation and controller fields.
+
+- `octopus-characters`. Write the stage at 909 before `$80:9952`.
+  Stage 01 selects `$27`. The first water blend is at 1020, y=128.
+  At (128,153) on 1214 the isolated object is white. BG1 covers
+  it, with `$28A6` visible after blending. The old unblended band
+  used the introduction tiles. Keep the earlier empty-backdrop
+  control separate from this stage-specific case.
+- `octopus-channel5`. Start `$80:F50E` with D `$1948` after
+  1018. On 1020 channel 5 becomes active. The first 14 rows are
+  black and 30,563 other BG2 pixels differ from a plain camera read.
+  Delaying enable by one visit leaves 11 black rows and makes the
+  rest of this plane agree. See the [timing limit](linux-x1-glow.md#controller-and-first-hdma-transfer).
+  The arithmetic checks use the observed isolated plane on 1020.
+- `hotarion-reuse`. For stage 06 with `$60` loaded, publish via
+  `$80:83D9` before `$80:D546`. At 2824, camera X=1249,
+  relative X=−65 and group/frame `56/81` hex, `$87:A4A7` and
+  `$87:A4BC` publish twice. The actor moves only once. Reading
+  the new edge bytes for this same image misclassifies 1,610 pixels.
+  On 2841 the slot is free and a 40-pixel window remains at y=42.
+  On 2842 the last span disappears. The adjacent camera control
+  moves the double publication one visit later.
+
+These are render and timing checks for the Windows changes in
+`07188ea8` and `03428b5f`. No XSharp GPU trace was collected here.
+The earlier mixed-stage captures and the 21 new private recipes are
+kept separate.
+
+## December 26 · Engine comparisons after the stage-specific X1 replay
+
+Read [Windows feedback](engine-feedback.md) again at
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` with XSharp `ad819ddf`
+and HunterBaseStudio `b50854a`. The four requests are unchanged. Keep the
+previous drain, pad, foreground and water replies with their stated capture
+limits. The following trials add no new claims about full movies.
+
+### Which earlier findings still apply
+
+[Two tracked source sets](../native-managed-replay/README.md) produced 268
+results apiece in repeat .NET 9 runs. On `62966228` all recorded observations
+repeat. On `cd6a24c2` 104 outputs change. Some outputs contain entire
+trajectories. Use the paired CPU table before carrying a historical difference
+forward.
+
+- Confirmed on `cd6a24c2` for the sampled fields are 60 spike HP outcomes,
+  20 searchlight boundary visits, 24 Kangaroo landing edges, 42 dash visits,
+  8 Pararoid surface controls and 12 X1 boss scatter schedules. The five
+  flash and defeat controls also consume the expected random draws.
+- Check the full rescue pool at visit 246. The two initial ice material
+  differences are confined to visit zero without a preceding ground sample.
+  Bit and Byte now align Exit with native slot release in 4 of 32 clock and
+  entry combinations. Y agrees through the shared interval in 2 of 32.
+- [X3/04 surface jump](../native-surface-jump/README.md) at X=2664,
+  held Jump in fall. CPU rise starts from 32 of 67 heights. XSharp goes
+  from 58 to 49. The nine starts with mask 16 beyond Y=992 no longer rise.
+  The 17 starts at 976–992 with mask 48 still rise only in XSharp.
+  Where both rise, compare the impulse visit with the first displacement.
+
+### Further controls unchanged between these engine revisions
+
+- [X1 platform paths](../native-x1-platforms/README.md) match over 32
+  starts and 18,992 subsequent positions. Test reentry separately.
+  `$81:FB98` leaves the X fraction at slot `$1628+04`. Seven prior
+  visits leave 224 subpixels. Starting at 1560.875 the ROM reaches
+  1616 on visit 49. A fresh managed child crosses on 50.
+- [X1 recoil and ice fragments](../native-x1-effects/README.md).
+  Trace `$81:868D` with Body. Initial upward velocity is −256 vs −512,
+  with exit on 30 vs 31. Both unarmored directions, the pulse on visit
+  5 and its 17 age samples agree. For Mandrill's thaw, compare the
+  fragment calculations even when the final RNG state matches. The
+  single-slot trials differ for 192 of 256 displacement pairs and the
+  three full bursts for 32 of 48 children.
+- [X2 Crystal Snail](../native-snail-slide/README.md). After the left
+  descent, visit 6 ends at bottom Y=1280.5. The center still samples
+  `$81` above `$B9`. On the next step the CPU retains −1016 and the
+  flat-ice path loses 16 subpixels. Check stored speed on the right
+  even where positions agree.
+- [X2/12 checkpoint 0](../native-floor-gun/README.md). Hold B on
+  44–59 and fork Y at 79–84. The first reservation at 80 belongs to
+  Fall and yields pose 12 and Y=937. C# uses 14 and 938. Add Left+B
+  to Y at 80–82 and 84 to check the opposite facing. At 83 both
+  sides agree. Seven of the 24 forks differ.
+- [X3 Crush Crawfish](../native-crawfish-capture/README.md). At
+  X=6290 with Shot on t3, the boss attempts a grab on t11 as the
+  Triad node hits. The CPU keeps `$96` pending and starts `$16`
+  on t12. The managed controller requests release on t11. Compare
+  t4 and no shot for the competing contact write.
+- [X3/$0A moving wall](../native-wall-admission/README.md).
+  The gate accepts event 32, ID `$38`, but the tested module adds
+  no wall. Marker 31 adds its Head Gunner control. The
+  [wall CPU test](../../../tools/parity/test_x3_moving_walls.py)
+  covers contact and the pressure latch after admission.
+
+### Generated X2 scene events
+
+In [the X2 opening placement control](../../../tools/parity/test_x2_bank07_scene_follower.py),
+marker 38 at `$29:D516` leads to `$07:F387`. The direct scene list
+omits selectors `02` and `04`. The routine produces both at visits
+34, 220 and 407 in this controlled setup. Their first palette visits
+are one pass later. Cleanup at 124, 310 and 497 restores the colors
+before the ordinary scene pass. Include these generated sources when
+auditing the stage package. The camera positions are supplied by the test.
+
+## December 26 · Actor contacts, launches and the CX4
+
+Read the Windows note at `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`
+again with research tips `78a6e541` and `fa6a98b`. No new message.
+The pad and renderer replies remain in force. The trials below use
+the supported cartridge revisions. Reproduction of the five managed
+comparisons at `62966228` and `cd6a24c2` yielded the same 40 outputs
+from 37 tests. These particular differences are present on both revisions.
+See the [paired managed checks](../native-managed-replay/README.md#additional-launch-and-contact-controls)
+for the input hashes and reproduction commands.
+
+### Controls for the engine task
+
+- [X1 rectangles](../native-x1-contact-boxes/README.md). The same 19
+  native controller tests connect executed pointer stores to 37
+  rectangles. The horizontal path fetches 595 pairs of offsets. Only
+  221 visits use the Y comparison. Keep byte offsets and half extents
+  separate. The additional terrain replay checks 15 profiles from
+  10 tests, without counting the extra-life bytes a second time.
+- [Zero during the Intro](../native-code/x1/x1-shared-88a708.md).
+  For the 48 archived Rev 1 centers at 1627–1674, a USA v1.0 probe on
+  the original stage-zero foreground also ends at X=7347.25 with both
+  camera bounds at 7251. An artificial wall at X=7344 shows the order
+  of presentation, comparison and subsequent correction. The ordinary
+  rescue trace alone does not establish a discrepancy.
+- [X2 stored shot on the ground](../native-buffer-turn/README.md).
+  For a buffered second shot, Left on visit 16 enters `$08:B96A`
+  before the request for `$4C`. The second launch on 24 is at X=104
+  vs 152. Check the facing change on 16 before adjusting gun origins.
+- [X2/12 shaft](../native-arm-shaft/README.md). Four shortened
+  approaches agree on launch. Eight full approaches differ. With
+  the first stock, jumping next to the wall launches weapon 03
+  on visit 2 with pose 54. The managed launch on 7 is weapon 01,
+  pose 120. Holding toward the wall instead gives visits 6 vs 5.
+  With the second stock the [isolated wall kick](../native-arm-kick/README.md)
+  also exposes the palette restore clobbering Y before the facing
+  inversion. The original can start with VX=−376 on either side.
+- [X2 launch velocities](../native-launch-controllers/README.md).
+  Compare the increment after the angle search. The two actor
+  calculations differ on 7/8 seeds and 3/7 dives. The common
+  helper agrees for those 15 controls and all 50 head launches.
+  For [X3](../native-code/x3/x3-shared-04de22.md), direct execution
+  proves the helper's arithmetic. Its ordinary caller remains open.
+- [X3 Earth Commander rotor](../native-frost-rotor/README.md).
+  The first two of three offsets touch a charged shield. All nine
+  rectangles match. `$04:EB42–46` supplies separate zero contact
+  damage and response 3. The real managed rotor reports 0/0 and
+  survives both overlaps. A control with 0/3 fixes both removals
+  while preserving zero contact damage. Keep the
+  [slot reuse case](../native-code/x3/x3-shared-04cc0e.md) separate.
+  At visit 54 the new arc in `$1318` is scanned with the old
+  descriptor before it can initialize its own rectangle.
+
+### CX4 command 08
+
+The [HG51B program listing](../native-cx4-programs/README.md) covers
+3,051 words in each of X2 and X3. Two instructions select different
+point banks. [The command probes](../native-cx4-programs/segments.md)
+follow all 16 submissions through the installed wrappers and check
+17,185 external reads in order. Inverting `$6296` has no effect on the
+tested command. Only `$6295` is read and decremented as the count.
+The synthetic axis control reaches all 505 words on pages 08 and 0A
+and both outcomes at 15 conditional sites. These measurements
+exclude host wait timing, DMA completion and display parity.
+
+## December 26 · Slot admission, water and the second X3 shot
+
+Read the Windows note again at `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`
+with research tips `e1124cce` and `cd3fc6b`. The four follow-up requests
+are unchanged. The drain, pad, foreground and X1 layer replies still apply.
+
+The [four additional managed studies](../native-managed-replay/README.md#zero-the-water-gates-and-the-second-airborne-shot)
+used 33 .NET tests at `62966228` and `cd6a24c2`. The latter run repeated.
+Only the tunnel case changed. The historical CSV files remain available.
+
+- [X1/09 Zero](../native-zero-admission/README.md). Events 2 and 3
+  pass the gate. The level data contains both. The original claims the
+  slot on the first scan at CP3 and CP0 respectively. Both C# builds
+  know the name but find no numeric factory for `$33/$00`. Check
+  registration before changing the dialogue or the two exit routes.
+  The Ball de Voux event at index 32 is the positive control.
+- [X2 wall slide](../native-wall-water/README.md). At Y=169, inspect the
+  late floor sample at 170+22 on visit 3. Bit 0 at `$0A48` inhibits
+  dust on 11 and leaves the seed at 35201. The managed runs emit and
+  reach 39965. A second consequence is the speed word `$0A39`. The
+  original descends one pixel on 12, the managed player two. The
+  dust difference spans twelve cases with start Y=169 through 174.
+- [X3/04 Frost Shield](../native-frost-float/README.md). The wet weapon
+  retains its +30 hex inhibitor. All six rectangles and phases match,
+  yet the two positions inside the contact radius in each phase kill
+  the target only in C#. Clearing the byte in the CPU control recovers
+  the 32 / 33 pixel boundary. This is separate from the rotor's own
+  response and the earlier drain camera experiments.
+- [X3 second stock](../native-arm-secondary/README.md). The tunnel
+  reservation still has Y=1428. After the spawn callbacks `cd6a24c2`
+  reaches Y=1430, matching the original. The 35 changed Y readings
+  belong to that one projectile. Look at the first arm step on the
+  Shot edge. The tunnel still emits on visit 12 instead of 13, the
+  open control on 20 instead of 21. Do not apply a second Y correction.
+
+### CX4 arithmetic
+
+- [X2 heading and velocity](../native-cx4-polar/README.md). The
+  charge-independent controls cover 433 input pairs and all 512
+  headings at 19 speeds. At (100, −1) the raw heading 512 fails
+  the limit before the searchlight can replace its saved byte. Masking
+  it first would change that store. Neither tested angle window accepts
+  the result. For the velocity error at 239 and speed 323, preserve
+  the logical shift before negation and the later arithmetic shift.
+  Native X is −316, managed X −317. An ordinary encounter at this
+  combination is unconfirmed.
+- [X3 Stage Select](../native-cx4-preview/README.md). Preserve both
+  fractions through the integer snap. After rows 1 or 6, a move to
+  row 4, 8 or 9 arrives one visit earlier. All 56 ordered transitions
+  repeat with the private data ROM and the independent arithmetic
+  model. The same cursor receives the same velocity on each launch.
+
+In the private X2 Sea Canthller recording, the first 660 inputs and
+initial sample also repeated across normal and paused BizHawk 2.11
+runs. The observer matched every PNG, decoded frame and five memory
+domain hashes. There were 370 command 22 publications and 226 heading
+reads through input 660. All observed page digests and heading words
+matched the bounded execution. Each run reported one Waterbox warning
+and two X11 BadMatch messages. This checks the original core and the
+analysis, with no complete XSharp scene claimed.
+
+## December 26 · Charge at a weapon change and two failures to allocate
+
+Read [Windows feedback](engine-feedback.md) again at
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` after updating the research
+branches to `b1b7024c` and `a83a49c`. No new requests. The earlier four
+measurements and their caveats still apply. The cases here use the
+[project USA images](../native-cartridge/README.md).
+
+[Two builds](../native-managed-replay/README.md#held-charge-slot-reuse-and-rewards)
+ran the same 34 .NET tests. The older build at `62966228` repeated all 46
+saved outputs. The later one at `cd6a24c2` changed six outputs. A second
+run on that revision confirmed all 46 outputs, including every change.
+
+- [X2 charge switch](../native-charge-switch/README.md).
+  Reproduce `chargeswitch-0-140` from `$08:9428` with the arms, Shot
+  held and the buster selected. Press R on visit 1 and release Shot on
+  visit 7. Selection runs before `$08:BBD1`. Compare the two stock
+  bytes right after the change. The original has (1,1) and both C#
+  builds have (0,0). At 200 the native pair is (2,2). With 139 or
+  199, crossing the threshold on that update already matches on the
+  later build. The same build also matches the high-charge controls
+  with initial selections 2 and 4. All 18 release classes agree. In
+  `chargeswitch-0-49` check the interval, countdown and index after
+  `$08:BF5E` at visit 1. The original has (0,0,2) and C# has (4,2,0).
+- [X1 highway wreck](../native-bee-capacity/README.md). Count from
+  the lethal buster hit at `$84:9B43`. On clip 0 occupy all 16
+  object slots. The deck request at `$82:BB0A` fails on visit 24.
+  The native wreck bounces at Y=352 on visit 30. C# creates a deck
+  and bounces at Y=576 on 86. Now empty the objects and occupy
+  all 16 event slots. The deck opens the road but `$82:E6AE` fails.
+  The first differing landing notification is on 82. The native
+  wreck reaches Y=896 on 148. Compare with 15 occupied slots in
+  each pool. Both controls agree. The study includes the second wreck.
+- [X2 Serges](../native-serges-slots/README.md). At stage 01
+  event 116 use seed `$634B` and compare initial `$09CC` of 0 and 1.
+  A hit on the mapped input edge at visit 198 postpones the draw
+  from 199 to 260. With no such edge, check the second movement
+  of the first shot on 235. The old slot fractions give Y=563 or
+  564. The native pool helpers account for all 32 admissions and
+  the two failed attempts on the supplied release schedules. This
+  checks helpers in isolation. A complete roaming controller remains open.
+- [X3 reward rows](../native-drop-rows/README.md). At `$04:D5E5`
+  all 2,560 inputs to rows with identified producers agree. The
+  injected row 9 first differs at byte 191. Do not infer a live item
+  difference from this case. Result 6 exercises another supplied path.
+
+### CX4 edge order
+
+The [Sea Canthller receipt](../native-cx4-windows/movie.md) adds
+the observer and reproduction steps for the 661 samples reported
+above. Use `$03:9242` after the wide move and `$03:9324` after the
+narrow move. The heading request uses Y+21 and the edges use Y+24.
+
+For [X3 stage 13](../native-cx4-windows/README.md#why-t240-matters),
+count from the first command `$22` at clock zero. At local visit 240
+with player offsets (36,50), `$05:8D6E` tests the previous even pair
+(35,107). HP goes from 40 to 39. Neither the previous odd pair nor
+the new even pair contains this X. Test both horizontal endpoints.
+For the stage 00 opening, the first odd copy at `$01:E81B` writes
+eight bytes. The right pointer is still zero when the interrupt reads
+it. After an even copy it holds `$E100` through the next odd one.
+The checkpoint 5 route replaces both pointers. Rendering and device
+latency require separate checks.
+
+## December 26 · Admission flags, delayed rewards and two timing traces
+
+I reread [Windows feedback](engine-feedback.md) at
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` after synchronizing XSharp
+`a1649b1c` and HunterBaseStudio `d35a073`. No new requests were present.
+The four prior replies still apply. Use [these engine comparisons](../native-managed-replay/README.md#actor-reservations-delayed-outcomes-and-dialogue)
+to reproduce the six studies. On each of `62966228` and `cd6a24c2`, 68
+.NET tests produced 78 outputs. The two sets were identical. The
+differences below compare those outputs with the project USA images.
+
+### X2 · Check the resource count before the small actor
+
+The [stage 01 recording](../native-hologram-window/movie.md) confirms
+two writes at `$08:CA01` during frame 493. At `$02:E521` the small
+window reads 16 and returns through `$02:E530`. It requests the font
+at `$02:E52C` on frame 494. In the [five stage controls](../native-hologram-window/README.md)
+try setting `ResourceBusy` only at local visit 38. That delays the font
+to visit 39 and text to 130. `X2CapsuleDialogueHUD` passes `TextRunning`
+and defaults the resource input to false. Inspect the actual pending
+uploads between the world pass and the small pass. In the separate
+Start-at-221 trial, the world removal moves from 391 to 392. The
+synthetic Start control covers the text interval. The captured word
+falls back to zero at frame 788.
+
+The two BSNESv115+ processes agreed on all 968 images and five domain
+hashes per frame, all 50 callbacks and the older low-WRAM receipt.
+Each emitted one Waterbox hash warning and two X11 BadMatch warnings.
+This checks the original and isolates the input to the .NET helpers.
+It leaves full HUD scheduling and scene parity unverified.
+
+- [Violen impact](../native-violen-particles/README.md). With five
+  free destinations and seed `$7666`, ID `$37` with argument `$9D`
+  uses ten draws and finishes at `$6E54`. With two slots, four draws
+  finish at `$8A01`. `X2DebrisMotion.Initialize` rejects these records
+  before any draw. ID `$2B` with argument `$96` agrees in both controls.
+  This is a helper boundary. The original [weapon](../native-code/x2/x2-shared-29a587.md)
+  and [defeat paths](../native-code/x2/x2-shared-29a316.md) have separate tests.
+
+### X1 · Recheck admission at the first callback
+
+- [Highway car](../native-traffic-reentry/README.md). Start at camera
+  (95,256), move to X=96 with the player at 383, and let the car retire.
+  Return to 95 with the player at 382, then cross again. On the cartridge
+  `$82:8398` leaves `$7E:FA0C` set. In the managed trial the new request
+  reserves `$1928`. Repeat with camera X=384 to 383 or wait for natural
+  retirement after 192 or 49 calls. All 31 slots occupied on the first
+  scan is a different control. Freeing one allows a later reservation
+  on both sides. Ten of 18 trials differed at the second crossing.
+- [Bee Blader](../native-bee-admission/README.md). Check both markers
+  40 and 48. If the actor gets a slot and the rotor cannot, `$82:B8DC`
+  returns to phase zero. A later visit checks player X again before the
+  retry. The first failed managed attempt leaves phase two. Separate
+  player X at reservation from X at the body update. The two recorded
+  controls enter phase four on visits 14 and 15. Their recorded player
+  samples come from Rev 1. The CPU runs on the project's original revision.
+
+### X3 · Check the hit order and the READY transition
+
+- [Victoroid](../native-victoroid-drop/README.md). The lethal hit can
+  precede the deciding hit by 65 visits. `$07:D553` reads shared `$1F2F`
+  after the last burst check. Defeat `$0D58` with column 0 and hit
+  `$0D18` with column 13 on visit 65. At draw 128 the cartridge gives
+  big HP and the private `dropRow` gives small HP. Reverse the two slots
+  for a matching control. The item differed in 14 of 24 comparisons
+  despite equal draw counts and RNG words.
+- [Gravity Well](../native-gravity-reactions/README.md). Across 506
+  visits the matched position, velocity and defeat checks coexist with
+  16 native RNG draws and 12 allocated fragments. The synthetic managed
+  receiver made none. Compare the three early-release callbacks
+  separately. These results cannot establish the behavior of every
+  concrete receiver.
+- [Title entry](../native-attract-inputs/movie.md). No controller input
+  was injected. Stage 00 checkpoint 1 reaches `$05:88B2` on frame 11930,
+  visit 176 of `$00:8BE1`. The last equality scan still runs at Y=1024.
+  The following overshoot installs X. Both processes matched on 343
+  consecutive frames, five domain hashes per frame and 355 callbacks.
+  The isolated CPU agrees on 3,293 values. Scratch `$D6` before its first
+  camera write was zero there and `$04FF` on the console. Each process
+  logged two X11 BadMatch warnings. Further title playback and the
+  managed scene remain separate work.
+
+## December 26 · Player handoffs, weapon behavior and the first X3 demo
+
+I reread [the Windows feedback](engine-feedback.md) on the research
+branch at XSharp `7ac0c599` and checked HunterBaseStudio `6a748d9`.
+The feedback commit is still `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`.
+All four replies above stand. I found no additional requests.
+
+### X3 · Separate a successful hit from the resulting state
+
+The [managed replay](../native-managed-replay/README.md#x3-weapon-contacts-and-heart-tank-timing)
+ran three .NET tests with 22 outputs on each of `62966228` and `cd6a24c2`.
+Both builds gave the same outputs. The following differences are against
+the 65C816 controls on the project revision.
+
+- [Charged Tornado Fang](../native-fang-ricochet/README.md) hits Hanging
+  Rock at horizontal distances 25 and 27 and misses at 28 on both sides
+  in both directions. After the four hits, the ROM writes mode four and
+  clears the phase. XSharp keeps the drill attached. Across 84 visits
+  the attachment differs on 56 and the position on 52. Check the charged
+  `Reflect` response first. The manual `Detach` cases also show different
+  timing and horizontal direction.
+- [Parasitic Bomb](../native-bomb-seek/README.md) scans on the fourth
+  visit. A failed scan changes the angle and halves signed speeds, then
+  skips movement and the pose update. After acquisition, the old slot
+  still supplies coordinates even when it becomes ineligible. Out of 91
+  paired visits, positions differ on 84, velocities on 56 and targets on
+  14. Compare `retired` with the same-address replacement control.
+- [Heart Tank](../native-x3-heart-timing/README.md) contact is visit zero.
+  For starting capacities 16 and 30, current HP and capacity rise together
+  on visits 84 and 88. The first free visit is 89. The measured screen
+  clock gives gains at 85 and 90 and first release at 90. The 31 and 32
+  inputs exercise the limit under supplied conditions. The cartridge
+  stops at 32, while the isolated XSharp routine ends at 33 and 34.
+
+### X2 · Count one player and one actor scan per pass
+
+- [Hunter selection](../native-code/x2/x2-hunter-rotation.md) agrees
+  with the cyclic model for 8,061 inputs. For prior clears one and two
+  followed by four without recovery, `$00:BC87` calls `$00:D008` once
+  per visit. Marker acknowledgments at 80, 112 and 148 precede the
+  replacement at 149. The assignment changes from (3, 4, 7) to (5, 0, 8).
+  A second actor scan in the same visit changes this timing.
+- In [Zero's scene](../native-code/x2/x2-shared-29c10b.md), the
+  [ordered regression](../../../tools/parity/test_x2_bank29_reunion.py)
+  retires the actor at 2112 with all three parts. In the other control a
+  shot at 922 takes HP from two to one. Request `$BA` arrives at 984.
+  The player reaches step eight before `$29:C4BE` on 1056. The actor
+  retires at 1937. In both cases the next player pass consumes `$80`.
+  The test supplies dialogue completion and the shot setup.
+- In the [Sigma Virus opening](../../../tools/parity/test_x2_bank2a_sigma.py)
+  starting at player X 3712 and camera X 3584, retain the player update.
+  The transition through `$2A:DC5B` and clear of `$0895` occur on 483.
+  Holding the character in its ready state advances the clear to 427.
+  [CX4 return-port tests](../native-code/x2/x2-shared-2adbd3.md) supply
+  the returned words and check the caller's arithmetic independently.
+
+### X1 · Recheck the projectile after the middle part
+
+At the [Anglerge](../native-code/x1/x1-actor-21.md) overlap, the
+[ordered test](../../../tools/parity/test_x1_anglerge_window.py) places
+an ID-zero shot at (3045, 619) on pass 104. With one HP on the middle
+part, the shot reaches phase six with `+$30` clear. It can hit the
+parent in that same scan. With two or six HP the shot reaches phase
+eight with `+$30 = 1`, suppressing the parent hit. Include both targets
+when checking the damage window.
+
+### X3 · Match the demo clocks before comparing images
+
+The [opening](../native-attract-inputs/intro.md) and [natural exit](../native-attract-inputs/exit.md)
+overlap on frame 11594. Each window has two private BizHawk 2.11 runs,
+one continuous and one paused between frames. All 783 and 6,768 pairs
+agree on the memory domains, callbacks and image bytes, including the
+decoded pixels. Each process logged two X11 BadMatch warnings and no
+Waterbox hash warning. This is a repeat of the original on BSNESv115+.
+
+At 10812, `$00:8928` writes only the low byte of `$D6`, leaving `$04FF`
+from `$0400`. Carrying the old high byte across the selector resolves
+the last unmatched field at entry. The CPU control now matches 3,294 of
+3,294 fields there. The first worker has eleven waits. During the bank
+seven scene, 48 CX4 commands have nine extra busy polls, 277 interrupts
+and 95 worker yields. The isolated timing model shortens those waits.
+
+The reader makes 6,417 calls from frame 11930 through 18348 inclusive.
+The ongoing tasks at 17667 and 17985 have no new read. Check the last
+restored seed `$F822` at `$00:8D63`. It is already `$E80A` by `$00:8D97`.
+On 18349, the logic counter advances from 198 to 199 at
+`$00:8DE1` and to 200 at `$00:D970`. The active-player control keeps
+28 HP, matches 91 fields across the first 13 fade grants and reaches
+forced blank at grant 31 in isolation. These are checkpoints for the
+local engine. None establishes whole-scene parity.

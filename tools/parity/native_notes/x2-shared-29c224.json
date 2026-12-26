@@ -1,0 +1,186 @@
+{
+  "id": "x2-shared-29c224",
+  "title": "Zero reunion, two windows and entry to the shared exit",
+  "game": "X2",
+  "summary": "Entry `$29:C224` at file offset `$14C224` in the unheadered image. The complete-parts actor starts action ten with X=3520 and velocity +896 subpixels. D points at the $68 record, DBR=$06 and registers are bytes. $29:C224 moves before testing the signed result of X minus 3696. Reaching the threshold starts action twelve, clears the step and active latch, selects pose zero and requests selector $32. Negative $1F3F runs the normal dialogue animation helper. The already reviewed three projectile checks then schedule action fourteen. A 60-visit delay precedes selector $33. Its closure takes action eighteen to the shared exit code at $29:C2E4.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-shared-29c740.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "tools/parity/native_map_programs.py",
+    "tools/parity/test_x2_bank29_reunion.py"
+  ],
+  "gaps": [
+    "The complete-parts test starts the first approach on visit 845. Visit 895 crosses the comparison at X=3698. Status from the separate Start-held worker for selector $32 begins on 986 with 285 entries. The actor sees a clear window on 1321. Steps four and six start on 1334 and 1361. The third request on 1381 enters action fourteen. Selector $33 is requested on 1441. That worker registers on 1532 with 179 entries.",
+    "The later window closes in time for action eighteen on 1761. The next visit begins the shared travel with the retained positive velocity. The engine's current $68 gap includes the two distinct window waits and marker clock. The fixture executes the player, effects and actual worker program with separately replayed status. No event data, rendered text, input recording or hardware scan timing is inferred."
+  ],
+  "blocks": [
+    {
+      "at": "29C224",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Move before the first integer threshold and prepare the window",
+      "notes": {
+        "29C224": "Integrate the actor position.",
+        "29C228": "Widen A for X.",
+        "29C22A": "Load moved X.",
+        "29C22C": "Compare with 3696.",
+        "29C22F": "Narrow A, retaining the sign result.",
+        "29C231": "A negative comparison exits this visit.",
+        "29C233": "Select action twelve.",
+        "29C235": "Commit the action.",
+        "29C237": "Clear its step.",
+        "29C239": "Load zero.",
+        "29C23B": "Disable the active effect.",
+        "29C23F": "Select pose zero before the existing selector $32 call."
+      }
+    },
+    {
+      "at": "29C248",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the approach or the window request",
+      "notes": {
+        "29C248": "Return to the common actor submission."
+      }
+    },
+    {
+      "at": "29C2C0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the exit approach when the second window clears",
+      "notes": {
+        "29C2C0": "Read the window lock.",
+        "29C2C3": "Negative stays in the dialogue helper.",
+        "29C2C5": "Load action eighteen.",
+        "29C2C7": "Publish the first shared exit step.",
+        "29C2C9": "Read attributes.",
+        "29C2CB": "Toggle facing.",
+        "29C2CD": "Store the new direction.",
+        "29C2CF": "Select pose six.",
+        "29C2D1": "Install it.",
+        "29C2D5": "Request the paired attachments.",
+        "29C2D8": "Prepare one.",
+        "29C2DA": "Set the active flag.",
+        "29C2DE": "Return without another dialogue tick."
+      }
+    },
+    {
+      "at": "29C2E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locked-window update and return",
+      "notes": {
+        "29C2E0": "Run the normal dialogue animation path.",
+        "29C2E3": "Return to the actor dispatcher."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Complete-parts action, advancing into the common tail at eighteen.",
+      "refs": [
+        "29C235",
+        "29C2C7"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Reset on reaching the first destination.",
+      "refs": [
+        "29C237"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Post-movement X coordinate.",
+      "refs": [
+        "29C22A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction during and after the second approach window.",
+      "refs": [
+        "29C2C9",
+        "29C2CD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Sign bit defers the next movement.",
+      "refs": [
+        "29C2C0"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Active during travel.",
+      "refs": [
+        "29C23B",
+        "29C2DA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29C225",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29C224",
+      "meaning": "Integrate the actor position."
+    },
+    {
+      "at": "29C240",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C23F",
+      "meaning": "Select pose zero before the existing selector $32 call."
+    },
+    {
+      "at": "29C2D2",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C2D1",
+      "meaning": "Install it."
+    },
+    {
+      "at": "29C2D6",
+      "width": 2,
+      "bank": "29",
+      "target": "29C631",
+      "use": "29C2D5",
+      "meaning": "Request the paired attachments."
+    },
+    {
+      "at": "29C2E1",
+      "width": 2,
+      "bank": "29",
+      "target": "29C6D6",
+      "use": "29C2E0",
+      "meaning": "Run the normal dialogue animation path."
+    }
+  ]
+}

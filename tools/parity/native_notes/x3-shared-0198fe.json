@@ -1,0 +1,133 @@
+{
+  "id": "x3-shared-0198fe",
+  "game": "X3",
+  "title": "Parasitic Bomb rolling carrier gravity and collision precedence",
+  "summary": "$01:98FE (headerless file offset $0098FE). Continuation of reaction $06 via $01:98E7. D is the weapon slot, DBR $06, M8 and X16. The caller borrows the captive rectangle if its high byte is negative and decrements +$37. Zero jumps directly to termination. This nonzero branch applies gravity and collision. Side contact wins over floor correction and bypasses restoration of the weapon rectangle.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f8a4-02.md",
+    "docs/parity/native-code/x3/x3-actor-blady.md",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp/Engine/NativeParasiticBomb.cs",
+    "XSharp.Tests/ParasiticBombTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0198FE",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Apply acceleration, integrate and check the sides",
+      "notes": {
+        "0198FE": "Wrap completion cleared both acceleration bytes. Write $20 to vertical acceleration only.",
+        "019902": "Subtract unsigned +$1E from upward speed and +$1F from horizontal speed before the shared position step.",
+        "019906": "Use the rectangle selected by the caller for terrain response.",
+        "01990C": "Any low pair bit takes $98FB then $99EF, even when the floor bit is set."
+      }
+    },
+    {
+      "at": "019910",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Floor only clears both speed bytes",
+      "notes": {
+        "019910": "+2B bit two indicates support.",
+        "019914": "Ground contact clears vertical velocity. No support leaves the post-gravity vertical speed in place."
+      }
+    },
+    {
+      "at": "019918",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Restore the weapon shape and check the area",
+      "notes": {
+        "019918": "Restore the carrier rectangle $B92F before pose advancement.",
+        "019920": "Only the surviving branch reaches the animation call.",
+        "019924": "$979C sets both widths eight. An already clear +$0E goes to $97A2. Otherwise $02:D636 can clear +$0E for next visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed in signed 8.8, positive upward.",
+      "refs": [
+        "019902",
+        "019914",
+        "019916"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity of 32 subpixels per update squared.",
+      "refs": [
+        "019900",
+        "019902"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Working hit rectangle. The early side exit bypasses restoration.",
+      "refs": [
+        "019906",
+        "01991A",
+        "01991E"
+      ]
+    },
+    {
+      "base": "Carrier D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bits $03 checked before floor bit $04.",
+      "refs": [
+        "01990A",
+        "01990C",
+        "019910"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "019903",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "019902",
+      "meaning": "Acceleration before movement."
+    },
+    {
+      "at": "019907",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "019906",
+      "meaning": "Terrain and contact flags."
+    },
+    {
+      "at": "019921",
+      "width": 3,
+      "target": "04B94A",
+      "use": "019920",
+      "meaning": "Animation on continuing visits."
+    },
+    {
+      "at": "019925",
+      "width": 2,
+      "bank": "01",
+      "target": "01979C",
+      "use": "019924",
+      "meaning": "Common area tail."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_weapon_pool_gaps uses the stage $03 first Blady placement (3184,2384), original terrain, a fixed centered camera and an injected weapon overlap. It executes attachment and wrap. With VX +768 subpixels the first carry visit reaches (3186,2386), contact $05, timer 239, VY $FFE0 and mode $0A with shape $BC9E. VX −768 gives (3181,2386), contact $04, VY zero and shape $B92F. $02:D636 clears visibility on visit 54. Visit 55 still steps to (3019,2418) before $97A4 changes mode.",
+    "Synthetic controls raise the starting point by 54 pixels and preload the countdown. One expires before terrain with the borrowed shape intact. Zero wraps to 255 and continues. The probes omit the enemy walker and input route. They establish weapon behavior on this terrain, without proving those exact overlaps during play.",
+    "XSharp at 62966228 uses GetGravity, world collision in DoPhysics and Kill for a zero horizontal velocity or a blocked facing side. Compare rectangle ownership, both side bits, compound contacts and the one-visit visibility handoff with actual player and captive physics. The managed Seek comparison does not measure rolling physics."
+  ]
+}

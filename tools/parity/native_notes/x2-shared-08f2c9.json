@@ -1,0 +1,443 @@
+{
+  "id": "x2-shared-08f2c9",
+  "title": "Overdrive Ostrich jump, screen exit and deferred signal",
+  "game": "X2",
+  "summary": "Entry `$08:F2C9` at file offset `$0472C9` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. Role 2 uses the $08:F2BC dispatcher and $08:F2C1 words in x2-shared-08ca5c. That note also covers $08:F302, $08:F360, $08:F3D4 and $08:F3EB. With the body, runner and jumper in ascending order and t0 the opening request, the child first runs on t89. Two anticipation submissions are suppressed before the child becomes visible on t92. The terminal marker appears on t110. The next visit selects script 1 and requests command $73. Movement spans t112–141. The display test fails on t141 and the following visit stores integer (6226,775) and flags word $0441. The countdown reaches zero on t172. The body at $0D18 consumes the signal on t173.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-shared-08ca5c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs",
+    "XSharp.Tests/X2OverdriveRunnerControlTests.cs",
+    "XSharp.Bosses.X2/OverdriveAtlas.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank08_ostrich_runner.py"
+  ],
+  "gaps": [
+    "The projection reuses the previous track without horizontal acceleration. Both right shifts are logical. A directed discontinuity from camera left 6052 to 6408 on t91 produces X=22790 after a 16-bit wrap. This arithmetic control does not imply such camera motion during play.",
+    "OverdriveRunnerControl models the marker, scale, vertical motion and previous visibility test. Its initial phase depends on the admission argument. A transfer to a later slot in the same pass starts immediately, while a slot already visited starts on the next pass. The managed runner retains Flags=128 after retirement where the CPU clears +$0E and +$0F together. The host no longer displays the inactive runner. Keep that difference separate from the observed handoff timing.",
+    "The CPU test uses a ready Cx4 status and blank result windows. It checks command order, display admission and actor writes. Actual hardware completion and the visible transformed image remain separate measurements."
+  ],
+  "blocks": [
+    {
+      "at": "08F2C9",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize role 2 before its existing script setup",
+      "notes": {
+        "08F2CB": "Select the anticipation step.",
+        "08F2CD": "Clear the adjacent scratch bytes.",
+        "08F2D1": "Take the tile byte from key $4E.",
+        "08F2DB": "Attribute lookup still uses $4F.",
+        "08F2E3": "Save high flags and adjusted attributes with bit 0 set.",
+        "08F2E7": "Set the submission selector to 4.",
+        "08F2EB": "Resource key $4E.",
+        "08F2EF": "Set the local control bytes to 4.",
+        "08F2F7": "Gravity 16 in subpixel units.",
+        "08F2FB": "Cancel the signed horizontal speed copied by role 4.",
+        "08F300": "Store upward rate $0600. Continue with directory $05:A548, scale $2A00 and group $4A at $08:F302."
+      }
+    },
+    {
+      "at": "08F31A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the existing script load",
+      "notes": {
+        "08F31A": "The fresh child has a nonzero low display flag before the first submission.",
+        "08F31E": "Suppress the next two display calls.",
+        "08F320": "Return with M8 X8."
+      }
+    },
+    {
+      "at": "08F321",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Use the previous animation marker before stepping",
+      "notes": {
+        "08F321": "Read the animation flags before the script advance.",
+        "08F323": "A clear high bit stays in anticipation.",
+        "08F327": "Arm the jump step.",
+        "08F32B": "Select script 1 before this visit’s shared advance.",
+        "08F331": "Submit command $73. Its argument is the only cue property used here.",
+        "08F33C": "Compute old camera left minus current.",
+        "08F340": "Add the retained integer track.",
+        "08F344": "Store the corrected track with no horizontal speed.",
+        "08F349": "Subtract current camera left again to get the relative offset.",
+        "08F34C": "Two logical shifts divide the unsigned word by four.",
+        "08F34F": "Add camera left.",
+        "08F352": "Replace integer X.",
+        "08F357": "Retain camera left for the next visit.",
+        "08F35D": "Advance the script, then $08:F360 submits one slice."
+      }
+    },
+    {
+      "at": "08F363",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress the first two displays only",
+      "notes": {
+        "08F363": "Count down after submitting the transform slice.",
+        "08F365": "2→1 and 1→0 both skip the screen test.",
+        "08F367": "Underflow from zero saturates back to zero.",
+        "08F369": "Test and submit. The first accepted visit is t92 in the ordinary opening.",
+        "08F36D": "Return through the role dispatch."
+      }
+    },
+    {
+      "at": "08F36E",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Shrink first, then inspect the preceding screen result",
+      "notes": {
+        "08F373": "Subtract $0180 from the current scale.",
+        "08F379": "Nonnegative difference from $1000 keeps the result in the tested domain.",
+        "08F37E": "Store the clamped scale even on the capture visit.",
+        "08F382": "Read the prior screen result after $00:D211 has cleared bit 7.",
+        "08F384": "Any nonzero low flags continue motion.",
+        "08F38A": "On zero, save integer projected X.",
+        "08F390": "Save integer Y, discarding the fractional byte.",
+        "08F396": "Save two bytes at once. The body reads only direction bit 6.",
+        "08F39E": "Start a fresh 30-turn wait without decrementing yet.",
+        "08F3A2": "Select the countdown phase.",
+        "08F3A4": "Return without moving or submitting."
+      }
+    },
+    {
+      "at": "08F3A5",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Projected jump movement",
+      "notes": {
+        "08F3AC": "Apply old minus current camera left.",
+        "08F3B4": "Save the corrected track.",
+        "08F3B9": "Form the relative offset.",
+        "08F3BC": "Logical division by four as in anticipation.",
+        "08F3C2": "Update integer X before movement.",
+        "08F3C7": "Remember camera left.",
+        "08F3CD": "Subtract gravity before moving. The i-th update gives upward rate 1536−16i and Y in subpixels 926×256−1536i+8i(i+1).",
+        "08F3D1": "Advance the script before the slice at $08:F3D4."
+      }
+    },
+    {
+      "at": "08F3D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Update the window flag for the next visit",
+      "notes": {
+        "08F3D7": "The tested window is [−32,288) horizontally and [−16,240) vertically from the camera. At camera Y=792, Y=775 leaves it.",
+        "08F3DB": "Return after the final out-of-window transform."
+      }
+    },
+    {
+      "at": "08F3DC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for thirty actor visits",
+      "notes": {
+        "08F3DC": "The countdown starts on the visit after capture.",
+        "08F3DE": "Nonzero returns without touching the mailbox.",
+        "08F3E2": "Publish readiness before retirement.",
+        "08F3E6": "Clear words +$00, +$02 and +$0E on this child.",
+        "08F3EA": "The body may read the new signal later in this scan or the next one."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Role 2 steps 0, 2, 4 and 6.",
+      "refs": [
+        "08F2CB",
+        "08F327",
+        "08F3A2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Projected integer X.",
+      "refs": [
+        "08F352",
+        "08F388",
+        "08F3C2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Last submitted integer Y.",
+      "refs": [
+        "08F38E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Window result from the preceding visit.",
+      "refs": [
+        "08F31A",
+        "08F382"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker, negative on completion.",
+      "refs": [
+        "08F321"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Resource key.",
+      "refs": [
+        "08F2EB"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Flags, including facing, and submission selector.",
+      "refs": [
+        "08F2D7",
+        "08F2E3",
+        "08F2E7",
+        "08F394"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate cleared during setup.",
+      "refs": [
+        "08F2FB"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward rate used by the gravity step.",
+      "refs": [
+        "08F300",
+        "08F3CD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity byte.",
+      "refs": [
+        "08F2F7",
+        "08F3CD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Scale clamped to $1000.",
+      "refs": [
+        "08F370",
+        "08F37E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Two initial holds, then a 30-turn completion delay.",
+      "refs": [
+        "08F31E",
+        "08F363",
+        "08F367",
+        "08F39E",
+        "08F3DC"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Ready signal written immediately before retirement.",
+      "refs": [
+        "08F3E2"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD91",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "08F38A"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD93",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "08F390"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD95",
+      "size": 2,
+      "meaning": "Low flags and high submission selector.",
+      "refs": [
+        "08F396"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD98",
+      "size": 2,
+      "meaning": "Shared integer track, held except for camera corrections.",
+      "refs": [
+        "08F340",
+        "08F344",
+        "08F3B0",
+        "08F3B4"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD9A",
+      "size": 2,
+      "meaning": "Previous camera left.",
+      "refs": [
+        "08F337",
+        "08F357",
+        "08F3A7",
+        "08F3C7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Current camera left.",
+      "refs": [
+        "08F33C",
+        "08F349",
+        "08F34F",
+        "08F354",
+        "08F3AC",
+        "08F3B9",
+        "08F3BF",
+        "08F3C4"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:824E",
+      "size": 1,
+      "meaning": "Live tile byte.",
+      "refs": [
+        "08F2D1"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:834F",
+      "size": 1,
+      "meaning": "Live attribute byte.",
+      "refs": [
+        "08F2DB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08F32C",
+      "width": 3,
+      "target": "08C690",
+      "use": "08F32B",
+      "meaning": "Select script 1 before this visit’s shared advance."
+    },
+    {
+      "at": "08F332",
+      "width": 3,
+      "target": "00851E",
+      "use": "08F331",
+      "meaning": "Submit command $73. Its argument is the only cue property used here."
+    },
+    {
+      "at": "08F35E",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08F35D",
+      "meaning": "Advance the script, then $08:F360 submits one slice."
+    },
+    {
+      "at": "08F36A",
+      "width": 3,
+      "target": "00D859",
+      "use": "08F369",
+      "meaning": "Test and submit. The first accepted visit is t92 in the ordinary opening."
+    },
+    {
+      "at": "08F3CE",
+      "width": 3,
+      "target": "00D98D",
+      "use": "08F3CD",
+      "meaning": "Subtract gravity before moving. The i-th update gives upward rate 1536−16i and Y in subpixels 926×256−1536i+8i(i+1)."
+    },
+    {
+      "at": "08F3D2",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08F3D1",
+      "meaning": "Advance the script before the slice at $08:F3D4."
+    },
+    {
+      "at": "08F3D8",
+      "width": 3,
+      "target": "00D859",
+      "use": "08F3D7",
+      "meaning": "The tested window is [−32,288) horizontally and [−16,240) vertically from the camera. At camera Y=792, Y=775 leaves it."
+    },
+    {
+      "at": "08F3E7",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "08F3E6",
+      "meaning": "Clear words +$00, +$02 and +$0E on this child."
+    }
+  ]
+}

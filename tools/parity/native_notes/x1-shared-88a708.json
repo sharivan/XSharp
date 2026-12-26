@@ -2,7 +2,7 @@
   "id": "x1-shared-88a708",
   "game": "X1",
   "title": "Intro ally, impact acknowledgment, two distinct holds and exhaustion",
-  "summary": "X1 USA v1.0, $88:A708 at headerless file offset $042708. The ally is regular actor $33, spawned by the passenger. Its first shot must signal +$3B bit seven back to the owner. The second attempt instead sets bit zero before requesting a weapon. An exhausted first request leaves this isolated ally waiting with no retry. The two apparent 60-count delays last 61 and 60 decrement visits because their branch conditions differ.",
+  "summary": "X1 USA v1.0, $88:A708 at headerless file offset $042708. The ally is regular actor $33, spawned by the passenger. Its first shot must signal +$3B bit seven back to the owner. The second attempt instead sets bit zero before requesting a weapon. An exhausted first request leaves this isolated ally waiting with no retry. The two apparent 60-count delays last 61 and 60 decrement visits because their branch conditions differ. During the rescue, action two advances Zero by four pixels before comparing integer X against player X plus 32. The threshold must be exceeded. Position submission at $88:A3F2 comes before terrain correction at $88:A3F6. On the original stage-zero foreground, starting at 7155.25 by 423.9375 and holding player X at 7314 gives the 48 centers in frames 1627 through 1674 of the archived Rev 1 rescue.csv. This check compares those coordinates with the USA v1.0 probe. It does not play a Rev 1 movie against the project image. The final center X is 7347.25, both camera bounds become 7251 and the wait is armed at 60.",
   "sources": [
     "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
     "docs/parity/native-code/x1/x1-actor-scrap.md",
@@ -16,7 +16,8 @@
     "XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs",
     "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
     "XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs",
-    "tools/parity/test_x1_bank83_riders.py"
+    "tools/parity/test_x1_bank83_riders.py",
+    "tools/parity/test_x1_actor_terrain.py"
   ],
   "blocks": [
     {
@@ -193,13 +194,13 @@
         "88A5D7": "Tick it on entry too.",
         "88A5DB": "Move horizontally.",
         "88A5E1": "Integer player X.",
-        "88A5E7": "Compare player X plus 32 against new actor X.",
+        "88A5E7": "Compare player X plus 32 with the new actor X before any correction. Equality retains walking.",
         "88A5EB": "Carry set includes equality. Keep moving on the next visit.",
         "88A5EF": "Past the threshold. Select the second pause.",
         "88A5F3": "Reload 60.",
         "88A5F7": "Start pose one.",
         "88A5FF": "Subtract 96 pixels from actor X.",
-        "88A602": "Request left camera bound.",
+        "88A602": "Request left bound at the integer X just compared, minus 96. The terrain service can move the actor after this write.",
         "88A605": "Request the same right bound."
       }
     },
@@ -417,6 +418,16 @@
       "refs": [
         "88A605"
       ]
+    },
+    {
+      "base": "Zero, slot +$20 points to $86:D01A",
+      "offset": "+$05",
+      "size": 5,
+      "meaning": "Terrain center (2,4), half extents (6,20), inset 8. Facing $40 reflects center X, so rightward samples are at (4,4), (4,-8), (4,16) relative to the new actor origin. The supported floor probe adds four pixels of reach for (-2,28). See x1-terrain-motion for the five reads.",
+      "refs": [
+        "88A5E7",
+        "88A602"
+      ]
     }
   ],
   "pointers": [
@@ -629,6 +640,7 @@
   "gaps": [
     "Regression case. Actor initialization is age zero. With all eight weapon slots busy the age-201 attempt fails but sets bit zero. Freeing one slot immediately does not cause a retry. Age 223 clears the bit and selects $0A. Every visit 224 through 300 remains at step two. A separately forced second charge also signals on failure, allowing the passenger to enter $1E.",
     "The coupled Intro fixture follows all 698 distinct gameplay clocks in 714 observations. Supply player coordinates, camera pan, and a clamp allocation at frame 1834. Use the original foreground, a full small-effect pool at impact, weapon before passenger, passenger before ally and clamp last. All four ally fields agree. Requests occur on 1504 and 1935. $81:A6DC signals the first hit on clock 96, the repeated clock ending at 1565. Movement begins on 1627. At 1674 the ally reaches X 7347 and requests camera X 7251. The second charge begins from action zero committed on 1734.",
-    "IntroRescueMotion.Advance uses the two different hold conditions and strict crossing. A potential difference remains when the first request fails. IntroRescueShot.Launch returns null for a full slot pool while the checked caller continues advancing the motion controller, which computes overlaps independently. Verify whether all eight slots can be occupied on this route and whether another actor can release the wait. The probe models neither the managed entity lifecycle nor the device transfer."
+    "IntroRescueMotion.Advance uses the two different hold conditions and strict crossing. A potential difference remains when the first request fails. IntroRescueShot.Launch returns null for a full slot pool while the checked caller continues advancing the motion controller, which computes overlaps independently. Verify whether all eight slots can be occupied on this route and whether another actor can release the wait. The probe models neither the managed entity lifecycle nor the device transfer.",
+    "The independent walk control starts the ally through the normal initializer and supplies action two and the post-charge height. On a synthetic WRAM copy, replacing the cell at (7344,416) with the solid cell from y=448 gives a useful order test. With player X=7310, step 47 submits X=7343 and sets both bounds to 7247 before correcting X to 7339.25. With player X=7311 the same submitted center ties, so the phase remains two and the initial zero bounds stay unchanged. An early wall at (7168,416) holds X at 7163.25 through visit 48. IntroRescueMotion.Advance directly increments ally X without this terrain check. The obstacle is an artificial control and the original foreground produced no blocked step."
   ]
 }

@@ -1,0 +1,159 @@
+{
+  "id": "x3-shared-05a00b",
+  "game": "X3",
+  "title": "Virus entrance transfer order and repeated palette word",
+  "summary": "$05:A00B (headerless file offset $02A00B). The $60 actor dispatches step two through the word at $05:9FA8 to $05:9FCB. The opening code in x3-event-20 sets world coordinates, box $06:EDAF and HP $40. This continuation initializes one palette word in three adjacent positions, pairs the directory bytes in x3-shared-05a216 and submits the first transfer. D addresses the actor, M=X=8, DBR=$06. The short load at $05:A291 uses that bank even though the two intervening long reads at $05:A018 and $05:A022 use bank $08.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/bosses/X3.md",
+    "docs/parity/native-placements/x3.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "tools/parity/test_x3_sigma_defeat.py",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-shared-05a216.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs"
+  ],
+  "blocks": [
+    {
+      "at": "05A00B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Reset the selector before the three identical word writes.",
+      "notes": {
+        "05A00B": "Only the low byte is cleared here.",
+        "05A010": "Pass selector zero. The helper returns with A in byte mode.",
+        "05A015": "The pair at $0894 now reads $0100. The next four stores duplicate the two directory bytes into $0882..83 and $0896..97."
+      }
+    },
+    {
+      "at": "05A02C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Issue the first queue request before the delayed second request.",
+      "notes": {
+        "05A02E": "Y=$A2. With an empty queue this advances $A4 by eight.",
+        "05A034": "Write $09 to $CF first, then $CE.",
+        "05A03E": "Repeat the $13 layer byte already set at $05:9FF8. The existing $05:A041 continuation installs a 126-visit counter."
+      }
+    },
+    {
+      "at": "05A28B",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Copy the same selected color three times (headerless file offset $02A28B).",
+      "notes": {
+        "05A28B": "All shifts precede REP. The effective index is (selector times 8) modulo 256.",
+        "05A28E": "Transfer the byte offset, leaving X in byte mode throughout.",
+        "05A291": "Word at $06:EDB3+X. The only direct caller found supplies zero.",
+        "05A297": "Same source word, no index adjustment.",
+        "05A29D": "Third identical read. Do not use three consecutive table words.",
+        "05A2A5": "Increment the single dirty byte. N and Z follow its new value. Carry is still the final shift carry. V is preserved.",
+        "05A2A8": "A retains the full word in B:A. Y, D and DBR are unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Absolute",
+      "offset": "$0894",
+      "size": 2,
+      "meaning": "Selector zero followed by one. The second byte is set after the color helper returns.",
+      "refs": [
+        "05A00B",
+        "05A015"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$0302",
+      "size": 6,
+      "meaning": "Three matched words. The adjacent background entries remain untouched by this helper.",
+      "refs": [
+        "05A294",
+        "05A29A",
+        "05A2A0"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Palette update request incremented with byte wraparound.",
+      "refs": [
+        "05A2A5"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$00CE",
+      "size": 2,
+      "meaning": "Both bytes set to nine following the transfer call.",
+      "refs": [
+        "05A034",
+        "05A039"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main layer shadow $13 before returning to the remaining initialization.",
+      "refs": [
+        "05A03E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05A011",
+      "width": 2,
+      "bank": "05",
+      "target": "05A28B",
+      "use": "05A010",
+      "meaning": "Shared one-word replication helper."
+    },
+    {
+      "at": "05A02F",
+      "width": 3,
+      "target": "00872F",
+      "use": "05A02E",
+      "meaning": "Background transfer descriptor producer."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_sigma_opening.py starts an isolated $60 at step two with camera (1792,2560). The body reaches (1920,2632). The three words are $1B62. The two duplicated pairs read $7272 and $1F1F. At t0 the queue fields $0501/$0503/$0505 are $0800/$0800/$D000. With prior requests consumed, t126 produces $0C00/$0800/$D800. The first paired request via $05:A216 occurs at t127 and moves the owner to phase two.",
+    "The isolated helper receives selectors 0, 1, 2 and 32. Index 32 aliases zero after the byte shifts and leaves carry set. All four controls start at dirty byte $FF and return zero with Z set. The additional selectors test arithmetic only. They do not establish other valid palette choices in play.",
+    "XSharp. SigmaVirus.cs declares an empty Boss subclass and XSharp.Bosses.X3/Module.cs provides no matching controller. Keep predecessor handoff, the two transfers and the later dynamic event $20 separate. Compare the request ordering before drawing conclusions about CX4 processing or the visible color of a frame."
+  ],
+  "dataReads": [
+    {
+      "at": "06EDB3",
+      "use": "05A291",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Caller supplies zero. The next two loads repeat this same word.",
+      "firstIndex": 0
+    },
+    {
+      "at": "06EDB3",
+      "use": "05A291",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Isolated control with selector 1. Only the selected word is counted.",
+      "firstIndex": 8
+    },
+    {
+      "at": "06EDB3",
+      "use": "05A291",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Isolated control with selector 2. Only the selected word is counted.",
+      "firstIndex": 16
+    }
+  ]
+}

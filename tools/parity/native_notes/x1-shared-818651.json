@@ -1,0 +1,372 @@
+{
+  "id": "x1-shared-818651",
+  "game": "X1",
+  "title": "Recoil impulse, Body timing and cancellation of the small pulse",
+  "summary": "X1 USA revision $00. Action $0E enters $81:8651 at headerless offset $008651. With D=$0BA8, DBR=$86, byte A and indices and binary arithmetic, $81:829C selects recoil and +$03 chooses initialization or update. Facing right gives signed horizontal velocity −138 subpixels per movement. Facing left gives +138. The first visit sets speed and returns without moving. The Body bit $04 in $1F99 halves the upward impulse and chooses a shorter script. With neutral input and no contact, either pose requests the small effect $0B/00 on visit five. Its marker reaches bit seven at visit 21 and the effect frees at 22. Separately the player script reaches its terminal marker at 30 without Body or 29 with Body. One later player visit exits, sets +$6B to 60 and skips movement. All tested returns retain D, DBR and short A and index widths. The caller does not need a common carry or zero result across these exits.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0b.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-wall-contact.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "docs/parity/native-code/x1/x1-shared-81873c.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerX3HyperCharge.cs",
+    "XSharp/Engine/Entities/Effects/X1HurtPulse.cs",
+    "XSharpShared/Engine/StrictMegaManXPhysicsProfile.cs",
+    "tools/parity/test_x1_recoil.py",
+    "tools/parity/test_x1_effect_tables.py",
+    "tools/parity/native_x1_effect_comparison.py"
+  ],
+  "blocks": [
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reach action $0E in the ordinary player dispatch. Both register widths are short.",
+      "notes": {
+        "81829C": "D=$0BA8. Player +$02 already contains an even byte displacement.",
+        "81829E": "The program bank supplies the two-byte action vector at $81:82AF."
+      }
+    },
+    {
+      "at": "818651",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the recoil phase, using the two words immediately following this dispatch.",
+      "notes": {
+        "818651": "Read phase +$03. No local bounds check precedes this jump.",
+        "818653": "Offset zero initializes the action and offset two updates it."
+      }
+    },
+    {
+      "at": "81865A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and load the +$02 movement row.",
+      "notes": {
+        "81865C": "Commit phase two before the command call.",
+        "818660": "Submit command $09. The fixture checks CPU-side progress only.",
+        "818666": "Seed both adjacent bytes +$2F and +$30 to eight.",
+        "81866C": "Clear bit seven of +$87.",
+        "818670": "Clear both +$79 and +$7A.",
+        "818675": "Write the receiver pointer $A552 to +$20.",
+        "81867F": "Read the recoil velocity and gravity from bank $86 via the shared movement helper."
+      }
+    },
+    {
+      "at": "818682",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test Body independently of the group already selected in +$16.",
+      "notes": {
+        "818682": "Script $44 is the default.",
+        "818687": "Z is clear when equipment bit two is present.",
+        "81868D": "Logical word shift reduces the initial upward speed from 512 to 256 subpixels.",
+        "818691": "Body also selects a different script, $4D.",
+        "818694": "Install its first four-count pose through $84:8F07.",
+        "818698": "Return immediately. The first movement will be on visit two."
+      }
+    },
+    {
+      "at": "818699",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Limit the incoming downward word before examining the previous pose.",
+      "notes": {
+        "81869B": "Signed upward limit −1408. Screen-down is positive in the regression traces.",
+        "81869E": "CMP forms $FA80 minus +$1C. BMI uses N, valid here for the observed recoil range.",
+        "8186A2": "Clamp a velocity at or below the negative limit. The subsequent gravity step can add 64 downward.",
+        "8186A8": "A negative old marker exits without another pose update or movement.",
+        "8186AC": "Begin the protection timer at 60.",
+        "8186B0": "The current floor bit chooses the destination before any floor adjustment."
+      }
+    },
+    {
+      "at": "8186B4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer to the grounded exit with the incoming velocity intact after the cap.",
+      "notes": {
+        "8186B6": "Send command $07.",
+        "8186BA": "The idle helper enters $00/00 and returns directly to the caller."
+      }
+    },
+    {
+      "at": "8186BD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "An airborne terminal visit publishes the falling action instead.",
+      "notes": {
+        "8186BD": "Select falling through the common helper.",
+        "8186C2": "Skip its initializer by committing phase two.",
+        "8186C6": "Install sequence $26. The fixture observes action $08/02 at return."
+      }
+    },
+    {
+      "at": "8186CB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Process the new script marker, including the case where wall contact cancels it.",
+      "notes": {
+        "8186CB": "Advance the player script before checking held directions.",
+        "8186D3": "Z clears if either low bit in +$37 matches the corresponding contact at +$5E.",
+        "8186D7": "Resolve facing from the held input.",
+        "8186DA": "Select the wall-slide action $12/00.",
+        "8186DF": "Protection starts immediately at 60 even on this earlier transition.",
+        "8186E1": "Suppress the new marker before the pulse test. The mover still runs."
+      }
+    },
+    {
+      "at": "8186E3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust for floor contact, then execute normal recoil motion.",
+      "notes": {
+        "8186E5": "Test floor bit two even after wall selection.",
+        "8186E9": "Clear +$2F and both bytes of vertical speed. Preserve position fractions.",
+        "8186EF": "Apply +$1E gravity, then add horizontal and subtract upward speed in 8.8 precision."
+      }
+    },
+    {
+      "at": "8186F3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Merge stage flags and fall through to the marker test in x1-pool-f3cf-0b.",
+      "notes": {
+        "8186F5": "BIT transfers +$0F.6 to V. Both branches leave A=$02.",
+        "8186FB": "Use the byte stage number in X.",
+        "8186FE": "ORA picks $30 in stage $01 and $20 in the other twelve ordinary stages.",
+        "818701": "Write +$11. The next LDA at $81:8703 replaces N and Z before shifting marker bit zero into carry."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shared movement lookup from x1-airborne-movement, included for the exact indexed operands.",
+      "notes": {
+        "81992A": "The action stays $0E. Phase +$03 has already advanced.",
+        "819931": "Form three times the action, byte index $2A.",
+        "819937": "Load raw horizontal velocity $FF76 at $86:B9DB.",
+        "81993A": "In M16, V receives bit six of +$69. Right preserves the negative word.",
+        "81993E": "Negate for left-facing recoil.",
+        "819944": "Initial upward word $0200 before the Body test.",
+        "81994B": "One byte of gravity at $86:B9DF. The sixth byte in this stride remains outside the claim."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182AF",
+      "width": 2,
+      "bank": "81",
+      "target": "818651",
+      "use": "81829E",
+      "meaning": "Player action $0E."
+    },
+    {
+      "at": "818656",
+      "width": 2,
+      "bank": "81",
+      "target": "81865A",
+      "use": "818653",
+      "meaning": "Initialize recoil once."
+    },
+    {
+      "at": "818658",
+      "width": 2,
+      "bank": "81",
+      "target": "818699",
+      "use": "818653",
+      "meaning": "Process motion until the previous marker is negative or a wall supersedes this action."
+    },
+    {
+      "at": "818673",
+      "width": 2,
+      "bank": "86",
+      "target": "86A552",
+      "use": "818672",
+      "meaning": "Address loaded into player +$20 on entry, assuming the ordinary $86 data bank."
+    }
+  ],
+  "gaps": [
+    "Regression case in test_x1_recoil. Begin airborne at integer (128,100), facing left. With Body, the last moving visit reaches Y=44352 subpixels and downward speed 1472. The exit at visit 30 caps speed to 1408 even with a final floor contact. Without Body the exit is at 31 and Y=38592. A matching directional and contact bit at visit five suppresses the slot request even when space is available.",
+    "The x1-strict Player.Hurt comparison uses an empty map, neutral input and early player physics. Without Body both measured directions match through the airborne exit. With Body the measured managed impulse remains 512 upward and recoil still lasts through visit 30. Inspect the impulse in DoHurtAnimationCore and the hard-coded recovery threshold in Player.OnThink. The separate comparison records every sample and its source hashes.",
+    "Inputs, equipment, caller action and contact flags are injected. The probes do not establish which hits select this action, how a live map generates the contact sequence, or whether a renderer presents the same overlay. X2 and X3 have independent player controllers."
+  ],
+  "dataReads": [
+    {
+      "at": "86B9B1",
+      "uses": [
+        "819937",
+        "819944",
+        "81994B"
+      ],
+      "firstIndex": 42,
+      "count": 1,
+      "stride": 5,
+      "meaning": "The five-byte prefix of the $0E movement row at file offset $0339DB."
+    },
+    {
+      "at": "86BAC2",
+      "use": "8186FE",
+      "count": 13,
+      "stride": 1,
+      "meaning": "The ordinary stage priority bytes, shared with x1-shared-8181d4. All thirteen indices are exercised."
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action $0E, then phase selector zero or two.",
+      "refs": [
+        "81829C",
+        "818651",
+        "81865C"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative previous marker exits. A matching wall direction clears the new marker before the effect test.",
+      "refs": [
+        "8186A6",
+        "8186E1",
+        "8186F5"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Base value two combined with a stage-dependent priority byte.",
+      "refs": [
+        "818701"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Right-facing recoil moves left.",
+      "refs": [
+        "819942"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. The Body shift applies only on initialization.",
+      "refs": [
+        "819947",
+        "81868D",
+        "81869E",
+        "8186A2",
+        "8186EB",
+        "8186ED"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration per movement in subpixels.",
+      "refs": [
+        "81994E"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Receiver address $A552 installed on entry. Geometry consumption is separate.",
+      "refs": [
+        "818675"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$2F",
+      "size": 2,
+      "meaning": "Adjacent bytes set to eight together. A later floor visit clears the first.",
+      "refs": [
+        "818666",
+        "818668",
+        "8186E9"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held horizontal mask, bits one and zero.",
+      "refs": [
+        "8186CF"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact mask. Low two bits select walls and bit two selects the floor.",
+      "refs": [
+        "8186AE",
+        "8186D3",
+        "8186E3"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit six of the high byte read by word BIT at +$68 supplies facing.",
+      "refs": [
+        "81993A"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$6B",
+      "size": 1,
+      "meaning": "Protection count starts at 60 on normal or early exit.",
+      "refs": [
+        "8186AC",
+        "8186DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage number indexing priority.",
+      "refs": [
+        "8186FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Equipment. Body is bit two.",
+      "refs": [
+        "818684"
+      ]
+    }
+  ]
+}

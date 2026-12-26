@@ -1,0 +1,548 @@
+{
+  "id": "x3-shared-0593d1",
+  "game": "X3",
+  "title": "Cap Sigma entrance, window admission, HP count and first jump",
+  "summary": "$05:93D1 (headerless file offset $0293D1). Stage 13 record 30 places type three $5E. Phase zero at $05:939E selects this entry through the word at $05:93A3. D addresses one $40-byte body, DBR=$06, M=X=8 on entry and return. The actor changes from class defaults to a zero-HP entrance. Floor contact and a signed difference test on player X gate a single projectile request. A decaying vertical oscillation leads to a window and then 32 HP increments. The next eligible visit enables combat. The separate action-$04 dispatcher at $05:9619 (file $029619) shares its movement and landing gates with the defeat path. This review preserves the actual window and worker delays under one fixed grant policy.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/bosses/X3.md",
+    "docs/parity/native-placements/x3.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "tools/parity/test_x3_sigma_defeat.py",
+    "docs/parity/native-code/x3/x3-pool-f527-38.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2c.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-actor-48.md",
+    "docs/parity/native-code/x3/x3-actor-63.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "docs/parity/native-code/x3/x3-shared-0084bc.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/CapSigma.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0593D1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Phase-zero substate dispatch.",
+      "notes": {
+        "0593D1": "Byte offsets 0, 2, 4. No local range check."
+      }
+    },
+    {
+      "at": "0593DC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Queue the class and transfers, then return to the walker.",
+      "notes": {
+        "0593E0": "Post the two command bytes $F6, $01 at the current $09D3 cursor.",
+        "0593E4": "Load the five-byte class row for selector $5E. The loader itself selects phase two.",
+        "0593EA": "Publish the incoming +$28 value $1F before clearing +$01.",
+        "0593F1": "Restore phase zero. The nested selector is now two.",
+        "0593F9": "Y=$60 yields two eight-byte transfer requests with an empty queue.",
+        "0593FF": "Set only bit 3. TSB sets Z from the old masked byte."
+      }
+    },
+    {
+      "at": "059403",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Wait without reissuing the transfer.",
+      "notes": {
+        "059406": "Only $0040 equal to zero can continue."
+      }
+    },
+    {
+      "at": "059409",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Prepare the hidden initial Y and its oscillation parameters.",
+      "notes": {
+        "05940B": "Zero the class HP before any count-up.",
+        "059413": "Use $29 both here and in the saved flags byte.",
+        "059417": "Widen A and clear carry for the first addition.",
+        "059421": "Camera top +160 is the center, distinct from initial world Y=0.",
+        "05942F": "DBR-relative box $06:ED9B.",
+        "059434": "Start delta at 32 and amplitude at 240.",
+        "059443": "Temporary timer 30. Step four explicitly clears it.",
+        "059447": "Select sequence zero."
+      }
+    },
+    {
+      "at": "05944C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Run one of six steps before common animation and submission.",
+      "notes": {
+        "05944E": "This JSR consumes a byte offset. The callee returns by RTS.",
+        "059455": "Tail transfer returns to the enemy walker."
+      }
+    },
+    {
+      "at": "059465",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Only floor bit 2 enables the forced-X request.",
+      "notes": {
+        "059468": "BIT immediate affects Z without copying the operand into N.",
+        "059471": "Word A is $0740. With the ordinary player flags the request at $0A7B becomes $E6."
+      }
+    },
+    {
+      "at": "05947C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Claim ownership on crossing left of the threshold.",
+      "notes": {
+        "059484": "Branch on N clear after a 16-bit subtraction. Equality still waits. This is not an unsigned comparison across a wrap.",
+        "059487": "TDC gives the actual owner, such as $0D18.",
+        "059492": "Set bit 6 of the player flags without disturbing the rest."
+      }
+    },
+    {
+      "at": "059498",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Commit before the allocator in x3-pool-f8d8-2c.",
+      "notes": {
+        "05949A": "Advance to step six even on failure at $02:D8F7.",
+        "05949E": "Remove the temporary 30 before the first oscillation.",
+        "0594A0": "Zero the long byte, then $05:94A4 calls $05:985D. Successful allocation links subtype zero to D."
+      }
+    },
+    {
+      "at": "0594A7",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Rejoin after either result from the eight-slot allocator.",
+      "notes": {
+        "0594A9": "Restart sequence zero on both paths."
+      }
+    },
+    {
+      "at": "0594AE",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Wait for the shared damped step and post dialogue $32.",
+      "notes": {
+        "0594AE": "The implementation in x3-actor-63 sets Z only at completion. Odd counts reduce amplitude before adding it to the center. Even counts subtract and check the residual.",
+        "0594B4": "Set step eight and publish $1F56 before trying to allocate the window.",
+        "0594C0": "If all 40 slots are busy, no $1F3F bit 7 is raised by this attempt."
+      }
+    },
+    {
+      "at": "0594C5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Check window activity by sign.",
+      "notes": {
+        "0594C8": "BMI observes the shared window flag, not the previous allocator return.",
+        "0594D0": "First eligible HP increment is two visits later."
+      }
+    },
+    {
+      "at": "0594D3",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "While active, relay the text status through $02:E24B.",
+      "notes": {
+        "0594D5": "Absolute stores use page zero even with D on the actor.",
+        "0594E0": "Supply bytes 0, 1, 0. The relay can change $1F56 while step eight persists."
+      }
+    },
+    {
+      "at": "0594E5",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Count on even visits and dispatch one command per actual increment.",
+      "notes": {
+        "0594E5": "Zero on entry wraps to $FF and waits.",
+        "0594F3": "Only equality after stripping the high bit enables combat. An artificial $A1 increments to $A2.",
+        "0594F8": "Store the new count with bit 7 set.",
+        "0594FC": "Command $15. No increment on the later equality visit."
+      }
+    },
+    {
+      "at": "059501",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Enter phase two. Continue at $05:950D in x3-shared-0084bc.",
+      "notes": {
+        "059503": "Action and step both reset to zero.",
+        "05950B": "Initialize +$36 to two. The next two long calls release the player and request command $2D."
+      }
+    },
+    {
+      "at": "059619",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Combat action $04, via $05:9522 and word $05:9590.",
+      "notes": {
+        "05961B": "The selected target returns to the common combat caller. Steps zero and two are in x3-shared-05979c."
+      }
+    },
+    {
+      "at": "059682",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Shared return before a marker or while rising.",
+      "notes": {
+        "059682": "RTS preserves the flags from the branch path. A nonnegative +$0F can keep +$3B zero. After activation, a nonnegative velocity high byte also reaches this return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Phase, opening action and step. All three are byte selectors.",
+      "refs": [
+        "0593D1",
+        "0593EF",
+        "05944C",
+        "059503"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Camera left plus 208.",
+      "refs": [
+        "05941C",
+        "05941F"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y starts at zero and settles at the center.",
+      "refs": [
+        "05942A",
+        "0594AE"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Amplitude, delta, center, each a word. The shared routine halves the low delta byte every eighth visit.",
+      "refs": [
+        "059428",
+        "059434",
+        "059439",
+        "0594AE"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Box pointer in bank $06.",
+      "refs": [
+        "05942F"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "HP with dirty bit, followed by damage row $1F.",
+      "refs": [
+        "0593E8",
+        "05940B",
+        "0594ED",
+        "0594F8"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Initial 30, oscillator count then HP divider.",
+      "refs": [
+        "059443",
+        "05949E",
+        "0594D0",
+        "0594E5"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Resource slot activity. Only checked before positioning.",
+      "refs": [
+        "059403"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Threshold $0742 after the request for $0740.",
+      "refs": [
+        "05947E",
+        "059481"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Current body owner.",
+      "refs": [
+        "059487"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Negative while a window is pending.",
+      "refs": [
+        "0594C5",
+        "0594C8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0593D6",
+      "width": 2,
+      "bank": "05",
+      "target": "0593DC",
+      "use": "0593D3",
+      "meaning": "Load class defaults."
+    },
+    {
+      "at": "0593D8",
+      "width": 2,
+      "bank": "05",
+      "target": "059403",
+      "use": "0593D3",
+      "meaning": "Wait for slot $10."
+    },
+    {
+      "at": "0593DA",
+      "width": 2,
+      "bank": "05",
+      "target": "05944C",
+      "use": "0593D3",
+      "meaning": "Run the entrance action."
+    },
+    {
+      "at": "059459",
+      "width": 2,
+      "bank": "05",
+      "target": "059465",
+      "use": "05944E",
+      "meaning": "Wait for the floor."
+    },
+    {
+      "at": "05945B",
+      "width": 2,
+      "bank": "05",
+      "target": "05947C",
+      "use": "05944E",
+      "meaning": "Wait for horizontal approach."
+    },
+    {
+      "at": "05945D",
+      "width": 2,
+      "bank": "05",
+      "target": "059498",
+      "use": "05944E",
+      "meaning": "Request the linked projectile once."
+    },
+    {
+      "at": "05945F",
+      "width": 2,
+      "bank": "05",
+      "target": "0594AE",
+      "use": "05944E",
+      "meaning": "Damp the entrance."
+    },
+    {
+      "at": "059461",
+      "width": 2,
+      "bank": "05",
+      "target": "0594C5",
+      "use": "05944E",
+      "meaning": "Wait for the window."
+    },
+    {
+      "at": "059463",
+      "width": 2,
+      "bank": "05",
+      "target": "0594E5",
+      "use": "05944E",
+      "meaning": "Count HP."
+    },
+    {
+      "at": "05961E",
+      "width": 2,
+      "bank": "05",
+      "target": "05962A",
+      "use": "05961B",
+      "meaning": "Set initial velocities."
+    },
+    {
+      "at": "059620",
+      "width": 2,
+      "bank": "05",
+      "target": "059653",
+      "use": "05961B",
+      "meaning": "Wait for the marker, then integrate."
+    },
+    {
+      "at": "059622",
+      "width": 2,
+      "bank": "05",
+      "target": "059683",
+      "use": "05961B",
+      "meaning": "Step $04 after the unsuccessful carry test at $05:9673."
+    },
+    {
+      "at": "059624",
+      "width": 2,
+      "bank": "05",
+      "target": "0596B0",
+      "use": "05961B",
+      "meaning": "Step $06, later attack path."
+    },
+    {
+      "at": "059626",
+      "width": 2,
+      "bank": "05",
+      "target": "0596BF",
+      "use": "05961B",
+      "meaning": "Step $08 after a set carry at $05:9673."
+    },
+    {
+      "at": "059628",
+      "width": 2,
+      "bank": "05",
+      "target": "0596E0",
+      "use": "05961B",
+      "meaning": "Step $0A, later attack path."
+    },
+    {
+      "at": "0593E1",
+      "width": 3,
+      "target": "00856D",
+      "use": "0593E0",
+      "meaning": "Two-byte command producer."
+    },
+    {
+      "at": "0593E5",
+      "width": 3,
+      "target": "02E15C",
+      "use": "0593E4",
+      "meaning": "Class loader."
+    },
+    {
+      "at": "0593FA",
+      "width": 3,
+      "target": "00872F",
+      "use": "0593F9",
+      "meaning": "VRAM descriptors."
+    },
+    {
+      "at": "059448",
+      "width": 3,
+      "target": "04B967",
+      "use": "059447",
+      "meaning": "Set sequence."
+    },
+    {
+      "at": "059452",
+      "width": 3,
+      "target": "02D636",
+      "use": "059451",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "059456",
+      "width": 3,
+      "target": "04B94A",
+      "use": "059455",
+      "meaning": "Submit sprite."
+    },
+    {
+      "at": "059472",
+      "width": 3,
+      "target": "04D24B",
+      "use": "059471",
+      "meaning": "Forced movement request."
+    },
+    {
+      "at": "0594AA",
+      "width": 3,
+      "target": "04B967",
+      "use": "0594A9",
+      "meaning": "Reset sequence."
+    },
+    {
+      "at": "0594AF",
+      "width": 3,
+      "target": "0598CA",
+      "use": "0594AE",
+      "meaning": "Shared vertical oscillator."
+    },
+    {
+      "at": "0594C1",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "0594C0",
+      "meaning": "Request window."
+    },
+    {
+      "at": "0594E1",
+      "width": 3,
+      "target": "02E24B",
+      "use": "0594E0",
+      "meaning": "Window relay."
+    },
+    {
+      "at": "0594FD",
+      "width": 3,
+      "target": "01802B",
+      "use": "0594FC",
+      "meaning": "HP cue request."
+    },
+    {
+      "at": "05942D",
+      "width": 2,
+      "bank": "06",
+      "target": "06ED9B",
+      "use": "05942C",
+      "meaning": "Class box reference through DBR $06."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_sigma_opening.py fixes camera (1792,2560), player (1856,2743) and one scheduler grant per scan. On visits 0 through 4 the placed body loads, positions, passes the floor and X checks, then allocates $2C at $1318 with +$38=$0D18. With X=$0742 it waits. With X=$0741 it advances. Exhausting either pool and freeing one word on the next visit proves that neither admission is retried.",
+    "Oscillation visits 1 through 32 run at t5..36. Y starts at 2928 then 2512 and settles at 2720. Window $32 takes $1818. Slot $30 runs t127..452 (326 grants) with mapped bit 7. The owner observes completion at t503. HP rises every second visit from t505 to t567. Combat begins at t569 with HP=$A0, +$28=$1F and $0A7B=$80. The separate player and projectile walkers do not run. Command dispatch at $00:84BC is suppressed by $1FB2=1.",
+    "A forced combat action $04 sets velocity Y=$0600. The next ten integrations subtract $40 before moving, with horizontal steps of four pixels in the direction selected by +$11 bit 6. A forced zero marker on the second visit prevents that integration. The natural choice of attack and the later landing branches are outside this control.",
+    "XSharp. CapSigma.cs declares an empty Boss subclass. Module.cs has no $5E controller. Compare the delayed admission to player control, the two no-retry paths and the extra two visits after HP reaches 32 before binding the encounter. These counts do not establish video timing or availability of the later attack steps."
+  ]
+}

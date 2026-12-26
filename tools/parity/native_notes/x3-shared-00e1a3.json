@@ -1,0 +1,490 @@
+{
+  "id": "x3-shared-00e1a3",
+  "game": "X3",
+  "title": "Secondary scroll modes, word wrap and rise completion",
+  "summary": "$00:E1A3 (headerless file offset $0061A3). Mode $04 of $00:E0C6 computes both foreground coordinates plus offsets at full speed. Mode $0E shares its Y half at $00:E1AB. This follows the eleven dispatch entries through their coordinate choices, connecting the existing limiter and tile-stream reviews. Checkpoint controls and artificial sign tests are separate.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-event-04.md",
+    "docs/parity/native-code/x3/x3-event-1f.md",
+    "docs/parity/native-code/x3/x3-shared-00b87b.md",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-shared-00dd27.md",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp.Tests/BackgroundFollowTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00E0DA",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Secondary dispatch in $00:E0C6",
+      "notes": {
+        "00E0DA": "D=$1E98, DBR in a low WRAM mirror ($06 tested). Active P has M=16, X=8. +$12=0 just saved X and Y into +$22,+$24.",
+        "00E0DC": "Raw even byte offset. On return a nonzero +$00 requests streaming. Then publish +$05,+$08 to $00B9,$00BB and restore D and P. A,X are scratch."
+      }
+    },
+    {
+      "at": "00E1A3",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "04 full axes, shared full Y",
+      "notes": {
+        "00E1A3": "Clear carry separately on each axis. No overflow check or high-word correction.",
+        "00E1AB": "HalfX enters here after $E28E. Both paths add the signed Y parameter as an ordinary 16-bit word.",
+        "00E1B3": "$E118 and $E15D take the sign of the wrapped subtraction. Absolute differences <16 take the target, 16..263 take a step of 16 and larger values leave one page."
+      }
+    },
+    {
+      "at": "00E1B6",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "0E half X, full Y",
+      "notes": {
+        "00E1B6": "LSR on the unadjusted 16-bit camera X precedes the offset. C is explicitly cleared for addition."
+      }
+    },
+    {
+      "at": "00E1BB",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "10 full X, half Y",
+      "notes": {
+        "00E1BB": "X receives the same full calculation as mode 04.",
+        "00E1C3": "Use logical halving only on Y."
+      }
+    },
+    {
+      "at": "00E1C9",
+      "m": 16,
+      "x": 8,
+      "count": 11,
+      "role": "12 fixed goal pair",
+      "notes": {
+        "00E1C9": "X inequality skips only the Y comparison.",
+        "00E1D3": "The branch target is also the fallthrough. The two stores execute even at equality.",
+        "00E1DF": "Limit the new X,Y against the saved reference."
+      }
+    },
+    {
+      "at": "00E1E2",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "14 one fixed goal",
+      "notes": {
+        "00E1E2": "Y requests $0100 regardless of +$0C. X still uses half camera plus +$0A. The limiter may defer either goal."
+      }
+    },
+    {
+      "at": "00E1EE",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "06 rise subtable",
+      "notes": {
+        "00E1EE": "+$02 indexes two words directly. X remains byte-wide."
+      }
+    },
+    {
+      "at": "00E1F7",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Rise setup visit",
+      "notes": {
+        "00E1F9": "Preserve the current Y even for a restarted request.",
+        "00E1FC": "Add 256 modulo 65536. Bypass the limiter.",
+        "00E203": "Only the substate byte changes. +$03 survives."
+      }
+    },
+    {
+      "at": "00E206",
+      "m": 16,
+      "x": 8,
+      "count": 11,
+      "role": "Each following rise visit",
+      "notes": {
+        "00E209": "Subtract sixteen before testing. A clean jump completes on the sixteenth subtraction.",
+        "00E210": "Only exact equality finishes. A one-pixel perturbation leaves a different residue mod 16.",
+        "00E214": "Restore the mode byte, then clear the substate and saved mode as one word.",
+        "00E218": "This also clears $1F3B. M=16 even though the request wrote one byte."
+      }
+    },
+    {
+      "at": "00E21C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Independent long-call hold helper",
+      "notes": {
+        "00E21D": "Save P, select byte A. No DP changes.",
+        "00E224": "Inhibit reference refresh as well as holding movement.",
+        "00E227": "Disable the streaming call without releasing $1F3A."
+      }
+    },
+    {
+      "at": "00E22B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the hold caller",
+      "notes": {
+        "00E22B": "P restored. M=X=8 in the control."
+      }
+    },
+    {
+      "at": "00E22C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long-call rise entry",
+      "notes": {
+        "00E22C": "The nested routine preserves P. No assumption of a specific natural trigger."
+      }
+    },
+    {
+      "at": "00E230",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Install or restart a rise",
+      "notes": {
+        "00E231": "All register widths are byte sized in the body. PHP/PLP restores P, not a discarded high index byte.",
+        "00E238": "A retrigger keeps the mode saved before the first rise.",
+        "00E242": "Reset the step even if a rise was in progress.",
+        "00E245": "Set only $1F3A, leaving $1F3B until completion."
+      }
+    },
+    {
+      "at": "00E249",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the rise request",
+      "notes": {
+        "00E249": "A low is six. M=X=8 tested."
+      }
+    },
+    {
+      "at": "00E28B",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "0A unchanged request through the limiter",
+      "notes": {
+        "00E28B": "With +$12 nonzero the reference can still differ and force a correction."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode, restored from +$03 at rise completion.",
+      "refs": [
+        "00E0DA",
+        "00E214",
+        "00E221",
+        "00E233",
+        "00E23F"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Substate and saved mode. Byte stores at setup, word clear on completion.",
+      "refs": [
+        "00E1EE",
+        "00E203",
+        "00E212",
+        "00E216",
+        "00E23A",
+        "00E242"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Requested then limited X.",
+      "refs": [
+        "00E1A9",
+        "00E1C1",
+        "00E1D7"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Requested then limited Y, or current rise Y.",
+      "refs": [
+        "00E1B1",
+        "00E1DC",
+        "00E1E5",
+        "00E1FF",
+        "00E20C"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Additive X word after optional halving.",
+      "refs": [
+        "00E1A7",
+        "00E1BF"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Additive Y word on full-Y paths.",
+      "refs": [
+        "00E1AF"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Mode 12 absolute target X.",
+      "refs": [
+        "00E1CB",
+        "00E1D5"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Mode 12 absolute target Y.",
+      "refs": [
+        "00E1D1",
+        "00E1DA"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Nonzero keeps the saved references through the next wrapper visit.",
+      "refs": [
+        "00E224"
+      ]
+    },
+    {
+      "base": "Secondary DP $1E98",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Saved return Y during rise. Mode 08 uses the same word for a different purpose.",
+      "refs": [
+        "00E1F9",
+        "00E20E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F3A",
+      "size": 2,
+      "meaning": "Rise latch set as one byte and cleared with its neighbor.",
+      "refs": [
+        "00E218",
+        "00E245"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00E0F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00E109",
+      "use": "00E0DC",
+      "meaning": "00 installs mode 02 without moving."
+    },
+    {
+      "at": "00E0F5",
+      "width": 2,
+      "bank": "00",
+      "target": "00E112",
+      "use": "00E0DC",
+      "meaning": "02 halves each foreground axis before adding offsets."
+    },
+    {
+      "at": "00E0F7",
+      "width": 2,
+      "bank": "00",
+      "target": "00E1A3",
+      "use": "00E0DC",
+      "meaning": "04 uses both full axes."
+    },
+    {
+      "at": "00E0F9",
+      "width": 2,
+      "bank": "00",
+      "target": "00E1EE",
+      "use": "00E0DC",
+      "meaning": "06 adds one Y page then approaches the saved Y."
+    },
+    {
+      "at": "00E0FB",
+      "width": 2,
+      "bank": "00",
+      "target": "00E24A",
+      "use": "00E0DC",
+      "meaning": "08 streams a page over sixteen row updates while calling the saved mode."
+    },
+    {
+      "at": "00E0FD",
+      "width": 2,
+      "bank": "00",
+      "target": "00E28B",
+      "use": "00E0DC",
+      "meaning": "0A applies the limiter to the current request."
+    },
+    {
+      "at": "00E0FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00E111",
+      "use": "00E0DC",
+      "meaning": "0C holds the existing position."
+    },
+    {
+      "at": "00E101",
+      "width": 2,
+      "bank": "00",
+      "target": "00E1B6",
+      "use": "00E0DC",
+      "meaning": "0E halves only X."
+    },
+    {
+      "at": "00E103",
+      "width": 2,
+      "bank": "00",
+      "target": "00E1BB",
+      "use": "00E0DC",
+      "meaning": "10 halves only Y."
+    },
+    {
+      "at": "00E105",
+      "width": 2,
+      "bank": "00",
+      "target": "00E1C9",
+      "use": "00E0DC",
+      "meaning": "12 supplies two absolute goals."
+    },
+    {
+      "at": "00E107",
+      "width": 2,
+      "bank": "00",
+      "target": "00E1E2",
+      "use": "00E0DC",
+      "meaning": "14 halves X but requests a fixed Y of 256."
+    },
+    {
+      "at": "00E1F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00E1F7",
+      "use": "00E1F0",
+      "meaning": "00 jumps by a page."
+    },
+    {
+      "at": "00E1F5",
+      "width": 2,
+      "bank": "00",
+      "target": "00E206",
+      "use": "00E1F0",
+      "meaning": "02 approaches the pre-jump Y."
+    },
+    {
+      "at": "00E1B4",
+      "width": 2,
+      "bank": "00",
+      "target": "00E118",
+      "use": "00E1B3",
+      "meaning": "Limit both axes."
+    },
+    {
+      "at": "00E1B7",
+      "width": 2,
+      "bank": "00",
+      "target": "00E28E",
+      "use": "00E1B6",
+      "meaning": "Half X."
+    },
+    {
+      "at": "00E1C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00E298",
+      "use": "00E1C3",
+      "meaning": "Half Y."
+    },
+    {
+      "at": "00E1C7",
+      "width": 2,
+      "bank": "00",
+      "target": "00E118",
+      "use": "00E1C6",
+      "meaning": "Limit both axes."
+    },
+    {
+      "at": "00E1E0",
+      "width": 2,
+      "bank": "00",
+      "target": "00E118",
+      "use": "00E1DF",
+      "meaning": "Limit absolute goals."
+    },
+    {
+      "at": "00E1E9",
+      "width": 2,
+      "bank": "00",
+      "target": "00E28E",
+      "use": "00E1E8",
+      "meaning": "Half X."
+    },
+    {
+      "at": "00E1EC",
+      "width": 2,
+      "bank": "00",
+      "target": "00E118",
+      "use": "00E1EB",
+      "meaning": "Limit a fixed Y and a moving X."
+    },
+    {
+      "at": "00E22D",
+      "width": 2,
+      "bank": "00",
+      "target": "00E230",
+      "use": "00E22C",
+      "meaning": "Issue or restart the rise."
+    },
+    {
+      "at": "00E28C",
+      "width": 2,
+      "bank": "00",
+      "target": "00E118",
+      "use": "00E28B",
+      "meaning": "Limit without preparing a new target."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_dispatch_boundaries.py loads all 53 physical checkpoint rows with $00:E552 and visits $00:E0C6 at fixed foreground. There are 44 Half, seven HalfX and two Hold records. Arrival takes 1, 8, 16 or 17 visits for 31, 4, 1 or 17 records respectively. Hold is counted at the first visit. These are CPU calls, without tile transfer or route reachability claims.",
+    "XSharp. All 368 physical observations agree with the test transcription of BackgroundFollow.Advance and Track. Among 90 artificial observations, five differ on logical versus arithmetic halving of negative camera inputs, four on cross-boundary deltas, four on target overflow and four on a difference of +32768. This comparison uses signed word outputs and unbounded integer math on the managed side. A multiple-of-65536 difference need not be visible in a wrapped layer.",
+    "Regression. Restart the rise at $0060 and check $0160 then sixteen steps back to $0060, restoring the original mode and clearing $1F3A..B. The 37-byte handler matches X2 $00:DFE4 exactly. X1 $80:DFF9 uses $1F27 instead. The hold and rise request wrappers are tested directly. Caller reachability for those two wrappers and arbitrary mode changes mid-rise remain open.",
+    "BackgroundFollow.RiseTo and OnThink model an explicit distance and step. No comparison here proves behavior when a second owner changes Y during the native equality loop or when a mode is reinstalled during the rise."
+  ]
+}

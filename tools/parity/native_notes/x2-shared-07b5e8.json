@@ -1,0 +1,431 @@
+{
+  "id": "x2-shared-07b5e8",
+  "title": "Crystal Snail armor rescan, Magnet Mine dislodging and forced wall loss",
+  "game": "X2",
+  "summary": "Entry `$07:B5E8` at file offset `$03B5E8` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. On return from the action, a 16-bit BIT at +$39 selects the shell by bit six of +$3A, independently of facing. Attached armor gets row zero first. Separation skips it and shelter suppresses the exposed pass. The normal exposed shape then selects row seven or five. A pending two-point wall impact consumes that entire second opportunity. Terminal responses and the ordinary terrain tail remain in x2-crystal-snail and x2-shared-07bd72.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-0d.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-04.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-0f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-0b.md",
+    "XSharp/Engine/Entities/Weapons/X2GigaCrushWeapon.cs",
+    "XSharp/Engine/Entities/Weapons/X2ShoryukenWeapon.cs",
+    "tools/parity/test_x2_bank07_snail_contact.py"
+  ],
+  "gaps": [
+    "Seed the stage six exposed body at (5584,681+76/256), HP 32. arm_mine supplies an admitted slot at $10D8 and pose two. The weapon code places a $06:B7A6 mine 25 pixels right and six up. With Y=681 and the body facing left, integer differences −19..−10 hit the exposed strip. At −9..21 armor wins first. −20 and 22 miss both. The tested extrema mirror when +$11 bit six is reversed, even with the pending +$39 set to the opposite orientation. The new facing is only merged at $07:B69E. These are launch controls and do not assert live player access at each edge.",
+    "At (5547,687), the player launches to (5572,681). Mine column $0D causes HP 32→29, queues $20 then $21 and selects action $12. The hurt clock is already 119 after the same scan. The next turn sets the separation bit. A mine explosion can overlap again under row five with zero effective damage. The first ejection marker starts a 90-visit countdown on turn ten. Small effect $10/$0F and shot $0D come from different pools, and failure of either allocator does not undo the corresponding phase change.",
+    "At the same integer origin, directed ID zero reflects on armor, sets the shot eligibility byte and cannot reach the second receiver. IDs $04 and $0F retain eligibility through reflection. Each enters the shared response twice and queues $2A,$20,$21 in order. HP becomes 16 or 31 respectively. The final shot gates are 1 and 0. Two admitted slots instead allow one ordinary reflection and a different exposed mine hit. This is a CPU ordering check with selected descriptors, independent of simultaneous availability in play.",
+    "With separation set, the tested impact takes HP 29 to 27 and leaves the overlapping row-five column $04 untouched. Without a side flag, that column takes eight. At 3 HP the impact leaves one and selects recoil. At 2 it hits zero and at 1 the underflow path clears the byte. The direct 157 control shows $07:C011 uses raw HP, unlike the weapon helper. A dirty bit persisting to this wall check in ordinary play remains unproved.",
+    "CrystalSnail.ResolveContacts and CrystalSnailControl.Fight agree on armor priority and skipping ordinary contacts during impact. The controller deliberately requests SpawnShell when an early follow-up interrupts the hold. On the CPU an admitted column four two turns after the mine selects recoil with 21 HP while $1F56 and the shell header remain zero. The tested pool-exhaustion path instead retains an old pointer. A managed virtual shell is an explicit recovery policy. The unattached landing and seek continuations below were tested by direct phase entry because the ordinary wall turn already selected recoil or defeat."
+  ],
+  "blocks": [
+    {
+      "at": "07B5E5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Link idle and recoil words to the existing dispatcher and choose the armor receiver.",
+      "notes": {
+        "07B5E5": "Use the even action index selected before the call. Flags and action fields can change before contact.",
+        "07B5E8": "Widen A on return so BIT reaches into the next byte.",
+        "07B5EA": "Attached open-shell descriptor.",
+        "07B5ED": "V comes from bit six of +$3A. Bit six of +$39 would indicate pending facing.",
+        "07B5EF": "An open shell retains $C628.",
+        "07B5F1": "Select the sheltered descriptor.",
+        "07B5F4": "Install the selected word before testing separation.",
+        "07B5F6": "Restore byte A.",
+        "07B5F8": "N now comes directly from +$3A.",
+        "07B5FA": "Detached skips both shell contact calls.",
+        "07B5FC": "Set row zero.",
+        "07B5FE": "Resolve shell contact with the player first.",
+        "07B602": "Scan eligible weapons from the beginning. Reflection returns V set to $07:B606 for the push latch."
+      }
+    },
+    {
+      "at": "07B610",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Unless sheltered, expose the body and give the pending wall impact priority.",
+      "notes": {
+        "07B610": "Entry from V clear at $07:B60E. Widen A.",
+        "07B612": "Exposed receiver and final terrain descriptor.",
+        "07B615": "Replace the shell pointer.",
+        "07B617": "Return to byte A.",
+        "07B619": "Default response row seven.",
+        "07B61B": "Test the remaining hurt countdown before its later decrement.",
+        "07B61D": "Zero keeps the ordinary row.",
+        "07B61F": "Select the restricted row five.",
+        "07B621": "Publish the row before the impact check.",
+        "07B623": "Consume a pending ejection wall loss.",
+        "07B626": "Z set reaches ordinary player and weapon contact.",
+        "07B628": "A positive remainder joins the shared recoil path.",
+        "07B62A": "A negative result goes directly to defeat."
+      }
+    },
+    {
+      "at": "07C007",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a pending wall impact exactly once.",
+      "notes": {
+        "07C007": "Read the current separation and shell flags.",
+        "07C009": "Immediate BIT changes Z only.",
+        "07C00B": "A clear bit returns with Z set even when A contains other bits.",
+        "07C00D": "Load the one-shot bit mask.",
+        "07C00F": "Clear the trigger without disturbing separation.",
+        "07C011": "Read the raw HP byte without clearing bit seven.",
+        "07C014": "Subtract exactly two with carry set.",
+        "07C016": "Publish the result before testing zero and sign.",
+        "07C018": "Exact zero returns the negative sentinel.",
+        "07C01A": "A positive remainder returns directly with result flags intact.",
+        "07C01C": "Clear a negative byte before returning the sentinel.",
+        "07C01E": "Negative combat result $FF."
+      }
+    },
+    {
+      "at": "07C020",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the impact decision in flags.",
+      "notes": {
+        "07C020": "Neither a new load nor a width change occurs here."
+      }
+    },
+    {
+      "at": "07B6C0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First idle call selects an animation before either decision.",
+      "notes": {
+        "07B6C0": "Read the local phase.",
+        "07B6C2": "Nonzero phase goes to the decision on a later turn.",
+        "07B6C4": "Set the one-time flag.",
+        "07B6C8": "Load a 30-visit idle countdown.",
+        "07B6CC": "N tests separation.",
+        "07B6CE": "Keep animation zero for the attached body.",
+        "07B6D0": "Select twelve if detached.",
+        "07B6D2": "Initialize the chosen program."
+      }
+    },
+    {
+      "at": "07B6D7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Prefer recovery when detached.",
+      "notes": {
+        "07B6D7": "Sample sign of the separation flags.",
+        "07B6D9": "Attached continues with the hurt condition.",
+        "07B6DB": "Choose jumping or running from shell terrain and frame parity."
+      }
+    },
+    {
+      "at": "07B6DE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Test the hurt byte before the ordinary idle decisions.",
+      "notes": {
+        "07B6DE": "Read the remaining count.",
+        "07B6E0": "While hurt, bypass the pulse and timer and consult the volley budget in x2-pool-fa37-0b."
+      }
+    },
+    {
+      "at": "07B7A2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Set the recoil vector on the first recoil turn.",
+      "notes": {
+        "07B7A2": "Inspect the phase.",
+        "07B7A4": "Later turns use the marker gate at $07:B7CD.",
+        "07B7A6": "Set phase one.",
+        "07B7A8": "Compare the unsigned player and body X and publish pending facing.",
+        "07B7AD": "Start with rightward +1.",
+        "07B7B0": "Word BIT sees facing in the high byte +$39.",
+        "07B7B2": "Player left retains +1.",
+        "07B7B4": "Otherwise recoil left.",
+        "07B7B7": "Store the signed horizontal velocity.",
+        "07B7BC": "Store upward speed 545 before the first movement.",
+        "07B7C2": "Byte BIT reads the separation flag.",
+        "07B7C4": "Attached keeps animation five.",
+        "07B7C6": "Detached selects sixteen.",
+        "07B7C8": "Begin the selected recoil without integrating yet."
+      }
+    },
+    {
+      "at": "07B7D4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run the nonterminal recoil turn.",
+      "notes": {
+        "07B7D4": "The marker test at $07:B7CF passed. Advance the program.",
+        "07B7D8": "Subtract gravity and integrate.",
+        "07B7DC": "Apply the entry limiter to the vertical high byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even combat byte offset used without scaling.",
+      "refs": [
+        "07B5E5"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Idle and recoil use one-byte latches.",
+      "refs": [
+        "07B6C0",
+        "07B6C4",
+        "07B7A2",
+        "07B7A6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal recoil velocity in 8.8 units.",
+      "refs": [
+        "07B7B7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward recoil velocity in the same units.",
+      "refs": [
+        "07B7BC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor in data bank $06, replaced before the exposed pass.",
+      "refs": [
+        "07B5F4",
+        "07B615"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw HP during forced wall damage.",
+      "refs": [
+        "07C011",
+        "07C016",
+        "07C01C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row. Zero for the armor, seven or five for the body.",
+      "refs": [
+        "07B5FC",
+        "07B621"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Idle countdown loaded on first visit.",
+      "refs": [
+        "07B6C8"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Hurt timer used by the receiver and idle policy.",
+      "refs": [
+        "07B61B",
+        "07B6DE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Pending facing. Word BIT $38 reads this bit six.",
+      "refs": [
+        "07B7A8",
+        "07B7B0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bit seven detached, bit six sheltered, bit one pending wall damage.",
+      "refs": [
+        "07B5ED",
+        "07B5F8",
+        "07C009",
+        "07C00F",
+        "07B6CC",
+        "07B6D7",
+        "07B7C2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B6A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07B6C0",
+      "use": "07B5E5",
+      "meaning": "Combat idle offset $00."
+    },
+    {
+      "at": "07B6AA",
+      "width": 2,
+      "bank": "07",
+      "target": "07B7A2",
+      "use": "07B5E5",
+      "meaning": "Combat offset four selects recoil."
+    },
+    {
+      "at": "07B5EB",
+      "width": 2,
+      "bank": "06",
+      "target": "06C628",
+      "use": "07B5EA",
+      "meaning": "Attached armor while open."
+    },
+    {
+      "at": "07B5F2",
+      "width": 2,
+      "bank": "06",
+      "target": "06C614",
+      "use": "07B5F1",
+      "meaning": "Sheltered armor."
+    },
+    {
+      "at": "07B613",
+      "width": 2,
+      "bank": "06",
+      "target": "06C61E",
+      "use": "07B612",
+      "meaning": "Exposed body."
+    },
+    {
+      "at": "07B5FF",
+      "width": 3,
+      "target": "08D752",
+      "use": "07B5FE",
+      "meaning": "Resolve shell contact with the player first."
+    },
+    {
+      "at": "07B603",
+      "width": 3,
+      "target": "08D79A",
+      "use": "07B602",
+      "meaning": "Scan eligible weapons from the beginning. Reflection returns V set to $07:B606 for the push latch."
+    },
+    {
+      "at": "07B624",
+      "width": 2,
+      "bank": "07",
+      "target": "07C007",
+      "use": "07B623",
+      "meaning": "Consume a pending ejection wall loss."
+    },
+    {
+      "at": "07B6D3",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B6D2",
+      "meaning": "Initialize the chosen program."
+    },
+    {
+      "at": "07B6DC",
+      "width": 2,
+      "bank": "07",
+      "target": "07BEAA",
+      "use": "07B6DB",
+      "meaning": "Choose jumping or running from shell terrain and frame parity."
+    },
+    {
+      "at": "07B7A9",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDB4",
+      "use": "07B7A8",
+      "meaning": "Compare the unsigned player and body X and publish pending facing."
+    },
+    {
+      "at": "07B7C9",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B7C8",
+      "meaning": "Begin the selected recoil without integrating yet."
+    },
+    {
+      "at": "07B7D5",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B7D4",
+      "meaning": "The marker test at $07:B7CF passed. Advance the program."
+    },
+    {
+      "at": "07B7D9",
+      "width": 3,
+      "target": "00D919",
+      "use": "07B7D8",
+      "meaning": "Subtract gravity and integrate."
+    },
+    {
+      "at": "07B7DD",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD8E",
+      "use": "07B7DC",
+      "meaning": "Apply the entry limiter to the vertical high byte."
+    }
+  ]
+}

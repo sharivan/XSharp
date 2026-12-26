@@ -1,0 +1,518 @@
+{
+  "id": "x2-shared-08a7cf",
+  "title": "Turn on the grounded stored-shot handoff and preserve phase on interruption",
+  "game": "X2",
+  "summary": "Entry `$08:A7CF` at file offset `$0427CF` in the unheadered image. X2 USA, D=$09D8, DBR=$06, M8 X8, binary arithmetic. Continue x2-buster-storage around the two ground allocation sites. Action $4A enters at $08:A7BA, action $4C at $08:A834. Each takes the even step in +$03. The two indirect jumps are repeated here to bind the remaining near words. Step zero installs the requested phase then immediately runs step two. An unbuffered second action has a distinct script. At both active steps a Jump edge wins over lost support and both precede the emission marker.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08beb3.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-service-08b9c8.md",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/PlayerArmFiringTests.cs",
+    "XSharp.Tests/PlayerX2ArmFiringTests.cs",
+    "XSharp/Engine/PlayerX2ArmBuster.cs",
+    "tools/parity/native_buffer_turn.py",
+    "tools/parity/test_native_buffer_turn.py",
+    "tools/parity/test_x2_crab_rematch.py",
+    "tools/parity/test_x2_bank01_buster.py",
+    "tools/parity/test_x2_bank08_stored_ground.py"
+  ],
+  "gaps": [
+    "Run arm_ground_samples at X2 stage 12, checkpoint zero. Allow 40 neutral gameplay visits, set $1FD0=2, hold Y for 141 or 201 visits and call the first release r0. Give one new Y edge on r2. At (128,943) the player has both stocks at level 1 or 2. Marker $42 at the end of r6 produces weapon $01 or $03 with pose $52 at (152,940) on r7. Only +$8E clears. The active script reaches $95 at the end of r15.",
+    "At r16 bit 4 plus the buffer wins over the negative end flag. $08:A820 reads held Left then Right through $08:B96A. With Left only now, +$69 and the orientation bit +$11 & $40 both change from $40 to zero. A one-visit Left on r15 or r17 preserves $40. The r16 handoff leaves action $4C step zero, old image and +$87 bit 1 set. The next visit consumes the buffer and shows image 87. On r24 the $1D shot with pose $5E and its two additional slots appear at X=104,96,112 after the turn and 152,144,160 without it, Y=940,961,919. Only +$8F is consumed here. Marker $85 on r41 exits to idle at r42.",
+    "Move the Y edge to r16 and Left to that same visit. Buffering still works because $08:A7C2 precedes dispatch. On an edge delayed until r17 with Left only on r16, r16 exits to idle. Action $4C starts without buffering on r17 with image 86. Marker $43 on r25 emits on r26. Marker $86 on r43 exits on r44. The counts refer to gameplay visits with presentation queues drained explicitly. No VBlank, collision of the shot with an enemy or live controller latency was measured.",
+    "Direct dispatch checks with +$0F=$42 show the priority even without floor support. A Jump edge leaves +$1C=$0553, otherwise the unsupported case clears that word. Both preserve phase 2 in +$90 and leave the stocks untouched. All nine weapon slot high bytes occupied at the emission visit leave the stock untouched and the animation advances. Freeing the first slot on the next visit yields no retry before idle. With X still wide after a failed reservation, $08:A814 or $08:A88F and the advancing tail can execute M8 X16. The listing shows the common M8 X8 path, with identical operand lengths. The bare step-four returns are synthetic dispatch controls. No producer is established.",
+    "SnesArmFiringControl.Step implements the buffered handoff and defers entry. In the reviewed PlayerArmFiring.AdvanceNativeArmFiring, DeferredMotion passes the existing Direction to SetState and returns. Player.cs also returns after UpdateNativeArmFiringControl. In native-buffer-turn, six matched runs on .NET 9 agree on the two stock clocks, player position, active actions, launch visits, poses and launch Y. Three diverge when Left coincides with a buffered handoff. Facing first differs at r16 and remains different through r44. At r24 the managed purple root has X=152 and the native one X=104. Inspect the direction latch on that path before changing offsets. The managed fixture uses a translated flat floor and player ticks. The weapon instances are observed at creation without independent updates."
+  ],
+  "blocks": [
+    {
+      "at": "08A7C6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First ground table, with the fire edge already latched",
+      "notes": {
+        "08A7C6": "X is +$03. x2-buster-storage verifies the middle word at $08:A7CB."
+      }
+    },
+    {
+      "at": "08A7CF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First pose installation and immediate jump gate",
+      "notes": {
+        "08A7CF": "Switch to the running step.",
+        "08A7D5": "Set the active bit without replacing the other bits.",
+        "08A7D7": "Base selector $29.",
+        "08A7DA": "Add the saved phase in byte arithmetic.",
+        "08A7DC": "Install the record using the player sheet.",
+        "08A7DF": "Consume the saved phase.",
+        "08A7E1": "Read pressed edges on entry and each running visit.",
+        "08A7E5": "No Jump edge goes to the floor test.",
+        "08A7E7": "Preserve phase, install vertical impulse and ordinary air speed.",
+        "08A7EA": "Request $4E step zero without an airborne motion pass."
+      }
+    },
+    {
+      "at": "08A7ED",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First support decision",
+      "notes": {
+        "08A7ED": "Read previous support.",
+        "08A7F1": "Grounded goes to the first marker test in x2-buster-storage.",
+        "08A7F3": "Take the same preparation path as Jump.",
+        "08A7F6": "Clear both bytes of the new impulse only on this path.",
+        "08A7FA": "Request first airborne action $4E."
+      }
+    },
+    {
+      "at": "08A814",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Read the buffer before the first end flag",
+      "notes": {
+        "08A814": "Merge marker-clear, allocation failure and success.",
+        "08A818": "Bit 4 clear bypasses the second-action request.",
+        "08A81A": "Test buffered fire separately from the new edge.",
+        "08A81E": "No request lets the sign bit end this action.",
+        "08A820": "Latch held direction in +$69, with Left taking priority.",
+        "08A823": "Select action $4C step zero. Leave the buffer for its entry."
+      }
+    },
+    {
+      "at": "08A826",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First terminal marker without handoff",
+      "notes": {
+        "08A826": "Reload the marker after possible buffer tests.",
+        "08A828": "A nonnegative value allows one advance.",
+        "08A82A": "Clear bit 0 of +$7E.",
+        "08A82D": "Request idle."
+      }
+    },
+    {
+      "at": "08A830",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First script advance",
+      "notes": {
+        "08A830": "Decrement the script timer and replace an expired record."
+      }
+    },
+    {
+      "at": "08A833",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First reserved return",
+      "notes": {
+        "08A833": "Step four returns directly."
+      }
+    },
+    {
+      "at": "08A836",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second ground table",
+      "notes": {
+        "08A836": "X is +$03. x2-buster-storage verifies the middle word at $08:A83B."
+      }
+    },
+    {
+      "at": "08A83F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the second script and test Jump",
+      "notes": {
+        "08A83F": "The running step is 2 here too.",
+        "08A845": "Leave the active bit set across a buffered handoff.",
+        "08A847": "Default selector $2F for a separate request.",
+        "08A84D": "Without bit 1, keep the default selector.",
+        "08A84F": "Consume only the buffered bit.",
+        "08A851": "The chained script starts at selector $23.",
+        "08A855": "Apply the phase with carry initially clear.",
+        "08A857": "Install the selected record.",
+        "08A85A": "Consume the phase before testing the Jump edge.",
+        "08A860": "Without Jump check the floor first.",
+        "08A862": "Preserve phase and prepare the jump.",
+        "08A865": "Request airborne second action $50."
+      }
+    },
+    {
+      "at": "08A868",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second support decision",
+      "notes": {
+        "08A868": "Test previous support.",
+        "08A86C": "With support continue at the second marker test.",
+        "08A86E": "Preserve the active phase before replacing the action.",
+        "08A871": "Remove the impulse on support loss.",
+        "08A875": "Request $50 step zero."
+      }
+    },
+    {
+      "at": "08A88F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second terminal condition",
+      "notes": {
+        "08A88F": "Reload the marker after the allocator can change A, N and Z.",
+        "08A891": "Advance only for a nonnegative marker.",
+        "08A893": "Clear just the active bit.",
+        "08A896": "Request idle even after a missed emission."
+      }
+    },
+    {
+      "at": "08A899",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second script advance",
+      "notes": {
+        "08A899": "Decrement duration or install the next record."
+      }
+    },
+    {
+      "at": "08A89C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second reserved return",
+      "notes": {
+        "08A89C": "Step four returns directly."
+      }
+    },
+    {
+      "at": "08AD75",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Common ground-to-air preparation",
+      "notes": {
+        "08AD75": "Read the current record flags before replacing the action.",
+        "08AD77": "Carry the three low bits into the next selector.",
+        "08AD79": "Save phase for the airborne entry.",
+        "08AD7D": "Write eight to the movement counter.",
+        "08AD81": "Set the vertical movement parameter to $40.",
+        "08AD83": "Widen only the accumulator.",
+        "08AD88": "Positive $0553 is upward in native coordinates.",
+        "08AD8C": "Set horizontal speed +$5C to $0178 and return to the caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even action step. Zero enters, 2 resumes and 4 immediately returns.",
+      "refs": [
+        "08A7D1",
+        "08A841"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker and phase. Bit 7 ends, bit 6 enables emission in the adjacent code, bit 4 allows chaining.",
+      "refs": [
+        "08A814",
+        "08A826",
+        "08A88F",
+        "08AD75"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixels. Cleared after preparation on loss of support.",
+      "refs": [
+        "08A7F6",
+        "08A7F8",
+        "08A871",
+        "08A873",
+        "08AD88"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical movement parameter assigned during the jump setup.",
+      "refs": [
+        "08AD81"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Movement counter assigned on both transitions.",
+      "refs": [
+        "08AD7D"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh buttons. Jump is bit 7 and the first dispatcher tests bit 6 for fire.",
+      "refs": [
+        "08A7E1",
+        "08A85C"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Support bit 2. The earlier jump edge can bypass this read.",
+      "refs": [
+        "08A7ED",
+        "08A868"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 0 marks the stored arm action. Both terminal paths clear it via $08:B0A7.",
+      "refs": [
+        "08A7D5",
+        "08A845",
+        "08A82A",
+        "08A893"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 1 buffers the second stock while action $4A runs. Consumed at $4C entry.",
+      "refs": [
+        "08A81A",
+        "08A84B",
+        "08A84F"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$90",
+      "size": 1,
+      "meaning": "Phase offset transferred across a ground/air change and consumed on selector installation.",
+      "refs": [
+        "08A7DA",
+        "08A7DF",
+        "08A855",
+        "08A85A",
+        "08AD79"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08A7C9",
+      "width": 2,
+      "bank": "08",
+      "target": "08A7CF",
+      "use": "08A7C6",
+      "meaning": "First step zero"
+    },
+    {
+      "at": "08A7CD",
+      "width": 2,
+      "bank": "08",
+      "target": "08A833",
+      "use": "08A7C6",
+      "meaning": "First step four"
+    },
+    {
+      "at": "08A839",
+      "width": 2,
+      "bank": "08",
+      "target": "08A83F",
+      "use": "08A836",
+      "meaning": "Second step zero"
+    },
+    {
+      "at": "08A83D",
+      "width": 2,
+      "bank": "08",
+      "target": "08A89C",
+      "use": "08A836",
+      "meaning": "Second step four"
+    },
+    {
+      "at": "08A7DD",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08A7DC",
+      "meaning": "Install the record using the player sheet."
+    },
+    {
+      "at": "08A7E8",
+      "width": 2,
+      "bank": "08",
+      "target": "08AD75",
+      "use": "08A7E7",
+      "meaning": "Preserve phase, install vertical impulse and ordinary air speed."
+    },
+    {
+      "at": "08A7EB",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB2",
+      "use": "08A7EA",
+      "meaning": "Request $4E step zero without an airborne motion pass."
+    },
+    {
+      "at": "08A7F4",
+      "width": 2,
+      "bank": "08",
+      "target": "08AD75",
+      "use": "08A7F3",
+      "meaning": "Take the same preparation path as Jump."
+    },
+    {
+      "at": "08A7FB",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB2",
+      "use": "08A7FA",
+      "meaning": "Request first airborne action $4E."
+    },
+    {
+      "at": "08A821",
+      "width": 2,
+      "bank": "08",
+      "target": "08B96A",
+      "use": "08A820",
+      "meaning": "Latch held direction in +$69, with Left taking priority."
+    },
+    {
+      "at": "08A824",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAAB",
+      "use": "08A823",
+      "meaning": "Select action $4C step zero. Leave the buffer for its entry."
+    },
+    {
+      "at": "08A82B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0A7",
+      "use": "08A82A",
+      "meaning": "Clear bit 0 of +$7E."
+    },
+    {
+      "at": "08A82E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9B4",
+      "use": "08A82D",
+      "meaning": "Request idle."
+    },
+    {
+      "at": "08A831",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08A830",
+      "meaning": "Decrement the script timer and replace an expired record."
+    },
+    {
+      "at": "08A858",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08A857",
+      "meaning": "Install the selected record."
+    },
+    {
+      "at": "08A863",
+      "width": 2,
+      "bank": "08",
+      "target": "08AD75",
+      "use": "08A862",
+      "meaning": "Preserve phase and prepare the jump."
+    },
+    {
+      "at": "08A866",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB9",
+      "use": "08A865",
+      "meaning": "Request airborne second action $50."
+    },
+    {
+      "at": "08A86F",
+      "width": 2,
+      "bank": "08",
+      "target": "08AD75",
+      "use": "08A86E",
+      "meaning": "Preserve the active phase before replacing the action."
+    },
+    {
+      "at": "08A876",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB9",
+      "use": "08A875",
+      "meaning": "Request $50 step zero."
+    },
+    {
+      "at": "08A894",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0A7",
+      "use": "08A893",
+      "meaning": "Clear just the active bit."
+    },
+    {
+      "at": "08A897",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9B4",
+      "use": "08A896",
+      "meaning": "Request idle even after a missed emission."
+    },
+    {
+      "at": "08A89A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08A899",
+      "meaning": "Decrement duration or install the next record."
+    },
+    {
+      "at": "08AD8D",
+      "width": 2,
+      "bank": "08",
+      "target": "08C669",
+      "use": "08AD8C",
+      "meaning": "Set horizontal speed +$5C to $0178 and return to the caller."
+    }
+  ]
+}

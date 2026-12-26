@@ -1,0 +1,395 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs": "287e5797d43f3a333ce904f10ac6af80501e040fc08cdb7894e7e327209fb04d",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs": "7dbfdd4556e64deccd4b604fbdb4981c1d22c7a31dd7c92e8d4f6fb2a78a827d",
+    "XSharp/Engine/PlayerX2ArmBuster.cs": "ac2cec76eeeb5bae379825f783f7cd09cc43b9bfdf9488d42df15336ea3b9781",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs": "251ce164d208dc918de0b5b917f4bd1524bc063960f8a732bdcca541e9d1d61a",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs": "9d8951c989d6abdceca9b81cc80cceac3f53a022d100d2c391dc94c4e888bffc",
+    "XSharp/Engine/Entities/Weapons/X2StoredBuster.cs": "5ebe11ccca9ee3c7c746cc19b85ac05bc5030e997c541ac0fced9f26ebb07575",
+    "XSharp/Engine/Entities/Weapons/X2PurpleBuster.cs": "0447010ccd077d53af1c2e168bd2a178f3f37b1356a67622cf672d227c48937c",
+    "XSharpShared/Engine/Players/X2/X2ArmBusterControl.cs": "6c0d666728cb9c2d6e5b20c091d450c3d1e5cdef57d137a894b1d9ecc1eae4bb",
+    "XSharp.Tests/PlayerArmFiringTests.cs": "70c72d45d501799d94592703016e1730024abbf6204e227f29e04234d15cad92",
+    "XSharp.Tests/PlayerCaptureTests.cs": "4b4819faf2567386cd7ed2783c3182637df214df8d15d49c90bc9b46da38cfdd",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/ArmorAirDashTests.cs": "bb5d5fc91228792a5381d6d38a7a5f7adfa8e9dee40332002ff7fdd43e461fcc",
+    "tools/parity/test_x2_crab_rematch.py": "8c41e795090993f7c3987951f35af416de48f77da7fbe7fe845bda8d9db28562",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank01_buster.py": "f4a38d041de1e64070c529a5f7cb47fa771d90ae0bd73ec070c41f31899722c6",
+    "tools/parity/test_x2_bank08_stored_ground.py": "4a5337d7c8a26bbbca13a9163e13cbd34c165fa3ba6f542959ae12a57459dd5b",
+    "tools/parity/native_buffer_turn.py": "54dccd0c7187991e5376b620974eb4a189e9533f42f5bec02963496280de9640",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "x2arm-141-2-16": {
+      "held": 141,
+      "edge": 2,
+      "turn": 16,
+      "directionRead": [
+        16
+      ],
+      "deferred": [
+        16
+      ],
+      "cpu": {
+        "first": {
+          "t": 7,
+          "firstId": 1,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 104,
+          "secondY": 940
+        }
+      },
+      "managed": {
+        "first": {
+          "t": 7,
+          "firstId": 1,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "differentVisits": {
+        "facing": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "secondX": [
+          24
+        ]
+      }
+    },
+    "x2arm-201-2-15": {
+      "held": 201,
+      "edge": 2,
+      "turn": 15,
+      "directionRead": [
+        16
+      ],
+      "deferred": [
+        16
+      ],
+      "cpu": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "managed": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "differentVisits": {}
+    },
+    "x2arm-201-2-16": {
+      "held": 201,
+      "edge": 2,
+      "turn": 16,
+      "directionRead": [
+        16
+      ],
+      "deferred": [
+        16
+      ],
+      "cpu": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 104,
+          "secondY": 940
+        }
+      },
+      "managed": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "differentVisits": {
+        "facing": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "secondX": [
+          24
+        ]
+      }
+    },
+    "x2arm-201-2-17": {
+      "held": 201,
+      "edge": 2,
+      "turn": 17,
+      "directionRead": [
+        16
+      ],
+      "deferred": [
+        16
+      ],
+      "cpu": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "managed": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "differentVisits": {}
+    },
+    "x2arm-201-16-16": {
+      "held": 201,
+      "edge": 16,
+      "turn": 16,
+      "directionRead": [
+        16
+      ],
+      "deferred": [
+        16
+      ],
+      "cpu": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 104,
+          "secondY": 940
+        }
+      },
+      "managed": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 24,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "differentVisits": {
+        "facing": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "secondX": [
+          24
+        ]
+      }
+    },
+    "x2arm-201-17-16": {
+      "held": 201,
+      "edge": 17,
+      "turn": 16,
+      "directionRead": [],
+      "deferred": [],
+      "cpu": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 26,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "managed": {
+        "first": {
+          "t": 7,
+          "firstId": 3,
+          "firstPose": 82,
+          "firstX": 152,
+          "firstY": 940
+        },
+        "second": {
+          "t": 26,
+          "parts": 3,
+          "secondPose": 94,
+          "secondX": 152,
+          "secondY": 940
+        }
+      },
+      "differentVisits": {}
+    }
+  }
+}

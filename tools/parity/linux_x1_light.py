@@ -269,7 +269,36 @@ POINTS = {
 }
 
 
-def group_samples(folders, group, hits):
+def character_jobs(rom):
+    """Decode three native jobs independently before trusting the selected layer maps."""
+    from struct import unpack
+
+    import native_resource_streams as streams
+    import native_stage_jobs as jobs
+
+    report = jobs.catalogue("X1", rom)
+    resources = {}
+    for stage in (0, 1, 6):
+        entry = report["stages"][stage]
+        _, queue = jobs.probe(rom, report, int(entry["selector"], 16), deferred=False)
+        mode, destination, count, offset, bank = unpack("<BHHHB", queue[0])
+        require(len(queue) == 1 and (mode, destination, offset, bank) == (128, 0x1100, 0, 127)
+                and 0 < count <= entry["outputBytes"], "Unexpected X1 tile upload")
+        cpu = streams.probe("X1", rom, int(entry["resource"], 16), base=0)[0]
+        material = bytes(cpu.byte(0x7F0000+j) for j in range(count))
+        resources[stage] = dict(resource=entry["resource"], bytes=count, selector=entry["selector"],
+                                sha256=sha256(material).hexdigest().upper())
+    return resources
+
+
+def retained_intro(vram, resources, stage):
+    def matches(job):
+        end = 0x2200+job["bytes"]
+        return end <= len(vram) and sha256(vram[0x2200:end]).hexdigest().upper() == job["sha256"]
+    require(matches(resources[0]) and not matches(resources[stage]), "Unexpected legacy character set")
+
+
+def group_samples(folders, group, hits, jobs):
     water = group == "water"
     planes = [k.split("-")[1] for k in TRIALS if k.startswith(group+"-") and not k.endswith("-route")]
     route_log = route(folders, group, planes, 1 if water else 6, 1463 if water else 2850)
@@ -280,6 +309,7 @@ def group_samples(folders, group, hits):
         require(row["lag"] == "0", f"Lagged observer frame {n}")
         blocks = series.memory(controls["normal"], n, row)
         confirm(blocks["WRAM"], route_log, n)
+        retained_intro(blocks["VRAM"], jobs, 1 if water else 6)
         images = series.colors(controls, n, hashes)
         if water:
             record = run_water(n, images, blocks)
@@ -302,7 +332,12 @@ def group_samples(folders, group, hits):
 def analyze(folders):
     result = series.provenance(folders, "X1", TRIALS)
     hits = events(folders["hot-beam"])
-    result.update(water=group_samples(folders, "water", hits), hot=group_samples(folders, "hot", hits))
+    jobs = character_jobs((folders["water-route"]/"source.sfc").read_bytes())
+    result.update(water=group_samples(folders, "water", hits, jobs),
+                  hot=group_samples(folders, "hot", hits, jobs))
+    result["characters"] = dict(stagePatternsVerified=False, source="Intro", byteStart=0x2200,
+                                jobs={str(k): v for k, v in jobs.items()},
+                                checks=sum(result[k]["samples"] for k in ("water", "hot")))
     result["ports"] = dict(frames=len(hits), csvSha256=series.digest(folders["hot-beam"]/"visits.csv"),
                            boundaries={str(i): hits[i] for i in (2602, 2603, 2646, 2693, 2694, 2758, 2759)})
     return result
@@ -316,7 +351,21 @@ def guide(report):
     protected = [sum(r["protectedSources"][j] for r in hot["observations"]) for j in range(3)]
     lines = [
         "# X1 USA water and Hotarion on Linux", "",
-        "The water mixes with visible sprites, including the player. The power plant subtracts "
+        "## Scope correction", "",
+        f"These are mixed-stage controls. All {report['characters']['checks']} sampled VRAM "
+        "blocks retain the 18,432 bytes of the introduction character upload (resource `$1B` at "
+        "byte offsets `$2200..69FF`). A late change to `$1F7A` selected the stage maps after "
+        "the loader had selected those patterns. The sampled buffers fail the corresponding "
+        "stage 01 (`$27`) and 06 (`$60`) upload checks. The verifier now executes all three "
+        "[native jobs](../native-stage-jobs/README.md) against the pinned image before checking "
+        "every sample.", "",
+        "Use the recorded event, mask, palette, sprite and layer relationships as controlled "
+        "measurements. Do not calibrate the intended stages’ background texels, priority, "
+        "pixel counts or complete image from these legacy runs. Values below describe only "
+        "the measured buffers. For the correct stage select `$1F7A` before `$80:9952` and "
+        "wait for the later checkpoint reset before supplying `$1F81`. Use Snes9x for new X1 "
+        "measurements.", "",
+        "In these controls the water mixes with visible sprites, including the player. The power plant subtracts "
         "a fixed color from the backgrounds and backdrop outside a window. Its sprites keep "
         "their palette colors on both sides of the edge.", "",
         "The [receipt](linux-x1-light.json) includes the coordinates, layer hashes, event timing "

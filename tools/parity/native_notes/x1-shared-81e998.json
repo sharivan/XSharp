@@ -13,7 +13,8 @@
     "XSharp.Tests/X1HeartTankTimingTests.cs",
     "tools/parity/native_placements.py",
     "tools/parity/native_layouts.py",
-    "tools/parity/test_x1_bank81_effects.py"
+    "tools/parity/test_x1_bank81_effects.py",
+    "tools/parity/test_x1_actor_terrain.py"
   ],
   "blocks": [
     {
@@ -518,6 +519,7 @@
   "gaps": [
     "Regression case. Probe every heart placement against its original foreground. Phase four starts on visits 5, 5, 5, 8, 10, 5, 5 and 5 in stage order. The standing player still contacts at horizontal offset 12 and vertical offset +23 from the integer center. At capacity 31 the first increment on post-contact visit 84 reaches 32 and ends the two-point budget. At 32 the mask is still recorded on contact, with no hold.",
     "HeartTank.OnThink models delayed clearing, the opening 55-subpixel move and the relative order of terrain and presentation. X2BusterControl.Intersects, reused by Item.CheckRecoveryContact, uses inclusive integer edges. NativeX1HeartTank schedules the first increment after 84 updates. Compare enabled profile, camera slot, actual player box and frozen-update order when testing the host.",
-    "These are foreground-only probes without moving geometry or other actors. The health transitions stop before the device-dependent restoration service. The parent code's use of a shared X2 collision helper does not establish native X2 or X3 heart behavior."
+    "These are foreground-only probes without moving geometry or other actors. The health transitions stop before the device-dependent restoration service. The parent code's use of a shared X2 collision helper does not establish native X2 or X3 heart behavior.",
+    "The Heart Tank floor samples use $86:DAA8..DAAB, center (0,0), half extents (6,8). HeartTank.cs supplies side inset zero, whereas $86:DAAC holds three. A retained horizontal speed of 768 subpixels is cleared on visit two. The ordinary flat-floor trial never consumes the inset. Artificially restoring that rate before visit four reaches $84:92E9 and produces side offsets (6,0), (6,-5) and (6,5), with X advancing from 128 to 149 through visit ten. This conditional difference is not evidence of a discrepancy in normal collection. Keep the artificial inset read separate from the four floor bytes in x1-terrain-slopes."
   ]
 }

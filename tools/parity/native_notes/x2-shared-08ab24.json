@@ -1,0 +1,406 @@
+{
+  "id": "x2-shared-08ab24",
+  "title": "Stage 07 checkpoint 4 • action $64 window, message gates and exit",
+  "game": "X2",
+  "summary": "Entry `$08:AB24` at file offset `$042B24` in the unheadered image. X2 USA. $00:A561 selects stage 7 and checkpoint 4, clears $1FAE at $00:A57D and gives the player one initializer visit before setup. The second $00:A59D pass reaches $08:AAB1 with D=$09D8, DBR=$06, M8/X8, binary arithmetic, player (7952,1174) and camera (7680,1040). The three direct actors already listed in the $44 and $28 reviews initialize in the following $00:D008 scan within that pass. After $08:AB08, both success and failure start a main-screen window. Action setup invokes the reviewed $08:AB58 message registration and overrides $1F48 to one. Every later active visit runs $08:A9D9 once, including both polling states and the last visit. With initial velocity ($FF00,0), $00:D9AF moves one pixel left before camera clamping. The closing compare continues on equality and signals $1F36 on the first crossing.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-shared-00a58e.md",
+    "docs/parity/native-code/x2/x2-pool-f653-44.md",
+    "docs/parity/native-code/x2/x2-pool-f653-28.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0a.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "tools/parity/native_dialogue_programs.py",
+    "tools/parity/test_x2_crab_rematch.py",
+    "XSharp.Tests/X2CheckpointTeleportTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "tools/parity/test_x2_bank08_window.py"
+  ],
+  "gaps": [
+    "Regression starts at $00:A556 with $D1=6, $D2=4. $1FAE=5 injected after the clear selects action $44, checkpoint 3 injected at startup selects $22. The normal pair selects $64. With room in the pool, $14/04, $44/00 and $28 occupy $1818, $1838 and $1858. Nonzero ownership in both $1FD0 nibbles plus nonzero $1FD3 suppresses the middle actor on the same scan. Varying free space from zero through three preserves the window and the untouched +$0B of the third allocation.",
+    "Count movements from one after setup. The right edge changes on 97..127. Left reaches 128 on 128 and phase 4 starts on 129. A nonzero $1F50 starts phase 6. Its 96 decrements leave [32,128]. A zero task byte starts phase $0A. Move 48 of that phase produces [80,80]. Move 49 writes [81,79] and then $1F36=$80 before motion. $00:A59D sees that sign on the next pass, clears $B4 and switches to phase 4 without $CE73 or $D25A.",
+    "The isolated $00:E6B3 worker runs selector $E0 at scroll increment 1. $00:E99E assigns zero after one wait and one after 4272 waits without buttons, 3000 with $0A0E word $0080 or $1000. Retirement takes 8049, 5033 or 4594 waits respectively. These are worker wait units with the queue drained. The ordinary dialogue catalogue uses increment 2.",
+    "One bounded pairing assumes one player call per wait and slot $30 before $60. Feed only the no-button worker gates on movements 4273 and 8050. The probe executes each action visit and samples full object and camera passes near boundaries, recentering the camera before each group. The primary $44 sees equality at player X=3840 and creates its linked slot at X=3839 on movement 4113. The new $1878 runs in that scan. On movements 5137, 5138 and 5139 primary X reaches zero, wraps to $FFFC and the primary retires. The linked slot remains active with X=$FFFC in the sampled retirement pass. $00:E0CC clamps player X at 8 before the crossing on movement 8099.",
+    "The loader uses decoded foreground data and the same presentation and command hooks as test_x2_crab_rematch. The probe runs the relocated selector publication $7E:2109 and records CPU writes. Scheduler wall time, interruptions, final pixels, unsampled scene objects and a route to the initial scene from reset remain open.",
+    "XSharp.Tests/X2CheckpointTeleportTests.cs checks the delay in each shipped checkpoint record. The reviewed 07.xlevel directory exposes 0..2. Checkpoint 4 is an explicit scene input. Preserve its startup action, actor order and message-driven exit when implementing this sequence. This test supplies no evidence for a new playable restart or for matching behavior in X1 or X3."
+  ],
+  "blocks": [
+    {
+      "at": "08AAB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "One shared dispatch instruction anchors the six continuation words. The preceding LDX +$03 and offset zero are in x2-pool-f653-44.",
+      "notes": {
+        "08AAB3": "Use byte offsets in bank $08. No bounds check or scaling occurs here."
+      }
+    },
+    {
+      "at": "08AB24",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize the allocator exit. Success enters M16/X16 and exhaustion M8/X16. Both encodings converge after REP.",
+      "notes": {
+        "08AB24": "Truncate both index registers on either path.",
+        "08AB26": "Force word stores even on the failure edge.",
+        "08AB28": "Clear the vertical increment before the phase oscillator.",
+        "08AB2D": "First camera offset in pixels.",
+        "08AB33": "Signed 8.8 horizontal rate of minus one.",
+        "08AB35": "Resume M8/X8.",
+        "08AB39": "W12SEL shadow enables inverted window 1 for BG1 and BG2.",
+        "08AB3E": "WOBJSEL shadow selects the same OBJ window.",
+        "08AB43": "TMW selects BG1, BG2 and OBJ directly.",
+        "08AB4A": "WH0 receives zero after the player copy.",
+        "08AB51": "WH1 receives 255 after the player copy.",
+        "08AB56": "Reload the two-visit oscillator and fall into $08:AB58."
+      }
+    },
+    {
+      "at": "08AB68",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 2 samples both old edges before moving the left edge.",
+      "notes": {
+        "08AB6C": "Carry clear skips the right edge while the old left is under 96.",
+        "08AB72": "Equality alone stops right motion. An injected 223 still decrements.",
+        "08AB77": "Publish WH1 before any WH0 change.",
+        "08AB7E": "Advance phase only on exact old left 128.",
+        "08AB82": "Leave WH0 unchanged on this visit.",
+        "08AB84": "Join the motion tail."
+      }
+    },
+    {
+      "at": "08AB86",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary left-edge increment and shared phase 2 exit.",
+      "notes": {
+        "08AB89": "Publish the new left coordinate.",
+        "08AB8C": "Continue through oscillator and motion, with no next-phase fallthrough."
+      }
+    },
+    {
+      "at": "08AB8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 4 holds the edges until the worker sets a nonzero value.",
+      "notes": {
+        "08AB92": "Z=1 skips the phase and camera writes.",
+        "08AB96": "Phase 6 starts next visit.",
+        "08AB9D": "Replace 192 with 96 in one word.",
+        "08ABA2": "Polling still consumes a movement."
+      }
+    },
+    {
+      "at": "08ABA5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 6 translates both edges left by one.",
+      "notes": {
+        "08ABA9": "Publish the decremented right first.",
+        "08ABB0": "Then publish the decremented left.",
+        "08ABB5": "Test the new low byte for equality to 32.",
+        "08ABB9": "Enter phase 8 for the next call.",
+        "08ABBB": "Continue even on the last translation."
+      }
+    },
+    {
+      "at": "08ABBE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 polls an absolute address under a nonzero direct page.",
+      "notes": {
+        "08ABBE": "Read task state at $0060, independent of the player base.",
+        "08ABC1": "Every nonzero state holds.",
+        "08ABC5": "Advance after worker retirement.",
+        "08ABC7": "Keep moving throughout the wait."
+      }
+    },
+    {
+      "at": "08ABCA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A closes in the opposite write order.",
+      "notes": {
+        "08ABCE": "Publish the incremented left first.",
+        "08ABD5": "Then publish the decremented right.",
+        "08ABDC": "Carry set includes equality. Compare right against left unsigned.",
+        "08ABE0": "Select the idle suffix on the first strict crossing.",
+        "08ABE4": "Signal the outer phase before this final movement.",
+        "08ABE7": "Finish the crossing visit with the usual movement."
+      }
+    },
+    {
+      "at": "08ABEA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C local idle exit. The enclosing scene normally changes first.",
+      "notes": {
+        "08ABEA": "Return without another motion call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even action step. The dispatch index is the raw byte.",
+      "refs": [
+        "08AB82",
+        "08AB96",
+        "08ABB9",
+        "08ABC5",
+        "08ABE0"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal increment in 1/256 pixel units.",
+      "refs": [
+        "08AB33"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical increment. Negation every second visit preserves the initialized zero.",
+      "refs": [
+        "08AB28"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Two-visit vertical phase counter at $08:A9D9.",
+      "refs": [
+        "08AB56"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$91",
+      "size": 1,
+      "meaning": "Left edge in screen pixels.",
+      "refs": [
+        "08AB48",
+        "08AB68",
+        "08AB7A",
+        "08AB87",
+        "08ABAC",
+        "08ABAE",
+        "08ABCA",
+        "08ABCC",
+        "08ABDA"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$92",
+      "size": 1,
+      "meaning": "Right edge in screen pixels.",
+      "refs": [
+        "08AB4F",
+        "08AB6E",
+        "08AB75",
+        "08ABA5",
+        "08ABA7",
+        "08ABD1",
+        "08ABD3",
+        "08ABD8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Task slot 3. Zero indicates retirement.",
+      "refs": [
+        "08ABBE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 1,
+      "meaning": "First selection shadow published at $7E:210B.",
+      "refs": [
+        "08AB39"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 1,
+      "meaning": "Third selection shadow published at $7E:2115.",
+      "refs": [
+        "08AB3E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E84",
+      "size": 2,
+      "meaning": "Player offset used by the camera.",
+      "refs": [
+        "08AB2D",
+        "08AB9D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Message command value. The worker also clears it at retirement.",
+      "refs": [
+        "08AB8F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Scene exit sign bit sampled at $00:A59D before the next object pass.",
+      "refs": [
+        "08ABE4"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$212E",
+      "size": 1,
+      "meaning": "TMW selects main-screen layers for window masking.",
+      "refs": [
+        "08AB43"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2126",
+      "size": 1,
+      "meaning": "WH0 left boundary of window 1.",
+      "refs": [
+        "08AB4A",
+        "08AB89",
+        "08ABB0",
+        "08ABCE"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2127",
+      "size": 1,
+      "meaning": "WH1 right boundary of window 1.",
+      "refs": [
+        "08AB51",
+        "08AB77",
+        "08ABA9",
+        "08ABD5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08AAB8",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB68",
+      "use": "08AAB3",
+      "meaning": "Offset $02. Raise the left edge and reduce the right."
+    },
+    {
+      "at": "08AABA",
+      "width": 2,
+      "bank": "08",
+      "target": "08AB8F",
+      "use": "08AAB3",
+      "meaning": "Offset $04. Await a nonzero message signal."
+    },
+    {
+      "at": "08AABC",
+      "width": 2,
+      "bank": "08",
+      "target": "08ABA5",
+      "use": "08AAB3",
+      "meaning": "Offset $06. Translate both edges."
+    },
+    {
+      "at": "08AABE",
+      "width": 2,
+      "bank": "08",
+      "target": "08ABBE",
+      "use": "08AAB3",
+      "meaning": "Offset $08. Await worker retirement."
+    },
+    {
+      "at": "08AAC0",
+      "width": 2,
+      "bank": "08",
+      "target": "08ABCA",
+      "use": "08AAB3",
+      "meaning": "Offset $0A. Close to a strict crossing."
+    },
+    {
+      "at": "08AAC2",
+      "width": 2,
+      "bank": "08",
+      "target": "08ABEA",
+      "use": "08AAB3",
+      "meaning": "Offset $0C. Return idle."
+    },
+    {
+      "at": "08AB8D",
+      "width": 2,
+      "bank": "08",
+      "target": "08A9D9",
+      "use": "08AB8C",
+      "meaning": "Continue through oscillator and motion, with no next-phase fallthrough."
+    },
+    {
+      "at": "08ABA3",
+      "width": 2,
+      "bank": "08",
+      "target": "08A9D9",
+      "use": "08ABA2",
+      "meaning": "Polling still consumes a movement."
+    },
+    {
+      "at": "08ABBC",
+      "width": 2,
+      "bank": "08",
+      "target": "08A9D9",
+      "use": "08ABBB",
+      "meaning": "Continue even on the last translation."
+    },
+    {
+      "at": "08ABC8",
+      "width": 2,
+      "bank": "08",
+      "target": "08A9D9",
+      "use": "08ABC7",
+      "meaning": "Keep moving throughout the wait."
+    },
+    {
+      "at": "08ABE8",
+      "width": 2,
+      "bank": "08",
+      "target": "08A9D9",
+      "use": "08ABE7",
+      "meaning": "Finish the crossing visit with the usual movement."
+    }
+  ]
+}

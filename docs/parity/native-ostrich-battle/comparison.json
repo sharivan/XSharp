@@ -1,0 +1,832 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs": "5ad35df43fe7c8ebb243c150fed971d945986d8654f9990b565095ef70df4d64",
+    "XSharp.Bosses.X2/OverdriveTerrain.cs": "3d0f1126e32fa657c2659010b6226cbccadce5764930c5dfc465f0985c825b5f",
+    "XSharpShared/Engine/Collision/SnesSlopeSurface.cs": "adae9407725f99687b02bf0feaaeb27445109e275ae4cbedbf201a4ebfc6982d",
+    "XSharpShared/Serialization/SerializableAttribute.cs": "26809be8e22b06f432e6245bb161822456e26f13a2547549244eee1658e3a3b9",
+    "XSharpShared/Util/TupleExtensions.cs": "50caad5d478086f8583cf98a9c76f22b32355319fb431b95402e4bf690a8c0f9",
+    "XSharpShared/Math/Fixed/FixedDouble.cs": "32eb57aed45db7b2f836f15e53a3ee16d3db5f1e863cc23a94f4dbb1c2fdc1a6",
+    "XSharpShared/Math/Fixed/FixedSingle.cs": "feeacf4d82d0b47c27a95372f96ecae6861df9da2d1d7701282b88b70f415e6f",
+    "XSharpShared/Math/Fixed/FixedStringFormat.cs": "83eb37565ff2b2f394712880d6586afa8b0832a2fac312142008de4db94bd19a",
+    "XSharpShared/Math/Fixed/Interval.cs": "24ebbcfb461860f12c55b79247b26f09e77199ac8d1e52b4ebeb44925408da49",
+    "XSharpShared/Math/Fixed/RoundMode.cs": "b84dc53bf56032d675a94081fffbced0d6fcf3b43a9cd88cdd2993bd1c0b3408",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs": "742bdf4c14978d5160a21e99785d821a63f438767b56a023e93a9d438ecc510d",
+    "XSharpShared/Math/Fixed/Geometry/GeometrySet.cs": "6ef1f1c943f56dd0e4998b3c30e08bc418271aaf070f9edbc43579b1725b684d",
+    "XSharpShared/Math/Fixed/Geometry/HorizontalRay.cs": "2a12ca8ed39de4af167fd7e16f15844aab839b69e5ffc3f9773100920ca9ef9b",
+    "XSharpShared/Math/Fixed/Geometry/IGeometry.cs": "49147608d2f7665b1917639fd4be19a3e3d0eb40167676fca315bf0bbf498da5",
+    "XSharpShared/Math/Fixed/Geometry/LineSegment.cs": "4b81e675d7bd999fb9f29b1c659f726d22116573a5c8c34a6e48da3f672ee9dc",
+    "XSharpShared/Math/Fixed/Geometry/NinetyRotation.cs": "3caf741c6555ee6d6ce507171006491419e1dbde36084be1551de81921fb1be2",
+    "XSharpShared/Math/Fixed/Geometry/RightTriangle.cs": "01a3afd205c536a6d10105a81170854c4ce9e0bc1184a340205d337101df52dc",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs": "b5f905a568ff5a48bba504edc7b2494f9c21bb3d46de530bc1ff3ee0382f28bb",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "tools/parity/native_stream_comparison.py": "b8257da7440ca5178eea3fcbebd9461eba2ceb93333df6b1077168bb141ea98c",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/test_x2_boss_victory.py": "5dc77fa6e5e98dba2a174c8e980902cd6404e471ffcfd746de4aadd56d40cfbd",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank07_08_crab_ostrich.py": "6e86e2990ac7aaa3a9df6ae8f35dd7a79f055e04339c3fa66a05c2c064575a3e",
+    "tools/parity/test_x2_bank08_ostrich_movement.py": "91e88041edee6f17803ecd8917d8ac0d6ccbdbda4091e90dd5dda0c7dbad2c47",
+    "tools/parity/native_ostrich_motion.py": "d89d4fdfbcdfa134fc9fb55b1e8121a5732dfa5df7395400c67d789aa2c3af00",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs": "de908e29289ad55d9534b0a08c808e7632eea13d548a96b36e5424b0aa8c0415",
+    "tools/parity/test_x2_bank08_ostrich_runner.py": "86e454747b09fead69c6378792fddad17a71e3d116727400958ce19e06d07f02",
+    "tools/parity/test_x2_bank08_ostrich_opening.py": "ce49c15c4648559761c099decdfa7767327e73cc94370666fcdf0fe9d663950e",
+    "tools/parity/native_ostrich_battle.py": "3654f60027afecc4f4e5c6ffef70294ba36d8f8e3394f94afb4767fc9d496e12",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "cpu": {
+      "steps": [
+        [
+          0,
+          2
+        ],
+        [
+          173,
+          4
+        ],
+        [
+          197,
+          6
+        ],
+        [
+          258,
+          8
+        ],
+        [
+          276,
+          10
+        ],
+        [
+          318,
+          12
+        ],
+        [
+          378,
+          14
+        ],
+        [
+          444,
+          0
+        ]
+      ],
+      "firstGauge": 173,
+      "gains": [
+        380,
+        382,
+        384,
+        386,
+        388,
+        390,
+        392,
+        394,
+        396,
+        398,
+        400,
+        402,
+        404,
+        406,
+        408,
+        410,
+        412,
+        414,
+        416,
+        418,
+        420,
+        422,
+        424,
+        426,
+        428,
+        430,
+        432,
+        434,
+        436,
+        438,
+        440,
+        442
+      ],
+      "release": 444,
+      "draws": [
+        [
+          200,
+          1
+        ],
+        [
+          208,
+          1
+        ],
+        [
+          216,
+          1
+        ],
+        [
+          224,
+          1
+        ],
+        [
+          232,
+          1
+        ]
+      ],
+      "commands": [
+        [
+          258,
+          113
+        ],
+        [
+          298,
+          123
+        ],
+        [
+          380,
+          21
+        ],
+        [
+          382,
+          21
+        ],
+        [
+          384,
+          21
+        ],
+        [
+          386,
+          21
+        ],
+        [
+          388,
+          21
+        ],
+        [
+          390,
+          21
+        ],
+        [
+          392,
+          21
+        ],
+        [
+          394,
+          21
+        ],
+        [
+          396,
+          21
+        ],
+        [
+          398,
+          21
+        ],
+        [
+          400,
+          21
+        ],
+        [
+          402,
+          21
+        ],
+        [
+          404,
+          21
+        ],
+        [
+          406,
+          21
+        ],
+        [
+          408,
+          21
+        ],
+        [
+          410,
+          21
+        ],
+        [
+          412,
+          21
+        ],
+        [
+          414,
+          21
+        ],
+        [
+          416,
+          21
+        ],
+        [
+          418,
+          21
+        ],
+        [
+          420,
+          21
+        ],
+        [
+          422,
+          21
+        ],
+        [
+          424,
+          21
+        ],
+        [
+          426,
+          21
+        ],
+        [
+          428,
+          21
+        ],
+        [
+          430,
+          21
+        ],
+        [
+          432,
+          21
+        ],
+        [
+          434,
+          21
+        ],
+        [
+          436,
+          21
+        ],
+        [
+          438,
+          21
+        ],
+        [
+          440,
+          21
+        ],
+        [
+          442,
+          21
+        ]
+      ]
+    },
+    "host": {
+      "compared": 445,
+      "first": {
+        "step": {
+          "t": 173,
+          "cpu": 4,
+          "managed": 2
+        },
+        "x": {
+          "t": 173,
+          "cpu": 6226,
+          "managed": 5920
+        },
+        "y256": {
+          "t": 173,
+          "cpu": 198400,
+          "managed": 235520
+        },
+        "upward": {
+          "t": 173,
+          "cpu": -768,
+          "managed": 0
+        },
+        "right": {
+          "t": 173,
+          "cpu": 1,
+          "managed": 0
+        },
+        "frame": {
+          "t": 173,
+          "cpu": 42,
+          "managed": 0
+        },
+        "flags": {
+          "t": 173,
+          "cpu": 0,
+          "managed": 128
+        },
+        "hud": {
+          "t": 173,
+          "cpu": 1,
+          "managed": 0
+        },
+        "remaining": {
+          "t": 174,
+          "cpu": 15,
+          "managed": 16
+        },
+        "command": {
+          "t": 258,
+          "cpu": 113,
+          "managed": 0
+        },
+        "timer": {
+          "t": 318,
+          "cpu": 60,
+          "managed": 20
+        },
+        "hp": {
+          "t": 380,
+          "cpu": 1,
+          "managed": 0
+        },
+        "battle": {
+          "t": 444,
+          "cpu": 1,
+          "managed": 0
+        }
+      },
+      "differences": {
+        "step": 7,
+        "x": 1,
+        "y256": 25,
+        "upward": 25,
+        "right": 2,
+        "frame": 12,
+        "flags": 9,
+        "hud": 206,
+        "remaining": 141,
+        "command": 68,
+        "timer": 127,
+        "hp": 32,
+        "battle": 1
+      },
+      "steps": [
+        [
+          0,
+          2
+        ],
+        [
+          174,
+          4
+        ],
+        [
+          198,
+          6
+        ],
+        [
+          259,
+          8
+        ],
+        [
+          277,
+          10
+        ],
+        [
+          319,
+          12
+        ],
+        [
+          379,
+          14
+        ],
+        [
+          445,
+          0
+        ]
+      ],
+      "firstGauge": 379,
+      "gains": [
+        381,
+        383,
+        385,
+        387,
+        389,
+        391,
+        393,
+        395,
+        397,
+        399,
+        401,
+        403,
+        405,
+        407,
+        409,
+        411,
+        413,
+        415,
+        417,
+        419,
+        421,
+        423,
+        425,
+        427,
+        429,
+        431,
+        433,
+        435,
+        437,
+        439,
+        441,
+        443
+      ],
+      "release": 445,
+      "draws": [
+        [
+          200,
+          1
+        ],
+        [
+          208,
+          1
+        ],
+        [
+          216,
+          1
+        ],
+        [
+          224,
+          1
+        ],
+        [
+          232,
+          1
+        ]
+      ],
+      "commands": [
+        [
+          259,
+          113
+        ],
+        [
+          299,
+          123
+        ],
+        [
+          381,
+          21
+        ],
+        [
+          383,
+          21
+        ],
+        [
+          385,
+          21
+        ],
+        [
+          387,
+          21
+        ],
+        [
+          389,
+          21
+        ],
+        [
+          391,
+          21
+        ],
+        [
+          393,
+          21
+        ],
+        [
+          395,
+          21
+        ],
+        [
+          397,
+          21
+        ],
+        [
+          399,
+          21
+        ],
+        [
+          401,
+          21
+        ],
+        [
+          403,
+          21
+        ],
+        [
+          405,
+          21
+        ],
+        [
+          407,
+          21
+        ],
+        [
+          409,
+          21
+        ],
+        [
+          411,
+          21
+        ],
+        [
+          413,
+          21
+        ],
+        [
+          415,
+          21
+        ],
+        [
+          417,
+          21
+        ],
+        [
+          419,
+          21
+        ],
+        [
+          421,
+          21
+        ],
+        [
+          423,
+          21
+        ],
+        [
+          425,
+          21
+        ],
+        [
+          427,
+          21
+        ],
+        [
+          429,
+          21
+        ],
+        [
+          431,
+          21
+        ],
+        [
+          433,
+          21
+        ],
+        [
+          435,
+          21
+        ],
+        [
+          437,
+          21
+        ],
+        [
+          439,
+          21
+        ],
+        [
+          441,
+          21
+        ],
+        [
+          443,
+          21
+        ]
+      ]
+    },
+    "slot-order": {
+      "compared": 445,
+      "first": {
+        "hud": {
+          "t": 173,
+          "cpu": 1,
+          "managed": 0
+        }
+      },
+      "differences": {
+        "hud": 205
+      },
+      "steps": [
+        [
+          0,
+          2
+        ],
+        [
+          173,
+          4
+        ],
+        [
+          197,
+          6
+        ],
+        [
+          258,
+          8
+        ],
+        [
+          276,
+          10
+        ],
+        [
+          318,
+          12
+        ],
+        [
+          378,
+          14
+        ],
+        [
+          444,
+          0
+        ]
+      ],
+      "firstGauge": 378,
+      "gains": [
+        380,
+        382,
+        384,
+        386,
+        388,
+        390,
+        392,
+        394,
+        396,
+        398,
+        400,
+        402,
+        404,
+        406,
+        408,
+        410,
+        412,
+        414,
+        416,
+        418,
+        420,
+        422,
+        424,
+        426,
+        428,
+        430,
+        432,
+        434,
+        436,
+        438,
+        440,
+        442
+      ],
+      "release": 444,
+      "draws": [
+        [
+          200,
+          1
+        ],
+        [
+          208,
+          1
+        ],
+        [
+          216,
+          1
+        ],
+        [
+          224,
+          1
+        ],
+        [
+          232,
+          1
+        ]
+      ],
+      "commands": [
+        [
+          258,
+          113
+        ],
+        [
+          298,
+          123
+        ],
+        [
+          380,
+          21
+        ],
+        [
+          382,
+          21
+        ],
+        [
+          384,
+          21
+        ],
+        [
+          386,
+          21
+        ],
+        [
+          388,
+          21
+        ],
+        [
+          390,
+          21
+        ],
+        [
+          392,
+          21
+        ],
+        [
+          394,
+          21
+        ],
+        [
+          396,
+          21
+        ],
+        [
+          398,
+          21
+        ],
+        [
+          400,
+          21
+        ],
+        [
+          402,
+          21
+        ],
+        [
+          404,
+          21
+        ],
+        [
+          406,
+          21
+        ],
+        [
+          408,
+          21
+        ],
+        [
+          410,
+          21
+        ],
+        [
+          412,
+          21
+        ],
+        [
+          414,
+          21
+        ],
+        [
+          416,
+          21
+        ],
+        [
+          418,
+          21
+        ],
+        [
+          420,
+          21
+        ],
+        [
+          422,
+          21
+        ],
+        [
+          424,
+          21
+        ],
+        [
+          426,
+          21
+        ],
+        [
+          428,
+          21
+        ],
+        [
+          430,
+          21
+        ],
+        [
+          432,
+          21
+        ],
+        [
+          434,
+          21
+        ],
+        [
+          436,
+          21
+        ],
+        [
+          438,
+          21
+        ],
+        [
+          440,
+          21
+        ],
+        [
+          442,
+          21
+        ]
+      ]
+    }
+  }
+}

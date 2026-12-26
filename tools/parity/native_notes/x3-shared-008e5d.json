@@ -1,0 +1,414 @@
+{
+  "id": "x3-shared-008e5d",
+  "game": "X3",
+  "title": "Title player preparation, menu cursor and acceptance shot",
+  "summary": "$00:8E5D (headerless file offset $000E5D). A Start diversion reaches the title task in test_x3_boot_tail.py. D=0, DBR=$06, M=X=8. Local selector $39 addresses the word table at $00:8E19 through $00:8E16, with offsets 0, 2 and 4. The setup continuation follows the three memory clears in x3-shared-00b297. It runs the actual player dispatcher twice and gives that actor screen coordinates before the four actor scans in x3-actor-07. A cursor change translates both the player Y byte and a background transfer list. State four consumes a queued shot and only then the countdown. The earlier reset delay and menu exits are kept separate.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00e49e.md",
+    "docs/parity/native-code/x3/x3-shared-00816e.md",
+    "docs/parity/native-code/x3/x3-shared-0084ca.md",
+    "docs/parity/native-code/x3/x3-actor-07.md",
+    "docs/parity/native-code/x3/x3-shared-0081c0.md",
+    "docs/parity/native-code/x3/x3-shared-00b297.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-shared-008b7c.md",
+    "docs/parity/native-code/x3/x3-shared-03807d.md",
+    "docs/parity/native-code/x3/x3-shared-009043.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "tools/parity/test_x3_boot_tail.py",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Demos/BizHawkImport.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008307",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reset fallback, file $000307. Continue after the descending 27-byte default copy.",
+      "notes": {
+        "008307": "A=$1E is a grant count for $00:816E. A valid binding set skips these instructions via $00:82F8.",
+        "008309": "The scheduler suspends the caller for 30 additional grants before continuing at $00:830C."
+      }
+    },
+    {
+      "at": "008E5D",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Prepare the title player, after the caller has cleared both the scene and the layouts.",
+      "notes": {
+        "008E61": "Copy palette list zero with starting color index $10.",
+        "008E67": "List $12 uses zero starting offset.",
+        "008E6F": "List $40 starts at index $30.",
+        "008E75": "Run resource list $20 and yield once after the loader returns.",
+        "008E7D": "Temporary stage $11 with selector zero is for the object worker.",
+        "008E8C": "Poll slot $10 on successive grants.",
+        "008E8E": "Clear the player phase and set bit 4 of $0A56.",
+        "008E96": "Restore stage and checkpoint to zero before either player call.",
+        "008E9C": "First visit. The title uses the normal dispatcher.",
+        "008EA0": "Increment player +$0E, clear action and step, then supply ground bit 2.",
+        "008EB0": "Install 30 HP for this presentation.",
+        "008EB3": "Second visit. The resulting player phase is two.",
+        "008EBE": "Install $72 on the player after the dispatcher, independent of its previous value.",
+        "008EC4": "Widen A only for the word writes."
+      }
+    },
+    {
+      "at": "008EC6",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Player world integers, input and foreground origin.",
+      "notes": {
+        "008EC9": "X=32. The preceding fraction is not part of either integer store.",
+        "008ECF": "Initial Y=166 matches the first menu row.",
+        "008ED5": "Overlapping STZ instructions at $0A0E and $0A0F clear three bytes.",
+        "008ED8": "Both camera integers become zero."
+      }
+    },
+    {
+      "at": "008EE0",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Prime the presentation queues before the actor setup at $00:8F02.",
+      "notes": {
+        "008EEA": "Run $03:8DA0 through this wrapper with both HUD selectors four.",
+        "008EF3": "After clearing $E4 and $E6, advance the first HUD selector to eight.",
+        "008EFA": "List four, followed by list $10 for the first choice.",
+        "008EFF": "Continuation and four yielded actor passes are in x3-shared-009043 and x3-actor-07."
+      }
+    },
+    {
+      "at": "008F52",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Cursor move from state two, file $000F52.",
+      "notes": {
+        "008F52": "The predecessor wraps to choices 0..2. Bit $08 wins over $24.",
+        "008F58": "Replace only Y low with $A6, $B6 or $C6.",
+        "008F60": "Submit list $10 plus choice through $00:8691.",
+        "008F65": "Reload 240 before checking Start at $00:8F6D.",
+        "008F69": "Post cue $1C even when the same input accepts the new choice."
+      }
+    },
+    {
+      "at": "008FA4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "State four, file $000FA4. Run the cursor player and three families before polling the timer.",
+      "notes": {
+        "008FA6": "Supply ground bit 2 every visit.",
+        "008FA9": "The first visit consumes the earlier $0A31=$08 request.",
+        "008FAD": "Preserve the post-player P and D across the walkers.",
+        "008FAF": "First the player weapon slots from $10D8.",
+        "008FB2": "Then small effects from $1818.",
+        "008FB5": "Finally type-three actors, including $07.",
+        "008FB9": "Restore P from PHP at $00:8FAD."
+      }
+    },
+    {
+      "at": "008FBA",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Schedule the exit only when the timer was already zero at the test.",
+      "notes": {
+        "008FBA": "Submit presentation state through $03:8DA0.",
+        "008FBF": "Zero on entry reaches $00:8FCD. The first pass schedules $00:8687 and later passes wait for it.",
+        "008FC1": "A timer of one becomes zero here but still takes the RTS below.",
+        "008FC8": "BIT immediate sets Z from the raw high input byte AND $10.",
+        "008FCA": "A second Start clears the timer. The next invocation still runs the player and walkers before leaving.",
+        "008FCC": "Return without scheduling the exit worker this visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Main task",
+      "offset": "$39",
+      "size": 1,
+      "meaning": "Title state 0 setup, 2 cursor, 4 shot and exit. The table is already reviewed in x3-shared-0081c0.",
+      "refs": [
+        "008E5D",
+        "008F52",
+        "008FA4"
+      ]
+    },
+    {
+      "base": "Main task",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Cursor reload 240. The earlier acceptance site sets 60. An extra Start changes the countdown after actor processing.",
+      "refs": [
+        "008F65",
+        "008FBD",
+        "008FC1",
+        "008FCA"
+      ]
+    },
+    {
+      "base": "Main task",
+      "offset": "$3C",
+      "size": 1,
+      "meaning": "Cursor index shared by the Y and transfer selectors.",
+      "refs": [
+        "008F52",
+        "008F5B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Temporary stage $11, restored to zero before the first player visit.",
+      "refs": [
+        "008E7D",
+        "008E96"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Deferred object task activity.",
+      "refs": [
+        "008E89"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09D9",
+      "size": 1,
+      "meaning": "Player phase. The title also initializes it to two through the ordinary dispatcher.",
+      "refs": [
+        "008E8E",
+        "008E9C",
+        "008EB3"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Title player X integer, 32.",
+      "refs": [
+        "008EC9"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Title player Y integer. Navigation only updates its low byte.",
+      "refs": [
+        "008ECF",
+        "008F58"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "HP value 30 before the second player call.",
+      "refs": [
+        "008EB0"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Supplied floor contact bit.",
+      "refs": [
+        "008EAB",
+        "008FA6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00AD",
+      "size": 1,
+      "meaning": "Bit 4 can clear the acceptance countdown early.",
+      "refs": [
+        "008FC3",
+        "008FC6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00830A",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "008309",
+      "meaning": "Multi-grant delay."
+    },
+    {
+      "at": "008E62",
+      "width": 3,
+      "target": "01804A",
+      "use": "008E61",
+      "meaning": "Palette with offset."
+    },
+    {
+      "at": "008E68",
+      "width": 3,
+      "target": "01805B",
+      "use": "008E67",
+      "meaning": "Palette from index zero."
+    },
+    {
+      "at": "008E70",
+      "width": 3,
+      "target": "01804A",
+      "use": "008E6F",
+      "meaning": "Palette with offset."
+    },
+    {
+      "at": "008E76",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "008E75",
+      "meaning": "Resource loader."
+    },
+    {
+      "at": "008E79",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008E78",
+      "meaning": "Single grant."
+    },
+    {
+      "at": "008E84",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1E0",
+      "use": "008E83",
+      "meaning": "Deferred object worker."
+    },
+    {
+      "at": "008E87",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008E86",
+      "meaning": "Wait for the worker."
+    },
+    {
+      "at": "008E9D",
+      "width": 3,
+      "target": "048000",
+      "use": "008E9C",
+      "meaning": "Player initialization."
+    },
+    {
+      "at": "008EB4",
+      "width": 3,
+      "target": "048000",
+      "use": "008EB3",
+      "meaning": "Player grounded visit."
+    },
+    {
+      "at": "008EEB",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "008EEA",
+      "meaning": "Presentation service."
+    },
+    {
+      "at": "008EFB",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "008EFA",
+      "meaning": "List four."
+    },
+    {
+      "at": "008F00",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "008EFF",
+      "meaning": "First selection."
+    },
+    {
+      "at": "008F61",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "008F60",
+      "meaning": "Selection plus $10."
+    },
+    {
+      "at": "008F6A",
+      "width": 3,
+      "target": "01802B",
+      "use": "008F69",
+      "meaning": "Command producer."
+    },
+    {
+      "at": "008FAA",
+      "width": 3,
+      "target": "048000",
+      "use": "008FA9",
+      "meaning": "Update the player before processing its shot."
+    },
+    {
+      "at": "008FB0",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB9F",
+      "use": "008FAF",
+      "meaning": "Weapon walker."
+    },
+    {
+      "at": "008FB3",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB07",
+      "use": "008FB2",
+      "meaning": "Small effects."
+    },
+    {
+      "at": "008FB6",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCC0",
+      "use": "008FB5",
+      "meaning": "Main actors."
+    },
+    {
+      "at": "008FBB",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "008FBA",
+      "meaning": "Presentation service."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_title_player.py grants scheduler scans on the native slot-zero stack. Invalid bindings reach $00:830C after 31 admissions including the initial one. Valid bindings arrive on the initial admission. A separate title run begins at $00:8E5D after the preceding clears. It observes $09D8=$0200 as a word, $09DA=$0200, X=32, Y=166, HP=30 and HUD selectors 8,4 at $00:8F35.",
+    "A cursor change queues 74 bytes at an empty cursor, including 22, 18 and 22 data bytes for destinations $0A8A, $0ACA and $0B0A. Simultaneously accepting still performs the move. The controls supply $AD directly, empty the prior packet and run both slot-$40 workers serially. With normal timing t0 is acceptance, t1 creates shot three at (46, cursor Y minus four) in $10D8. It remains through t5, advances eight pixels per visit through t36, and clears at t37. The timer reaches zero at t60. The worker posts at t61. A second Start on t1 or t5 shortens that delay without bypassing the current shot visit.",
+    "After the worker retires, $00:90DE clears the player before choices zero through two reach $00:8FF2, $00:8FFE and $00:9031. The tests stop before those commands. No input polling, PPU frame or duration in seconds is inferred.",
+    "XSharp. BizHawkStart.PlayerInitialized checks $09D9=2, which is also true for this title actor. That flag alone cannot distinguish a playable stage. BizHawkImport separately rejects HP above the recorded capacity. Keep those checks distinct when diagnosing a title-state movie. This is a comparison of predicates, not a demonstrated successful import."
+  ],
+  "dataReads": [
+    {
+      "at": "0687F8",
+      "use": "008F55",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Three title player Y values. Indexing is not doubled here."
+    }
+  ]
+}

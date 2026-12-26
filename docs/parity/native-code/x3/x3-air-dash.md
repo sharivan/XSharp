@@ -549,6 +549,15 @@ Select horizontal speed only when directional input is present.
 04:AFBC  16   8   PLP               ; Restore the caller's flags and widths before the return at $04:AFBD.
 ```
 
+### 04:AFBD
+
+Return after PLP. RTS has the same encoding for both tested accumulator widths.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+04:AFBD   8   8   RTS               ; The caller regains its flags and accumulator width. Both the byte jump path and word fall path keep byte indexes.
+```
+
 ### 04:B540
 
 Add the extra signed X term after regular motion.
@@ -611,3 +620,4 @@ Call the shared movement integrator. Jump and recovery use byte A, fall may ente
 - Static decode and previously captured samples only. No new emulator run. The checked free-air release fixture does not exercise the $20 ground stop, simultaneous opposite directions, or a blocked second request.
 - The collision probe, firing helpers and animation scripts are called here. Their internal side effects are outside this trace.
 - DB=$06 for motion tables is consistent with the startup load near $00:8036 and the player wait notes. This trace does not independently establish every caller's data bank. The release path assumes no floor, fresh Jump or wall transition. Separate firing-state jump paths are outside this trace.
+- The isolated $04:AFA6 control in test_x3_victoroid_shot.py now verifies the return through $04:AFBD with M8 and M16, X8 and DBR=$06. Holding both directions selects the negative speed. No direction preserves the old speed. The separate free-air fixture remains unchanged.

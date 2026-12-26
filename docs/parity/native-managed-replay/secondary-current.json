@@ -1,0 +1,51 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "cases": 33,
+  "changed": 1,
+  "families": {
+    "zero_admission": {
+      "cases": 3,
+      "fixtureSha256": "3fa4cacd380126974361a2e79e977638d3c6ea02589b32eac6d15003382457e9",
+      "recordedSha256": "39c38869812fefb2743979a90e5c32fc88357436c7fd00fc984253d8909d46ab",
+      "measuredSha256": "39c38869812fefb2743979a90e5c32fc88357436c7fd00fc984253d8909d46ab",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "wall_water": {
+      "cases": 22,
+      "fixtureSha256": "678744811446ce85b10bf27d4ba2250e4c8034f6b1d8d330cb3003e511ef0caf",
+      "recordedSha256": "99ab9530436119f1c78f1779c75264d92fa084924edb1c0957e082549fdd02d8",
+      "measuredSha256": "99ab9530436119f1c78f1779c75264d92fa084924edb1c0957e082549fdd02d8",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "frost_float": {
+      "cases": 6,
+      "fixtureSha256": "af4857eeae598a3a7404aba82068b28717b09094319e0551d99a16821112ebe8",
+      "recordedSha256": "2551599c949336dcc442cd42bdb6a0fa7cafdf0d2374df384826fdb2350a9930",
+      "measuredSha256": "2551599c949336dcc442cd42bdb6a0fa7cafdf0d2374df384826fdb2350a9930",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "arm_secondary": {
+      "cases": 2,
+      "fixtureSha256": "5d0eb4ed667541ff74e5b039997384c0ae37fab48211a10aaba80e05e1c0e2ce",
+      "recordedSha256": "7bdebf86e8174aa3fde49261e2fa5f45b08a576be4565def0aa07a28e006df9c",
+      "measuredSha256": "c7b9155e4d6caca5c3c31059e0d11bf1f950774fe61fea156f68b95f97a0b944",
+      "changed": 1,
+      "firstChanges": {
+        "tunnel": {
+          "path": [
+            11,
+            12
+          ],
+          "recorded": 1428,
+          "measured": 1430
+        }
+      }
+    }
+  }
+}

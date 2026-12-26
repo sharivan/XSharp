@@ -1,0 +1,961 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/X1SmallEffectSlots.cs": "dbf2ae09abdc4d02ac61d956302e7cf70aefdfa63c4a1913f4c16ca91aefb164",
+    "XSharp/Engine/Entities/Entity.cs": "1d22ee119738d160aa979be7869ded2c28b55217594a5664f57aa1689dc6de00",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs": "a1609eac3e1b44e889508a24f552756c4794f0834042a640b3b439111c121217",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs": "a5034bbd683dee8f06f609244c205c6031176b62482a2a88ca102cfb0cc1b9af",
+    "XSharp/Engine/Levels/CameraEventScanner.cs": "a0664f3543f6f1625fecfdb698a8de5311366fc508c0cd81921f80ce8dbb4dc1",
+    "XSharp/Engine/Entities/Camera.cs": "173b5388726bf5652c67c7a5f9a8932e95c9bdbb6b7d7dc1771697624e882b39",
+    "XSharp/Engine/PlayerProfiles.cs": "c2d5dc03de75928be462b9ee19fb19822500c8a9550d704e6e002b099a3d48c6",
+    "XSharp/Engine/Players/PlayerProfile.cs": "278488a23a59b6d58b39637b161eda33ec2cdb17d57e9d37f923e4344fb1c7f8",
+    "XSharpShared/Engine/Parity/ContentObjectSlotPool.cs": "2924abe3c38a4a1110e71f1f8f42359314d6090d57b2da33c3121ddb21460665",
+    "XSharpShared/Engine/Parity/SnesObjectSlotPool.cs": "45d123b835d0abd974e96991dfb1432e48ab71010428fb4677690e9357591e47",
+    "XSharp.Enemies.X1/Module.cs": "13758067cc2ff6f647baa9a20050b9a759a853e397bb53e68224b58bccd97fdf",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCar.cs": "cd379f8c5876717ccb28360a657d5f46b47dd26dfef7f897a001b1e1f9456b26",
+    "XSharp.Enemies.X1/Assets/Enemies/HighwayCars.json": "41ee4c4fc19d8c9184b9100d2a3184f37976d08dd5eff85dcfff197b82797326",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "XSharp.Tests/ImportedFacingTests.cs": "ef73d9254418fd6f4858d90b038a89240ca9027a3fbd549d91ccc7c10ab348e2",
+    "tools/parity/native_probe.py": "4c15e4e3576f8c63b3aff53cc537f7e239fbeb787c44084cf0accbfbbe70fa60",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/native_camera_preload.py": "238efe07634bfa3bc112f8bb31670b6b9a3870f750924abd26606f5a61d8e793",
+    "tools/parity/native_object_programs.py": "4ad54db2bc91299c52d68a374ae61e525ada8a60026c9ddbb34eac7076d2a3f2",
+    "tools/parity/test_x1_stage_admission.py": "124113b920276906998b6b18656c5a2361c53774d5677482886a084318d0667a",
+    "tools/parity/native_x1_stage_composition.py": "25f3bcecc41be28a2cc6a7ba40e15e54539218c8608fbaab8ac8d0de5b242c5e",
+    "tools/parity/test_x1_bank82_successors.py": "144d1914b66ca872d3e4c699b328558d594f0695920c3c36506a5eb5d80bb908",
+    "tools/parity/test_x1_highway_emitters.py": "a7df1515f2298d99254d3fcd077e7670f7ef741357fd8705e36416ff5d91ebcb",
+    "tools/parity/native_traffic_reentry.py": "415d21eda9b3c2c01183401e3578812452fc7718085bcbefba84a5c0c2a68ca0",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "traffic_right_ahead": {
+      "edge": "right",
+      "control": "ahead",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        382,
+        382,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "managedSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "differences": []
+    },
+    "traffic_right_equal": {
+      "edge": "right",
+      "control": "equal",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        383,
+        383,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        6440,
+        0,
+        0,
+        6440
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              6440
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              31,
+              30
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_right_past": {
+      "edge": "right",
+      "control": "past",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        384,
+        384,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        6440,
+        0,
+        0,
+        6440
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              6440
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              31,
+              30
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_right_enter": {
+      "edge": "right",
+      "control": "enter",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        383,
+        382,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "managedSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "differences": []
+    },
+    "traffic_right_leave": {
+      "edge": "right",
+      "control": "leave",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        382,
+        383,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        6440,
+        0,
+        0,
+        6440
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              6440
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              31,
+              30
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_right_jump": {
+      "edge": "right",
+      "control": "jump",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        384,
+        382,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "managedSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "differences": []
+    },
+    "traffic_right_last": {
+      "edge": "right",
+      "control": "last",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        383,
+        383,
+        382,
+        382
+      ],
+      "occupied": 30,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        7400,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        7400,
+        0,
+        0,
+        7400
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              7400
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              1,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_right_full": {
+      "edge": "right",
+      "control": "full",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        383,
+        383,
+        382,
+        382
+      ],
+      "occupied": 31,
+      "nativeClaims": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "nativeCalls": 0,
+      "managedCalls": 0,
+      "nativeSlots": [
+        0,
+        0,
+        0,
+        7400
+      ],
+      "managedSlots": [
+        0,
+        0,
+        0,
+        7400
+      ],
+      "differences": []
+    },
+    "traffic_right_expiry": {
+      "edge": "right",
+      "control": "expiry",
+      "cameraX": [
+        95,
+        96,
+        95,
+        96
+      ],
+      "cameraY": 256,
+      "playerX": [
+        382,
+        382,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 192,
+      "managedCalls": 192,
+      "nativeSlots": [
+        6440,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        6440,
+        0,
+        0,
+        6440
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              6440
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              31,
+              30
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_left_ahead": {
+      "edge": "left",
+      "control": "ahead",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        382,
+        382,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "managedSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "differences": []
+    },
+    "traffic_left_equal": {
+      "edge": "left",
+      "control": "equal",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        383,
+        383,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        6440,
+        0,
+        0,
+        6440
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              6440
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              31,
+              30
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_left_past": {
+      "edge": "left",
+      "control": "past",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        384,
+        384,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        6440,
+        0,
+        0,
+        6440
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              6440
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              31,
+              30
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_left_enter": {
+      "edge": "left",
+      "control": "enter",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        383,
+        382,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "managedSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "differences": []
+    },
+    "traffic_left_leave": {
+      "edge": "left",
+      "control": "leave",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        382,
+        383,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        6440,
+        0,
+        0,
+        6440
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              6440
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              31,
+              30
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_left_jump": {
+      "edge": "left",
+      "control": "jump",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        384,
+        382,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "managedSlots": [
+        6440,
+        6440,
+        6440,
+        6440
+      ],
+      "differences": []
+    },
+    "traffic_left_last": {
+      "edge": "left",
+      "control": "last",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        383,
+        383,
+        382,
+        382
+      ],
+      "occupied": 30,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 1,
+      "managedCalls": 1,
+      "nativeSlots": [
+        7400,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        7400,
+        0,
+        0,
+        7400
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              7400
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              1,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "traffic_left_full": {
+      "edge": "left",
+      "control": "full",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        383,
+        383,
+        382,
+        382
+      ],
+      "occupied": 31,
+      "nativeClaims": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "nativeCalls": 0,
+      "managedCalls": 0,
+      "nativeSlots": [
+        0,
+        0,
+        0,
+        7400
+      ],
+      "managedSlots": [
+        0,
+        0,
+        0,
+        7400
+      ],
+      "differences": []
+    },
+    "traffic_left_expiry": {
+      "edge": "left",
+      "control": "expiry",
+      "cameraX": [
+        384,
+        383,
+        384,
+        383
+      ],
+      "cameraY": 256,
+      "playerX": [
+        382,
+        382,
+        382,
+        382
+      ],
+      "occupied": 0,
+      "nativeClaims": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nativeCalls": 49,
+      "managedCalls": 49,
+      "nativeSlots": [
+        6440,
+        0,
+        0,
+        0
+      ],
+      "managedSlots": [
+        6440,
+        0,
+        0,
+        6440
+      ],
+      "differences": [
+        {
+          "checkpoint": 3,
+          "values": {
+            "slot": [
+              0,
+              6440
+            ],
+            "x": [
+              0,
+              98192
+            ],
+            "y": [
+              0,
+              94280
+            ],
+            "freeEffects": [
+              31,
+              30
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

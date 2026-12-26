@@ -1,0 +1,503 @@
+{
+  "id": "x2-shared-08ecd7",
+  "title": "Overdrive Ostrich alternating hop and landing-before-brake order",
+  "game": "X2",
+  "summary": "Entry `$08:ECD7` at file offset `$046CD7` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. Hop uses the same timed acceleration as Run through step 12 and enters this selector directly at step 14. The independent byte at +$36 selects launch, anticipation, ascent or descent. Each phase jumps to $08:ECDC for horizontal and vertical motion, terrain resolution, crossing and one animation advance. A pass of 32 pixels restores the standing descriptor even while the flight byte +$2F blocks braking. Landing uses the preceding terrain result, clears +$2F and permits a brake after one more move in the same visit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-actor-disk-boy08.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "XSharp.Bosses.X2/OverdriveTerrain.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank08_ostrich_movement.py"
+  ],
+  "gaps": [
+    "Use stage 7 event 99 at (6184,908), camera (6056,812), HP 24 and a fixed player at Y=768 to avoid contact. Visit t0 enters step zero already facing the target. Each update starts at $00:D211. Child updates, player motion and changing foreground cells are outside this isolated control.",
+    "With the player 96 pixels ahead, t44 initializes the first hop and immediately moves with upward rate 1216. At t50 the airborne descriptor is active. The negative rate detected at t65 starts descent. Rightward, the crossing restores $CF06 at t84, t85 gives support and t86 consumes it. Leftward the same milestones occur on t83, t89 and t90. Both bodies land and brake on the same turn. The right side returns to Decide on t151, the left on t156.",
+    "On t86 right and t90 left the landing command at $08:EDC4 precedes the brake command at $08:ED2D. With cursor zero the four bytes at $09A2 are $70,$12,$72,$14 on the right and $70,$E6,$72,$E5 on the left. A directed final-turn player X of 6289 or 6066 gives exactly 32 pixels past the player. Values 6290 or 6065 give 31, so landing alone writes $70 and the integrated upward rate stays −64 even with support.",
+    "OverdriveOstrichControl.Hop checks the old grounded field and Charge restores the standing shape at the correct crossing in both measured trajectories. The isolated .NET 9 controller returns one numeric command $72 when landing and braking coincide. Positions, rates and step timing match. The native probe checks CPU queue order and excludes subsequent consumption, controller playback and visual effects."
+  ],
+  "blocks": [
+    {
+      "at": "08ECD7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local hop dispatch",
+      "notes": {
+        "08ECD7": "Use the independent even byte offset in +$36.",
+        "08ECD9": "Each target reaches the shared movement through a near jump."
+      }
+    },
+    {
+      "at": "08ECDC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hop integration when facing right",
+      "notes": {
+        "08ECDC": "Byte BIT reads facing into V.",
+        "08ECDE": "V clear goes left.",
+        "08ECE0": "Subtract gravity and add the horizontal acceleration.",
+        "08ECE4": "Join terrain resolution."
+      }
+    },
+    {
+      "at": "08ECE6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Hop integration when facing left, terrain and rightward crossing",
+      "notes": {
+        "08ECE6": "Subtract gravity and horizontal acceleration.",
+        "08ECEA": "Resolve terrain for this visit before considering a brake.",
+        "08ECF0": "Use player X minus body X when facing left.",
+        "08ECF7": "Compute the rightward distance past the player.",
+        "08ECFD": "A pass smaller than 32 retains the current shape.",
+        "08ECFF": "Otherwise restore the standing shape."
+      }
+    },
+    {
+      "at": "08ED01",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Check the leftward pass and delay braking while in flight",
+      "notes": {
+        "08ED07": "Compute the leftward distance past the player.",
+        "08ED0C": "N set skips the transition.",
+        "08ED0E": "Load the standing descriptor even during ascent or descent.",
+        "08ED11": "Store it before checking the flight byte.",
+        "08ED17": "Both 1 and $FF defer braking.",
+        "08ED1B": "The grounded phase can enter the common brake step.",
+        "08ED1F": "Use unsigned magnitude 36.",
+        "08ED21": "Clear both vertical bytes on the brake path only.",
+        "08ED27": "Select script 19.",
+        "08ED2D": "Queue $72 after the landing request when both occur."
+      }
+    },
+    {
+      "at": "08ED31",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Finish each hop turn",
+      "notes": {
+        "08ED31": "Restore M8 on the early word-width exit and both byte-width exits.",
+        "08ED33": "Advance the current script once.",
+        "08ED36": "Return to the live receiver."
+      }
+    },
+    {
+      "at": "08ED3F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the next hop",
+      "notes": {
+        "08ED44": "Start upward rate $0500 before subtracting gravity.",
+        "08ED48": "Count launches before choosing the script.",
+        "08ED4E": "Odd hops use script 3.",
+        "08ED52": "Even hops use script 1.",
+        "08ED56": "Join the flight setup."
+      }
+    },
+    {
+      "at": "08ED58",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Odd start and anticipation",
+      "notes": {
+        "08ED5A": "Select the odd launch script.",
+        "08ED60": "Enter local phase 2.",
+        "08ED64": "Mark flight immediately.",
+        "08ED66": "Test footfall and global dust phase before moving.",
+        "08ED6B": "A nonterminal prior marker keeps phase 2.",
+        "08ED71": "Odd hops choose the second airborne animation.",
+        "08ED75": "Select script 2 for an even hop.",
+        "08ED79": "Join airborne setup."
+      }
+    },
+    {
+      "at": "08ED7B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Install the airborne descriptor",
+      "notes": {
+        "08ED7D": "Select script 4 on an odd hop.",
+        "08ED83": "Mark ascent.",
+        "08ED87": "Enter local phase 4.",
+        "08ED8B": "Bank $06 airborne collision descriptor.",
+        "08ED92": "Move in the new shape on this same visit."
+      }
+    },
+    {
+      "at": "08ED95",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remain in anticipation",
+      "notes": {
+        "08ED95": "Continue moving while the launch pose is active."
+      }
+    },
+    {
+      "at": "08ED98",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Read the previous vertical rate",
+      "notes": {
+        "08ED9A": "Load the whole signed upward rate.",
+        "08ED9E": "SEP leaves N from the word. A zero rate still uses the ascending phase.",
+        "08EDA2": "On a negative rate set flight byte $FF.",
+        "08EDA6": "Enter local phase 6.",
+        "08EDA8": "Integrate immediately on either path."
+      }
+    },
+    {
+      "at": "08EDAB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the preceding ground bit",
+      "notes": {
+        "08EDAB": "Read the last terrain flags before the new movement.",
+        "08EDAF": "With no support skip landing.",
+        "08EDB1": "Clear the flight byte.",
+        "08EDB5": "Restore the standing descriptor.",
+        "08EDBA": "Start the next move with zero vertical rate.",
+        "08EDC0": "Reset the local phase. A subsequent pass may still put the main action into step 16.",
+        "08EDC4": "Queue $70 at the pre-motion X.",
+        "08EDC8": "Move once more, subtracting gravity before the possible brake."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Main action step.",
+      "refs": [
+        "08ED1B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X after movement.",
+      "refs": [
+        "08ECF4",
+        "08ED07"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Terminal animation flag.",
+      "refs": [
+        "08ED69"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Horizontal facing bit 6.",
+      "refs": [
+        "08ECDC",
+        "08ECEE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed.",
+      "refs": [
+        "08ED21",
+        "08ED23",
+        "08ED44",
+        "08ED9A",
+        "08EDBA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Brake acceleration magnitude.",
+      "refs": [
+        "08ED1F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current shape pointer in bank $06.",
+      "refs": [
+        "08ED11",
+        "08ED8E",
+        "08EDB8"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Previous support flag in bit 2.",
+      "refs": [
+        "08EDAB"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Flight state 1 then $FF. Zero permits braking.",
+      "refs": [
+        "08ED15",
+        "08ED64",
+        "08ED83",
+        "08EDA2",
+        "08EDB1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Hop phase displacement 0, 2, 4 and 6.",
+      "refs": [
+        "08ECD7",
+        "08ED60",
+        "08ED87",
+        "08EDA6",
+        "08EDC0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Hop count. Odd and even launches alternate.",
+      "refs": [
+        "08ED48",
+        "08ED4A",
+        "08ED6D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X used at crossing.",
+      "refs": [
+        "08ECF7",
+        "08ED03"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D3",
+      "size": 1,
+      "meaning": "CPU command cursor.",
+      "refs": [
+        "08ED2D",
+        "08EDC4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08ED37",
+      "width": 2,
+      "bank": "08",
+      "target": "08ED3F",
+      "use": "08ECD9",
+      "meaning": "Launch within Hop."
+    },
+    {
+      "at": "08ED39",
+      "width": 2,
+      "bank": "08",
+      "target": "08ED66",
+      "use": "08ECD9",
+      "meaning": "Anticipation within Hop."
+    },
+    {
+      "at": "08ED3B",
+      "width": 2,
+      "bank": "08",
+      "target": "08ED98",
+      "use": "08ECD9",
+      "meaning": "Ascent within Hop."
+    },
+    {
+      "at": "08ED3D",
+      "width": 2,
+      "bank": "08",
+      "target": "08EDAB",
+      "use": "08ECD9",
+      "meaning": "Descent within Hop."
+    },
+    {
+      "at": "08ED0F",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF06",
+      "use": "08ED0E",
+      "meaning": "Standing descriptor at the crossing."
+    },
+    {
+      "at": "08ED8C",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF1A",
+      "use": "08ED8B",
+      "meaning": "Airborne descriptor."
+    },
+    {
+      "at": "08EDB6",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF06",
+      "use": "08EDB5",
+      "meaning": "Standing descriptor upon landing."
+    },
+    {
+      "at": "08ECE1",
+      "width": 3,
+      "target": "00D93A",
+      "use": "08ECE0",
+      "meaning": "Subtract gravity and add the horizontal acceleration."
+    },
+    {
+      "at": "08ECE7",
+      "width": 3,
+      "target": "00D919",
+      "use": "08ECE6",
+      "meaning": "Subtract gravity and horizontal acceleration."
+    },
+    {
+      "at": "08ECEB",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "08ECEA",
+      "meaning": "Resolve terrain for this visit before considering a brake."
+    },
+    {
+      "at": "08ED28",
+      "width": 3,
+      "target": "08C690",
+      "use": "08ED27",
+      "meaning": "Select script 19."
+    },
+    {
+      "at": "08ED2E",
+      "width": 3,
+      "target": "00851E",
+      "use": "08ED2D",
+      "meaning": "Queue $72 after the landing request when both occur."
+    },
+    {
+      "at": "08ED34",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08ED33",
+      "meaning": "Advance the current script once."
+    },
+    {
+      "at": "08ED53",
+      "width": 3,
+      "target": "08C690",
+      "use": "08ED52",
+      "meaning": "Even hops use script 1."
+    },
+    {
+      "at": "08ED5B",
+      "width": 3,
+      "target": "08C690",
+      "use": "08ED5A",
+      "meaning": "Select the odd launch script."
+    },
+    {
+      "at": "08ED67",
+      "width": 2,
+      "bank": "08",
+      "target": "08F4A1",
+      "use": "08ED66",
+      "meaning": "Test footfall and global dust phase before moving."
+    },
+    {
+      "at": "08ED76",
+      "width": 3,
+      "target": "08C690",
+      "use": "08ED75",
+      "meaning": "Select script 2 for an even hop."
+    },
+    {
+      "at": "08ED7E",
+      "width": 3,
+      "target": "08C690",
+      "use": "08ED7D",
+      "meaning": "Select script 4 on an odd hop."
+    },
+    {
+      "at": "08ED93",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECDC",
+      "use": "08ED92",
+      "meaning": "Move in the new shape on this same visit."
+    },
+    {
+      "at": "08ED96",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECDC",
+      "use": "08ED95",
+      "meaning": "Continue moving while the launch pose is active."
+    },
+    {
+      "at": "08EDA9",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECDC",
+      "use": "08EDA8",
+      "meaning": "Integrate immediately on either path."
+    },
+    {
+      "at": "08EDC5",
+      "width": 3,
+      "target": "00851E",
+      "use": "08EDC4",
+      "meaning": "Queue $70 at the pre-motion X."
+    },
+    {
+      "at": "08EDC9",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECDC",
+      "use": "08EDC8",
+      "meaning": "Move once more, subtracting gravity before the possible brake."
+    }
+  ]
+}

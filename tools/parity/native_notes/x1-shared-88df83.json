@@ -1,0 +1,544 @@
+{
+  "id": "x1-shared-88df83",
+  "game": "X1",
+  "title": "Stage 09 actor $69, two dash thresholds and dust before the movement step",
+  "summary": "X1 USA v1.0, $88:DF83 at headerless file offset $045F83. Action four can select six after orientation. Action six then reads the player X on a different visit, stores a fixed target 52 pixels beyond that sample in the previously chosen direction, and moves four pixels per update. The earlier distance check and the later one impose different delays on return to action four. Both request a family 1 $31 effect every three visits. This completes the action directory in x1-pool-f793-2e, continuing into x1-shared-88dc97 on return. D is the actor slot, DBR=$86, M8/X8 at the outer entry.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f793-2e.md",
+    "docs/parity/native-code/x1/x1-pool-f793-2f.md",
+    "docs/parity/native-code/x1/x1-shared-88db7e.md",
+    "docs/parity/native-code/x1/x1-service-819c0b.md",
+    "docs/parity/native-code/x1/x1-service-819e45.md",
+    "docs/parity/native-code/x1/x1-shared-879e3f.md",
+    "docs/parity/native-code/x1/x1-actor-62.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_fortress_victory.py",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/Vile.cs",
+    "tools/parity/test_x1_fortress_dash.py"
+  ],
+  "blocks": [
+    {
+      "at": "88DC8E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared combat caller. Continue into damage handling after either action.",
+      "notes": {
+        "88DC8E": "Use an even action offset.",
+        "88DC90": "Offset four selects the decision code. Offset six selects the dash."
+      }
+    },
+    {
+      "at": "88DF83",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Action six. The inner RTS returns here before the outer one returns to the hit gate.",
+      "notes": {
+        "88DF83": "Load the even substate.",
+        "88DF85": "Call setup, the initial animation or sustained travel.",
+        "88DF88": "Return to the actor HP gate."
+      }
+    },
+    {
+      "at": "88DF8F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Substate zero. Use a word for the rectangle, velocity and target. There is no translation yet.",
+      "notes": {
+        "88DF91": "Begin actor sequence six.",
+        "88DF97": "Select substate two.",
+        "88DF9B": "Read the full dash descriptor pointer.",
+        "88DF9E": "Replace the ordinary $D820 rectangle with $D82A.",
+        "88DFA2": "Keep facing bit six from +$11.",
+        "88DFA5": "A clear bit selects the left side.",
+        "88DFAA": "Set signed 8.8 velocity to +4 pixels.",
+        "88DFAF": "Aim 52 pixels past the player X.",
+        "88DFB2": "Join the target calculation."
+      }
+    },
+    {
+      "at": "88DFB5",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Left alternative. Inherit word A and byte indexes.",
+      "notes": {
+        "88DFB8": "Set velocity to -4 pixels.",
+        "88DFBD": "Use signed -52 as the target offset."
+      }
+    },
+    {
+      "at": "88DFC0",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Read the player after the earlier facing decision.",
+      "notes": {
+        "88DFC0": "Read player X once for the whole dash.",
+        "88DFC7": "Store the target in the actor record.",
+        "88DFCD": "Delay the first dust request by three motion visits.",
+        "88DFCF": "Return in M8/X8."
+      }
+    },
+    {
+      "at": "88DFD0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Substate two. Consume the previous marker before advancing the action.",
+      "notes": {
+        "88DFD2": "A nonnegative marker takes the normal sequence tick.",
+        "88DFD6": "Begin sequence $10 instead of ticking sequence six.",
+        "88DFDC": "Select sustained travel for the next visit.",
+        "88DFDE": "Still use the first distance threshold on this visit."
+      }
+    },
+    {
+      "at": "88DFE1",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "First motion path. Stop when the local distance after motion is below 16.",
+      "notes": {
+        "88DFE1": "Advance the current pose once.",
+        "88DFE7": "Nonzero skips allocation.",
+        "88DFE9": "Attempt dust at the old X.",
+        "88DFEE": "Reload regardless of capacity.",
+        "88DFF0": "The same visit decrements three to two.",
+        "88DFF2": "Add velocity to the 24-bit X position with byte A at entry.",
+        "88DFFB": "Subtract the fixed target from the new X.",
+        "88DFFD": "C set already gives the distance. Otherwise negate the word.",
+        "88E003": "Compare the resulting magnitude against 16.",
+        "88E006": "N clear keeps moving. This is a sign test, so the local comparison assumes ordinary room distances.",
+        "88E00C": "Reset sequence zero only on the near path.",
+        "88E012": "Return to the decision without setting a new delay.",
+        "88E014": "Clear the substate, including a just-selected four."
+      }
+    },
+    {
+      "at": "88E016",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Shared return accepts M16 from the branch and M8 from the reset path.",
+      "notes": {
+        "88E016": "Force byte A on both paths.",
+        "88E018": "Return through the inner caller."
+      }
+    },
+    {
+      "at": "88E019",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Substate four. Use a stricter distance test and set a fresh wait on success.",
+      "notes": {
+        "88E01B": "Nonzero keeps the existing dust timer.",
+        "88E01D": "Try the same dust helper before translation.",
+        "88E024": "Decrement every visit, including a reload.",
+        "88E028": "Add the same signed velocity with word A at entry.",
+        "88E02F": "Subtract the original target.",
+        "88E031": "C set skips negation.",
+        "88E037": "Compare the magnitude against ten.",
+        "88E03A": "Nonnegative difference keeps moving for local coordinates.",
+        "88E040": "Choose sequence zero.",
+        "88E046": "Delay the next decision by 40 decrements.",
+        "88E04A": "Select action four.",
+        "88E04C": "Reset substate.",
+        "88E04E": "Skip sequence advancement on the completion visit."
+      }
+    },
+    {
+      "at": "88E051",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Far branch. Arrive in M16, then narrow for the sequence tick.",
+      "notes": {
+        "88E053": "Advance the sustained sequence after moving."
+      }
+    },
+    {
+      "at": "88E057",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Both paths leave in M8/X8.",
+      "notes": {
+        "88E057": "Return through $88:DF88."
+      }
+    },
+    {
+      "at": "88E337",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Shared $31 creator. The allocator searches for a zero word. Failure still consumes the opportunity.",
+      "notes": {
+        "88E337": "Widen indexes for the small-slot pointer.",
+        "88E339": "Find a free record in $1928..$1CE8 with a stride of 32 bytes.",
+        "88E33D": "Z clear bypasses every child store.",
+        "88E33F": "Activate the selected record.",
+        "88E344": "Store the family 1 ID.",
+        "88E349": "OR the saved presentation bits into the current flags.",
+        "88E34B": "Copy flags. The child normalizes them on its first sweep.",
+        "88E34E": "Use variant zero.",
+        "88E356": "Add 20 to the actor Y.",
+        "88E359": "Store only the integer Y. Old fractions survive.",
+        "88E35E": "Copy pre-motion X, also without resetting the fraction.",
+        "88E361": "Narrow both registers, including on allocation failure.",
+        "88E363": "Return without retrying."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action. Four selects and six dashes.",
+      "refs": [
+        "88DC8E",
+        "88E012",
+        "88E04A"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate offset. Zero sets up, two starts moving, four sustains motion.",
+      "refs": [
+        "88DF83",
+        "88DF97",
+        "88DFDC",
+        "88E014",
+        "88E04C"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole X after motion, also copied before motion into successful dust requests.",
+      "refs": [
+        "88DFF8",
+        "88E02C",
+        "88E35C"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole Y before the +20 offset.",
+      "refs": [
+        "88E353"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Three-visit dust countdown reused for the next decision wait.",
+      "refs": [
+        "88DFCD",
+        "88DFE5",
+        "88DFEE",
+        "88DFF0",
+        "88E019",
+        "88E022",
+        "88E024",
+        "88E046"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior pose marker. Its high bit starts the second animation.",
+      "refs": [
+        "88DFD0"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing and presentation. Bit six selects the positive velocity.",
+      "refs": [
+        "88DFA0",
+        "88E347"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed 8.8 units.",
+      "refs": [
+        "88DFAA",
+        "88DFB8"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Rectangle pointer into bank $86.",
+      "refs": [
+        "88DF9E"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved presentation bits for the child.",
+      "refs": [
+        "88E349"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Fixed target X sampled during setup.",
+      "refs": [
+        "88DFC7",
+        "88DFFB",
+        "88E02F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary signed displacement, +52 or -52.",
+      "refs": [
+        "88DFAF",
+        "88DFBD",
+        "88DFC4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X at target selection. Later motion does not resample it.",
+      "refs": [
+        "88DFC0"
+      ]
+    },
+    {
+      "base": "Small slot selected by X16",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte.",
+      "refs": [
+        "88E33F"
+      ]
+    },
+    {
+      "base": "Small slot selected by X16",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Actor X before motion.",
+      "refs": [
+        "88E35E"
+      ]
+    },
+    {
+      "base": "Small slot selected by X16",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Actor Y plus twenty.",
+      "refs": [
+        "88E359"
+      ]
+    },
+    {
+      "base": "Small slot selected by X16",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $31 and variant zero.",
+      "refs": [
+        "88E344",
+        "88E34E"
+      ]
+    },
+    {
+      "base": "Small slot selected by X16",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current actor flags OR saved palette bits.",
+      "refs": [
+        "88E34B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88DD0B",
+      "width": 2,
+      "bank": "88",
+      "target": "88E058",
+      "use": "88DC90",
+      "meaning": "The earlier selector uses the player relation and the low three random bits."
+    },
+    {
+      "at": "88DD0D",
+      "width": 2,
+      "bank": "88",
+      "target": "88DF83",
+      "use": "88DC90",
+      "meaning": "Offset six enters the dash."
+    },
+    {
+      "at": "88DF89",
+      "width": 2,
+      "bank": "88",
+      "target": "88DF8F",
+      "use": "88DF85",
+      "meaning": "Offset zero sets up the move."
+    },
+    {
+      "at": "88DF8B",
+      "width": 2,
+      "bank": "88",
+      "target": "88DFD0",
+      "use": "88DF85",
+      "meaning": "Offset two applies the first threshold."
+    },
+    {
+      "at": "88DF8D",
+      "width": 2,
+      "bank": "88",
+      "target": "88E019",
+      "use": "88DF85",
+      "meaning": "Offset four applies the second threshold."
+    },
+    {
+      "at": "88DF9C",
+      "width": 2,
+      "bank": "86",
+      "target": "86D82A",
+      "use": "88DF9B",
+      "meaning": "DBR $86 descriptor for the moving attack."
+    },
+    {
+      "at": "88DF92",
+      "width": 3,
+      "target": "848F07",
+      "use": "88DF91",
+      "meaning": "Begin actor sequence six."
+    },
+    {
+      "at": "88DFB3",
+      "width": 2,
+      "bank": "88",
+      "target": "88DFC0",
+      "use": "88DFB2",
+      "meaning": "Join the target calculation."
+    },
+    {
+      "at": "88DFD7",
+      "width": 3,
+      "target": "848F07",
+      "use": "88DFD6",
+      "meaning": "Begin sequence $10 instead of ticking sequence six."
+    },
+    {
+      "at": "88DFDF",
+      "width": 2,
+      "bank": "88",
+      "target": "88DFE5",
+      "use": "88DFDE",
+      "meaning": "Still use the first distance threshold on this visit."
+    },
+    {
+      "at": "88DFE2",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88DFE1",
+      "meaning": "Advance the current pose once."
+    },
+    {
+      "at": "88DFEA",
+      "width": 2,
+      "bank": "88",
+      "target": "88E337",
+      "use": "88DFE9",
+      "meaning": "Attempt dust at the old X."
+    },
+    {
+      "at": "88DFF3",
+      "width": 3,
+      "target": "82823E",
+      "use": "88DFF2",
+      "meaning": "Add velocity to the 24-bit X position with byte A at entry."
+    },
+    {
+      "at": "88E00D",
+      "width": 3,
+      "target": "848F07",
+      "use": "88E00C",
+      "meaning": "Reset sequence zero only on the near path."
+    },
+    {
+      "at": "88E01E",
+      "width": 2,
+      "bank": "88",
+      "target": "88E337",
+      "use": "88E01D",
+      "meaning": "Try the same dust helper before translation."
+    },
+    {
+      "at": "88E029",
+      "width": 3,
+      "target": "82823E",
+      "use": "88E028",
+      "meaning": "Add the same signed velocity with word A at entry."
+    },
+    {
+      "at": "88E041",
+      "width": 3,
+      "target": "848F07",
+      "use": "88E040",
+      "meaning": "Choose sequence zero."
+    },
+    {
+      "at": "88E04F",
+      "width": 2,
+      "bank": "88",
+      "target": "88E057",
+      "use": "88E04E",
+      "meaning": "Skip sequence advancement on the completion visit."
+    },
+    {
+      "at": "88E054",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88E053",
+      "meaning": "Advance the sustained sequence after moving."
+    },
+    {
+      "at": "88E33A",
+      "width": 3,
+      "target": "8282D3",
+      "use": "88E339",
+      "meaning": "Find a free record in $1928..$1CE8 with a stride of 32 bytes."
+    }
+  ],
+  "gaps": [
+    "Regression case in test_x1_fortress_dash.py. After the progress-two setup from x1-shared-88dc97, start directly at the action-four decision, keep player Y away from body contact and choose controlled horizontal offsets. For both tested directions, including a tie, the low three bits 2, 3 and 4 choose the dash. Zero chooses the armed jump, one the unarmed jump and 5..7 the other attack. Nonzero $0C16 forces an armed jump before the draw. These observations do not establish an attack distribution in a complete fight.",
+    "At age zero the selector orients the actor. A tie points right. With the player still at X=2864 on age one, target 2916 is 16 pixels away after the age-ten step, so the move continues. A one-pixel retreat before the sample instead gives target 2915. Age ten now ends the move at X=2900 with no remaining delay. The steady tie ends at age 12 with a new wait of 40. At a signed offset of one or two the age-12 distances of nine and ten produce opposite results. The terminal visit retains the movement descriptor. The first decision visit restores $D820.",
+    "The first movement step occurs on age two. With X offset ±128, the stored target is 180 pixels from the initial X. The actor stops after 43 four-pixel steps at age 44. Requests occur every third visit from age five through 44 before the movement step. The synthetic left case extends beyond the starting camera edge. No routing or camera clamp is inferred.",
+    "A single available small slot accepts requests at ages 5 and 32 for the +100 case. The child immediately initializes via $80:F540 and $82:F8FE with flags $44 from $46. At age 29 its negative marker is set, and release at 30 retains Y fraction $40. Reuse at 32 installs the new integer coordinates but retains the fraction. An occupied pool leaves actor timing and position unchanged.",
+    "The $86:D82A record has horizontal offset -16 before facing adjustment, Y offset four and half-extents 12. Against the ordinary $86:BE1D pellet with half-extents four, tests in both directions confirm the first and last accepted centers at forward distances 0 and 32. At distance 16 the accepted vertical interval is -16..16 around Y+4. Neighbors on all four edges miss. Contact paths stop before $84:9D07 if reached. These are CPU receivers, independent of rendered alignment.",
+    "The inspected BaseEngine switch and Vile subclass do not expose this actor’s movement implementation. A managed check should separate the orientation sample from target acquisition, retain the old dust timer on early completion and compare the forward hit region before applying the post-attack damage gate."
+  ]
+}

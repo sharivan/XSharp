@@ -24,8 +24,10 @@ import native_animation_graph as clocks
 import native_tile_programs as tiles
 import native_stage_jobs as jobs
 import native_aux_maps as auxiliary
+import native_door_maps as doors
 import native_stage_palettes as palettes
 import native_hdma_tables as hdma
+import native_cx4_programs as hg
 import native_actor_headers as actor_headers
 import native_palette_cycles as cycles
 import native_x1_stage01_columns as columns
@@ -330,8 +332,14 @@ def coverage(games):
         "readers to their inputs and waits. "
         "See the [linked group comparison](parity/native-linked-roles/README.md) for the X2 CF-0 "
         "caller schedule and isolated X3 reader. "
+        "The [CX4 window study](parity/native-cx4-windows/README.md) follows the staged edges through the X2 and X3 callers. "
+        "The [X3 cursor transitions](parity/native-cx4-preview/README.md) cover two consecutive launches through the CX4. "
+        "The [X1 contact rectangles](parity/native-x1-contact-boxes/README.md) link actor stores to the comparator. "
         "The [CX4 input directories](parity/native-cx4-inputs/README.md) connect X2 and X3 queue "
         "writers to CPU port writes and referenced records. "
+        "The [HG51B listing](parity/native-cx4-programs/README.md) counts decoded program spans "
+        "in the byte union. The [separate probes](parity/native-cx4-programs/segments.md) measure "
+        "the device's word addresses independently of 65C816 instruction visits. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "
@@ -361,6 +369,19 @@ def coverage(games):
         lines.append(f"| {game} | {row['auxiliaryMapBytes']:,} | {row['paletteBytes']:,} | "
                      f"{row['palettePrograms']:,} | {row['paletteRequests']:,} | {row['paletteTransfers']:,} | "
                      f"{row['paletteCrossings']:,} | {row['paletteDifferences']:,} |")
+    lines += ["", "### Door edits and collision queries", "",
+              "The [door probes](parity/native-door-maps/README.md) run the opening, repeated "
+              "opening and restore calls in isolation. Variants repeat a placement with a "
+              "different progress flag. DMA counts are requests with a controlled camera and "
+              "an empty queue. Layout overlap is a subset of the measured ROM bytes. The "
+              "global union counts each offset once across all reports. "
+              "See the [managed comparison](parity/native-door-geometry/README.md) for scene "
+              "aliases and the closing exceptions.", "",
+              "| Game | Placements | Scenarios | DMA requests | Source bytes | Also in layouts |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for game, row in rows.items():
+        lines.append(f"| {game} | {row['doorPlacements']:,} | {row['doorScenarios']:,} | "
+                     f"{row['doorDmaRequests']:,} | {row['doorSourceBytes']:,} | {row['doorLayoutBytes']:,} |")
     x1 = rows["X1"]
     lines += ["", "### X1 stage 01 map writes and collision", "",
               "The [four-column cycle](parity/native-x1-stage01-columns/README.md) "
@@ -554,6 +575,13 @@ def build(images, *, check_history=False):
     aux_files = auxiliary.documents(images)
     asm.verify(aux_files, auxiliary.DEST)
     aux_bytes = json.loads(aux_files["x1.json"])["bytes"]
+    door_files = doors.documents(images)
+    asm.verify(door_files, doors.DEST)
+    for game, row in games.items():
+        edits = json.loads(door_files[game.lower()+".json"])
+        row.update(doorPlacements=edits["placements"], doorScenarios=edits["scenarios"],
+                   doorDmaRequests=edits["queueEntries"], doorSourceBytes=edits["bytes"],
+                   doorLayoutBytes=edits["sharedBytes"])
     palette_files = palettes.documents(images)
     asm.verify(palette_files, palettes.DEST)
     for game in games:
@@ -583,6 +611,11 @@ def build(images, *, check_history=False):
                    actorInitializations=headers["placements"]["initialized"],
                    actorSetPairs=headers["placementSetPairs"], paletteCycleBytes=cycle["bytes"],
                    paletteCycleEvents=cycle["events"], paletteCycleSelectors=cycle["selectors"])
+    device_files = hg.documents({g: images[g] for g in hg.inputs.PROFILES})
+    asm.verify(device_files, hg.DEST)
+    for game in hg.inputs.PROFILES:
+        program = json.loads(device_files[game.lower()+".json"])
+        games[game].update(cx4ProgramBytes=program["programBytes"], cx4DecodedWords=program["words"])
     hdma_files = hdma.documents(images)
     asm.verify(hdma_files, hdma.DEST)
     for game, row in games.items():

@@ -1,0 +1,182 @@
+{
+  "id": "x2-shared-29ad11",
+  "title": "Violen, five impact particles and the deferred random draws",
+  "game": "X2",
+  "summary": "Entry `$29:AD11` at file offset `$14AD11` in the unheadered image. D points to a weapon in either throw mode. DBR=$06 and byte registers enter from the horizontal shake branch at $29:AD09 or the vertical call at $29:AD0D. X16 addresses a free 32-byte record and Y16 counts from four down to zero. Each successful $00:DA97 lookup admits one small ID $37 argument $9D. The first failed search ends the loop. No RNG is consumed here. The later $00:D008 scan visits ID $37 through $00:F6C1 and $00:F7EA, with two independent draws at $01:F0C5 and $01:F0D2 per new active particle.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-shared-29ae4b.md",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "docs/parity/native-code/x2/x2-actor-hanged-reploid.md",
+    "XSharp.Enemies.X2/X2DebrisMotion.cs",
+    "XSharp.Enemies.X2/X2EnemyDebris.cs",
+    "tools/parity/test_x2_bank29_weapon.py"
+  ],
+  "gaps": [
+    "Low bits of +$2B choose horizontal offsets +32, -32 or zero with bit zero taking priority. Bits two and three independently choose +32, -32 or zero on Y. All 16 flag combinations are tested, including unsigned word wrap and retained fractional bytes. A linear floor and side combination submits two groups even when only seven records can be used. The arc route submits one group in this case.",
+    "The first stage 09 wall at visit 316 uses (2655,78) and flag two. A separate capacity test repeats that geometry with seed $7666 and six, two or zero available slots. The producer leaves the seed unchanged. The consumer ends with $6E54 after five admissions, $8A01 after two or $7666 after none. With five admissions the first horizontal and upward speeds are (-640,+1408). Slot order determines the assigned draws. The active arc and linear trial records 31 individual impacts through visit 1000 with five admissions apiece.",
+    "X2EnemyDebris.InitializeNative forwards its subtype to X2DebrisMotion.Initialize. That helper's accepted ranges exclude $9D. The native effect takes the ID $37 table rooted at $06:ED34 and uses group $72 in this case. Preserve the separate table choice, the late RNG timing and the two integer-only coordinate stores. The tests make no claim about visual output or a playable managed Violen."
+  ],
+  "blocks": [
+    {
+      "at": "29AD11",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Search until the first failure or five new particles",
+      "notes": {
+        "29AD11": "Widen indexes while keeping the attribute and ID byte sized.",
+        "29AD13": "Initialize the last zero-based iteration.",
+        "29AD16": "Search forty small slots from the beginning.",
+        "29AD1A": "Stop at the first exhausted search.",
+        "29AD1C": "Activate the record.",
+        "29AD1F": "Select small ID $37.",
+        "29AD21": "Store the ID.",
+        "29AD24": "Select argument $9D.",
+        "29AD26": "Request the randomized debris entry.",
+        "29AD29": "Read the weapon attribute.",
+        "29AD2B": "Clear bits one through three.",
+        "29AD2D": "Select the replacement bits.",
+        "29AD2F": "Store the particle attribute.",
+        "29AD32": "Save the iteration index.",
+        "29AD33": "Default to +32 on X.",
+        "29AD36": "Read contact flags.",
+        "29AD38": "Test bit zero.",
+        "29AD3A": "Keep +32 on the first side.",
+        "29AD3C": "Try -32 instead.",
+        "29AD3F": "Test bit one.",
+        "29AD41": "Keep -32 on the second side.",
+        "29AD43": "Otherwise use no horizontal offset.",
+        "29AD46": "Widen A and clear carry.",
+        "29AD48": "Transfer the signed horizontal offset.",
+        "29AD49": "Add integer X.",
+        "29AD4B": "Store the particle X without changing its fraction.",
+        "29AD4E": "Restore byte memory operations.",
+        "29AD50": "Default to +32 on Y.",
+        "29AD53": "Reload the contact byte.",
+        "29AD55": "Test the floor bit.",
+        "29AD57": "Keep +32 on floor contact.",
+        "29AD59": "Try -32 instead.",
+        "29AD5C": "Test the ceiling bit.",
+        "29AD5E": "Keep -32 on ceiling contact.",
+        "29AD60": "Otherwise use no vertical offset.",
+        "29AD63": "Widen A and clear carry.",
+        "29AD65": "Transfer the signed vertical offset.",
+        "29AD66": "Add integer Y.",
+        "29AD68": "Store the particle Y without changing its fraction.",
+        "29AD6B": "Restore byte memory operations.",
+        "29AD6D": "Recover the iteration index.",
+        "29AD6E": "Decrement including the zero iteration.",
+        "29AD6F": "Continue while the signed result is nonnegative.",
+        "29AD71": "Narrow indexes on success or exhaustion.",
+        "29AD73": "Return to the contact response."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Weapon integer X.",
+      "refs": [
+        "29AD49"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Weapon integer Y.",
+      "refs": [
+        "29AD66"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Source attribute for every admitted particle.",
+      "refs": [
+        "29AD29"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Four independent contact directions.",
+      "refs": [
+        "29AD36",
+        "29AD53"
+      ]
+    },
+    {
+      "base": "New small slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte incremented from zero.",
+      "refs": [
+        "29AD1C"
+      ]
+    },
+    {
+      "base": "New small slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family-local ID $37.",
+      "refs": [
+        "29AD21"
+      ]
+    },
+    {
+      "base": "New small slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Argument $9D with the random motion bit set.",
+      "refs": [
+        "29AD26"
+      ]
+    },
+    {
+      "base": "New small slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Weapon attribute with bits one through three replaced.",
+      "refs": [
+        "29AD2F"
+      ]
+    },
+    {
+      "base": "New small slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at the selected offset.",
+      "refs": [
+        "29AD4B"
+      ]
+    },
+    {
+      "base": "New small slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at the selected offset.",
+      "refs": [
+        "29AD68"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29AD17",
+      "width": 3,
+      "target": "00DA97",
+      "use": "29AD16",
+      "meaning": "Search forty small slots from the beginning."
+    }
+  ]
+}

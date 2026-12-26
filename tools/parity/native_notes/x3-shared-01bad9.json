@@ -1,0 +1,999 @@
+{
+  "id": "x3-shared-01bad9",
+  "game": "X3",
+  "title": "Held Frost Shield, first scan, dry expiry and slot-sensitive child timing",
+  "summary": "$01:BAD9 (headerless file offset $00BAD9). The earlier charged-shield extraction identifies the state tables. The timed test adds a complete CPU history from supplied charge release through the two dry retirements. An allocation during the weapon pass initializes on that pass only when the free slot lies later in address order. The contact path changes the phase without restoring primary mode two.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/x3-frost-shield/README.md",
+    "docs/parity/x3-frost-shield/native/charged.asm",
+    "XSharp/Engine/Players/X3ChargedFrostShieldControl.cs",
+    "XSharp.Tests/X3ChargedFrostShieldTests.cs",
+    "XSharp/Engine/Entities/Weapons/X3FrostShieldWeapon.cs",
+    "docs/parity/native-code/x3/x3-service-04d757.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-0b.md",
+    "docs/parity/native-code/x3/x3-service-018ca4.md",
+    "docs/parity/native-code/x3/x3-shared-04a6bf.md",
+    "XSharp/Engine/Players/X3WeaponHitboxes.cs",
+    "XSharp/Engine/Entities/Weapons/X3SpecialWeapon.cs",
+    "XSharp/Engine/NativeFrostShield.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01BAC8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Anchor the existing bridge to the state table.",
+      "notes": {
+        "01BAC8": "The ID $16/$21 wrapper at $00:F862 is listed in x3-service-04d757. D is the weapon slot, DBR=$06, M=X=8. The primary byte is already an even table offset."
+      }
+    },
+    {
+      "at": "01BAD9",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Common constructor and parent or child branch.",
+      "notes": {
+        "01BADB": "Install primary mode two.",
+        "01BAE3": "Increment the weapon receiver lock before formation.",
+        "01BAE7": "Increment the arm occupancy and weapon ordering counts. A zero-to-one transition can trigger the later weapon pass this same update.",
+        "01BAF4": "Keep player attribute bits $70 and set $06 before the weapon setup call.",
+        "01BAFA": "Clear the wet flag. Select group $10 and set the adjacent pair at +$31 to $E485.",
+        "01BB0A": "Negative parameter selects detached initialization."
+      }
+    },
+    {
+      "at": "01BB0C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Start the parent countdown without spending it.",
+      "notes": {
+        "01BB0C": "Clear shared $1F64.",
+        "01BB11": "Write $0168 in two byte stores. The first decrement waits for phase four.",
+        "01BB19": "Select sequence $0A and submit the first pose.",
+        "01BB21": "Tail-call the range and submission helper."
+      }
+    },
+    {
+      "at": "01BB25",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Initialize detached ice on its own first visit.",
+      "notes": {
+        "01BB2A": "Use signed horizontal velocity $FF00 or its facing-adjusted inverse.",
+        "01BB33": "Upward speed 768 and acceleration 32, both words.",
+        "01BB3E": "Write the low timer byte only. The detached loop counts it as a byte.",
+        "01BB40": "Increment the weapon count independently from the counters incremented by common setup.",
+        "01BB47": "Install phase $0C, collision descriptor $06:BAD8 and sequence $0F."
+      }
+    },
+    {
+      "at": "01BB5B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch active phase.",
+      "notes": {
+        "01BB5B": "The active byte is an even offset into seven words in bank $01. Both formation branches converge at $BBDF."
+      }
+    },
+    {
+      "at": "01BB6E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Check for a gun socket before formation.",
+      "notes": {
+        "01BB6E": "$01:8C24 updates facing and integer position. Carry set reports a missing socket.",
+        "01BB75": "Enter retirement without requesting ice fragments or a child."
+      }
+    },
+    {
+      "at": "01BB7A",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Advance formation and branch on the current water state.",
+      "notes": {
+        "01BB7A": "Increment the player's pose hold.",
+        "01BB85": "Require the new marker sign bit and one remaining animation tick.",
+        "01BB91": "Supply the attached integer Y to $02:DF16.",
+        "01BB99": "Carry set enters $BBB5. The controlled dry case continues below."
+      }
+    },
+    {
+      "at": "01BB9B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Select the dry formation phase and box.",
+      "notes": {
+        "01BB9D": "Install phase two.",
+        "01BBA1": "Store $06:BACA as two bytes. The pointer is unavailable during phase zero in the clean test slot.",
+        "01BBA9": "Select sequence $0C and submit it."
+      }
+    },
+    {
+      "at": "01BBDB",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Initial marker still pending.",
+      "notes": {
+        "01BBDB": "Tail-call the same submission helper without leaving phase zero."
+      }
+    },
+    {
+      "at": "01BBDF",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Advance while the previous marker is nonnegative.",
+      "notes": {
+        "01BBE1": "Test the old flag before advancing. A negative byte skips both calls and promotes the phase.",
+        "01BBEB": "Follow the common reattachment path."
+      }
+    },
+    {
+      "at": "01BBED",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Promote the phase or join directly at the attachment request.",
+      "notes": {
+        "01BBED": "Advance two phase bytes. The dry path selects four, without decrementing its timer here.",
+        "01BBF1": "Both the promotion and the non-expiring held scan request another arm pose.",
+        "01BBF7": "Carry set reaches the post-formation loss path."
+      }
+    },
+    {
+      "at": "01BBFD",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Lose the socket after formation.",
+      "notes": {
+        "01BBFD": "Attempt debris and enter primary mode $0A without allocating a child. The preceding INC $0A28 already ran."
+      }
+    },
+    {
+      "at": "01BC07",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Count down as a word. Expiry takes priority over scan and socket loss.",
+      "notes": {
+        "01BC09": "A supplied zero wraps to $FFFF. Only a starting word of one expires now.",
+        "01BC11": "Write $B4 to the low byte with high byte already zero. Copy it to the receiver lock.",
+        "01BC17": "Schedule retirement and reset the phase.",
+        "01BC1B": "Clear the pose hold instead of incrementing it.",
+        "01BC1E": "Attempt all four fragments before attempting a weapon slot.",
+        "01BC21": "A full pool causes a permanent miss. Mode $0A has no retry."
+      }
+    },
+    {
+      "at": "01BC24",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return after the allocation attempt.",
+      "notes": {
+        "01BC24": "The allocator leaves word indexes. The next normal weapon slot resets the widths."
+      }
+    },
+    {
+      "at": "01BC25",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Check shots at the previous arm location.",
+      "notes": {
+        "01BC27": "The held scan always clears the weapon lock first.",
+        "01BC29": "The projectile scan can destroy one record, based on the previous attachment and submission.",
+        "01BC2D": "Ignore the return flags. The next gun lookup can still fail after interception."
+      }
+    },
+    {
+      "at": "01BC9B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Tick detached ice before checking terrain.",
+      "notes": {
+        "01BC9D": "Compare $F800 against native upward speed using N of their difference. A test input $F700 is replaced by $F800.",
+        "01BCA8": "Decrement only the low byte. Zero expires before velocity integration.",
+        "01BCAC": "Subtract acceleration and advance the 8.8 motion.",
+        "01BCB0": "Check the moved box. Either low side bit branches to the shared break.",
+        "01BCBC": "Only bit two permits the grounded path."
+      }
+    },
+    {
+      "at": "01BCBE",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Latch ground and check the global clock.",
+      "notes": {
+        "01BCBE": "Clear vertical speed regardless of tick alignment.",
+        "01BCC5": "When the low three bits are zero, attempt a trail and replace horizontal speed.",
+        "01BCCB": "Supply parameter zero. The caller will accelerate even if the small-effect pool is full."
+      }
+    },
+    {
+      "at": "01BCCE",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Apply the horizontal boost.",
+      "notes": {
+        "01BCCE": "Use $FD00 or the opposite sign for the next movement. Earlier branches join at $BCDB with byte indexes."
+      }
+    },
+    {
+      "at": "01BCDD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Break on the detached timer or side collision.",
+      "notes": {
+        "01BCDD": "Write mode and lock $0A and clear the phase, then request the four fragments."
+      }
+    },
+    {
+      "at": "01BCE9",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "End movement or queue retirement on leaving range.",
+      "notes": {
+        "01BCE9": "Normalize widths regardless of the trail path.",
+        "01BCEF": "Zero submission selects retirement without the fragment helper.",
+        "01BCFB": "Keep the new marker in the saved byte."
+      }
+    },
+    {
+      "at": "01BCFE",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Resume a parent after receiver contact.",
+      "notes": {
+        "01BD00": "Set the lock before checking the ID.",
+        "01BD06": "ID $21 takes the detached break.",
+        "01BD0A": "$06:BAE4 indexed by wet flag provides the phase. Dry index zero gives four.",
+        "01BD0F": "Clear the lock but leave primary mode six in place.",
+        "01BD11": "Dispatch again through +$02 on this same visit."
+      }
+    },
+    {
+      "at": "01BD14",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Break detached ice on contact.",
+      "notes": {
+        "01BD14": "Attempt fragments before joining $01:BD21 in x3-service-04d757. This route leaves receiver lock one and timer unchanged."
+      }
+    },
+    {
+      "at": "01BD2A",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Wait for the shared shard count.",
+      "notes": {
+        "01BD2C": "A nonzero phase advances directly to release.",
+        "01BD2E": "Wait while any ice fragment holds the counter.",
+        "01BD33": "On zero, increment once and return. Release is deferred one more weapon visit."
+      }
+    },
+    {
+      "at": "01BD36",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Release the three shared counts.",
+      "notes": {
+        "01BD36": "Decrement active-weapon, active-arm and delayed-pass counts, then invoke the shared record clear."
+      }
+    },
+    {
+      "at": "01BD43",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Request a weapon record.",
+      "notes": {
+        "01BD43": "Select the first zero word from nine slots starting at $10D8."
+      }
+    },
+    {
+      "at": "01BD47",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Install a detached request or leave without a retry.",
+      "notes": {
+        "01BD47": "Nonzero means no allocation. A remains narrow on failure.",
+        "01BD49": "Set live byte one. ID $21 uses the same primary vector with parameter $80.",
+        "01BD5A": "Copy only integer position words. The child owns its fractional bytes.",
+        "01BD62": "Force byte A without resetting the index width."
+      }
+    },
+    {
+      "at": "01BD65",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Attempt the periodic trail.",
+      "notes": {
+        "01BD65": "Remember its parameter and request a small-effect record."
+      }
+    },
+    {
+      "at": "01BD6C",
+      "m": 8,
+      "x": 16,
+      "count": 21,
+      "role": "Link the trail to the detached weapon.",
+      "notes": {
+        "01BD6C": "An allocation failure skips all record writes.",
+        "01BD70": "Set live flags $88, ID $10, supplied parameter and inherited attributes.",
+        "01BD85": "Set state $12 and clear +$18.",
+        "01BD8E": "Store the weapon's direct page as owner and copy integer X and Y.",
+        "01BD9B": "Return narrow A and wide indexes."
+      }
+    },
+    {
+      "at": "01BD9E",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Attempt four fragments, then issue the control request.",
+      "notes": {
+        "01BDA1": "Use the queue category and $2B as effect inputs in low WRAM.",
+        "01BDAD": "Select by dry or wet byte. Dry index zero reads $0E.",
+        "01BDB0": "The four calls are unconditional. Successful allocation increments $0A82.",
+        "01BDC2": "Submit command $2C regardless of available effect capacity.",
+        "01BDC6": "Restore original status."
+      }
+    },
+    {
+      "at": "01BDC7",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return after the four requests.",
+      "notes": {
+        "01BDC7": "The expiry caller proceeds to weapon allocation independently of effect success."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary mode. Contact mode six can persist during normal dry scans.",
+      "refs": [
+        "01BAC8",
+        "01BADB",
+        "01BC17",
+        "01BCDF"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even active phase. In retirement, zero waits and one releases.",
+      "refs": [
+        "01BB5B",
+        "01BBED",
+        "01BD0D",
+        "01BD33"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Parent ID $16 or detached ID $21.",
+      "refs": [
+        "01BD02",
+        "01BD4E"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "A negative parameter selects the detached constructor.",
+      "refs": [
+        "01BB08",
+        "01BD53"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status, zero on range rejection.",
+      "refs": [
+        "01BCEF"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker, observed after advancing in initial formation but before advancing in the subsequent wait.",
+      "refs": [
+        "01BB85",
+        "01BBDF",
+        "01BCF9"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining formation ticks on the current image.",
+      "refs": [
+        "01BB89"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal child speed and grounded boost.",
+      "refs": [
+        "01BB2E",
+        "01BCD7"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward child speed.",
+      "refs": [
+        "01BB33",
+        "01BCA0",
+        "01BCBE"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Child acceleration.",
+      "refs": [
+        "01BB38"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Selected descriptor, $BACA for the held dry shield or $BAD8 for detached ice.",
+      "refs": [
+        "01BBA1",
+        "01BBA5",
+        "01BB4B",
+        "01BB4F"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver lock, cleared for the held scan and in the detached initializer.",
+      "refs": [
+        "01BAE3",
+        "01BB43",
+        "01BC13",
+        "01BC27",
+        "01BD0F"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wet flag selects fragment and contact phase.",
+      "refs": [
+        "01BAFA",
+        "01BD08",
+        "01BDAB"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Word countdown on the parent. Only the low byte governs the detached loop.",
+      "refs": [
+        "01BB11",
+        "01BB15",
+        "01BB3E",
+        "01BC09",
+        "01BCA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global byte for every eighth grounded update.",
+      "refs": [
+        "01BCC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Shared weapon count. Child admission increments it independently.",
+      "refs": [
+        "01BB40",
+        "01BD36"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A28",
+      "size": 1,
+      "meaning": "Pose hold. Missing the socket after the marker still increments the hold. Expiry clears it.",
+      "refs": [
+        "01BB7A",
+        "01BBF1",
+        "01BC1B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Count incremented during both charged constructors.",
+      "refs": [
+        "01BAE7",
+        "01BD39"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Shared fragment occupancy.",
+      "refs": [
+        "01BD2E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Count scheduling the weapon walker after the other pools.",
+      "refs": [
+        "01BAEA",
+        "01BD3C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01BACD",
+      "width": 2,
+      "bank": "01",
+      "target": "01BAD9",
+      "use": "01BACA",
+      "meaning": "Common setup for $16 and $21."
+    },
+    {
+      "at": "01BACF",
+      "width": 2,
+      "bank": "01",
+      "target": "01BB5B",
+      "use": "01BACA",
+      "meaning": "Active phase dispatcher."
+    },
+    {
+      "at": "01BAD1",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD19",
+      "use": "01BACA",
+      "meaning": "Shared impact route described by x3-service-04d757."
+    },
+    {
+      "at": "01BAD3",
+      "width": 2,
+      "bank": "01",
+      "target": "01BCFE",
+      "use": "01BACA",
+      "meaning": "Receiver contact."
+    },
+    {
+      "at": "01BAD5",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD19",
+      "use": "01BACA",
+      "meaning": "Reflection via shared impact."
+    },
+    {
+      "at": "01BAD7",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD2A",
+      "use": "01BACA",
+      "meaning": "Wait for shards and release."
+    },
+    {
+      "at": "01BB60",
+      "width": 2,
+      "bank": "01",
+      "target": "01BB6E",
+      "use": "01BB5D",
+      "meaning": "Formation."
+    },
+    {
+      "at": "01BB62",
+      "width": 2,
+      "bank": "01",
+      "target": "01BBDF",
+      "use": "01BB5D",
+      "meaning": "Dry marker wait."
+    },
+    {
+      "at": "01BB64",
+      "width": 2,
+      "bank": "01",
+      "target": "01BC07",
+      "use": "01BB5D",
+      "meaning": "Held timer and scan."
+    },
+    {
+      "at": "01BB66",
+      "width": 2,
+      "bank": "01",
+      "target": "01BBDF",
+      "use": "01BB5D",
+      "meaning": "Wet marker wait."
+    },
+    {
+      "at": "01BB68",
+      "width": 2,
+      "bank": "01",
+      "target": "01BC2F",
+      "use": "01BB5D",
+      "meaning": "Water rise entry."
+    },
+    {
+      "at": "01BB6A",
+      "width": 2,
+      "bank": "01",
+      "target": "01BC5F",
+      "use": "01BB5D",
+      "meaning": "Water surface entry."
+    },
+    {
+      "at": "01BB6C",
+      "width": 2,
+      "bank": "01",
+      "target": "01BC9B",
+      "use": "01BB5D",
+      "meaning": "Detached movement."
+    },
+    {
+      "at": "01BAF7",
+      "width": 3,
+      "target": "018B99",
+      "use": "01BAF6",
+      "meaning": "Prepare weapon attributes."
+    },
+    {
+      "at": "01BB1A",
+      "width": 3,
+      "target": "04B967",
+      "use": "01BB19",
+      "meaning": "Select parent sequence."
+    },
+    {
+      "at": "01BB1E",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "01BB1D",
+      "meaning": "Update the selected pose."
+    },
+    {
+      "at": "01BB22",
+      "width": 3,
+      "target": "02D636",
+      "use": "01BB21",
+      "meaning": "Submit the parent."
+    },
+    {
+      "at": "01BB2B",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01BB2A",
+      "meaning": "Adjust launch sign."
+    },
+    {
+      "at": "01BB54",
+      "width": 3,
+      "target": "04B967",
+      "use": "01BB53",
+      "meaning": "Select child sequence."
+    },
+    {
+      "at": "01BB58",
+      "width": 3,
+      "target": "02D636",
+      "use": "01BB57",
+      "meaning": "Submit the child."
+    },
+    {
+      "at": "01BB6F",
+      "width": 2,
+      "bank": "01",
+      "target": "018C24",
+      "use": "01BB6E",
+      "meaning": "Sample the formation socket."
+    },
+    {
+      "at": "01BB7E",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01BB7D",
+      "meaning": "Advance formation."
+    },
+    {
+      "at": "01BB82",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "01BB81",
+      "meaning": "Refresh formation."
+    },
+    {
+      "at": "01BB94",
+      "width": 3,
+      "target": "02DF16",
+      "use": "01BB93",
+      "meaning": "Classify attached Y."
+    },
+    {
+      "at": "01BBAA",
+      "width": 3,
+      "target": "04B967",
+      "use": "01BBA9",
+      "meaning": "Select dry sequence."
+    },
+    {
+      "at": "01BBAE",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "01BBAD",
+      "meaning": "Refresh dry pose."
+    },
+    {
+      "at": "01BBB2",
+      "width": 3,
+      "target": "02D636",
+      "use": "01BBB1",
+      "meaning": "Submit the dry phase."
+    },
+    {
+      "at": "01BBDC",
+      "width": 3,
+      "target": "02D636",
+      "use": "01BBDB",
+      "meaning": "Submit unfinished formation."
+    },
+    {
+      "at": "01BBE4",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01BBE3",
+      "meaning": "Advance until the marker."
+    },
+    {
+      "at": "01BBE8",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "01BBE7",
+      "meaning": "Refresh during marker wait."
+    },
+    {
+      "at": "01BBF5",
+      "width": 2,
+      "bank": "01",
+      "target": "018C24",
+      "use": "01BBF4",
+      "meaning": "Reattach after the scan or marker check."
+    },
+    {
+      "at": "01BBFA",
+      "width": 3,
+      "target": "02D636",
+      "use": "01BBF9",
+      "meaning": "Submit the held weapon."
+    },
+    {
+      "at": "01BBFE",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD9E",
+      "use": "01BBFD",
+      "meaning": "Break after socket loss."
+    },
+    {
+      "at": "01BC1F",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD9E",
+      "use": "01BC1E",
+      "meaning": "Attempt expiry fragments."
+    },
+    {
+      "at": "01BC22",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD43",
+      "use": "01BC21",
+      "meaning": "Attempt a child."
+    },
+    {
+      "at": "01BC2A",
+      "width": 3,
+      "target": "04CC0E",
+      "use": "01BC29",
+      "meaning": "Scan hostile projectile slots."
+    },
+    {
+      "at": "01BCAD",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01BCAC",
+      "meaning": "Integrate detached gravity."
+    },
+    {
+      "at": "01BCB1",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01BCB0",
+      "meaning": "Probe terrain."
+    },
+    {
+      "at": "01BCCC",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD65",
+      "use": "01BCCB",
+      "meaning": "Request the periodic trail."
+    },
+    {
+      "at": "01BCD4",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01BCD3",
+      "meaning": "Apply boost facing."
+    },
+    {
+      "at": "01BCE6",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD9E",
+      "use": "01BCE5",
+      "meaning": "Attempt detached break fragments."
+    },
+    {
+      "at": "01BCEC",
+      "width": 3,
+      "target": "02D636",
+      "use": "01BCEB",
+      "meaning": "Refresh detached submission."
+    },
+    {
+      "at": "01BD12",
+      "width": 2,
+      "bank": "01",
+      "target": "01BB5B",
+      "use": "01BD11",
+      "meaning": "Resume via the phase table."
+    },
+    {
+      "at": "01BD15",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD9E",
+      "use": "01BD14",
+      "meaning": "Attempt detached contact fragments."
+    },
+    {
+      "at": "01BD40",
+      "width": 3,
+      "target": "02D933",
+      "use": "01BD3F",
+      "meaning": "Clear retired record."
+    },
+    {
+      "at": "01BD44",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "01BD43",
+      "meaning": "Allocate a weapon slot."
+    },
+    {
+      "at": "01BD69",
+      "width": 3,
+      "target": "02D859",
+      "use": "01BD68",
+      "meaning": "Allocate a small effect."
+    },
+    {
+      "at": "01BDB1",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01BDB0",
+      "meaning": "Fragment one."
+    },
+    {
+      "at": "01BDB5",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01BDB4",
+      "meaning": "Fragment two."
+    },
+    {
+      "at": "01BDB9",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01BDB8",
+      "meaning": "Fragment three."
+    },
+    {
+      "at": "01BDBD",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01BDBC",
+      "meaning": "Fragment four."
+    },
+    {
+      "at": "01BDC3",
+      "width": 3,
+      "target": "01802B",
+      "use": "01BDC2",
+      "meaning": "Submit control command."
+    }
+  ],
+  "gaps": [
+    "Regression in test_x3_frost_scan.py. Stage 01 terrain, stationary X at (2495,1439), camera (2304,1280), weapon selector $0E, charge release four and $1FC7=$5C00. Tick zero starts at $00:D98B with no ambient actors. Both weapon passes run on that tick as $1F35 becomes one. Cost is $0300. The held box appears on 10. Phase four begins on 43 with count 360. Only 44..402 call the projectile scan. On 403 the word reaches zero, the arm hold clears and both fragments and a child are attempted.",
+    "The 512 visits supply both clock bytes equal to the low tick byte, consume queues, skip camera work at $00:DA08..15 and resume effect passes at $00:DA16. Fragment count falls on 454,461,472,477. Phase one is armed on 478 and the parent releases on 479. The child requests trails on 456,464,...,504 and remains submitted at X=2272 on 508. Three pixels farther left on 509 it enters retirement. All three shared weapon counts return to zero on 511. These are bounded CPU observations without an emulator frame clock or renderer.",
+    "Capacity controls use an already formed shield and set its timer to one. A later free slot enters phase $0C immediately. A free earlier address waits until the next pass. A pool with zero active bytes but nonzero mode bytes still rejects allocation. Reopening a slot after failure does not retry. Two free effect slots permit two fragments independently. A separate installed child uses lock one on a forced mode-six contact and lock ten when its low timer expires.",
+    "XSharp X3ChargedFrostShieldControl.Step has the separate formation and 360-tick dry timer, and the gameplay weapon delegates child admission to SpawnFrostShield. Contact handling restores Routine two in the controller. Native dry mode six returns directly to the phase table without changing +$01. In the stage test an admitted body at (2481,1447) reaches mode six on 47. The body retires, yet visits 49..55 reenter $01:BCFE while the countdown continues. Distinguish that internal difference from a change in motion. Water and control-transfer paths need independent measurement."
+  ],
+  "dataReads": [
+    {
+      "at": "06BAE2",
+      "use": "01BDAD",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Dry index zero selects fragment $0E."
+    },
+    {
+      "at": "06BAE4",
+      "use": "01BD0A",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Dry contact resumes phase four."
+    }
+  ]
+}

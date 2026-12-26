@@ -1,0 +1,179 @@
+{
+  "id": "x2-shared-29b41f",
+  "title": "Capsule hologram, three visible visits and one hidden transfer path",
+  "game": "X2",
+  "summary": "Entry `$29:B41F` at file offset `$14B41F` in the unheadered image. The capsule's $29:97BF request creates a $5C world child. On active visits the $29:B416 dispatcher executes the selected action first. D points to that child with DBR=$06 and byte registers. Role zero reaches $29:B41F. A zero +$35 submits the pose before +$34 is decremented. On expiration the inverted low bit indexes durations three and one at $06:DA92. Every path enters $08:C9B8 to process the pending transfer, including a hidden visit. Nonzero role, the linked portrait, bypasses this clock and the transfer call.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-4d.md",
+    "docs/parity/native-code/x2/x2-shared-29b571.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "tools/parity/extract_x2_capsule_hologram.py",
+    "tools/parity/native_dialogue_programs.py",
+    "XSharp/Engine/Players/X2ArmorCapsuleHologramControl.cs",
+    "XSharp/Engine/Players/X3CapsuleDialogueWindowControl.cs",
+    "XSharp/Engine/Entities/HUD/X2CapsuleDialogueHUD.cs",
+    "XSharp.Tests/X2CapsuleHologramTests.cs",
+    "tools/parity/test_x2_bank29_hologram.py"
+  ],
+  "gaps": [
+    "Visit one initializes the world child at $0D58. The first pose starts on two. The completion flag on visit 38 selects pose one and calls $02:E7CB from $29:B485. The resulting small $2A in $1838 runs later on the same scan. The world pose transfer has already incremented $1F38 from zero to eight and then sixteen at $08:CA01. Consequently $02:E524 waits. The first font request, palette backup and initialization are on 39, 40 and 41. Half-width first reaches 88 on 129 and the first unchanged pass registers the text task on 130. This holds across stages 1, 6, 7, 8 and 11.",
+    "The stage 01 Start-held trial observes hidden transfer requests on 169 and 297. The portrait still submits on 169. Clearing only $1F38 before the first small scan moves the font request and every subsequent measured transition one visit earlier. The HUD supplies TextRunning to X3CapsuleDialogueWindowControl, leaving ResourceBusy false. The controlled .NET comparison reproduces the measured visit numbers when the opening request carries that busy input.",
+    "The test runs $00:CEE4 through $00:CF3C, isolating the parent and reserving the first small record with nonzero header words. It supplies one consumption boundary between visits. No graphics, actual DMA timing, concurrent window or rendered visibility is inferred. Observe $1F38 at the small window check before assigning this delay to an unrelated scene."
+  ],
+  "blocks": [
+    {
+      "at": "29B41F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Read the old visibility bit before advancing the blink clock",
+      "notes": {
+        "29B41F": "Read the world-only blink state after the action.",
+        "29B421": "Hidden suppresses only display submission.",
+        "29B423": "Submit the old visible state.",
+        "29B427": "Decrement the dwell counter on either path.",
+        "29B429": "A nonzero result preserves the current state.",
+        "29B42B": "Read the just-consumed state.",
+        "29B42D": "Toggle its low bit.",
+        "29B42F": "Publish the state for the next visit.",
+        "29B431": "Select the corresponding duration byte.",
+        "29B432": "Read three for visible or one for hidden.",
+        "29B435": "Reload the counter.",
+        "29B437": "Process pending transfers even when submission was skipped."
+      }
+    },
+    {
+      "at": "29B447",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin materialization on the first active visit",
+      "notes": {
+        "29B447": "Read the local phase latch.",
+        "29B449": "Nonzero enters normal advancement.",
+        "29B44B": "Mark the pose started.",
+        "29B44D": "Select animation zero.",
+        "29B44F": "Install the pose without advancing it again.",
+        "29B453": "Return to role selection."
+      }
+    },
+    {
+      "at": "29B454",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "React to the completion marker before the window request",
+      "notes": {
+        "29B454": "Advance the current materialization.",
+        "29B458": "Test the updated marker.",
+        "29B45A": "A nonnegative result reaches the existing short return.",
+        "29B45C": "Select the dialogue action.",
+        "29B45E": "Commit action two.",
+        "29B460": "Clear its phase.",
+        "29B462": "Select pose one.",
+        "29B464": "Install the pose and fall through to the existing window setup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "World action changes to two before window allocation.",
+      "refs": [
+        "29B45E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First pose latch, reset for the next action.",
+      "refs": [
+        "29B447",
+        "29B44B",
+        "29B460"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative pose marker after advancement.",
+      "refs": [
+        "29B458"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Blink countdown consumed after possible submission.",
+      "refs": [
+        "29B427",
+        "29B435"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Zero visible, one hidden in the ordinary two-state cycle.",
+      "refs": [
+        "29B41F",
+        "29B42B",
+        "29B42F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29B424",
+      "width": 3,
+      "target": "00D859",
+      "use": "29B423",
+      "meaning": "Submit the old visible state."
+    },
+    {
+      "at": "29B438",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "29B437",
+      "meaning": "Process pending transfers even when submission was skipped."
+    },
+    {
+      "at": "29B450",
+      "width": 3,
+      "target": "08C690",
+      "use": "29B44F",
+      "meaning": "Install the pose without advancing it again."
+    },
+    {
+      "at": "29B455",
+      "width": 3,
+      "target": "08C673",
+      "use": "29B454",
+      "meaning": "Advance the current materialization."
+    },
+    {
+      "at": "29B465",
+      "width": 3,
+      "target": "08C690",
+      "use": "29B464",
+      "meaning": "Install the pose and fall through to the existing window setup."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06DA92",
+      "use": "29B432",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Two duration bytes selected by the new blink state."
+    }
+  ]
+}

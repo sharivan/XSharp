@@ -1,6 +1,6 @@
 # X1 — Bee Blader rotor allocation, following and upward launch
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Small ID $1F has no direct type 1 placement in 1,147 stage records. Stage 00 instead places regular $22 twice. Its initializer reserves a small record before establishing the camera lock. Exhaustion resets the parent state for another admission attempt. The rotor then follows integer owner coordinates until low HP vanishes. Its launch update still uses the attached return path. A later update first integrates the new velocity and can retire the child. The two viewport tests sample different positions and serve different purposes. The separate regular-child population test compares a byte length, so two matching records already block another deployment.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Small ID $1F has no direct type 1 placement in 1,147 stage records. Stage 00 instead places regular $22 twice. Its initializer reserves a small record before establishing the camera lock. Exhaustion resets the parent state for another admission attempt. The rotor then follows integer owner coordinates until low HP vanishes. Its launch update still uses the attached return path. A later update first integrates the new velocity and can retire the child. The two viewport tests sample different positions and serve different purposes. The separate regular-child population test compares a byte length, so two matching records already block another deployment. Stage 00 rows 40 and 48 at $85:841A and $85:8459 (file $02841A and $028459) put the two $22 bodies at (2804,320) and (3444,320). The camera walker at $80:DC4C reserves an actor before the first visit. With D at that slot, DBR $86 and M8/X8 on entry, the actor dispatcher reaches $82:B8E9 (file $0138E9) with M16. The unsigned CMP ignores the retained X fraction. The caller restores M8 before testing carry. Equality allows a request. A player one pixel past the body clears the actor and placement flag, including after a failed rotor attempt. In the controlled run both exhaustion and rejection return M8/X16, while a successful first visit returns M8/X8. The ordinary pass reaches the new $1F through $80:D367 later on that same update.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -456,7 +456,7 @@ Test ordinary parent admission.
 82:B8E3   8   8   STZ $3E
 82:B8E5   8   8   REP #$20
 82:B8E7  16   8   LDA $05
-82:B8E9  16   8   CMP $0BAD
+82:B8E9  16   8   CMP $0BAD         ; Compare only integer X on this actor visit. A failed attempt can reach this point again with a new player X.
 82:B8EC  16   8   SEP #$20
 82:B8EE   8   8   BCS $82:B8F4      ; Allow equality with player X. A body already behind the player releases its claim.
 82:B8F0   8   8   JML $828387       ; No rotor has been allocated by the failing path.
@@ -484,7 +484,7 @@ Install reciprocal addresses and initialize the admitted body.
 82:B902   8  16   REP #$20
 82:B904  16  16   TDC
 82:B905  16  16   STA $000C,X       ; TDC supplies the parent address for the rotor.
-82:B908  16  16   STX $39           ; Store the reverse pointer using a 16-bit index.
+82:B908  16  16   STX $39           ; Write the 16-bit rotor address to the body. The reciprocal pointer at child+$0C was written first.
 82:B90A  16  16   STZ $0005,X       ; Clear the child integer coordinates, leaving both fractions and velocity words untouched.
 82:B90D  16  16   STZ $0008,X
 82:B910  16  16   SEP #$30          ; Narrow both widths before completing the parent.
@@ -855,10 +855,17 @@ Interpret the parent population threshold.
 - `XSharp.Bosses.X1/BeeBladerMotion.cs`
 - `XSharp.Bosses.X1/BeeBladerRotor.cs`
 - `XSharp.Tests/IntroBeeBladerTests.cs`
+- `docs/parity/x1-intro/bee-blader.csv`
+- `XSharp/Engine/Entities/CameraEventSpawner.cs`
+- `XSharp/Engine/X1SmallEffectSlots.cs`
+- `tools/parity/test_x1_bee_admission.py`
+- `tools/parity/native_bee_admission.py`
 
 ## Open questions
 
-- BeeBlader.OnThink calls the void BeeBladerRotor.Emit only when FrameCounter equals zero, then proceeds to motion. The managed emitter can return without creating a child. Native allocation failure instead clears the parent state before health, camera bounds and the entry height are installed. A full small pool is the useful comparison case. No occupied-pool replay was run.
+- test_x1_bee_admission.py covers the first and last slots, both full pools, delayed releases, the visible range and second X check. The two observed approaches supplied by the USA Rev 1 CSV match the USA 1.0 body phase, X, Y and horizontal limits for the opening samples. In native_bee_admission.py the historical managed callbacks also match the sampled positions, phases, free counts and links for these approaches. Phase 4 begins on visits 14 and 15. Y first changes from 240 on visits 15 and 16.
+- In the controlled historical .NET comparison, BeeBlader.OnThink calls the void BeeBladerRotor.Emit at frame zero and continues with motion even when all 31 effects are occupied. The body reaches Y=240 without a child. Releasing $1CE8 before visit 2 or 3 produces a rotor on that visit only in the native run. If only the high byte of the last effect header is nonzero, the native 16-bit allocator still rejects it.
+- For a controlled upward scan from camera Y=353 to 352, moving from equality at reservation to one pixel past at dispatch releases the native slot on visit 1. The managed actor stays and reserves a rotor. Crossing the other way loses the managed reservation at scan time. The managed first motion check can also select phase 4 on visit 1. With horizontal admission at camera Y=305 instead of 304, the native body at Y=240 falls outside the next update window. The historical managed body continues. These saturation and position controls have no verified ordinary input route.
 - The managed rotor requires an alive owner that is not marked for removal until launch. The native attached routine reads the raw saved location and low HP without testing the activity byte or ID. The parent also explicitly clears that saved child record on its distant retirement branch. Reuse of either slot was not observed.
 - The existing Intro notes include Rev 1 addresses. This review uses the pinned USA 1.0 bridges and tables. It covers the rotor and the parent branches relevant to ownership. It does not reproduce peripheral contents or validate timing through a live game.
 - The rotor can enter its first preamble with a retained +$0B. The parent clears integer coordinates but does not explicitly initialize the counter. A retained five and an in-window zero origin would meet the six test before $F483. The managed motion starts at two with a fresh timer. No default stage trace demonstrates this combination.

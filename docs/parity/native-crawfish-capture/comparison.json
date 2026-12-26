@@ -1,0 +1,427 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp.Bosses.X3/CrushCrawfish.cs": "629caa7432ad8731d02cf6c8c620cb3438bf0b5fab1d40e371e55997d0c6eb70",
+    "XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs": "a7342cfa0c55ee6429e9d316189c6de3e47e800c25088e95ada74bd7f4f18fec",
+    "XSharp.Bosses.X3/Controllers/CrushCrawfishContact.cs": "2a7bd95e7e90fedb2420af3619d2d303b0f1b44555d74ff3d52d59677fb38a83",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs": "6eb246fd545f20ac0263ed7565f8fa3cecdd47382bf263ec6e7dc5722cda91a5",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs": "3eae0611147b1d84ec40333c0acd6f7223e0eccb98c978159c1ec2c0667494dd",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs": "69347154b1df881c74a2ef75f58d599d3acb59753ad014cef1264546c9ba2fcc",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Entities/Weapons/Weapon.cs": "691d5da59df460787c15e04b2f30f2a63eda08bb585352ac70634aa432aaa663",
+    "XSharp/Engine/Players/X3TriadNode.cs": "72641e6efd815b275ebb60dcb371b401cde391bf0a894998e102fa753b0bf219",
+    "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs": "b64af408f3d6f351959627c0bbad1145ecf012a48c80610cd256a34930d28a15",
+    "XSharp.Tests/X3SpecialWeaponSlotTests.cs": "2dd6f5187b8f869e3606a931c66cf145acb7bf2ecb2a2f859d6ca423e025acd0",
+    "XSharp.Tests/GravityWellIntegrationTests.cs": "8f94ee2ac3720c6187754905cc1487eb7f7cb3a9f57e54d0542bc14b6aeea691",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs": "19188da38eabd1ca34236d458621730414391ccb634c43f25f4d9348e4110b92",
+    "XSharp.Tests/PlayerCaptureTests.cs": "4b4819faf2567386cd7ed2783c3182637df214df8d15d49c90bc9b46da38cfdd",
+    "tools/parity/test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
+    "tools/parity/test_x3_boss_defeat.py": "0ed994a4a9112f9642d25b5063ff7551e0bb1000c757c7b6a31c3dc685b1e945",
+    "tools/parity/test_x3_doppler_defeat.py": "48c189ab2365be3aa5df7b5bde22d2c590762cf6cfbd24e687ee67541456ca35",
+    "tools/parity/test_x3_player_actions.py": "50d790b5c5e4bc5505dfc992e73280960b0a43562433e90268d4bb56b3718ddc",
+    "tools/parity/test_x3_crawfish_capture.py": "ea72939d86a7462c2095f8631be65f0a48e3d25cbd5c8bcedc41885b6c631ffa",
+    "tools/parity/native_crawfish_capture.py": "14e78919f624fef79a992a6deaa7862a21513e40d7a2ac52d22f0b5afb9f36be",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "x6290s2": {
+      "x": 6290,
+      "shot": 2,
+      "cpu": {
+        "grab": null,
+        "debit": 10,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29,
+        "post": null,
+        "override": null,
+        "hurt": null
+      },
+      "managed": {
+        "grab": null,
+        "debit": 10,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [],
+        "playerHP": [],
+        "trigger": [],
+        "leader": [],
+        "capture": [],
+        "handoff": []
+      }
+    },
+    "x6290s3": {
+      "x": 6290,
+      "shot": 3,
+      "cpu": {
+        "grab": 11,
+        "debit": 11,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": 12,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29,
+        "post": 11,
+        "override": null,
+        "hurt": null
+      },
+      "managed": {
+        "grab": 11,
+        "debit": 11,
+        "column": 9,
+        "release": 11,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": 12,
+        "finalPlayerHP": 15,
+        "finalBossHP": 29
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [],
+        "playerHP": [
+          12,
+          13
+        ],
+        "trigger": [],
+        "leader": [],
+        "capture": [
+          12,
+          13
+        ],
+        "handoff": [
+          11
+        ]
+      }
+    },
+    "x6290s4": {
+      "x": 6290,
+      "shot": 4,
+      "cpu": {
+        "grab": 11,
+        "debit": 12,
+        "column": 9,
+        "release": null,
+        "heldPosition": 12,
+        "capture": null,
+        "playerDebit": 11,
+        "finalPlayerHP": 15,
+        "finalBossHP": 29,
+        "post": 11,
+        "override": 11,
+        "hurt": 12
+      },
+      "managed": {
+        "grab": 11,
+        "debit": 12,
+        "column": 9,
+        "release": 12,
+        "heldPosition": 12,
+        "capture": 11,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [
+          13
+        ],
+        "playerHP": [
+          11,
+          12,
+          13
+        ],
+        "trigger": [],
+        "leader": [
+          13
+        ],
+        "capture": [
+          11
+        ],
+        "handoff": [
+          11
+        ]
+      }
+    },
+    "x6290s-1": {
+      "x": 6290,
+      "shot": -1,
+      "cpu": {
+        "grab": 11,
+        "debit": null,
+        "column": null,
+        "release": null,
+        "heldPosition": 12,
+        "capture": null,
+        "playerDebit": 11,
+        "finalPlayerHP": 15,
+        "finalBossHP": 32,
+        "post": 11,
+        "override": 11,
+        "hurt": 12
+      },
+      "managed": {
+        "grab": 11,
+        "debit": null,
+        "column": null,
+        "release": null,
+        "heldPosition": 12,
+        "capture": 11,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 32
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [],
+        "playerHP": [
+          11,
+          12,
+          13
+        ],
+        "trigger": [],
+        "leader": [],
+        "capture": [
+          11,
+          12,
+          13
+        ],
+        "handoff": [
+          11
+        ]
+      }
+    },
+    "x6289s3": {
+      "x": 6289,
+      "shot": 3,
+      "cpu": {
+        "grab": null,
+        "debit": 11,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29,
+        "post": null,
+        "override": null,
+        "hurt": null
+      },
+      "managed": {
+        "grab": null,
+        "debit": 11,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [],
+        "playerHP": [],
+        "trigger": [],
+        "leader": [],
+        "capture": [],
+        "handoff": []
+      }
+    },
+    "x6291s3": {
+      "x": 6291,
+      "shot": 3,
+      "cpu": {
+        "grab": 11,
+        "debit": 11,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": 12,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29,
+        "post": 11,
+        "override": null,
+        "hurt": null
+      },
+      "managed": {
+        "grab": 11,
+        "debit": 11,
+        "column": 9,
+        "release": 11,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": 12,
+        "finalPlayerHP": 15,
+        "finalBossHP": 29
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [],
+        "playerHP": [
+          12,
+          13
+        ],
+        "trigger": [],
+        "leader": [],
+        "capture": [
+          12,
+          13
+        ],
+        "handoff": [
+          11
+        ]
+      }
+    },
+    "x6288s4": {
+      "x": 6288,
+      "shot": 4,
+      "cpu": {
+        "grab": 12,
+        "debit": 12,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": 13,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29,
+        "post": 12,
+        "override": null,
+        "hurt": null
+      },
+      "managed": {
+        "grab": 12,
+        "debit": 12,
+        "column": 9,
+        "release": 12,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": 13,
+        "finalPlayerHP": 15,
+        "finalBossHP": 29
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [],
+        "playerHP": [
+          13
+        ],
+        "trigger": [],
+        "leader": [],
+        "capture": [
+          13
+        ],
+        "handoff": [
+          12
+        ]
+      }
+    },
+    "x6287s4": {
+      "x": 6287,
+      "shot": 4,
+      "cpu": {
+        "grab": 12,
+        "debit": 12,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": 13,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29,
+        "post": 12,
+        "override": null,
+        "hurt": null
+      },
+      "managed": {
+        "grab": 12,
+        "debit": 12,
+        "column": 9,
+        "release": 12,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": 13,
+        "finalPlayerHP": 15,
+        "finalBossHP": 29
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [],
+        "playerHP": [
+          13
+        ],
+        "trigger": [],
+        "leader": [],
+        "capture": [
+          13
+        ],
+        "handoff": [
+          12
+        ]
+      }
+    },
+    "x6286s4": {
+      "x": 6286,
+      "shot": 4,
+      "cpu": {
+        "grab": null,
+        "debit": 12,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29,
+        "post": null,
+        "override": null,
+        "hurt": null
+      },
+      "managed": {
+        "grab": null,
+        "debit": 12,
+        "column": 9,
+        "release": null,
+        "heldPosition": null,
+        "capture": null,
+        "playerDebit": null,
+        "finalPlayerHP": 16,
+        "finalBossHP": 29
+      },
+      "differentTicks": {
+        "boss": [],
+        "position": [],
+        "playerHP": [],
+        "trigger": [],
+        "leader": [],
+        "capture": [],
+        "handoff": []
+      }
+    }
+  }
+}

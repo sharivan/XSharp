@@ -1,0 +1,129 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Content/EnemyContentRegistry.cs": "b554111315d85a3f898d2d172538e6e7d87723ff43f4253e21a42e8394e30c4b",
+    "XSharp/Engine/IO/JsonLevelLoader.cs": "023dfbbb9a7941f2fe3245945d8d590bcefbdab8140053d8ee57526b78ad6bfe",
+    "XSharp/Engine/IO/LevelEntityLoader.cs": "4bd60523cd83543c707ca16b354da5d66767b19c467ad6637379c14d9bb516fa",
+    "XSharp/Engine/StageProgress.cs": "c85bbce6ed134d6748537374d437a92aca744c4823dcfc0967da5f9f2dc16791",
+    "XSharp.Enemies.X1/Module.cs": "13758067cc2ff6f647baa9a20050b9a759a853e397bb53e68224b58bccd97fdf",
+    "XSharp.Enemies.X1/Roster.cs": "fbee5f34134b7d5e4609b87a05f5d0d7a10aa8f7913e1a1fb6cc9e34a479bd44",
+    "XSharp.Enemies.X1/NPCs/Zero.cs": "a2ee1ed9193b1882ba96c419df8dc8132e1670f8293d99b5bb27b1535ef76f91",
+    "XSharp.Enemies.X1/Enemies/Functional/BallDeVoux.cs": "14264e687174dee209fe954d3810e209959dda3aa1175f871d4048576a50a50c",
+    "XSharp.LevelSandbox/SandboxContent.cs": "b23f556f79bcecca12db0ac12532e5b08a3cc13cc99e1d130fcc2bdc23de7df6",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/LevelPackageTests.cs": "189a092c2c13b44b76981ca7a40d853527abeab39fdcc7884eac2d7410c2dc5c",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x1_zero_stage09.py": "a2fd640954b3ad089bb10aecc298ebb75785125521717e39b310b9a5ebb76cb4",
+    "tools/parity/native_zero_admission.py": "ca5aaef65d5e8248b8c3f6c269d6c6a4602b3a0610b17ddd6bea87a4761a9c71",
+    "tools/parity/native_camera_preload.py": "238efe07634bfa3bc112f8bb31670b6b9a3870f750924abd26606f5a61d8e793",
+    "tools/parity/test_x1_bank83_riders.py": "67a5cf2929de3770570288beff1cd14766a58b29f500bc2bf73b2abbbbed8420",
+    "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "tools/parity/native_probe.py": "4c15e4e3576f8c63b3aff53cc537f7e239fbeb787c44084cf0accbfbbe70fa60",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "zero09_2": {
+      "cpu": {
+        "index": 2,
+        "id": 51,
+        "subtype": 0,
+        "x": 160,
+        "y": 1296,
+        "source": 8756472,
+        "checkpoint": 3,
+        "handler": 8954754,
+        "active": 1,
+        "mode": 2,
+        "action": 12,
+        "descriptor": 53274,
+        "hp": 127
+      },
+      "managed": {
+        "index": 2,
+        "id": 51,
+        "subtype": 0,
+        "x": 160,
+        "y": 1296,
+        "enabled": 1,
+        "registered": 0,
+        "created": 0,
+        "zero": 0,
+        "ball": 0,
+        "direct": 0,
+        "registry": 0,
+        "actor": 0,
+        "zeroNamed": 1
+      }
+    },
+    "zero09_3": {
+      "cpu": {
+        "index": 3,
+        "id": 51,
+        "subtype": 0,
+        "x": 160,
+        "y": 2320,
+        "source": 8756479,
+        "checkpoint": 0,
+        "handler": 8954754,
+        "active": 1,
+        "mode": 2,
+        "action": 12,
+        "descriptor": 53274,
+        "hp": 127
+      },
+      "managed": {
+        "index": 3,
+        "id": 51,
+        "subtype": 0,
+        "x": 160,
+        "y": 2320,
+        "enabled": 1,
+        "registered": 0,
+        "created": 0,
+        "zero": 0,
+        "ball": 0,
+        "direct": 0,
+        "registry": 0,
+        "actor": 0,
+        "zeroNamed": 1
+      }
+    },
+    "zero09_32": {
+      "cpu": {
+        "index": 32,
+        "id": 39,
+        "subtype": 128,
+        "x": 2130,
+        "y": 1728,
+        "source": 8756705,
+        "checkpoint": -1,
+        "handler": 8573406,
+        "active": 1,
+        "mode": 6,
+        "action": 0,
+        "descriptor": 52562,
+        "hp": 4
+      },
+      "managed": {
+        "index": 32,
+        "id": 39,
+        "subtype": 128,
+        "x": 2130,
+        "y": 1728,
+        "enabled": 1,
+        "registered": 1,
+        "created": 2,
+        "zero": 0,
+        "ball": 1,
+        "direct": 1,
+        "registry": 1,
+        "actor": 1,
+        "zeroNamed": 1
+      }
+    }
+  }
+}

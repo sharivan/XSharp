@@ -1,0 +1,372 @@
+{
+  "id": "x2-shared-29a923",
+  "title": "Violen, linear throw velocity, floor reflection and side impact",
+  "game": "X2",
+  "summary": "Entry `$29:A923` at file offset `$14A923` in the unheadered image. D points to attachment $5A role two, DBR=$06 and byte registers. The action table at $29:A8DE dispatches steps 2, 4 and 8 to $A915, $A986 and $A904. Step two refreshes the attribute and a 30-count delay at $29:A920. Step eight requests a one-count delay. Both start at $A923 with horizontal speed of four pixels and a fresh vertical draw. Step four reverses the facing convention and goes straight to flight on its next visit. A floor or ceiling hit reverses the upward speed. A side hit also acknowledges the body.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-shared-29ae4b.md",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_bank29_weapon.py"
+  ],
+  "gaps": [
+    "For the stage 09 fixture the first launch is on visit 257 with (-1024,+768) in horizontal and upward subpixels. Decrements run through 287 and first motion reaches (2764,162) at 288. Contact on the left at (2655,78) on 316 sets body bit six, consumed on 317. Floor contact on 349 at (2783,176) reverses upward speed to +768 without completion. Right contact at (2784,173) on 350 sets completion again.",
+    "BIT in word mode tests bit six of +$11 via the high byte of +$10. The vertical helper uses (draw & 3)+1 whole pixels. The unsigned player Y comparison selects negative even on equality. A direct matrix varies both facings, three relative player heights and all four magnitudes. A supplied floor and wall on the same visit requests the vertical response first and then the horizontal one, even with no particle slots free.",
+    "The test isolates the actor and small pools, leaving camera timing and autonomous player motion outside the scan. X2BossesModule lacks a Violen actor. Keep the separate, ordered contact tests and the saved facing convention. The arc route instead gives the side test priority."
+  ],
+  "blocks": [
+    {
+      "at": "29A904",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a repeat throw",
+      "notes": {
+        "29A904": "Read the weapon phase.",
+        "29A906": "Index the near-word repeat directory."
+      }
+    },
+    {
+      "at": "29A90F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat with a one-visit delay",
+      "notes": {
+        "29A90F": "Select one decrement.",
+        "29A911": "Skip the long parent refresh.",
+        "29A913": "Use the same velocity setup as the first throw."
+      }
+    },
+    {
+      "at": "29A923",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the initial or repeat velocity",
+      "notes": {
+        "29A923": "Select the delay substep.",
+        "29A925": "Publish phase two.",
+        "29A927": "Use word accumulator operations.",
+        "29A929": "Default to four pixels right.",
+        "29A92C": "V receives bit six of the adjacent attribute.",
+        "29A92E": "A set bit keeps positive motion.",
+        "29A930": "Otherwise move left at the same speed.",
+        "29A933": "Store horizontal speed.",
+        "29A935": "Choose a signed random vertical speed with A16.",
+        "29A938": "Return to byte operations.",
+        "29A93A": "Select pose nineteen.",
+        "29A93C": "Enter the existing animation selector."
+      }
+    },
+    {
+      "at": "29A93F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The final decrement changes phase without moving",
+      "notes": {
+        "29A93F": "Consume one delay visit.",
+        "29A941": "Nonzero leaves the weapon waiting.",
+        "29A943": "Select the flight step.",
+        "29A945": "Move only on the next visit.",
+        "29A947": "Return short."
+      }
+    },
+    {
+      "at": "29A948",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Move and check vertical contact before the side test",
+      "notes": {
+        "29A948": "Move at current velocity.",
+        "29A94C": "Resolve terrain against the original foreground.",
+        "29A950": "Run the weapon receiver scan.",
+        "29A954": "Check player contact.",
+        "29A958": "Load the terrain flags.",
+        "29A95A": "Floor or ceiling.",
+        "29A95C": "Without either, skip directly to the side test.",
+        "29A95E": "Load the impact command.",
+        "29A960": "Submit the first command.",
+        "29A964": "Use word memory operations.",
+        "29A966": "Read upward speed.",
+        "29A968": "Complement both bytes.",
+        "29A96B": "Complete two's-complement negation.",
+        "29A96C": "Store the reversed speed.",
+        "29A96E": "Restore byte operations.",
+        "29A970": "Request vertical shake and up to five effects.",
+        "29A973": "Reload the flags even after a vertical impact.",
+        "29A975": "Either side counts.",
+        "29A977": "No side leaves the current leg active.",
+        "29A979": "Load the side impact command.",
+        "29A97B": "Submit the command independently of the first.",
+        "29A97F": "Request horizontal shake and up to five effects.",
+        "29A982": "Set the completion bit on the linked body."
+      }
+    },
+    {
+      "at": "29A985",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No side contact",
+      "notes": {
+        "29A985": "Continue the leg next visit."
+      }
+    },
+    {
+      "at": "29A986",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse leg starts immediately without a countdown",
+      "notes": {
+        "29A986": "Read the phase.",
+        "29A988": "After initialization join common motion.",
+        "29A98A": "Set the one-time latch.",
+        "29A98C": "Use word accumulator operations.",
+        "29A98E": "Default to four pixels right.",
+        "29A991": "V receives bit six of the attribute.",
+        "29A993": "Keep positive when clear, reversing the initial convention.",
+        "29A995": "A set bit selects left.",
+        "29A998": "Store reverse horizontal speed.",
+        "29A99A": "Draw a new vertical component.",
+        "29A99D": "Restore byte accumulator.",
+        "29A99F": "Return without moving yet."
+      }
+    },
+    {
+      "at": "29ADCA",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "One random draw sets a whole-pixel vertical magnitude",
+      "notes": {
+        "29ADCA": "Obtain a random value while preserving the caller widths.",
+        "29ADCE": "Keep two low bits.",
+        "29ADD1": "Map zero through three to one through four.",
+        "29ADD2": "Multiply the magnitude by 256.",
+        "29ADD3": "Use word indexes for absolute Y.",
+        "29ADD5": "Load player Y.",
+        "29ADD8": "Compare with the weapon Y.",
+        "29ADDA": "Narrow indexes without changing carry.",
+        "29ADDC": "Player above retains positive upward motion.",
+        "29ADDE": "Equal or below complements the chosen magnitude.",
+        "29ADE1": "Complete negation.",
+        "29ADE2": "Write the signed upward velocity.",
+        "29ADE4": "Return in word accumulator mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase offset or initial latch depending on the command.",
+      "refs": [
+        "29A904",
+        "29A925",
+        "29A945",
+        "29A986",
+        "29A98A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Weapon integer Y compared as an unsigned word.",
+      "refs": [
+        "29ADD8"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Word view of status and attribute. BIT copies attribute bit six to V.",
+      "refs": [
+        "29A92C",
+        "29A991"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in subpixels per visit.",
+      "refs": [
+        "29A933",
+        "29A998"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed in subpixels per visit.",
+      "refs": [
+        "29A966",
+        "29A96C",
+        "29ADE2"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bits zero and one, floor and ceiling bits two and three.",
+      "refs": [
+        "29A958",
+        "29A973"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Number of visits before flight is armed.",
+      "refs": [
+        "29A911",
+        "29A93F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y in pixels.",
+      "refs": [
+        "29ADD5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A909",
+      "width": 2,
+      "bank": "29",
+      "target": "29A90F",
+      "use": "29A906",
+      "meaning": "Offset $00. Short preparation."
+    },
+    {
+      "at": "29A90B",
+      "width": 2,
+      "bank": "29",
+      "target": "29A93F",
+      "use": "29A906",
+      "meaning": "Offset $02. Delay decrement."
+    },
+    {
+      "at": "29A90D",
+      "width": 2,
+      "bank": "29",
+      "target": "29A948",
+      "use": "29A906",
+      "meaning": "Offset $04. First and subsequent movement."
+    },
+    {
+      "at": "29A936",
+      "width": 2,
+      "bank": "29",
+      "target": "29ADCA",
+      "use": "29A935",
+      "meaning": "Choose a signed random vertical speed with A16."
+    },
+    {
+      "at": "29A93D",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC4F",
+      "use": "29A93C",
+      "meaning": "Enter the existing animation selector."
+    },
+    {
+      "at": "29A949",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29A948",
+      "meaning": "Move at current velocity."
+    },
+    {
+      "at": "29A94D",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "29A94C",
+      "meaning": "Resolve terrain against the original foreground."
+    },
+    {
+      "at": "29A951",
+      "width": 3,
+      "target": "08D79A",
+      "use": "29A950",
+      "meaning": "Run the weapon receiver scan."
+    },
+    {
+      "at": "29A955",
+      "width": 3,
+      "target": "08D752",
+      "use": "29A954",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "29A961",
+      "width": 3,
+      "target": "00851E",
+      "use": "29A960",
+      "meaning": "Submit the first command."
+    },
+    {
+      "at": "29A971",
+      "width": 2,
+      "bank": "29",
+      "target": "29AD0B",
+      "use": "29A970",
+      "meaning": "Request vertical shake and up to five effects."
+    },
+    {
+      "at": "29A97C",
+      "width": 3,
+      "target": "00851E",
+      "use": "29A97B",
+      "meaning": "Submit the command independently of the first."
+    },
+    {
+      "at": "29A980",
+      "width": 2,
+      "bank": "29",
+      "target": "29AD03",
+      "use": "29A97F",
+      "meaning": "Request horizontal shake and up to five effects."
+    },
+    {
+      "at": "29A983",
+      "width": 2,
+      "bank": "29",
+      "target": "29ACF4",
+      "use": "29A982",
+      "meaning": "Set the completion bit on the linked body."
+    },
+    {
+      "at": "29A99B",
+      "width": 2,
+      "bank": "29",
+      "target": "29ADCA",
+      "use": "29A99A",
+      "meaning": "Draw a new vertical component."
+    },
+    {
+      "at": "29ADCB",
+      "width": 3,
+      "target": "08CB42",
+      "use": "29ADCA",
+      "meaning": "Obtain a random value while preserving the caller widths."
+    }
+  ]
+}

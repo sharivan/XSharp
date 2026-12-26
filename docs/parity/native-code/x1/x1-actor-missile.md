@@ -63,6 +63,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `87:BD33` | `98 83 82` | encoded | `82:8398` | `87:BD32` | Final-strip receiver retirement. |
 | `87:BD40` | `86 90 84` | encoded | `84:9086` | `87:BD3F` | First RNG call of each attempt, supplying the X mask. |
 | `87:BD50` | `86 90 84` | encoded | `84:9086` | `87:BD4F` | Second RNG call of each attempt, supplying the Y mask. |
+| `87:BD63` | `A2 88 80` | encoded | `80:88A2` | `87:BD62` | Positional CPU request for each attempted effect, including both failures when the effect pool is full. |
 | `87:BD68` | `62 A4 84` | encoded | `84:A462` | `87:BD67` | Try to allocate one effect after both draws. |
 | `84:9B65` | `0E 9C 84` | encoded | `84:9C0E` | `84:9B64` | Contact box test returns overlap in carry. |
 | `84:9B6B` | `10 9E` | `84` | `84:9E10` | `84:9B6A` | First overlap tail-jumps to the row resolver. |
@@ -268,7 +269,9 @@ Sample the effect position and move the receiver before allocation.
 87:BD56  16   8   CLC
 87:BD57  16   8   ADC $002E         ; Add strip base Y.
 87:BD5A  16   8   STA $0002         ; Set prospective child Y.
-87:BD5D  16   8   STA $08           ; Rewrite receiver Y even if no child slot is available. A separate command call precedes the loop tail.
+87:BD5D  16   8   STA $08           ; Rewrite receiver Y before publishing the attempt, even when no effect slot will be available.
+87:BD5F  16   8   LDA #$0023        ; Read a full word. The CPU ring writer will keep its low byte.
+87:BD62  16   8   JSL $8088A2       ; Compute the signed positional parameter from the new +$05, append the pair and restore M16/X8. The allocation still lies ahead.
 ```
 
 ### 87:BD66
@@ -616,9 +619,14 @@ Resolve Missile commands against the stage 05 directory.
 - `XSharp/Engine/Entities/Sprite.cs`
 - `XSharp.Tests/MissileNativeTests.cs`
 - `XSharp.Tests/X1MissileReviewTests.cs`
+- `tools/parity/test_x1_strip_flash.py`
+- `docs/parity/native-code/x1/x1-shared-8088a2.md`
+- `XSharp/Engine/NativeSounds.cs`
 
 ## Open questions
 
 - Missile.OnBreak calls RequestDestruction, which exposes phase 2 until Advance sets 4. The ROM sets both phases in one handler invocation. Comparing their frame numbers requires aligning the managed contact pass and controller update. The tests exercise direct Hurt calls, including repeated attacks before a StepMissile. They do not establish simultaneous projectile priority. Test a lower-address zero-damage weapon and a higher-address lethal weapon together, then swap them.
 - The six selectors and thirty damage columns are the reviewed table ranges. The native loads do not enforce those bounds. The C# placement and weapon adapters have explicit fallback behavior. Ordinary reads assume the usual $86 data bank, consistent with the checked tables. The map command selects bank $84 explicitly.
-- The review follows CPU state. Intervening peripheral command sites are omitted. Their register-preserving wrapper resumes with the indicated widths. Exact effect lifetime, host resource accounting, map display timing and live collision order remain open. No emulator or game was run.
+- The command at $87:BD5F (file $03BD5F) gives an additional M16/X8 call to $80:88A2 outside the earlier 109-site review. Current X minus player X is halved as a signed displacement rounded down, clamped to ±127, and queued with the low command byte. The writer at $80:88E5 publishes the cursor before the allocator at $87:BD67 runs. The returned accumulator is volatile. Y survives the call, and DEY later replaces N and Z for the loop.
+- Regression case in test_x1_strip_flash.py. Start $87:BD37 at D=$0E68, DBR=$86, M16/X8 with $0BA6=$1357, strip ($051D,$0126), player X=$0522, write cursor $1E and all 31 effect occupancy words $0100. Attempt positions ($051E,$0126) and ($052A,$015A) publish signed offsets -2 and +4, wrapping the cursor to 0 and then 2. Both searches fail after 62 total slot reads. The last attempted coordinates remain at +$05/+$08 and the RNG is $2774. RTS leaves A=$1D01, X=$08, Y=$FF and N set. With just $1CE8 free, stop at $84:A46D after the first request, before device access. No inference about that continuation is needed.
+- Missile.Explode calls PlayNativeSound with command $23 and deduplication disabled before SpawnExplosion. This preserves an independent request per attempt. The inspected NativeSounds.cs overload builds its request without the receiver X or the calculated positional parameter. Delivery beyond that interface, effect lifetime, resource accounting, map display timing and live collision order remain open.

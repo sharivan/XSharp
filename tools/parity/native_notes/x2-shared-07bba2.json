@@ -1,0 +1,440 @@
+{
+  "id": "x2-shared-07bba2",
+  "title": "Crystal Snail ejection hold, effect allocation and alternate landing paths",
+  "game": "X2",
+  "summary": "Entry `$07:BBA2` at file offset `$03BBA2` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. During combat action $12, the count at +$33 has already been decremented on the route to $07:BBA2. Only positive multiples of 16 during that countdown request the periodic cue. The effect is requested when the count begins and the physical shell only after it expires. The existing x2-crystal-snail note owns the countdown, launch choice and shell constructor. The ordinary wall response is in x2-shared-08df87.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "docs/parity/native-code/x2/x2-actor-mecha-arm.md",
+    "tools/parity/test_x2_bank07_snail_contact.py"
+  ],
+  "gaps": [
+    "At t0 in the contact fixture a pose-two Magnet Mine reaches the exposed body. The next dispatch sets bit seven before checking contacts. The marker at t10 selects the hold and requests the separate small effect. With a free slot, $1818 has ID $10, subtype $0F, state $0E, hold 90 and position (5584,681) immediately after the body call. A pool containing forty nonzero word headers prevents creation without preventing the phase change. The $07:BBA2 branch operates after the decrement, so a forced count 17 cues at 16 and the next visit at 15 does not. The final 1→0 transition takes the launch route.",
+    "The shell request uses a distinct eight-slot projectile pool. With that pool full, launch still selects phase six. In the directed test an older $1F56=$1458 remains unchanged. This does not establish saturation in a normal room. The managed CrystalSnail and CrystalSnailControl instead retain a virtual shell in that case.",
+    "The ordinary impact writes phase eight and a pending loss. The owner then runs $07:C007 before dispatching another turn, so a surviving body instead starts recoil on its next visit. The landing and terminal continuations here have direct-entry controls only. Their ordinary reachability and any presentation effect of a failed small allocation are unresolved."
+  ],
+  "blocks": [
+    {
+      "at": "07BB4F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link the remaining ejection words to the established phase dispatcher.",
+      "notes": {
+        "07BB4F": "X holds +$03. The countdown word is already in x2-crystal-snail."
+      }
+    },
+    {
+      "at": "07BB5E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mark separation before requesting the first animation.",
+      "notes": {
+        "07BB60": "Phase two waits on the marker.",
+        "07BB64": "Set bit seven even before a shell exists.",
+        "07BB68": "Select animation five."
+      }
+    },
+    {
+      "at": "07BB6D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the cue and then request the companion effect.",
+      "notes": {
+        "07BB6D": "BIT exposes marker bit six in V.",
+        "07BB6F": "A missing marker only advances animation.",
+        "07BB73": "Select the hold.",
+        "07BB77": "Load 90 before allocation.",
+        "07BB79": "Transfer to the small-object request."
+      }
+    },
+    {
+      "at": "07BB7C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the marker program.",
+      "notes": {
+        "07BB7C": "Continue animation five and return without recomputing the marker."
+      }
+    },
+    {
+      "at": "07BBA2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle nonzero countdown visits.",
+      "notes": {
+        "07BBA2": "Read the remaining count after $07:BB81.",
+        "07BBA4": "Test its low nibble.",
+        "07BBA6": "Suppress the cue unless the count is divisible by sixteen.",
+        "07BBAA": "Queue command $72 before returning.",
+        "07BBAE": "The zero-count case bypasses this entire block."
+      }
+    },
+    {
+      "at": "07BBDD",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate falling continuation at offset eight.",
+      "notes": {
+        "07BBDD": "Read prior terrain.",
+        "07BBDF": "Isolate the floor bit.",
+        "07BBE1": "Without floor, continue integrating.",
+        "07BBE5": "Select offset ten.",
+        "07BBE9": "Queue landing command nine.",
+        "07BBEF": "Select body animation thirteen.",
+        "07BBF3": "Apply gravity even on the transition.",
+        "07BBF7": "Transfer to the vertical speed limiter."
+      }
+    },
+    {
+      "at": "07BBFA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate landing animation completion.",
+      "notes": {
+        "07BBFA": "Read the sign marker.",
+        "07BBFC": "A nonterminal program advances once.",
+        "07BBFE": "Choose pursuit from the stored pointer and frame parity."
+      }
+    },
+    {
+      "at": "07BC01",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the alternate landing script.",
+      "notes": {
+        "07BC01": "Advance body animation thirteen."
+      }
+    },
+    {
+      "at": "07BF68",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the small effect before any shell exists.",
+      "notes": {
+        "07BF68": "Request a zero word header in the $1818..$1D17 pool. The allocator returns M8/X16."
+      }
+    },
+    {
+      "at": "07BF6C",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the selected slot.",
+      "notes": {
+        "07BF6C": "Failure leaves byte A and word X and skips all initialization.",
+        "07BF6E": "Increment the low occupancy byte.",
+        "07BF73": "Select small ID $10.",
+        "07BF78": "Copy the initial hold count.",
+        "07BF7D": "Select the effect action $0E.",
+        "07BF82": "Store subtype $0F.",
+        "07BF87": "Preserve attribute bits four and five.",
+        "07BF89": "Add pending facing.",
+        "07BF8B": "Store the effect flags."
+      }
+    },
+    {
+      "at": "07BF8E",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Copy whole pixels only.",
+      "notes": {
+        "07BF8E": "Widen A.",
+        "07BF92": "Copy body X to the small slot.",
+        "07BF97": "Copy body Y."
+      }
+    },
+    {
+      "at": "07BF9A",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Converge after success or exhaustion.",
+      "notes": {
+        "07BF9A": "Success arrives in M16/X16 and failure in M8/X16. Both leave M8/X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even subphase, selected before the shared contact tail.",
+      "refs": [
+        "07BB4F",
+        "07BB60",
+        "07BB73",
+        "07BBE5"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker bit six starts the hold, bit seven ends alternate landing.",
+      "refs": [
+        "07BB6D",
+        "07BBFA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two floor result.",
+      "refs": [
+        "07BBDD",
+        "07BBDF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining hold visits and initial effect duration.",
+      "refs": [
+        "07BB77",
+        "07BBA2",
+        "07BF76"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Facing bit forwarded to the effect.",
+      "refs": [
+        "07BF89"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Separation flag set on the first ejection turn.",
+      "refs": [
+        "07BB64"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte.",
+      "refs": [
+        "07BF6E"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initial action.",
+      "refs": [
+        "07BF7D"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from actor.",
+      "refs": [
+        "07BF92"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from actor.",
+      "refs": [
+        "07BF97"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and subtype bytes.",
+      "refs": [
+        "07BF73",
+        "07BF82"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes and pending facing.",
+      "refs": [
+        "07BF8B"
+      ]
+    },
+    {
+      "base": "Small effect X",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Copied hold duration.",
+      "refs": [
+        "07BF78"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07BB52",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB5E",
+      "use": "07BB4F",
+      "meaning": "Ejection phase $00."
+    },
+    {
+      "at": "07BB54",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB6D",
+      "use": "07BB4F",
+      "meaning": "Ejection phase $02."
+    },
+    {
+      "at": "07BB58",
+      "width": 2,
+      "bank": "07",
+      "target": "07BBAF",
+      "use": "07BB4F",
+      "meaning": "Ejection phase $06."
+    },
+    {
+      "at": "07BB5A",
+      "width": 2,
+      "bank": "07",
+      "target": "07BBDD",
+      "use": "07BB4F",
+      "meaning": "Ejection phase $08."
+    },
+    {
+      "at": "07BB5C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BBFA",
+      "use": "07BB4F",
+      "meaning": "Ejection phase $0A."
+    },
+    {
+      "at": "07BB69",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BB68",
+      "meaning": "Select animation five."
+    },
+    {
+      "at": "07BB7A",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF68",
+      "use": "07BB79",
+      "meaning": "Transfer to the small-object request."
+    },
+    {
+      "at": "07BB7D",
+      "width": 3,
+      "target": "08C673",
+      "use": "07BB7C",
+      "meaning": "Continue animation five and return without recomputing the marker."
+    },
+    {
+      "at": "07BBAB",
+      "width": 3,
+      "target": "00851E",
+      "use": "07BBAA",
+      "meaning": "Queue command $72 before returning."
+    },
+    {
+      "at": "07BBEA",
+      "width": 3,
+      "target": "00851E",
+      "use": "07BBE9",
+      "meaning": "Queue landing command nine."
+    },
+    {
+      "at": "07BBF0",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BBEF",
+      "meaning": "Select body animation thirteen."
+    },
+    {
+      "at": "07BBF4",
+      "width": 3,
+      "target": "00D919",
+      "use": "07BBF3",
+      "meaning": "Apply gravity even on the transition."
+    },
+    {
+      "at": "07BBF8",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD8E",
+      "use": "07BBF7",
+      "meaning": "Transfer to the vertical speed limiter."
+    },
+    {
+      "at": "07BBFF",
+      "width": 2,
+      "bank": "07",
+      "target": "07BEAA",
+      "use": "07BBFE",
+      "meaning": "Choose pursuit from the stored pointer and frame parity."
+    },
+    {
+      "at": "07BC02",
+      "width": 3,
+      "target": "08C673",
+      "use": "07BC01",
+      "meaning": "Advance body animation thirteen."
+    },
+    {
+      "at": "07BF69",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07BF68",
+      "meaning": "Request a zero word header in the $1818..$1D17 pool. The allocator returns M8/X16."
+    }
+  ]
+}

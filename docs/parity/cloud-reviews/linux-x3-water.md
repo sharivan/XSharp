@@ -60,7 +60,7 @@ Slot 0 is the health meter. For each point the OBJ-only and no-BG3 images agree 
 
 ## Last scanline
 
-Two independent observers with D=`$1D78` record the same bus visits. Their images 4992–5000 and domain hashes match the respective observers without the execution and write callbacks. V and H are counters reported by this core. The write callback sees the PC immediately after each three-byte instruction.
+Two independent observers with D=`$1D78` record the same bus visits. Their images 4992–5000 and domain hashes match the respective observers without the execution and write callbacks. V and H are counters reported by this core. The write callback sees the advanced PC before the bus transfer completes. The V/H columns identify that callback.
 
 | Image | Store site | PPU register | V | H |
 | ---: | --- | --- | ---: | ---: |
@@ -71,9 +71,9 @@ Two independent observers with D=`$1D78` record the same bus visits. Their image
 | 4996 | `$39:B83B` | `$2131` CGADSUB | 43 | 222 |
 | 4996 | `$39:B841` | `$212E` TMW | 43 | 238 |
 
-On the last update, `$39:B861` precedes the word increment. At `$39:B876` the height is `$05FF`. The TM store removes BG3 before `$39:B85D` clears the wet bit. By the return at `$39:B860` the slot header, channel enable and wet bit are clear.
+On the last update, `$39:B861` precedes the word increment. At `$39:B876` the height is `$05FF`. The TM store removes BG3 before `$39:B85D` clears the wet bit. At `$39:B860` the descriptor `$08D1` and wet bit are clear. The slot still has status `$41`. The jump at `$39:B84A` hands it to `$02:D917` for removal. The computed mask `$C4` remains `$80` until the next NMI.
 
-On image 4996 the first write is at V=43, H=168. The only selected position on that scanline, X=0, has passed. Column zero changes on rows 0–42 inclusive. There are no more changed dots after that. Using the last window alone would include 1,077 extra dots through image 5000. A whole-frame decision based only on the final TM would miss 43 dots. The measured cut applies to this route and core. Other workloads can move the write to another scanline.
+On image 4996 the first write callback is at V=43, H=168. The bus transfer completes six master clocks later, at V=43, H=170. This core uses FastPPU. Its line snapshot is already complete by this point. Column zero changes on rows 0–42 inclusive. There are no more changed dots after that. Using the last window alone would include 1,077 extra dots through image 5000. A whole-frame decision based only on the final TM would miss 43 dots. The measured cut applies to this route and core. Other workloads can move the write to another scanline.
 
 ## Reproduce
 

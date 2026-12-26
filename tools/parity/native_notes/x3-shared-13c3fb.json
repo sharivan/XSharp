@@ -1,0 +1,711 @@
+{
+  "id": "x3-shared-13c3fb",
+  "game": "X3",
+  "title": "Nine capsule walkouts, controller restoration and the two barrier requests",
+  "summary": "$13:C3FB (headerless file offset $09C3FB). The 60-visit release delay saves six live bindings and temporarily installs the default map. Each of nine valid stage keys selects duration and held-button records. The script writes the input words after the current player visit. On the terminator it runs the reward callback before restoring the saved bindings. Stages five and six request a barrier through $04:87F6, including when no small effect is free.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-04a81c.md",
+    "docs/parity/native-code/x3/x3-armor-shield.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/armor-capsules.md",
+    "docs/parity/x3-capsule-overlay-source.json",
+    "XSharp/Engine/Players/X3ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/X3BodyBarrierControl.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.cs",
+    "XSharp/Engine/Entities/PlayerBodyBarrier.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13C261",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "D=$0D18 for the capsule, DBR=$06, M8/X8. Walkout phases share the acquisition dispatch.",
+      "notes": {
+        "13C261": "The phase byte is a displacement.",
+        "13C263": "Tail jump through the program-bank table. No further arithmetic on X."
+      }
+    },
+    {
+      "at": "13C3CF",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Release delay, binding backup and temporary defaults. Both loops run in descending index order.",
+      "notes": {
+        "13C3CF": "Predecrement the 60-visit timer.",
+        "13C3D3": "Remove the hurt gate.",
+        "13C3D8": "Switch to the walkout state.",
+        "13C3DA": "The initial script displacement is zero.",
+        "13C3DE": "Set remaining to one so the next call immediately loads the first record.",
+        "13C3E2": "Read active bindings from $7E:FFC5 down to $7E:FFC0.",
+        "13C3E6": "Back up those values to $7F:F00D down to $7F:F008.",
+        "13C3EF": "Read the six absolute-long ROM bytes.",
+        "13C3F3": "Install the default map for the following player visits.",
+        "13C3F8": "DEX makes N=1 after index zero, terminating this loop."
+      }
+    },
+    {
+      "at": "13C3FB",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Consume a duration or find the next record. An $FF duration runs the callback and restores controls immediately.",
+      "notes": {
+        "13C3FB": "Remaining counts the load visit. Nonzero after decrement reuses the held word at +$3E.",
+        "13C3FF": "The stage byte selects a displacement from $06:CD09.",
+        "13C405": "Clear carry for an eight-bit addition. The reviewed record offsets fit without wrapping.",
+        "13C409": "Read the next duration from the same base plus the computed byte index.",
+        "13C40C": "Only $FF is a terminator on this path.",
+        "13C412": "The next dispatch will see phase $10.",
+        "13C414": "Decrement three counters around a second clear of $0A08.",
+        "13C420": "Run the stage callback before the saved mapping is restored.",
+        "13C425": "Restore six saved bytes, descending from index five.",
+        "13C430": "No held or edge update through $13:C443 on the terminator."
+      }
+    },
+    {
+      "at": "13C431",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "The held word is little endian. Only the input operations widen A. X and Y stay in byte mode.",
+      "notes": {
+        "13C431": "Accept this duration for the new record.",
+        "13C433": "Fetch low and high held bytes immediately after the duration.",
+        "13C43D": "Advance the byte displacement by three.",
+        "13C443": "Widen A.",
+        "13C448": "Save old $00A8 at $00AA.",
+        "13C44D": "Write new held state to $00A8.",
+        "13C450": "XOR with the previous held word and mask with new held. Only rising edges remain.",
+        "13C456": "Store the pressed word at $00AC.",
+        "13C459": "Return to byte A."
+      }
+    },
+    {
+      "at": "13C5BD",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The reward key is distinct from the script displacement.",
+      "notes": {
+        "13C5C0": "Read the stage reward key from the DBR $06 table.",
+        "13C5C3": "Double the key for a short pointer table.",
+        "13C5C5": "Jump in bank $13. Stage seven re-enters the helmet path documented separately."
+      }
+    },
+    {
+      "at": "13C5DA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Keys 1, 3, 4, 5, 7 and 8 have no additional work.",
+      "notes": {
+        "13C5DA": "Return to $13:C423 to restore the bindings."
+      }
+    },
+    {
+      "at": "13C5E9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Stage five, reward key two.",
+      "notes": {
+        "13C5EB": "Set normal barrier request $80.",
+        "13C5EE": "Enter the long-call bridge in the player bank."
+      }
+    },
+    {
+      "at": "13C5F3",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Stage six, reward key six.",
+      "notes": {
+        "13C5F5": "Set enhanced barrier request $20.",
+        "13C5F8": "Call the same bridge."
+      }
+    },
+    {
+      "at": "0487F6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Keep the capsule direct page across the bridge. The allocator uses absolute and indexed addressing here.",
+      "notes": {
+        "0487F6": "The short helper prefers the normal request. Successful allocation sets $40 or $10 in addition to the request.",
+        "0487F9": "RTL to the stage callback with byte widths, even after an unsuccessful slot search."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Capsule",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offsets $0C, $0E and $10.",
+      "refs": [
+        "13C261",
+        "13C3D8",
+        "13C412"
+      ]
+    },
+    {
+      "base": "Capsule",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Release delay, predecremented each visit.",
+      "refs": [
+        "13C3CF"
+      ]
+    },
+    {
+      "base": "Capsule",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Next script displacement in bytes, advanced three per record.",
+      "refs": [
+        "13C3DA",
+        "13C406",
+        "13C43D"
+      ]
+    },
+    {
+      "base": "Capsule",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Remaining duration initialized to one, then reloaded from each record.",
+      "refs": [
+        "13C3DE",
+        "13C3FB",
+        "13C431"
+      ]
+    },
+    {
+      "base": "Capsule",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Held controller word reused throughout a record.",
+      "refs": [
+        "13C436",
+        "13C43B",
+        "13C44B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:FFC0",
+      "size": 6,
+      "meaning": "Live controller bindings overwritten only during the walkout.",
+      "refs": [
+        "13C3E2",
+        "13C3F3",
+        "13C429"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:F008",
+      "size": 6,
+      "meaning": "Saved controller bindings.",
+      "refs": [
+        "13C3E6",
+        "13C425"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A8",
+      "size": 6,
+      "meaning": "New held, prior held and pressed, three little-endian words.",
+      "refs": [
+        "13C445",
+        "13C448",
+        "13C44D",
+        "13C456"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage byte used independently for script and reward directories.",
+      "refs": [
+        "13C3FF",
+        "13C5BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FFF",
+      "size": 1,
+      "meaning": "Barrier request and allocated flags. Normal $80/$40, enhanced $20/$10.",
+      "refs": [
+        "13C5EB",
+        "13C5F5",
+        "0487F6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13C272",
+      "width": 2,
+      "bank": "13",
+      "target": "13C3CF",
+      "use": "13C263",
+      "meaning": "Phase $0C runs the delay."
+    },
+    {
+      "at": "13C274",
+      "width": 2,
+      "bank": "13",
+      "target": "13C3FB",
+      "use": "13C263",
+      "meaning": "Phase $0E advances the script."
+    },
+    {
+      "at": "13C421",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5BD",
+      "use": "13C420",
+      "meaning": "Resolve a callback from the stage reward."
+    },
+    {
+      "at": "13C5EF",
+      "width": 3,
+      "target": "0487F6",
+      "use": "13C5EE",
+      "meaning": "Issue the normal barrier request."
+    },
+    {
+      "at": "13C5F9",
+      "width": 3,
+      "target": "0487F6",
+      "use": "13C5F8",
+      "meaning": "Issue the enhanced barrier request."
+    },
+    {
+      "at": "0487F7",
+      "width": 2,
+      "bank": "04",
+      "target": "0487FA",
+      "use": "0487F6",
+      "meaning": "Invoke the existing barrier allocator in bank $04."
+    },
+    {
+      "at": "13C5C8",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5DB",
+      "use": "13C5C5",
+      "meaning": "Helmet callback for stage seven."
+    },
+    {
+      "at": "13C5CA",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5DA",
+      "use": "13C5C5",
+      "meaning": "No extra work on stage eight."
+    },
+    {
+      "at": "13C5CC",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5E9",
+      "use": "13C5C5",
+      "meaning": "Normal barrier on stage five."
+    },
+    {
+      "at": "13C5CE",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5DA",
+      "use": "13C5C5",
+      "meaning": "No extra work on stage two."
+    },
+    {
+      "at": "13C5D0",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5DA",
+      "use": "13C5C5",
+      "meaning": "No extra work on stage one."
+    },
+    {
+      "at": "13C5D2",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5DA",
+      "use": "13C5C5",
+      "meaning": "No extra work on stage three."
+    },
+    {
+      "at": "13C5D4",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5F3",
+      "use": "13C5C5",
+      "meaning": "Enhanced barrier on stage six."
+    },
+    {
+      "at": "13C5D6",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5DA",
+      "use": "13C5C5",
+      "meaning": "No extra work on stage four."
+    },
+    {
+      "at": "13C5D8",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5DA",
+      "use": "13C5C5",
+      "meaning": "No extra work on stage ten."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_player_requests.py executes the phase dispatcher and validates all 43 script records and nine terminators against the existing overlay extraction. Stages 1 through 8 then 10 hold input for 64, 248, 208, 272, 80, 64, 96, 410 and 64 visits. The isolated control also runs $00:E49E after every supplied word to check the binding conversion. The full stage 6 fixture uses scheduler order, with the player consuming the prior input.",
+    "In that fixture t0 requests the player pose. Release phase $0C expires at t60 and the default bindings survive through t124. The first 16 neutral visits are t61 through t76. The script requests Right at t77 and the player receives the edge at t78. Mapped Right lasts through t109. X stays at 1344+119/256 through t78, advances one pixel at t79, and reaches 1385+47/256 by t109. At t125 the reward callback runs before the six custom bytes are restored.",
+    "Stages five and six select normal and enhanced barrier requests. Isolated $13:C420 trials with zero or eleven occupied headers allocate type four at $0B48 or $0CA8 and leave $1FFF=$C0 or $30. Twelve occupied header words leave $80 or $20 pending. An explicit second allocator invocation after freeing a record succeeds. One further invocation clears the pending bits without allocating again. This is a controlled retry, with no timing claim for a future gameplay call.",
+    "X3ArmorCapsuleAcquisitionControl and ArmorCapsule already implement the release delay and forced inputs. The host reports completion after the script. PlayerBodyBarrier.RecoverBodyBarrier checks the general entity limit at hurt recovery. I found no corresponding barrier allocation in ArmorCapsule.ApplyAcquisition at script completion. Compare the stage callbacks and the twelve-header pool explicitly. The stage seven override remains covered by x3-shared-04a81c. No X1 or X2 capsule is assigned this X3 reward layout."
+  ],
+  "dataReads": [
+    {
+      "at": "06E0E3",
+      "use": "13C3EF",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Default button mapping copied in reverse order."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 1,
+      "meaning": "Stage 1 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 1,
+      "meaning": "Stage 1 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 91,
+      "meaning": "Stage 1 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 3,
+      "stride": 3,
+      "firstIndex": 82,
+      "meaning": "Stage 1 duration and held records."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 2,
+      "meaning": "Stage 2 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 2,
+      "meaning": "Stage 2 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 49,
+      "meaning": "Stage 2 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 9,
+      "stride": 3,
+      "firstIndex": 22,
+      "meaning": "Stage 2 duration and held records."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 3,
+      "meaning": "Stage 3 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 3,
+      "meaning": "Stage 3 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 129,
+      "meaning": "Stage 3 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 5,
+      "stride": 3,
+      "firstIndex": 114,
+      "meaning": "Stage 3 duration and held records."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 4,
+      "meaning": "Stage 4 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 4,
+      "meaning": "Stage 4 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 113,
+      "meaning": "Stage 4 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 7,
+      "stride": 3,
+      "firstIndex": 92,
+      "meaning": "Stage 4 duration and held records."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 5,
+      "meaning": "Stage 5 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 5,
+      "meaning": "Stage 5 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 81,
+      "meaning": "Stage 5 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 3,
+      "stride": 3,
+      "firstIndex": 72,
+      "meaning": "Stage 5 duration and held records."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 6,
+      "meaning": "Stage 6 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 6,
+      "meaning": "Stage 6 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 139,
+      "meaning": "Stage 6 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 3,
+      "stride": 3,
+      "firstIndex": 130,
+      "meaning": "Stage 6 duration and held records."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 7,
+      "meaning": "Stage 7 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 7,
+      "meaning": "Stage 7 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 21,
+      "meaning": "Stage 7 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 3,
+      "stride": 3,
+      "firstIndex": 12,
+      "meaning": "Stage 7 duration and held records."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 8,
+      "meaning": "Stage 8 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 8,
+      "meaning": "Stage 8 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 71,
+      "meaning": "Stage 8 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 7,
+      "stride": 3,
+      "firstIndex": 50,
+      "meaning": "Stage 8 duration and held records."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C402",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 10,
+      "meaning": "Stage 10 walkout displacement."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 10,
+      "meaning": "Stage 10 reward key."
+    },
+    {
+      "at": "06CD09",
+      "use": "13C409",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 149,
+      "meaning": "Stage 10 terminator."
+    },
+    {
+      "at": "06CD09",
+      "uses": [
+        "13C409",
+        "13C433",
+        "13C438"
+      ],
+      "count": 3,
+      "stride": 3,
+      "firstIndex": 140,
+      "meaning": "Stage 10 duration and held records."
+    }
+  ]
+}

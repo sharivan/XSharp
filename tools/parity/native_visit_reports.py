@@ -1,7 +1,6 @@
 """Shared recording format for controlled native and managed visit comparisons."""
 import argparse
 import csv
-from hashlib import sha256
 import io
 import json
 
@@ -13,7 +12,7 @@ SUPPORT = ("tools/parity/native_visit_reports.py", "tools/parity/native_managed_
 
 
 def fingerprint(files):
-    return {path: sha256((asm.ROOT/path).read_bytes()).hexdigest() for path in (*files, *SUPPORT)}
+    return {path: asm.source_sha256(asm.ROOT/path) for path in (*files, *SUPPORT)}
 
 
 def require_visits(samples, count, columns, first=1):
@@ -75,7 +74,8 @@ def pack(games, files, cases, observations, report, markdown, hashes=None):
 def compare(module):
     """Use the same clean test assembly for one report or several at once."""
     return run_fixture({module.CS_NAME: module.FIXTURE}, module.FILTER,
-                       lambda root: read_cases(root, module.CASES), enemy_definitions=True)
+                       lambda root: read_cases(root, module.CASES), enemy_definitions=True,
+                       extra_definitions=getattr(module, "EXTRA_DEFINITIONS", ()))
 
 
 def publish(module, measured, hashes=None, *, write=False):

@@ -1,6 +1,12 @@
 # X1 USA water and Hotarion on Linux
 
-The water mixes with visible sprites, including the player. The power plant subtracts a fixed color from the backgrounds and backdrop outside a window. Its sprites keep their palette colors on both sides of the edge.
+## Scope correction
+
+These are mixed-stage controls. All 112 sampled VRAM blocks retain the 18,432 bytes of the introduction character upload (resource `$1B` at byte offsets `$2200..69FF`). A late change to `$1F7A` selected the stage maps after the loader had selected those patterns. The sampled buffers fail the corresponding stage 01 (`$27`) and 06 (`$60`) upload checks. The verifier now executes all three [native jobs](../native-stage-jobs/README.md) against the pinned image before checking every sample.
+
+Use the recorded event, mask, palette, sprite and layer relationships as controlled measurements. Do not calibrate the intended stages’ background texels, priority, pixel counts or complete image from these legacy runs. Values below describe only the measured buffers. For the correct stage select `$1F7A` before `$80:9952` and wait for the later checkpoint reset before supplying `$1F81`. Use Snes9x for new X1 measurements.
+
+In these controls the water mixes with visible sprites, including the player. The power plant subtracts a fixed color from the backgrounds and backdrop outside a window. Its sprites keep their palette colors on both sides of the edge.
 
 The [receipt](linux-x1-light.json) includes the coordinates, layer hashes, event timing and per-frame ranges. Compare with the [CPU and transfer study](../native-x1-stage-composition/README.md), the [Hotarion listing](../native-code/x1/x1-actor-hotarion.md) and the [screen bases at `$80:8901`](../native-code/x1/x1-boot-scheduler.md). Frame numbers below follow a completed advance. CPU callbacks see the previous frame number.
 

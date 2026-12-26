@@ -20,4 +20,8 @@ The move starts at $7F:8406. The header supplies the stage at +5, checkpoint at 
 
 `python -B tools/parity/native_attract_inputs.py --write --execute-all` verifies the input images, executes every valid title selection and follows each distinct reader to its first stop. It checks the three words, countdown, cursor and state on every admitted input, then checks a second clear with a different seed. Run without `--write` to check the reports. The receipts include the whole ROM transfer and the directory. The address lookup distinguishes fields, controls, the last count read and bytes only copied. This leaves the purpose of unused bytes open. No movie or controller stream is exported.
 
+For X3, [the power-on trace](movie.md) follows checkpoint 1 through seven reads. The first input is accepted on visit 176 at frame 11930. The [CPU setup](../native-code/x3/x3-shared-008c65.md) explains the sweep and READY transition.
+
+A [longer opening trace](intro.md) identifies the high byte left in camera scratch. The [first natural exit](exit.md) follows all 6,417 X3 calls across 6,419 video frames. The two other games still have isolated reader counts here.
+
 XSharp's `DemoController` consumes external recordings through `BaseEngine`. That API alone does not establish the title reader's first-word rule or admission gates. Compare actual input words immediately before and after the first accepted call and the final active pass in a title trace.

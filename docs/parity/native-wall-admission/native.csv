@@ -1,0 +1,3 @@
+case,index,id,subtype,x,y,handler,status,mode,afterX,afterY,hp,receiver
+marker31,31,24,128,2272,1968,508991,1,2,2272,1960,18,4
+marker32,32,56,0,2360,1727,375782,1,2,2360,1727,5,14

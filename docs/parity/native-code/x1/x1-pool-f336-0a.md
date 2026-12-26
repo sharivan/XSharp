@@ -1,6 +1,6 @@
 # X1 — Paired actor with parent-controlled contact and detached motion
 
-Type 0 table $80F336 indexes a child allocated by the $82B706 parent helper. None of the 87 type 0 rows in the 1,147-row placement extract uses ID $0A. The parent records the child in +$1C, installs a reciprocal +$0C link and inhibits the contact pass until a later parent write. A live child chooses among three selectors based on parent state and an unsigned word comparison. It enters routine 4 on zero masked parent health or a negative return from its contact call. Detached motion alternates the draw path and releases the slot outside the camera margins. A separate table at $80F8F3 maps parent ID $21 to $82AE11. Stage 01 has two type 3 ID $21 rows at indices 19 and 33 with parameters $80 and $82, both consistent with the signed-parameter setup path. Other event families also use that number.
+Type 0 table $80F336 indexes a child allocated by the $82B706 parent helper. None of the 87 type 0 rows in the 1,147-row placement extract uses ID $0A. The parent records the child in +$1C, installs a reciprocal +$0C link and inhibits the contact pass until a later parent write. A live child chooses among three selectors based on parent state and an unsigned word comparison. It enters routine 4 on zero masked parent health or a negative return from its contact call. Detached motion alternates the draw path and releases the slot outside the camera margins. A separate table at $80F8F3 maps parent ID $21 to $82AE11. Stage 01 has two type 3 ID $21 rows at indices 19 and 33 with parameters $80 and $82, both consistent with the signed-parameter setup path. Other event families also use that number. The ordered stage 01 trial reaches this middle component at $82:EABD (file $016ABD) from $80:D344 in M8/X8, DBR $86 and D=$1628. Actor $21 is Anglerge. The component appears after the item pass at t1, first runs at t2 with six HP and does not scan weapons until t82, one pass after the body clears +$2B. Its descriptor at $86:DA9F (file $035A9F) is consumed by the common rectangle check.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -66,6 +66,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:EBB3` | `98 83 82` | encoded | `82:8398` | `82:EBB2` | Out-of-range release. |
 | `82:EBB7` | `74 81 82` | encoded | `82:8174` | `82:EBB6` | Velocity update and integration. |
 | `80:F935` | `6C FA` | `80` | `80:FA6C` | `80:D55A` | Parent table $F8F3 at doubled ID $21. |
+| `82:EADF` | `9F DA` | `86` | `86:DA9F` | `82:EAE1` | Offset (-5,-12) and radii (10,12), read by the body-relative collision check with this component as the receiver. |
 
 ## Annotated 65C816 instructions
 
@@ -948,9 +949,14 @@ Finish an unsuccessful alternate contact test.
 
 - `docs/parity/native-code/x1/x1-actor-flamer.md`
 - `docs/parity/native-code/x1/x1-drop-motion.md`
+- `tools/parity/test_x1_anglerge.py`
+- `tools/parity/test_x1_anglerge_window.py`
+- `XSharp/Engine/BaseEngine.cs`
+- `docs/bosses/X1.md`
 
 ## Open questions
 
-- Static control flow and candidate parent rows do not establish the actual activation order, actor name, frequency or success of the unguarded allocation.
-- The path that unmasks contact is documented. The full external event ordering, individual hit tests and meanings of the indirect descriptor and selector data remain open.
-- The next-slot byte alias, its stale-cache write on parent death and the X8 truncation in the linked displacement helper need a live register trace to determine their effects.
+- The row 19 full-pool-order test holds the camera and positions an ID zero pellet with its normal descriptor. At t104 the component origin is (3036,615). Both corners at offsets ±(14,16) from its contact center hit. A one-pixel excess on either axis misses. One HP and six HP leave $80 and $85 respectively. Only the lethal result clears the body gate and cancels the pending window before its setup writes. The initial helper allocation has no failure check, as covered by test_x1_anglerge.
+- At the overlapping corner (3045,619), one remaining component HP gives weapon phase six and +$30=0 before the body scan. Two or six HP give phase eight and +$30=1. $84:9B62 skips an occupied weapon. With both receivers at one HP the single ordered pass reaches $84:9B64 twice, leaving both in phase four. The opposite corner (3017,587) only hits the component. This is one positioned pellet, not an estimate of how often the overlap occurs in play.
+- The item-only sibling control sets the next activity byte to $82 and this item’s cache to $20. A live owner yields writes zero then $82 to the neighbor. A dead owner skips the save and writes only $20, entering phase four. The control stops before the next slot is dispatched. No natural occurrence of this stale value has been established. The parent rise and its synthetic high-byte borrow are documented with x1-actor-21.
+- BaseEngine.AddObjectEvent has no examined default Anglerge route in this revision. The parent note records the registration search. The absence of a factory leaves component scheduling and full scene parity open.

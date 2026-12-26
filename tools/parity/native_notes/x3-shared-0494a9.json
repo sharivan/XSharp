@@ -1,0 +1,136 @@
+{
+  "id": "x3-shared-0494a9",
+  "game": "X3",
+  "title": "Second ground arm shot, Jump priority and support-loss handoff",
+  "summary": "$04:94A9 (headerless file offset $0214A9). Complete the edge after $04:94A7 and substate two of player action $4C. At M8/X8, D = $09D8 and DBR $06, a new Jump wins even without support. Without that edge the floor bit decides whether to stay in the ground callback. Both air transfers save the low three animation bits and defer the $50 entry until another action dispatch. Supplied cases separate the input priority from release timing and a simultaneous terminal marker.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-04a873.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-01.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-03.md",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/Console/NeonJumpSettings.cs",
+    "XSharp.Tests/NeonJumpOptionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "049481",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Revisit the grounded second dispatch to distinguish direct entry and fallthrough.",
+      "notes": {
+        "049481": "D+$03 is a byte displacement. Zero initializes the marker before reaching $04:94A9.",
+        "049483": "Offset two starts directly at the input check with the existing marker."
+      }
+    },
+    {
+      "at": "0494A9",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Jump takes priority over support, the emission bit and the end bit.",
+      "notes": {
+        "0494A9": "New presses. Held Jump alone is outside this test.",
+        "0494AB": "Immediate BIT changes Z. The following BEQ tests bit seven of the input, independent of the prior marker sign.",
+        "0494AF": "$04:986B writes +$90 = +$0F & 7, +$2F = 8, +$1E = $40, +$1C = $0553 and +$5C = $0178.",
+        "0494B2": "$04:A88F selects $50 and zeroes +$03 via $04:B900. A.low = $50 and N/Z clear on RTS. No movement or emission here."
+      }
+    },
+    {
+      "at": "0494B5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Only when Jump was absent, keep the ground action or cancel the upward impulse.",
+      "notes": {
+        "0494B5": "Use the previous contact byte. A lone ceiling bit does not count as floor.",
+        "0494B9": "Bit two set continues at $04:94C5, where BIT +$0F copies the emission bit into V.",
+        "0494BB": "Use the same phase transfer as Jump.",
+        "0494BE": "Cancel only the two bytes of vertical velocity. The remaining fields from $04:986B persist.",
+        "0494C2": "Install $50/00. A later $04:99F4 dispatch consumes the saved phase."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pressed buttons. Only bit seven participates here.",
+      "refs": [
+        "0494A9",
+        "0494AB"
+      ]
+    },
+    {
+      "base": "Player D",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Support flags. Only bit two matters after the Jump test.",
+      "refs": [
+        "0494B5",
+        "0494B9"
+      ]
+    },
+    {
+      "base": "Player D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed in 1/256 pixel units. Zero after support loss without Jump.",
+      "refs": [
+        "0494BE",
+        "0494C0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "049488",
+      "width": 2,
+      "bank": "04",
+      "target": "0494A9",
+      "use": "049483",
+      "meaning": "Substate two for action $4C. Entry zero reaches the same address after clearing +$90."
+    },
+    {
+      "at": "0494B0",
+      "width": 2,
+      "bank": "04",
+      "target": "04986B",
+      "use": "0494AF",
+      "meaning": "Save the phase and install the jump parameters."
+    },
+    {
+      "at": "0494BC",
+      "width": 2,
+      "bank": "04",
+      "target": "04986B",
+      "use": "0494BB",
+      "meaning": "Save the phase and install the jump parameters."
+    },
+    {
+      "at": "0494B3",
+      "width": 2,
+      "bank": "04",
+      "target": "04A88F",
+      "use": "0494B2",
+      "meaning": "Select the second air action and return through its setter."
+    },
+    {
+      "at": "0494C3",
+      "width": 2,
+      "bank": "04",
+      "target": "04A88F",
+      "use": "0494C2",
+      "meaning": "Select the second air action and return through its setter."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_tail_dispatch supplies marker $C5. With support and no Jump, emission precedes exit. Every air transfer suppresses that allocation and carries phase five to selector $4E on the next entry. At substate zero, inherited animation group $33 with selector $36 yields phase three and resumes at $4C. The ordinary groups zero and $18 start at phase zero.",
+    "XSharp. SnesArmFiringControl.Step checks Jump or lost support before emission. PlayerArmFiring supplies the Neon Jump setting to allow the unsupported impulse by default. Turning it off is an explicit managed option. The ROM branch here has no such additional check.",
+    "The combined marker and input matrix are controlled states. The test does not establish that every combination occurs naturally. The X3 $50 phase mapping is distinct from first-shot action $4E. No X1 or X2 selector displacement is assumed."
+  ]
+}

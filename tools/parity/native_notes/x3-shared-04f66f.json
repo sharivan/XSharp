@@ -1,0 +1,461 @@
+{
+  "id": "x3-shared-04f66f",
+  "game": "X3",
+  "title": "Head Gunner horizontal speed, steering and rising trail",
+  "summary": "$04:F66F (headerless file offset $02766F). The horizontal path of projectile $0B complements x3-actor-head-gunner and x3-actor-head-gunner-customer. The first owns the factory and the second covers common setup, mortar, collision and retirement. The projectile pass precedes the actor pass. A round created at t60 initializes at t61 and first moves at t62. Reinforcement changes speed from 624 to 880 subpixels per visit and permits a first vertical correction after move ten. Both paths request an effect every five unobstructed moves.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-head-gunner.md",
+    "docs/parity/native-code/x3/x3-actor-head-gunner-customer.md",
+    "docs/parity/native-code/x3/x3-service-02df64.md",
+    "docs/parity/native-code/x3/x3-shared-02ddfe.md",
+    "docs/parity/native-code/x3/x3-shared-13da22.md",
+    "docs/parity/native-code/x3/x3-actor-37.md",
+    "docs/enemies/native/review/X3-HeadGunner.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HeadGunner.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HeadGunnerShot.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Tests/X3HeadGunnerReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04F62D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Reference for the remaining three dispatch words",
+      "notes": {
+        "04F62D": "Reused from the common entry. X=+$01, M=X=8, DBR=$06, decimal clear. The indexed JSR reads PB=$04 and pushes $F62F. RTS resumes at the outer RTL. Offsets 0/2/4 already have entries in the mortar review."
+      }
+    },
+    {
+      "at": "04F66F",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Fall through after the +$0B=0 test",
+      "notes": {
+        "04F66F": "Zero vertical acceleration. The creator already cleared both vertical speed bytes at $07:C697 and the common setup cleared X acceleration.",
+        "04F671": "Initialize the 16-bit bonus through two byte stores.",
+        "04F675": "Every nonzero copied reinforcement byte adds $0100, independent of the exact value.",
+        "04F67F": "Bit 6 of the shot flags selects right when set. REP widens A without changing Z.",
+        "04F689": "Positive $0270 or $0370. CLC discards incoming carry.",
+        "04F68B": "Join the left path at the velocity store."
+      }
+    },
+    {
+      "at": "04F68D",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Negative speed and common horizontal return",
+      "notes": {
+        "04F68D": "Start with -624 in a 16-bit word.",
+        "04F691": "SEC supplies no borrow. Subtract zero or 256.",
+        "04F693": "Store signed X speed without changing the coordinate fractions.",
+        "04F698": "Use data-bank descriptor $06:D231. The alternative mortar uses $D23B.",
+        "04F69E": "With byte A=7, branch to $04:F6B8 to set the animation, then return before movement."
+      }
+    },
+    {
+      "at": "04F6BD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Supplied dispatch offset six",
+      "notes": {
+        "04F6BF": "Skip the pre-decrement when +$33 is negative.",
+        "04F6C1": "Otherwise wrap +$30 as a byte. An initial zero gives 255.",
+        "04F6C3": "While nonzero continue normal movement with +$01 still six.",
+        "04F6C5": "On sign or expiry the indexed service uses (+$33 & 7)-1. Use valid selector one in the controls. It replaces the flight update."
+      }
+    },
+    {
+      "at": "04F6CA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Supplied dispatch offset eight",
+      "notes": {
+        "04F6CC": "Write mode two before entering normal movement on this same pass.",
+        "04F6CE": "Continue to the common integration and submission checks."
+      }
+    },
+    {
+      "at": "04F6D0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Supplied dispatch offset ten",
+      "notes": {
+        "04F6D0": "Delegate the update to the drill service. The normal steering, trail and lifetime tail is skipped."
+      }
+    },
+    {
+      "at": "04F6EF",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Steering after integration, submission and successful terrain checks",
+      "notes": {
+        "04F6EF": "Reached with +$0B=0, +$0E nonzero and (+$2B & 7)=0. A mortar branches directly to $04:F739.",
+        "04F6F1": "Without reinforcement skip correction, retaining the initial +$34 value ten.",
+        "04F6F3": "Reinforced shots consume one count per eligible movement.",
+        "04F6F7": "On expiry immediately restore one. A rejected correction also retries on the next eligible move.",
+        "04F6F9": "Compute a 32-way bearing from current integer +$05/+$08 to $09DD/$09E0. D is restored, A low returns the angle, X and Y are scratch.",
+        "04F6FF": "Skip angle zero. The vertical axis has no forward component.",
+        "04F703": "Likewise skip angle $10.",
+        "04F707": "Byte index is four times the remaining angle, at most $7C.",
+        "04F70C": "XOR the current X speed with the proposed horizontal component. This code never copies that component.",
+        "04F712": "Reject opposite signs with Z clear after BIT #$8000.",
+        "04F716": "Although A is wide, test only +$37. The adjacent nonzero reinforcement flag must not count as a prior correction.",
+        "04F719": "A first correction ignores previous vertical sign.",
+        "04F71B": "Read the proposed positive-up Y speed.",
+        "04F723": "After an accepted correction reject a vertical sign change. Zero has clear sign and can follow upward motion.",
+        "04F725": "Increment the word spanning +$37 and +$38. Even a zero proposal counts. The low byte cannot wrap in an ordinary 48-move lifetime starting at zero.",
+        "04F72A": "Replace +$1C for the next move. Preserve +$1A and the current position."
+      }
+    },
+    {
+      "at": "04F72C",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Trail countdown and resume point",
+      "notes": {
+        "04F72C": "Normalize A to eight bits. Earlier skips can arrive with byte A, later tests with word A.",
+        "04F72E": "After motion, pre-decrement +$39. The common initialization loaded five.",
+        "04F730": "Branch to the weapon scan while nonzero.",
+        "04F732": "Attempt a single allocation before the weapon and body checks.",
+        "04F737": "Reload five on either outcome. The shared $04:F739 tail can retire the shot on this same visit."
+      }
+    },
+    {
+      "at": "04F768",
+      "m": 8,
+      "x": 8,
+      "count": 43,
+      "role": "Independent effect pool and position-only inheritance",
+      "notes": {
+        "04F768": "Save P. Entry A must be byte-sized because REP only widens indexes.",
+        "04F76B": "Find a zero status word in the 40-slot pool. Returns X16 pointing at a free record or one past the last, M=8.",
+        "04F76F": "Failure A=1, Z=0 skips all record writes. The caller does not receive Z after PLP.",
+        "04F771": "Activate the low status byte. The upper byte will become mode one.",
+        "04F776": "Effect selector $10.",
+        "04F77B": "Install mode one.",
+        "04F780": "Rising local state $10 with zero step.",
+        "04F786": "Clear the effect byte at +$18.",
+        "04F78B": "Write effect flags $24, independently of the shot facing.",
+        "04F790": "Use group $17 and priority byte two.",
+        "04F79F": "The shot facing selects index zero for left and two for right.",
+        "04F7A8": "Add the signed integer offset from $06:D245,Y, wrapping at 16 bits.",
+        "04F7AB": "Write integer X only. The effect keeps its own fraction.",
+        "04F7B0": "Copy integer Y only, also keeping its own fraction.",
+        "04F7B6": "Set positive-up Y speed to 80 subpixels per update.",
+        "04F7B9": "Clear X speed.",
+        "04F7BC": "Preserve the projectile direct page before switching D to the new effect.",
+        "04F7BF": "Return to byte registers for animation setup. X loses its high byte.",
+        "04F7C3": "Install selector zero on the effect itself.",
+        "04F7C7": "Restore projectile D. DBR stays $06. A, X and Y are volatile.",
+        "04F7C8": "Restore the incoming flags and widths on success and failure."
+      }
+    },
+    {
+      "at": "04F7C9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Local return",
+      "notes": {
+        "04F7C9": "Return to $04:F735 with caller status and balanced stack."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset. 0, 2 and 4 initialize, move and retire. 6, 8 and 10 are separate control cases.",
+      "refs": [
+        "04F62D",
+        "04F6CC"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$05 / +$08",
+      "size": 2,
+      "meaning": "Integer X and Y, each preceded by an independent fractional byte.",
+      "refs": [
+        "04F7A5",
+        "04F7AE"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six selects rightward velocity and the opposite trail offset.",
+      "refs": [
+        "04F67D",
+        "04F79B"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixels. Later steering reads only its sign.",
+      "refs": [
+        "04F693",
+        "04F70A"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up speed. The creator clears this for a horizontal shot.",
+      "refs": [
+        "04F71E",
+        "04F72A"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Horizontal shot vertical acceleration, cleared on setup.",
+      "refs": [
+        "04F66F"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word in DBR $06.",
+      "refs": [
+        "04F698"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$30 / +$33",
+      "size": 1,
+      "meaning": "Offset-six timer and tag. A negative tag bypasses countdown.",
+      "refs": [
+        "04F6BD",
+        "04F6C1"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Aim delay. Ten eligible movements before first attempt, then one per attempt.",
+      "refs": [
+        "04F6F3",
+        "04F6F7"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Extra speed magnitude 0 or $0100.",
+      "refs": [
+        "04F671",
+        "04F67B",
+        "04F689",
+        "04F691"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Count of accepted corrections. Its word increment also spans +$38.",
+      "refs": [
+        "04F714",
+        "04F725"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Reinforcement copied by $07:C66A..C66C. A nonzero value enables steering.",
+      "refs": [
+        "04F675",
+        "04F6EF"
+      ]
+    },
+    {
+      "base": "Projectile at D, $1318..$14D8 in steps of $40",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Trail countdown independent of aim delay and effect availability.",
+      "refs": [
+        "04F72E",
+        "04F737"
+      ]
+    },
+    {
+      "base": "Effect at X, $1818..$1CF8 in steps of $20",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Status, mode, local state and step are $01, $01, $10 and zero.",
+      "refs": [
+        "04F771",
+        "04F77B",
+        "04F780",
+        "04F783"
+      ]
+    },
+    {
+      "base": "Effect at X, $1818..$1CF8 in steps of $20",
+      "offset": "+$05 / +$08",
+      "size": 2,
+      "meaning": "Integer positions. Both effect-slot fractions survive reuse.",
+      "refs": [
+        "04F7AB",
+        "04F7B0"
+      ]
+    },
+    {
+      "base": "Effect at X, $1818..$1CF8 in steps of $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect family $10.",
+      "refs": [
+        "04F776"
+      ]
+    },
+    {
+      "base": "Effect at X, $1818..$1CF8 in steps of $20",
+      "offset": "+$1A / +$1C",
+      "size": 2,
+      "meaning": "X and Y speed words zero and $0050.",
+      "refs": [
+        "04F7B6",
+        "04F7B9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04F637",
+      "width": 2,
+      "bank": "04",
+      "target": "04F6BD",
+      "use": "04F62D",
+      "meaning": "Mode six, timer or shared service."
+    },
+    {
+      "at": "04F639",
+      "width": 2,
+      "bank": "04",
+      "target": "04F6CA",
+      "use": "04F62D",
+      "meaning": "Mode eight, restore ordinary motion."
+    },
+    {
+      "at": "04F63B",
+      "width": 2,
+      "bank": "04",
+      "target": "04F6D0",
+      "use": "04F62D",
+      "meaning": "Mode ten, drill service."
+    },
+    {
+      "at": "04F696",
+      "width": 2,
+      "bank": "06",
+      "target": "06D231",
+      "use": "04F695",
+      "meaning": "Data-bank collision descriptor for a horizontal round."
+    },
+    {
+      "at": "04F6C6",
+      "width": 3,
+      "target": "02DB3F",
+      "use": "04F6C5",
+      "meaning": "Shared indexed service using projectile +$33."
+    },
+    {
+      "at": "04F6D1",
+      "width": 3,
+      "target": "02DDF6",
+      "use": "04F6D0",
+      "meaning": "Shared drill update."
+    },
+    {
+      "at": "04F6FA",
+      "width": 3,
+      "target": "04D308",
+      "use": "04F6F9",
+      "meaning": "Resolve a player bearing with the sparse octant table at $06:B42C."
+    },
+    {
+      "at": "04F733",
+      "width": 2,
+      "bank": "04",
+      "target": "04F768",
+      "use": "04F732",
+      "meaning": "Allocate one rising trail effect."
+    },
+    {
+      "at": "04F76C",
+      "width": 3,
+      "target": "02D859",
+      "use": "04F76B",
+      "meaning": "Search the separate 32-byte auxiliary slots."
+    },
+    {
+      "at": "04F7C4",
+      "width": 3,
+      "target": "04B967",
+      "use": "04F7C3",
+      "meaning": "Set up group $17 selector zero with D at the effect."
+    }
+  ],
+  "gaps": [
+    "Regression. Run test_x3_gunner_flight.py. Stage 5 event 57 starts at (1664,2480), camera (1456,2336), target (1500,2479), fixed t0 at actor initialization. With $1FBE bit six clear, move ten at t71 installs -124 vertical speed and t72 adds 124 downward subpixels. At t74 the wall corrects integer X to 1608, retaining fractions (80,116), and t75 releases. With bit six set the slower shot collides at t80, releases at t81 and leaves fractions (176,0) for the second round at t108. The walker segment excludes player movement and effect updates.",
+    "The CPU controls cover 32 headings, two X signs and four previous-correction cases. X1 $84:A07C, X2 $08:DD6A and X3 $04:D308 agree on 47 supplied pairs each, including odd-eighth bin edges and 16-bit wrap. X1 reads $0BAD/$0BB0 and $86:BB5A. X2 and X3 read $09DD/$09E0 and different DBR-$06 tables. This does not establish equivalent projectile controllers.",
+    "HeadGunnerShot.Steer and NativeAim32.Select agree by source inspection on the tested signs and strict ratio comparisons. The managed steered flag can represent the first-correction predicate through a normal lifetime. X3MovementTrail.Emit adds a global entity cap and depends on original-slot settings for retained fractions. No whole-stage ordering, managed execution or ordinary producer of projectile modes six, eight and ten was established here."
+  ],
+  "dataReads": [
+    {
+      "at": "06D245",
+      "use": "04F7A8",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Signed X offsets +10 and -11 for leftward and rightward shots."
+    },
+    {
+      "at": "06E18E",
+      "uses": [
+        "04F70C",
+        "04F727"
+      ],
+      "firstIndex": 4,
+      "count": 15,
+      "stride": 4,
+      "meaning": "Angles $01..0F, positive horizontal component. These records are reached across the two heading sweeps with matching X sign and no prior correction. The conditional $04:F71B reads the same Y words."
+    },
+    {
+      "at": "06E18E",
+      "uses": [
+        "04F70C",
+        "04F727"
+      ],
+      "firstIndex": 68,
+      "count": 15,
+      "stride": 4,
+      "meaning": "Angles $11..1F, negative horizontal component. These records are reached across the two heading sweeps with matching X sign and no prior correction. The conditional $04:F71B reads the same Y words."
+    }
+  ]
+}

@@ -408,7 +408,7 @@ Arrival snap.
 ; Source    M   X   Instruction       Interpretation
 03:83D1   8   8   REP #$20
 03:83D3  16   8   LDA $36
-03:83D5  16   8   STA $05           ; Replace integer X and Y with the target words.
+03:83D5  16   8   STA $05           ; Replace integer X and Y with the target words. Keep fractions +04/+07. A second cursor 4, 8 or 9 after 1 or 6 then arrives one visit earlier in the 56 ordered probes.
 03:83D7  16   8   LDA $38
 03:83D9  16   8   STA $08
 03:83DB  16   8   LDA #$1002
@@ -686,6 +686,8 @@ Batch transfer with X=0.
 - `XSharpShared/Engine/Menus/NativeStageExitRules.cs`
 - `XSharp/Engine/Games/GameManager.cs`
 - `XSharp/Engine/Stages/MenuLayout.cs`
+- `docs/parity/native-cx4-preview/README.md`
+- `tools/parity/test_x3_cx4_preview.py`
 
 ## Open questions
 

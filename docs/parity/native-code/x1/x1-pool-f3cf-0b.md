@@ -1,6 +1,6 @@
 # X1 — Family 1 effect $0B, player-state filters and asymmetric tracking
 
-Family 1 ID $0B has no static event tuples in the X1 placement set. Four player-code sites call $81:9C66 on marker bits. A successful slot starts at occupancy one, ineligible for a filtered pass until its first normal update sets bit 7. Variant zero refreshes integer player coordinates and requires $0BAA = $0E. Variant one holds its initial position and requires $0BAA = $14. Both test the previous marker before advancing. Counting initialization as pass one and holding the state constant, the four nonterminal durations of variant zero sum to 16 updates, so it loads a terminal marker on pass 17 and releases on 18. Variant one has six such durations totaling 14, reaches terminal on 15 and releases on 16. The terminal duration itself is never counted down by this actor. The bank $81 player table maps $0E to $8651 and $14 to $8904. The XSharp wall analysis and the separate $31 dash dust emitter provide context. The $0B effect uses its own timing and does not apply the dust emitter offset.
+Family 1 ID $0B has no static event tuples in the X1 placement set. Four player-code sites call $81:9C66 on marker bits. A successful slot starts at occupancy one, ineligible for a filtered pass until its first normal update sets bit 7. Variant zero refreshes integer player coordinates and requires $0BAA = $0E. Variant one holds its initial position and requires $0BAA = $14. Both test the previous marker before advancing. Counting initialization as pass one and holding the state constant, the four nonterminal durations of variant zero sum to 16 updates, so it loads a terminal marker on pass 17 and releases on 18. Variant one has six such durations totaling 14, reaches terminal on 15 and releases on 16. The terminal duration itself is never counted down by this actor. The bank $81 player table maps $0E to $8651 and $14 to $8904. The XSharp wall analysis and the separate $31 dash dust emitter provide context. The $0B effect uses its own timing and does not apply the dust emitter offset. The direct engine counterpart for subtype zero is X1HurtPulse and its trigger in Player.cs. test_x1_effect_tables executes all four marker sites, the short helper at $81:9C66, ordinary birth and both ordinary and restricted follow-up passes. With D=$0BA8 and DBR $86, M8 and X8, CMP at $81:F108 reads $86:DC64..DC65 (file $035C64..035C65). Stable $0E and $14 produce terminal markers at ages 16 and 14 respectively, counting birth as zero. Submission starts at age one and includes the marker visit. The next visit releases. A switch to $2E on the second visit instead releases before queueing or advancing. Only variant zero copies the latest integer position even on that visit. Both preserve seeded fractions.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -53,6 +53,14 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:A03E` | `58 83 82` | encoded | `82:8358` | `82:A03D` | Separate allocator, excluded from family 1. |
 | `81:82AF` | `51 86` | `81` | `81:8651` | `81:829E` | Player state $0E handler. |
 | `81:82B5` | `04 89` | `81` | `81:8904` | `81:829E` | Player state $14 handler. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DC64` | `035C64` | `81:F108` | 2 | 1 | 1 | 2 | Expected player action bytes for tracking and stationary variants, compared with $0BAA before consuming the previous marker. |
 
 ## Annotated 65C816 instructions
 
@@ -594,10 +602,14 @@ Corroborate the player direct page.
 - `docs/parity/x1-capsule-acquisition.md`
 - `tools/parity/extract_x1_wall_source.py`
 - `XSharp/Engine/Entities/Effects/X1DashDust.cs`
+- `XSharp/Engine/Entities/Effects/X1HurtPulse.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `XSharp.Tests/X1HurtPulseTests.cs`
+- `tools/parity/test_x1_effect_tables.py`
 
 ## Open questions
 
 - The indexed compare assumes the usual startup DBR $86. The two observed variants do not establish valid behavior for any other caller-supplied byte.
 - The caller markers are level tests. These paths do not retry allocation on failure, but a later update could independently request another slot. Timing totals assume uninterrupted dispatch, stable player state and no outside writes.
-- Local research corroborates the family 1 pool. These variant timings and guards come from the supplied X1 image. No emulator, rendering or controller parity test was run.
+- The tests cover CPU activity, cursors, position and list submission. The state bytes and caller markers are fixture inputs. Compare the stationary variant and composited player pose independently in a live trace.
 - The two player vectors and four request sites establish state-dependent tracking. Specific visual naming and indirect entry paths remain open.

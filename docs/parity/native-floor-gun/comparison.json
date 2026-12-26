@@ -1,0 +1,644 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerGunOrigin.cs": "a6f66b80d01992ee3825f748702bd71c757140aa4172773bc7b7d7772170636b",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs": "7dbfdd4556e64deccd4b604fbdb4981c1d22c7a31dd7c92e8d4f6fb2a78a827d",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp.Gameplay.X2/PlayerWeaponController.cs": "68dbc8d31f5eb7ae2a11d6c775e5c2cdc2dfebb3b3ee8a8d800853107550a2af",
+    "XSharp.Gameplay.X2/X2GunPoseClock.cs": "62d928f48601e3349c48d046ce87b9d53c5ce834a3e161cc609f7d755d46d01b",
+    "XSharp.Gameplay.X2/NativeBuster.cs": "05e07798616767afab8234e2ee3b0ad59a721764e0e56ae895fffd335f93d900",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs": "3879e966053ebd46aac07510dadd3c06e4210b343ea9a155fb9427b90ef91ab1",
+    "XSharpShared/Engine/Players/X2/BusterAnimationData.cs": "2ff7b936e11090072c086994b75823181c39948a7d1a1446b37fedf7e91d5a1f",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "tools/parity/test_x2_crab_rematch.py": "8c41e795090993f7c3987951f35af416de48f77da7fbe7fe845bda8d9db28562",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank08_landing.py": "fc46f61e082d5a45dec298282f105e01fb82e764defe6225a2e45f56be6c24d5",
+    "tools/parity/native_floor_gun.py": "ed0e75e30eec8c927f71089e7486e6378490dfb1faea01eed1b01960b24a2c39",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "x2floor-79-0": {
+      "tick": 79,
+      "buttons": "4000",
+      "input": "Shot",
+      "attempts": 1,
+      "cpu": {
+        "pose": 12,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 242083,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "managed": {
+        "pose": 12,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 242083,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "differentVisits": {}
+    },
+    "x2floor-79-1": {
+      "tick": 79,
+      "buttons": "4200",
+      "input": "Shot + Left",
+      "attempts": 1,
+      "cpu": {
+        "pose": 12,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 242083,
+        "shotX": 101,
+        "shotY": 939
+      },
+      "managed": {
+        "pose": 12,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 242083,
+        "shotX": 101,
+        "shotY": 939
+      },
+      "differentVisits": {}
+    },
+    "x2floor-79-2": {
+      "tick": 79,
+      "buttons": "4100",
+      "input": "Shot + Right",
+      "attempts": 1,
+      "cpu": {
+        "pose": 12,
+        "shotRight": 1,
+        "sourceX": 33144,
+        "sourceY": 242083,
+        "shotX": 154,
+        "shotY": 939
+      },
+      "managed": {
+        "pose": 12,
+        "shotRight": 1,
+        "sourceX": 33144,
+        "sourceY": 242083,
+        "shotX": 154,
+        "shotY": 939
+      },
+      "differentVisits": {}
+    },
+    "x2floor-79-3": {
+      "tick": 79,
+      "buttons": "C200",
+      "input": "Shot + Left + Jump",
+      "attempts": 1,
+      "cpu": {
+        "pose": 12,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 242083,
+        "shotX": 101,
+        "shotY": 939
+      },
+      "managed": {
+        "pose": 12,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 242083,
+        "shotX": 101,
+        "shotY": 939
+      },
+      "differentVisits": {}
+    },
+    "x2floor-80-0": {
+      "tick": 80,
+      "buttons": "4000",
+      "input": "Shot",
+      "attempts": 2,
+      "cpu": {
+        "pose": 12,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 937
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 938
+      },
+      "differentVisits": {
+        "pose": [
+          80
+        ],
+        "shotY": [
+          80
+        ]
+      }
+    },
+    "x2floor-80-1": {
+      "tick": 80,
+      "buttons": "4200",
+      "input": "Shot + Left",
+      "attempts": 3,
+      "cpu": {
+        "pose": 12,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 241571,
+        "shotX": 101,
+        "shotY": 937
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 241571,
+        "shotX": 101,
+        "shotY": 938
+      },
+      "differentVisits": {
+        "pose": [
+          80
+        ],
+        "shotY": [
+          80
+        ]
+      }
+    },
+    "x2floor-80-2": {
+      "tick": 80,
+      "buttons": "4100",
+      "input": "Shot + Right",
+      "attempts": 3,
+      "cpu": {
+        "pose": 12,
+        "shotRight": 1,
+        "sourceX": 33144,
+        "sourceY": 241571,
+        "shotX": 154,
+        "shotY": 937
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 33144,
+        "sourceY": 241571,
+        "shotX": 154,
+        "shotY": 938
+      },
+      "differentVisits": {
+        "pose": [
+          80
+        ],
+        "shotY": [
+          80
+        ]
+      }
+    },
+    "x2floor-80-3": {
+      "tick": 80,
+      "buttons": "C200",
+      "input": "Shot + Left + Jump",
+      "attempts": 2,
+      "cpu": {
+        "pose": 12,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 937
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 0,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 103,
+        "shotY": 938
+      },
+      "differentVisits": {
+        "facing": [
+          80
+        ],
+        "pose": [
+          80
+        ],
+        "shotRight": [
+          80
+        ],
+        "shotX": [
+          80
+        ],
+        "shotY": [
+          80
+        ]
+      }
+    },
+    "x2floor-81-0": {
+      "tick": 81,
+      "buttons": "4000",
+      "input": "Shot",
+      "attempts": 1,
+      "cpu": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 938
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 938
+      },
+      "differentVisits": {}
+    },
+    "x2floor-81-1": {
+      "tick": 81,
+      "buttons": "4200",
+      "input": "Shot + Left",
+      "attempts": 2,
+      "cpu": {
+        "pose": 14,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 241571,
+        "shotX": 101,
+        "shotY": 938
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 241571,
+        "shotX": 101,
+        "shotY": 938
+      },
+      "differentVisits": {}
+    },
+    "x2floor-81-2": {
+      "tick": 81,
+      "buttons": "4100",
+      "input": "Shot + Right",
+      "attempts": 2,
+      "cpu": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 33144,
+        "sourceY": 241571,
+        "shotX": 154,
+        "shotY": 938
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 33144,
+        "sourceY": 241571,
+        "shotX": 154,
+        "shotY": 938
+      },
+      "differentVisits": {}
+    },
+    "x2floor-81-3": {
+      "tick": 81,
+      "buttons": "C200",
+      "input": "Shot + Left + Jump",
+      "attempts": 1,
+      "cpu": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 938
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 0,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 103,
+        "shotY": 938
+      },
+      "differentVisits": {
+        "facing": [
+          81
+        ],
+        "shotRight": [
+          81
+        ],
+        "shotX": [
+          81
+        ]
+      }
+    },
+    "x2floor-82-0": {
+      "tick": 82,
+      "buttons": "4000",
+      "input": "Shot",
+      "attempts": 1,
+      "cpu": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 938
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 938
+      },
+      "differentVisits": {}
+    },
+    "x2floor-82-1": {
+      "tick": 82,
+      "buttons": "4200",
+      "input": "Shot + Left",
+      "attempts": 2,
+      "cpu": {
+        "pose": 14,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 241571,
+        "shotX": 101,
+        "shotY": 938
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 0,
+        "sourceX": 32392,
+        "sourceY": 241571,
+        "shotX": 101,
+        "shotY": 938
+      },
+      "differentVisits": {}
+    },
+    "x2floor-82-2": {
+      "tick": 82,
+      "buttons": "4100",
+      "input": "Shot + Right",
+      "attempts": 2,
+      "cpu": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 33144,
+        "sourceY": 241571,
+        "shotX": 154,
+        "shotY": 938
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 33144,
+        "sourceY": 241571,
+        "shotX": 154,
+        "shotY": 938
+      },
+      "differentVisits": {}
+    },
+    "x2floor-82-3": {
+      "tick": 82,
+      "buttons": "C200",
+      "input": "Shot + Left + Jump",
+      "attempts": 1,
+      "cpu": {
+        "pose": 14,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 938
+      },
+      "managed": {
+        "pose": 14,
+        "shotRight": 0,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 103,
+        "shotY": 938
+      },
+      "differentVisits": {
+        "facing": [
+          82
+        ],
+        "shotRight": [
+          82
+        ],
+        "shotX": [
+          82
+        ]
+      }
+    },
+    "x2floor-83-0": {
+      "tick": 83,
+      "buttons": "4000",
+      "input": "Shot",
+      "attempts": 1,
+      "cpu": {
+        "pose": 16,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "managed": {
+        "pose": 16,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "differentVisits": {}
+    },
+    "x2floor-83-1": {
+      "tick": 83,
+      "buttons": "4200",
+      "input": "Shot + Left",
+      "attempts": 1,
+      "cpu": {
+        "pose": 16,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "managed": {
+        "pose": 16,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "differentVisits": {}
+    },
+    "x2floor-83-2": {
+      "tick": 83,
+      "buttons": "4100",
+      "input": "Shot + Right",
+      "attempts": 1,
+      "cpu": {
+        "pose": 16,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "managed": {
+        "pose": 16,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "differentVisits": {}
+    },
+    "x2floor-83-3": {
+      "tick": 83,
+      "buttons": "C200",
+      "input": "Shot + Left + Jump",
+      "attempts": 1,
+      "cpu": {
+        "pose": 16,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "managed": {
+        "pose": 16,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 153,
+        "shotY": 939
+      },
+      "differentVisits": {}
+    },
+    "x2floor-84-0": {
+      "tick": 84,
+      "buttons": "4000",
+      "input": "Shot",
+      "attempts": 0,
+      "cpu": {
+        "pose": 0,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 144,
+        "shotY": 940
+      },
+      "managed": {
+        "pose": 0,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 144,
+        "shotY": 940
+      },
+      "differentVisits": {}
+    },
+    "x2floor-84-1": {
+      "tick": 84,
+      "buttons": "4200",
+      "input": "Shot + Left",
+      "attempts": 0,
+      "cpu": {
+        "pose": 0,
+        "shotRight": 0,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 112,
+        "shotY": 940
+      },
+      "managed": {
+        "pose": 0,
+        "shotRight": 0,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 112,
+        "shotY": 940
+      },
+      "differentVisits": {}
+    },
+    "x2floor-84-2": {
+      "tick": 84,
+      "buttons": "4100",
+      "input": "Shot + Right",
+      "attempts": 0,
+      "cpu": {
+        "pose": 0,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 144,
+        "shotY": 940
+      },
+      "managed": {
+        "pose": 0,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 144,
+        "shotY": 940
+      },
+      "differentVisits": {}
+    },
+    "x2floor-84-3": {
+      "tick": 84,
+      "buttons": "C200",
+      "input": "Shot + Left + Jump",
+      "attempts": 0,
+      "cpu": {
+        "pose": 0,
+        "shotRight": 1,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 144,
+        "shotY": 940
+      },
+      "managed": {
+        "pose": 0,
+        "shotRight": 0,
+        "sourceX": 32768,
+        "sourceY": 241571,
+        "shotX": 112,
+        "shotY": 940
+      },
+      "differentVisits": {
+        "facing": [
+          84
+        ],
+        "shotRight": [
+          84
+        ],
+        "shotX": [
+          84
+        ]
+      }
+    }
+  }
+}

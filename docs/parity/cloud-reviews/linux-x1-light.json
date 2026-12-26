@@ -7281,6 +7281,32 @@
       }
     ]
   },
+  "characters": {
+    "stagePatternsVerified": false,
+    "source": "Intro",
+    "byteStart": 8704,
+    "jobs": {
+      "0": {
+        "resource": "1B",
+        "bytes": 18432,
+        "selector": "04",
+        "sha256": "A0C15888917945CA9B8BCAAE4895832A95B0F3A3AD91D46B17D4F38D7BAFF65F"
+      },
+      "1": {
+        "resource": "27",
+        "bytes": 24064,
+        "selector": "06",
+        "sha256": "F7E18ED8A82E721E612A782B76DB956F7E5131C5C21BD038D5976DB2F5DA3311"
+      },
+      "6": {
+        "resource": "60",
+        "bytes": 19456,
+        "selector": "10",
+        "sha256": "C70D928EA5F53247078AE53403E388389F7D6233FC24E4109530ADD6A3908B5C"
+      }
+    },
+    "checks": 112
+  },
   "ports": {
     "frames": 213,
     "csvSha256": "01DDB3A1080250D006BFF04B8DD1D39329F6C2D2195681F7ADD82BCA3C298370",

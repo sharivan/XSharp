@@ -1,0 +1,991 @@
+{
+  "id": "x1-shared-88dc97",
+  "game": "X1",
+  "title": "Stage 09 actor $69, post-attack damage and release inside the level",
+  "summary": "X1 USA v1.0, $88:DC97 at headerless file offset $045C97. The combat selector at $88:DC8E runs its action before testing incoming weapons. This study resumes at the HP gate, then follows the private defeat table at $88:E0F3 (file $0460F3). The actor requests a meter hide and changes the camera bound before retiring. The tested route never raises the stage-clear byte. D points to the actor, DBR is $86 and both register widths are eight bits at the dispatcher. The same-bank near helpers return with RTS. Tail calls to the actor presenter, burst service and slot release return to the bank $80 bridge.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-88db7e.md",
+    "docs/parity/native-code/x1/x1-pool-f793-2e.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-849f97.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-80da31.md",
+    "docs/parity/native-code/x1/x1-actor-5d.md",
+    "docs/parity/native-code/x1/x1-actor-61.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "tools/parity/test_x1_banks07_08.py",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_fortress_victory.py",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/Vile.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/RideArmorVile.cs",
+    "tools/parity/test_x1_fortress_69.py"
+  ],
+  "blocks": [
+    {
+      "at": "88DAD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared outer selector from x1-pool-f793-2e. Use an even byte offset.",
+      "notes": {
+        "88DAD3": "Load phase. Combat is four. Defeat is six.",
+        "88DAD5": "Select a bank $88 address without shifting the index."
+      }
+    },
+    {
+      "at": "88DC93",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the current attack. Raw zero HP bypasses both collision tests.",
+      "notes": {
+        "88DC93": "Read all eight bits before deciding whether a weapon scan is allowed.",
+        "88DC95": "A literal zero goes straight to presentation. $80 is nonzero here.",
+        "88DC97": "Read the protected-hit countdown at entry.",
+        "88DC99": "Only an entry value of zero restores row three.",
+        "88DC9B": "Consume one protected update without restoring the row."
+      }
+    },
+    {
+      "at": "88DC9E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Unprotected entry.",
+      "notes": {
+        "88DCA0": "Set damage row three for this scan.",
+        "88DCA2": "Skip the decrement."
+      }
+    },
+    {
+      "at": "88DCA5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Protected entry, including one.",
+      "notes": {
+        "88DCA5": "Leave +$28 unchanged even when DEC reaches zero."
+      }
+    },
+    {
+      "at": "88DCA7",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a terminal weapon result only while the player still has masked HP.",
+      "notes": {
+        "88DCA7": "Scan incoming weapons against the post-action rectangle.",
+        "88DCAB": "Z set selects palette restoration and the body contact path.",
+        "88DCAF": "Remove the health dirty flag from the post-hit value.",
+        "88DCB1": "The actor survived. Clear the three palette bits before the reaction.",
+        "88DCB3": "Read the player HP only after a terminal hit.",
+        "88DCB6": "Exclude the player dirty bit too.",
+        "88DCB8": "Masked zero skips defeat and skips the palette clear. Still arm the reaction countdown.",
+        "88DCBC": "Publish a positional CPU request.",
+        "88DCC2": "Enter defeat on the next visit.",
+        "88DCC4": "Reset the defeat substate.",
+        "88DCC6": "Clear the former attack substate.",
+        "88DCCA": "Set the player hold byte.",
+        "88DCCD": "Set the shared hold latch.",
+        "88DCD2": "Load 20. The first decrement is next visit.",
+        "88DCD6": "Arm the first dispatch lock.",
+        "88DCD9": "Arm the second lock.",
+        "88DCDC": "Select the restricted small-effect pass.",
+        "88DCDF": "Request player action $18 through the common transition.",
+        "88DCE3": "Skip body contact and present the last combat pose."
+      }
+    },
+    {
+      "at": "88DCE6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving hit, simultaneous knockout and no accepted damage.",
+      "notes": {
+        "88DCE8": "TRB removes bits one through three. Simultaneous knockout bypasses this store.",
+        "88DCEA": "Shared reaction entry.",
+        "88DCEC": "Publish the same positional request as the lethal path.",
+        "88DCF2": "Start 24 protected visits.",
+        "88DCF6": "Use damage row five during the delay.",
+        "88DCF8": "Run the body contact check."
+      }
+    },
+    {
+      "at": "88DCFB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No accepted damage.",
+      "notes": {
+        "88DCFB": "Read the saved presentation bits on Z set.",
+        "88DCFD": "TSB merges them without clearing other bits."
+      }
+    },
+    {
+      "at": "88DCFF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Contact or direct presentation. The last jump is shared with x1-pool-f793-2e.",
+      "notes": {
+        "88DCFF": "Try body contact after a miss or a nonterminal reaction.",
+        "88DD03": "Submit the actor to its ordinary presentation queue."
+      }
+    },
+    {
+      "at": "88E0F3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Seven defeat offsets. The long pose wait uses the last directory word first.",
+      "notes": {
+        "88E0F3": "Load +$02 after the phase-six tail.",
+        "88E0F5": "Use even byte offsets $00, $0C, $02, $04, $06, $08 and $0A in execution order."
+      }
+    },
+    {
+      "at": "88E106",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero. Count 20 visits before a separate zero-entry transition.",
+      "notes": {
+        "88E108": "Zero at entry selects the next action.",
+        "88E10C": "Refresh this lock on every held visit.",
+        "88E10F": "Consume the delay.",
+        "88E111": "Present without advancing the script."
+      }
+    },
+    {
+      "at": "88E114",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Age 21 after impact. Clear the short locks, switch the player and install the long pose.",
+      "notes": {
+        "88E114": "Clear $1F13, $1F14 and $1F17 together.",
+        "88E11D": "Select parameter two for the CPU transition request.",
+        "88E121": "Append the command and parameter.",
+        "88E125": "Set player action and pending state to $1E.",
+        "88E12B": "Use the last defeat pointer next.",
+        "88E12F": "OR $30 into player +$11. The fixture begins at $40 and observes $70.",
+        "88E134": "Set the pose hold to 120.",
+        "88E138": "Select sequence $0C. The actor cursor is $E7D4.",
+        "88E13C": "Submit the pose, also used by the first 20 waits."
+      }
+    },
+    {
+      "at": "88E140",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset $0C. Wait for zero at entry.",
+      "notes": {
+        "88E142": "Nonzero consumes one update and still ticks the pose.",
+        "88E146": "Seed 255 for the next burst.",
+        "88E14A": "Select offset two at age 142.",
+        "88E14C": "Skip the first burst decrement on this visit."
+      }
+    },
+    {
+      "at": "88E14F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Timed pose continuation.",
+      "notes": {
+        "88E14F": "Decrement the hold byte only.",
+        "88E151": "Advance the actor sequence on both paths.",
+        "88E155": "Submit the resulting pose."
+      }
+    },
+    {
+      "at": "88E159",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two. Ages 143 through 397, including a final burst service after reaching zero.",
+      "notes": {
+        "88E159": "Use the global clock, independent of +$0C.",
+        "88E15C": "Once per 32 updates.",
+        "88E162": "Request a duration-32 vertical tremor.",
+        "88E166": "Consume a burst visit before preparing its arguments.",
+        "88E16C": "Arm offset four on the terminal visit.",
+        "88E170": "Set both origin displacements to -31.",
+        "88E179": "Both coordinate masks are $2F. Bit four is always cleared.",
+        "88E186": "The allocation gate uses the low two global clock bits.",
+        "88E189": "Advance the script even on a skipped effect.",
+        "88E18D": "Submit the actor before trying a new effect.",
+        "88E191": "Dispatch the shared burst. An eligible update consumes three draws before the slot lookup."
+      }
+    },
+    {
+      "at": "88E195",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four. Stage an indirect HDMA list and prepare the initial single-position update.",
+      "notes": {
+        "88E197": "Select offset six.",
+        "88E199": "Save DBR before both block moves.",
+        "88E1A5": "Copy the seven-byte descriptor to $00:0AA1.",
+        "88E1B1": "Stage ten list bytes at $00:0B22.",
+        "88E1B4": "Clear the 224 transfer values with word registers.",
+        "88E1B9": "Restore DBR after setting both widths to eight bits.",
+        "88E1BC": "Set CGADSUB to $3F. Selection of the second operand still depends on $00C9.",
+        "88E1BF": "Clear only the red fixed-color shadow here.",
+        "88E1C4": "Initialize this actor’s flash level to one at +$3B.",
+        "88E1C6": "Insert the first encoded level at position 112.",
+        "88E1CB": "Seed 192 for the flash.",
+        "88E1CD": "Submit the stationary pose."
+      }
+    },
+    {
+      "at": "88E1D1",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six. Brighten on even global ticks. Exit on a zero result after the decrement.",
+      "notes": {
+        "88E1D6": "Odd ticks skip only the increment.",
+        "88E1DA": "Stop incrementing at 31.",
+        "88E1E2": "Compare the old count with 176.",
+        "88E1E8": "Send the sole neutral-parameter CPU request at age 415.",
+        "88E1EC": "Use the new count for both remaining tests.",
+        "88E1F0": "Nonzero still presents the pose.",
+        "88E1F4": "Select the separate fade.",
+        "88E1F8": "Set all three fixed-color shadows to 31.",
+        "88E201": "Disable the channel by clearing the descriptor’s enable byte.",
+        "88E204": "Return without presenting the actor from age 590 onward."
+      }
+    },
+    {
+      "at": "88E205",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Post-decrement count at least 176.",
+      "notes": {
+        "88E207": "A strictly lower count uses the wider insertion.",
+        "88E209": "Use the narrow step while count is 191 down through 176.",
+        "88E20C": "Present after the narrow update."
+      }
+    },
+    {
+      "at": "88E210",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Post-decrement count from 175 down to one.",
+      "notes": {
+        "88E210": "Insert eight encoded bytes after the asymmetric shifts.",
+        "88E213": "Present after the wider update."
+      }
+    },
+    {
+      "at": "88E217",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight. The blue decrement supplies the zero test.",
+      "notes": {
+        "88E21C": "An odd global tick returns without fading.",
+        "88E21E": "Decrement red, green and blue once each.",
+        "88E227": "BNE consumes Z from blue only. The three channels start equal.",
+        "88E22B": "Select release on the next visit."
+      }
+    },
+    {
+      "at": "88E22E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Offset $0A. Return control and open the room without a stage-clear request.",
+      "notes": {
+        "88E230": "Request gauge hide and owner release on the next HUD pass.",
+        "88E238": "Set the right camera target to 3840 with word A.",
+        "88E23D": "Clear the player hold.",
+        "88E240": "Clear the shared latch.",
+        "88E243": "Release the player action through the common service.",
+        "88E247": "Retire this actor by clearing the words at +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "88E24B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow COLDATA update. One encoded byte after two overlapping moves.",
+      "notes": {
+        "88E24B": "Save the actor data bank.",
+        "88E257": "Move 112 bytes from positions 1..112 to 0..111.",
+        "88E263": "Move 111 bytes backward from positions 112..222 to 113..223.",
+        "88E268": "Restore DBR.",
+        "88E26B": "Enable red, green and blue in the COLDATA byte.",
+        "88E26D": "Replace position 112.",
+        "88E271": "Near return with byte registers."
+      }
+    },
+    {
+      "at": "88E272",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Wide COLDATA update. The second move consumes the output of the first.",
+      "notes": {
+        "88E27E": "Move 109 bytes from positions 8..116 to 0..108.",
+        "88E28A": "Move 109 bytes from 105..213 to 115..223 in reverse order.",
+        "88E28F": "Restore the actor data bank.",
+        "88E292": "Enable all three color components.",
+        "88E294": "Write positions 108 through 115 inclusive.",
+        "88E2B0": "End the central run. Positions 116..118 retain shifted values from the first copy.",
+        "88E2B4": "Near return with byte registers."
+      }
+    },
+    {
+      "at": "88E2B5",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Clear 224 bytes, excluding the trailing indirect pointer at $7F:D0E0.",
+      "notes": {
+        "88E2B5": "Start at even byte offset 222 with X16.",
+        "88E2BB": "Clear two bytes at each offset.",
+        "88E2C1": "After offset zero, DEX twice produces $FFFE with N set.",
+        "88E2C3": "Return to $88:E1B7 with word registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase. Four runs combat and six selects the private defeat table.",
+      "refs": [
+        "88DAD3",
+        "88DCC2"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the seven-entry defeat table.",
+      "refs": [
+        "88DCC4",
+        "88E0F3",
+        "88E12B",
+        "88E14A",
+        "88E16C",
+        "88E197",
+        "88E1F4",
+        "88E22B"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack substate cleared on lethal entry.",
+      "refs": [
+        "88DCC6"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Byte timer holding 20, 120, 255 and 192 in successive phases.",
+      "refs": [
+        "88DCD2",
+        "88E106",
+        "88E10F",
+        "88E134",
+        "88E140",
+        "88E146",
+        "88E14F",
+        "88E166",
+        "88E1CB",
+        "88E1E0",
+        "88E1EC"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Palette bits one through three. Surviving damage clears them. A failed test ORs the saved bits back in.",
+      "refs": [
+        "88DCE8",
+        "88DCFD"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP including bit seven as the dirty bit. Check raw zero before, then masked zero after the scan.",
+      "refs": [
+        "88DC93",
+        "88DCAD"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage selector three normally and five on the protected path.",
+      "refs": [
+        "88DCA0",
+        "88DCF6"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved presentation bits captured at $88:DAE8.",
+      "refs": [
+        "88DCFB"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Protection duration. One becomes zero while the old row remains selected.",
+      "refs": [
+        "88DC97",
+        "88DCA5",
+        "88DCF2"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Current fixed-color level. Transfer values OR in $E0 for all three components.",
+      "refs": [
+        "88E1C4",
+        "88E1D8",
+        "88E1DE",
+        "88E269",
+        "88E290"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two signed offsets from actor X and Y before the shared burst service.",
+      "refs": [
+        "88E173",
+        "88E176"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Two unsigned masks applied to separate coordinate draws.",
+      "refs": [
+        "88E17C",
+        "88E17F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Gate mask three permits a slot attempt every fourth clock tick.",
+      "refs": [
+        "88E186"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "CGADSUB shadow, $3F during the flash.",
+      "refs": [
+        "88E1BC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed color intensities. All three equal 31 when HDMA ends.",
+      "refs": [
+        "88E1BF",
+        "88E1F8",
+        "88E1FB",
+        "88E1FE",
+        "88E21E",
+        "88E221",
+        "88E224"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AA1",
+      "size": 7,
+      "meaning": "Channel 7 descriptor, with a separate first-byte enable.",
+      "refs": [
+        "88E19F",
+        "88E1A5",
+        "88E201"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B22",
+      "size": 10,
+      "meaning": "Staged indirect list. The ordinary display path copies it to $0AD2.",
+      "refs": [
+        "88E1AB",
+        "88E1B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global clock. The tremor mask is 31, level and fade mask one.",
+      "refs": [
+        "88E159",
+        "88E1D1",
+        "88E217"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player presentation accumulator. OR $30 at age 21.",
+      "refs": [
+        "88E12F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health. Mask with $7F before entering defeat.",
+      "refs": [
+        "88DCB3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "Player hold byte set on accepted lethal damage and cleared at release.",
+      "refs": [
+        "88DCCA",
+        "88E23D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested right camera limit. Release writes $0F00.",
+      "refs": [
+        "88E238"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Shared hold byte paired with $0BD8.",
+      "refs": [
+        "88DCCD",
+        "88E240"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F10",
+      "size": 1,
+      "meaning": "Gauge display selector. Four schedules owner release.",
+      "refs": [
+        "88E230"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F13",
+      "size": 2,
+      "meaning": "Two short locks cleared after the initial hold.",
+      "refs": [
+        "88DCD6",
+        "88DCD9",
+        "88E10C",
+        "88E114",
+        "88E117"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Small-slot dispatch gate cleared with the other short locks.",
+      "refs": [
+        "88DCDC",
+        "88E11A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D000",
+      "size": 224,
+      "meaning": "Indirect COLDATA inputs. A zero byte changes no color component.",
+      "refs": [
+        "88E257",
+        "88E263",
+        "88E26D",
+        "88E27E",
+        "88E28A",
+        "88E294",
+        "88E2B0",
+        "88E2BB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88DADC",
+      "width": 2,
+      "bank": "88",
+      "target": "88DC8E",
+      "use": "88DAD5",
+      "meaning": "Run the action and enter the shared post-attack gate."
+    },
+    {
+      "at": "88DADE",
+      "width": 2,
+      "bank": "88",
+      "target": "88E0F3",
+      "use": "88DAD5",
+      "meaning": "Use the private defeat dispatcher."
+    },
+    {
+      "at": "88E0F8",
+      "width": 2,
+      "bank": "88",
+      "target": "88E106",
+      "use": "88E0F5",
+      "meaning": "Hold the initial player state."
+    },
+    {
+      "at": "88E0FA",
+      "width": 2,
+      "bank": "88",
+      "target": "88E159",
+      "use": "88E0F5",
+      "meaning": "Advance the burst."
+    },
+    {
+      "at": "88E0FC",
+      "width": 2,
+      "bank": "88",
+      "target": "88E195",
+      "use": "88E0F5",
+      "meaning": "Set up indirect color data."
+    },
+    {
+      "at": "88E0FE",
+      "width": 2,
+      "bank": "88",
+      "target": "88E1D1",
+      "use": "88E0F5",
+      "meaning": "Run 192 flash updates."
+    },
+    {
+      "at": "88E100",
+      "width": 2,
+      "bank": "88",
+      "target": "88E217",
+      "use": "88E0F5",
+      "meaning": "Wait for 31 even clock ticks."
+    },
+    {
+      "at": "88E102",
+      "width": 2,
+      "bank": "88",
+      "target": "88E22E",
+      "use": "88E0F5",
+      "meaning": "Release inside stage 09."
+    },
+    {
+      "at": "88E104",
+      "width": 2,
+      "bank": "88",
+      "target": "88E140",
+      "use": "88E0F5",
+      "meaning": "Long pose before the burst."
+    },
+    {
+      "at": "88DC9C",
+      "width": 2,
+      "bank": "88",
+      "target": "88DCA5",
+      "use": "88DC9B",
+      "meaning": "Consume one protected update without restoring the row."
+    },
+    {
+      "at": "88DCA3",
+      "width": 2,
+      "bank": "88",
+      "target": "88DCA7",
+      "use": "88DCA2",
+      "meaning": "Skip the decrement."
+    },
+    {
+      "at": "88DCA8",
+      "width": 3,
+      "target": "849B43",
+      "use": "88DCA7",
+      "meaning": "Scan incoming weapons against the post-action rectangle."
+    },
+    {
+      "at": "88DCBD",
+      "width": 3,
+      "target": "8088A2",
+      "use": "88DCBC",
+      "meaning": "Publish a positional CPU request."
+    },
+    {
+      "at": "88DCE0",
+      "width": 3,
+      "target": "849F85",
+      "use": "88DCDF",
+      "meaning": "Request player action $18 through the common transition."
+    },
+    {
+      "at": "88DCE4",
+      "width": 2,
+      "bank": "88",
+      "target": "88DD03",
+      "use": "88DCE3",
+      "meaning": "Skip body contact and present the last combat pose."
+    },
+    {
+      "at": "88DCED",
+      "width": 3,
+      "target": "8088A2",
+      "use": "88DCEC",
+      "meaning": "Publish the same positional request as the lethal path."
+    },
+    {
+      "at": "88DCF9",
+      "width": 2,
+      "bank": "88",
+      "target": "88DCFF",
+      "use": "88DCF8",
+      "meaning": "Run the body contact check."
+    },
+    {
+      "at": "88DD00",
+      "width": 3,
+      "target": "849B03",
+      "use": "88DCFF",
+      "meaning": "Try body contact after a miss or a nonterminal reaction."
+    },
+    {
+      "at": "88DD04",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88DD03",
+      "meaning": "Submit the actor to its ordinary presentation queue."
+    },
+    {
+      "at": "88E112",
+      "width": 2,
+      "bank": "88",
+      "target": "88E13C",
+      "use": "88E111",
+      "meaning": "Present without advancing the script."
+    },
+    {
+      "at": "88E122",
+      "width": 3,
+      "target": "80887F",
+      "use": "88E121",
+      "meaning": "Append the command and parameter."
+    },
+    {
+      "at": "88E126",
+      "width": 3,
+      "target": "849FE6",
+      "use": "88E125",
+      "meaning": "Set player action and pending state to $1E."
+    },
+    {
+      "at": "88E139",
+      "width": 3,
+      "target": "848F07",
+      "use": "88E138",
+      "meaning": "Select sequence $0C. The actor cursor is $E7D4."
+    },
+    {
+      "at": "88E13D",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E13C",
+      "meaning": "Submit the pose, also used by the first 20 waits."
+    },
+    {
+      "at": "88E14D",
+      "width": 2,
+      "bank": "88",
+      "target": "88E151",
+      "use": "88E14C",
+      "meaning": "Skip the first burst decrement on this visit."
+    },
+    {
+      "at": "88E152",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88E151",
+      "meaning": "Advance the actor sequence on both paths."
+    },
+    {
+      "at": "88E156",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E155",
+      "meaning": "Submit the resulting pose."
+    },
+    {
+      "at": "88E163",
+      "width": 3,
+      "target": "84A333",
+      "use": "88E162",
+      "meaning": "Request a duration-32 vertical tremor."
+    },
+    {
+      "at": "88E18A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88E189",
+      "meaning": "Advance the script even on a skipped effect."
+    },
+    {
+      "at": "88E18E",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E18D",
+      "meaning": "Submit the actor before trying a new effect."
+    },
+    {
+      "at": "88E192",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "88E191",
+      "meaning": "Dispatch the shared burst. An eligible update consumes three draws before the slot lookup."
+    },
+    {
+      "at": "88E1B5",
+      "width": 2,
+      "bank": "88",
+      "target": "88E2B5",
+      "use": "88E1B4",
+      "meaning": "Clear the 224 transfer values with word registers."
+    },
+    {
+      "at": "88E1C7",
+      "width": 2,
+      "bank": "88",
+      "target": "88E24B",
+      "use": "88E1C6",
+      "meaning": "Insert the first encoded level at position 112."
+    },
+    {
+      "at": "88E1CE",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E1CD",
+      "meaning": "Submit the stationary pose."
+    },
+    {
+      "at": "88E1E9",
+      "width": 3,
+      "target": "8088CD",
+      "use": "88E1E8",
+      "meaning": "Send the sole neutral-parameter CPU request at age 415."
+    },
+    {
+      "at": "88E20A",
+      "width": 2,
+      "bank": "88",
+      "target": "88E24B",
+      "use": "88E209",
+      "meaning": "Use the narrow step while count is 191 down through 176."
+    },
+    {
+      "at": "88E20D",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E20C",
+      "meaning": "Present after the narrow update."
+    },
+    {
+      "at": "88E211",
+      "width": 2,
+      "bank": "88",
+      "target": "88E272",
+      "use": "88E210",
+      "meaning": "Insert eight encoded bytes after the asymmetric shifts."
+    },
+    {
+      "at": "88E214",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88E213",
+      "meaning": "Present after the wider update."
+    },
+    {
+      "at": "88E244",
+      "width": 3,
+      "target": "849FFE",
+      "use": "88E243",
+      "meaning": "Release the player action through the common service."
+    },
+    {
+      "at": "88E248",
+      "width": 3,
+      "target": "828398",
+      "use": "88E247",
+      "meaning": "Retire this actor by clearing the words at +$00, +$02 and +$0E."
+    }
+  ],
+  "gaps": [
+    "Regression case in test_x1_fortress_69.py. Stage 09, actor created by $88:D808, $1F7D=2, supplied grounded flag and camera gates both at $0B00. Visit 130 completes re-entry. A controlled ordinary pellet at (2862,1427) hits the $86:D820 rectangle after the next jump step moves the actor from (2864,1435) to (2862,1429). With actor HP one and player HP sixteen the dirty result is $80. Age zero is this impact. The first 20 subsequent actor visits count down, age 21 sets the long hold, age 142 starts the burst timer and ages 143..397 run 255 burst visits. The +$14 script cursor changes from $E77B to $E7D4 at age 21 and reaches $E7DA with marker $80 and fresh pose byte $96 at age 145.",
+    "Starting the impact clock at 131 produces 64 slot requests at ages 145..397 in steps of four. Both axis deltas use -31 plus a draw AND $2F. The possible ranges are -31..-16 and 1..16, excluding zero and the entire interval -15..-1. With seed $1357 and all 31 effect slots occupied, the 192 RNG calls finish at $FD5A. The first request is (2831,1411). One free slot produces the same request, but execution stops before a device operation at $84:A46D. The tests do not establish its later outcome.",
+    "The 17 control bytes at $86:D848 equal the corresponding $86:D526 Rangda and D-Rex data. The owner instead uses +$3B and the private shift code. Channel 7 runs in the isolated test from ages 398 through 589. The first wide insertion occurs at age 415. At 590 the actor stops submitting and selects a fixed fade. At 651 the fade reaches zero. At 652 $1E60 changes from $0B00 to $0F00, $1F10 becomes four and the slot retires. Calling $80:DA24 then hides seven gauge entries and clears $1F0E. With the clock shifted to 130, 63 requests instead consume 189 draws, the RNG ends at $5EED and release is one visit later. No stage-clear or progression increment occurs on either path.",
+    "A miss at X offset -78 tests palette restoration. The simultaneous knockout control changes player HP to zero or $80 immediately after weapon launch. Neither admits the defeat branch. An actor starting with 32 HP instead reaches $9F, clears palette bits and sets the delay to 24. Both body-contact paths stop before device access at $84:9D07. The actor-only timeline omits player motion, other enemy slots, HUD updates until release, NMI and raster timing. A full encounter or a final on-screen frame cannot be inferred.",
+    "BaseEngine maps stage actor identifiers $66 and $67 to Vile and RideArmorVile. It has no $69 entry in the same switch. The two reviewed subclasses contain no matching post-hit dispatcher. Since the actor is created dynamically, inspect the runtime spawn and encounter controller before concluding that every path lacks support. A managed comparison should check the camera target, HUD ownership and absence of a stage-clear request at release."
+  ],
+  "dataReads": [
+    {
+      "at": "86D848",
+      "use": "88E1A5",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Copy the channel 7 mode $40 descriptor for indirect COLDATA writes."
+    },
+    {
+      "at": "86D84F",
+      "use": "88E1B1",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Two 112-byte runs and a one-byte tail. The last run points outside the initialized 224-byte span."
+    }
+  ]
+}

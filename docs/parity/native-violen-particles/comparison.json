@@ -1,0 +1,189 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/RNG.cs": "0fea700817be2eabcb9b31568f1b5d5c6fec35175033fd953ec2f8f27205891b",
+    "XSharp.Enemies.X2/X2DebrisMotion.cs": "1a2dca5ffa3ddceaeee8c8c402f0ba867b043c68900b89145dbf92f845a73f1e",
+    "XSharp.Enemies.X2/X2EnemyDebris.cs": "9a6e17b14fb37046bd1037947b87c99da11f2e67da7da783a7472aa004f0034d",
+    "XSharp.Enemies.X2/Enemies/X2AnimationCursor.cs": "a23c6aa06f6f4a19bc1a1c6b535438159af703c10deef448ed0de0acb7975a4d",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploid.cs": "b3192e56d5af06feaef9e97c417c17c7754ab4587097793a4754b16c299ed3de",
+    "XSharpShared/Math/Fixed/FixedSingle.cs": "feeacf4d82d0b47c27a95372f96ecae6861df9da2d1d7701282b88b70f415e6f",
+    "XSharpShared/Math/Fixed/Geometry/Vector.cs": "5eb941a6cf9ac7db08ff12ae09a196dca62724088b3bed4a46d3e99c0b63eed5",
+    "tools/parity/native_probe.py": "4c15e4e3576f8c63b3aff53cc537f7e239fbeb787c44084cf0accbfbbe70fa60",
+    "tools/parity/test_x2_bank29_weapon.py": "8f3ff63f8ae78c8eaeea5110dade02e13b51772c4978c526c235c3f61de3fdf0",
+    "tools/parity/native_violen_particles.py": "5362773df2ecf2f2e17f9925f791ca2e2b1634a2949af45b6c8776700d85b2e1",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "violen-157-5": {
+      "cpu": {
+        "accepted": 5,
+        "draws": 10,
+        "seed": 28244,
+        "requests": 3
+      },
+      "managed": {
+        "accepted": 0,
+        "draws": 0,
+        "seed": 30310,
+        "requests": 0
+      },
+      "differentSlots": {
+        "accepted": [
+          6168,
+          6232,
+          6328,
+          6904,
+          6936
+        ],
+        "draws": [
+          6168,
+          6232,
+          6328,
+          6904,
+          6936
+        ],
+        "after": [
+          6168,
+          6232,
+          6328,
+          6904,
+          6936
+        ],
+        "vx": [
+          6168,
+          6232,
+          6328,
+          6904,
+          6936
+        ],
+        "up": [
+          6168,
+          6232,
+          6328,
+          6904,
+          6936
+        ],
+        "nextX": [
+          6168,
+          6232,
+          6328,
+          6904,
+          6936
+        ],
+        "nextY": [
+          6168,
+          6232,
+          6328,
+          6904,
+          6936
+        ],
+        "nextUp": [
+          6168,
+          6232,
+          6328,
+          6904,
+          6936
+        ],
+        "request": [
+          6168,
+          6232,
+          6936
+        ],
+        "before": [
+          6232,
+          6328,
+          6904,
+          6936
+        ]
+      }
+    },
+    "violen-157-2": {
+      "cpu": {
+        "accepted": 2,
+        "draws": 4,
+        "seed": 35329,
+        "requests": 2
+      },
+      "managed": {
+        "accepted": 0,
+        "draws": 0,
+        "seed": 30310,
+        "requests": 0
+      },
+      "differentSlots": {
+        "accepted": [
+          6232,
+          7384
+        ],
+        "draws": [
+          6232,
+          7384
+        ],
+        "after": [
+          6232,
+          7384
+        ],
+        "vx": [
+          6232,
+          7384
+        ],
+        "up": [
+          6232,
+          7384
+        ],
+        "nextX": [
+          6232,
+          7384
+        ],
+        "nextY": [
+          6232,
+          7384
+        ],
+        "nextUp": [
+          6232,
+          7384
+        ],
+        "request": [
+          6232,
+          7384
+        ],
+        "before": [
+          7384
+        ]
+      }
+    },
+    "violen-150-5": {
+      "cpu": {
+        "accepted": 5,
+        "draws": 10,
+        "seed": 28244,
+        "requests": 3
+      },
+      "managed": {
+        "accepted": 5,
+        "draws": 10,
+        "seed": 28244,
+        "requests": 3
+      },
+      "differentSlots": {}
+    },
+    "violen-150-2": {
+      "cpu": {
+        "accepted": 2,
+        "draws": 4,
+        "seed": 35329,
+        "requests": 2
+      },
+      "managed": {
+        "accepted": 2,
+        "draws": 4,
+        "seed": 35329,
+        "requests": 2
+      },
+      "differentSlots": {}
+    }
+  }
+}

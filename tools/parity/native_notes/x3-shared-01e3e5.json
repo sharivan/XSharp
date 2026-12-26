@@ -1,0 +1,92 @@
+{
+  "id": "x3-shared-01e3e5",
+  "game": "X3",
+  "title": "Door fallthrough and its two descending Cx4 writes",
+  "summary": "$01:E3E5 (headerless file offset $00E3E5). Inner loop after $01:E3E0 sets $1F6A=1. The recorded door call site is bypassed in this revision. At $01:E1A7, JSR $E3DD yields A low=1 so BNE $E1BB skips $E1AC through $E1B7. The loop is tested by entering that fallthrough explicitly. DBR $06 selects the Cx4 window, D is the item, M8/X8 on entry. See x3-shared-0081c0 for the preceding task setup and x3-shared-00dd55 for the postlude and consumer.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-shared-0081c0.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x2/x2-shared-01e32f.md",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01E3E5",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Clear 128 bytes, then copy 32 bytes to a distinct destination.",
+      "notes": {
+        "01E3E5": "Only the index width changes. STZ remains a byte store.",
+        "01E3E7": "First iteration at offset 127.",
+        "01E3EA": "Descending $06:6B7F..6B00.",
+        "01E3EE": "DEX sets N after zero wraps to $FFFF.",
+        "01E3F0": "Truncate X and Y to eight bits.",
+        "01E3F2": "Restart at offset 31.",
+        "01E3F4": "Explicit bank $2F. Source ends at $2F:9FFF.",
+        "01E3F8": "Same descending offsets at $06:6A00, preserving order in memory.",
+        "01E3FC": "Fall through with X=$FF. $E3FE clears $1F6D and $1F6E, increments $1F6C modulo 256 and returns long. Final N/Z follow the count."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cx4 window",
+      "offset": "DBR:$6B00",
+      "size": 128,
+      "meaning": "Descending byte clear. This range excludes the second destination.",
+      "refs": [
+        "01E3EA"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "DBR:$6A00",
+      "size": 32,
+      "meaning": "Destination of the indexed long loads.",
+      "refs": [
+        "01E3F4",
+        "01E3F8"
+      ]
+    },
+    {
+      "base": "Index",
+      "offset": "X",
+      "size": 2,
+      "meaning": "Word countdown during the clear, low byte countdown for the transfer. The caller does not recover the old X.",
+      "refs": [
+        "01E3E5",
+        "01E3E7",
+        "01E3ED",
+        "01E3F0",
+        "01E3F2",
+        "01E3FB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01E3F5",
+      "width": 3,
+      "target": "2F9FE0",
+      "use": "01E3F4",
+      "meaning": "Long source base encoded in the indexed LDA."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_life_successors confirms the predicate and the single literal JSL $01:E3E0 in the image. This byte search cannot exclude indirect or mirrored entries. The synthetic $E1AC run installs $0101/$96BF at $0080/$0082 and checks all 160 device writes. In separate opening mode $1F22=$0408, supply a readback pattern, real WRAM helper copy and ready status. $00:DD55 copies 544 bytes to $7F:C040 and requests 0, followed by 12 only for a nonzero postincrement count. Inputs 0,127,255 produce 1,128,0 with matching N/Z and preserved C/V. No Cx4 execution is inferred.",
+    "Comparison. The 40 bytes from $01:E3E0 match X2 $01:E31D, where the Wheel Gator analysis documents a caller. At the same long source address 31 of 32 byte values differ between the reviewed images. The shared code alone cannot establish an active X3 door effect.",
+    "XSharp. BossDoor controls camera constraints and player release. Keep the skipped setup separate from those observed effects. An additional reachable caller or runtime trace would be required to classify its absence as a behavior difference."
+  ],
+  "dataReads": [
+    {
+      "at": "2F9FE0",
+      "use": "01E3F4",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Descending source reads. The command and payload meaning are outside this transfer proof."
+    }
+  ]
+}

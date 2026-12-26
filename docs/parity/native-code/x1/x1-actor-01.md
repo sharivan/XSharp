@@ -1,6 +1,6 @@
 # X1 — Hoganmer shield loss and five-link spike ball
 
-X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The X1 catalog, legacy loader and two linked child dispatches support the Hoganmer identification for enemy $01 at $83AE81. All 18 type 3 placements match the local event stream and packages. Stage in hex, then decimal index and (X,Y) are 02 41 (4252,523), 04 74 (6186,706), 75 (6411,594), 79 (6697,546), 85 (7179,546), 05 19 (737,1136), 20 (737,1392), 21 (763,1648), 07 2 (72,5433), 3 (72,5659), 09 58 (3436,1436), 67 (3744,1436), 75 (3952,636), 78 (3952,1372), 86 (4016,828), 88 (4016,1132), 0A 63 (4727,244), 64 (4737,372). Only the four stage 04 rows have subtype $80. All others have zero. Guard initially tests overlap after three eligible decrements and refreshes facing every 60. Shield failure or loss enables an eight-count jump-or-attack decision. The ball launches 20 pixels to the side, requires five separate links and returns a completion signal after fixed movement counts. A partial chain allocation is rolled back. The matching event records in tuple order are $8588FC, $859103, $85910B, $85912B, $85915B, $859238, $85923F, $859246, $8597C6, $8597CD, $859EA8, $859EED, $859F29, $859F3E, $859F78, $859F86, $85A250 and $85A258.
+X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The X1 catalog, legacy loader and two linked child dispatches support the Hoganmer identification for enemy $01 at $83AE81. All 18 type 3 placements match the local event stream and packages. Stage in hex, then decimal index and (X,Y) are 02 41 (4252,523), 04 74 (6186,706), 75 (6411,594), 79 (6697,546), 85 (7179,546), 05 19 (737,1136), 20 (737,1392), 21 (763,1648), 07 2 (72,5433), 3 (72,5659), 09 58 (3436,1436), 67 (3744,1436), 75 (3952,636), 78 (3952,1372), 86 (4016,828), 88 (4016,1132), 0A 63 (4727,244), 64 (4737,372). Only the four stage 04 rows have subtype $80. All others have zero. Guard initially tests overlap after three eligible decrements and refreshes facing every 60. Shield failure or loss enables an eight-count jump-or-attack decision. The ball launches 20 pixels to the side, requires five separate links and returns a completion signal after fixed movement counts. A partial chain allocation is rolled back. The matching event records in tuple order are $8588FC, $859103, $85910B, $85912B, $85915B, $859238, $85923F, $859246, $8597C6, $8597CD, $859EA8, $859EED, $859F29, $859F3E, $859F78, $859F86, $85A250 and $85A258. The five detached type 1 links use only six adjacent 8.8 words, $86:DBC8..DBD3 (file $035BC8..035BD3). The pointer displacements 8, 6, 4, 2, 0 copied to +$0B are also byte indices. Each vertical launch word except the last by address doubles as another link’s horizontal magnitude. Word BIT uses +$11.6 and negates X when clear, the reverse of the shield pieces in x1-pool-f3cf-04. test_x1_effect_tables enters $81:A96F with D=$1428. On 0..4 available small slots it verifies Z set and cleared activity with stale IDs and backlinks. Five slots give Z clear. After one attached pass and $81:A8F6, all five start at substate zero in phase four, then take the launch path in the next pass. A failed odd-counter visibility check now frees immediately before movement.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -141,6 +141,15 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:EFA1` | `A7 EF` | `81` | `81:EFA7` | `81:EF9E` | Offset 0 selects independent launch. |
 | `81:EFA3` | `D9 EF` | `81` | `81:EFD9` | `81:EF9E` | Offset 2 selects independent motion. |
 | `81:EFA5` | `EC EF` | `81` | `81:EFEC` | `81:EF9E` | Offset 4 selects immediate retirement. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DBC8` | `035BC8` | `81:EFBA` | 5 | 2 | 2 | 10 | Horizontal magnitudes for all even offsets 0 through 8 at M16, X8 and DBR $86. |
+| `86:DBCA` | `035BCA` | `81:EFC7` | 5 | 2 | 2 | 10 | Upward values at the same offsets. The first four words are shared with the upper four horizontal values. |
 
 ## Annotated 65C816 instructions
 
@@ -1981,10 +1990,11 @@ Retire a link.
 - `XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel`
 - `XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel`
 - `XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel`
+- `tools/parity/test_x1_effect_tables.py`
 
 ## Open questions
 
-- Static review only. The placements establish source records, with no live activation, collision, damage, slot-contention or timing trace. Stage $0A uses package 10.xlevel. The reviewed body does not branch on its original +$0B before the fatal write. BaseEngine.AddHoganmer also accepts subid but passes only Origin. Earlier streaming or shared handling of bit $80 was not established.
+- The chain allocation and detach probes fix slot pressure and camera position. Natural activation, collision, damage and the preceding owner loss remain unmeasured. Stage $0A uses package 10.xlevel. The reviewed body does not branch on its original +$0B before the fatal write. BaseEngine.AddHoganmer also accepts subid but passes only Origin. Earlier streaming or shared handling of bit $80 was not established.
 - Hoganmer.cs uses a 60-frame initial idle minimum and max-axis distance 85, faces each idle update and releases at frame 18. The ROM distinguishes the initial attack countdown from the facing timer, tests a temporary overlap record and releases on a sequence flag. HoganmerShieldHitbox sets Invincible and the body has no corresponding shield-loss jump state. Exact damage sources and script durations still require separate checks.
 - The host throws from a 10-pixel offset with a normalized direction and turns around at a traveled distance of 122. Native launch uses 20 pixels, a saved angle, a word table and decrement-before-motion timers. At angle 8 with a stationary owner and no interruption, 36 horizontal integrations sum to 26208 subpixels (102.375 pixels) beyond launch. This is arithmetic, not a recorded trajectory. The five host chain animations do not model partial native slot failure.
 - Program-bank pointers are decoded separately from data tables. Reset selects DBR $86 at $80801B through $80801E. Data offsets refer to that bank and its LoROM mirror $06. The shared allocator and physics contracts were checked statically. Their complete internals and alternate scheduling are outside this actor note.

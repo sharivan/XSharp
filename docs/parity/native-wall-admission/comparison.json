@@ -1,0 +1,84 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Content/EnemyContentRegistry.cs": "b554111315d85a3f898d2d172538e6e7d87723ff43f4253e21a42e8394e30c4b",
+    "XSharp/Engine/IO/JsonLevelLoader.cs": "023dfbbb9a7941f2fe3245945d8d590bcefbdab8140053d8ee57526b78ad6bfe",
+    "XSharp/Engine/IO/LevelEntityLoader.cs": "4bd60523cd83543c707ca16b354da5d66767b19c467ad6637379c14d9bb516fa",
+    "XSharp/Engine/StageProgress.cs": "c85bbce6ed134d6748537374d437a92aca744c4823dcfc0967da5f9f2dc16791",
+    "XSharp.Enemies.X3/Module.cs": "c44106f1d75acb92daa56a96f8160bbd1a5000c96c44ec141cb9f340fb2d5c23",
+    "XSharp.Enemies.X3/Roster.cs": "f0bc338de90966c4456adc5c43d9298349d46f0ccfd5a522154ba65a54bcf2ab",
+    "XSharp.Bosses.X3/Module.cs": "d86b59c95ad80b03fe6593ee91c0271c049fa0fa789fdb6b9660442a3249fc71",
+    "XSharp.LevelSandbox/SandboxContent.cs": "b23f556f79bcecca12db0ac12532e5b08a3cc13cc99e1d130fcc2bdc23de7df6",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/LevelPackageTests.cs": "189a092c2c13b44b76981ca7a40d853527abeab39fdcc7884eac2d7410c2dc5c",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/native_wall_admission.py": "bbc274efc2242a5bcad092e283af828c97f9b307217ac4b840243ea0eed9e09b",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "marker31": {
+      "cpu": {
+        "index": 31,
+        "id": 24,
+        "subtype": 128,
+        "x": 2272,
+        "y": 1968,
+        "handler": 508991,
+        "status": 1,
+        "mode": 2,
+        "afterX": 2272,
+        "afterY": 1960,
+        "hp": 18,
+        "receiver": 4
+      },
+      "managed": {
+        "index": 31,
+        "id": 24,
+        "subtype": 128,
+        "x": 2272,
+        "y": 1968,
+        "enabled": 1,
+        "registered": 1,
+        "created": 2,
+        "head": 1,
+        "direct": 1,
+        "registry": 1,
+        "actor": 1
+      }
+    },
+    "marker32": {
+      "cpu": {
+        "index": 32,
+        "id": 56,
+        "subtype": 0,
+        "x": 2360,
+        "y": 1727,
+        "handler": 375782,
+        "status": 1,
+        "mode": 2,
+        "afterX": 2360,
+        "afterY": 1727,
+        "hp": 5,
+        "receiver": 14
+      },
+      "managed": {
+        "index": 32,
+        "id": 56,
+        "subtype": 0,
+        "x": 2360,
+        "y": 1727,
+        "enabled": 1,
+        "registered": 0,
+        "created": 0,
+        "head": 0,
+        "direct": 0,
+        "registry": 0,
+        "actor": 0
+      }
+    }
+  }
+}

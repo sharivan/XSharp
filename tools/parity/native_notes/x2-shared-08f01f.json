@@ -1,0 +1,238 @@
+{
+  "id": "x2-shared-08f01f",
+  "title": "Overdrive Ostrich recoil terrain gate, landing and volley transition",
+  "game": "X2",
+  "summary": "Entry `$08:F01F` at file offset `$04701F` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. M8 X8. Recoil preparation at $08:EFCC falls through to the movement callback on the same dispatch. Subsequent visits use the phase-two word at $08:EFC8. A nonzero flight flag from an interrupted hop suppresses four pixels of extra downward probing. Floor takes priority over side contact. After landing, 65 further visits request five shards and renew the hit timer before the Volley action.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-24.md",
+    "XSharp.Bosses.X2/OverdriveTerrain.cs",
+    "tools/parity/test_x2_bank08_ostrich_hop.py"
+  ],
+  "gaps": [
+    "recoil_samples uses stage 7 foreground, camera (6056,812), $09CC=t and a right-facing Hop from (6184,908) with 24 HP. Align a launched Crystal Hunter on t44 before movement. At body return the integer position with fractions is (6187+48/256,903+64/256), flight +$2F=1, hop phase +$36=2 and hit timer 59. On t45 recoil moves with velocity (-256,-64 upward) in 8.8. Its standing box retains the flight gate through t61. Terrain at $08:CDEF chooses zero lookahead. Landing on t62 clears +$2F via $08:D265 and leaves (6169+48/256,941), phase four, 65 ticks and +$36=2.",
+    "Repeat with clear_flight=True. The only intervention before recoil is clearing +$2F just before t45. At t61 both trajectories have (6170+48/256,941+128/256), but only the control has +$2B=4 and phase four. It requests shards on t126 instead of t127. On either expiry the action is ten, phase zero, and the refreshed hit timer has already fallen to 59 after $08:F477.",
+    "Stage-seven terrain controls at Y=940 start with velocity -256, zero upward rate and +$2F=1. From X=6200 or 6276 the final contact bits are five or six. Horizontal velocity survives both. From X=6340 the side-only flags equal two. Horizontal velocity is zeroed and vertical remains -64. Those isolated samples exercise flag precedence without asserting an approach route into each wall.",
+    "OverdriveOstrichControl.Recoil orders floor before side and uses 65 visits. Its HopInFlight property requires Hop mode, so the host can pass false to OverdriveTerrain.Resolve immediately on entering Recoil. Compare +$2B on t61 before comparing shard timing. The existing RecoilWaitsForLandingAndSixtyFiveUpdatesThenRequestsShards test uses a simplified floor. Its Emission.IceShards assertion does not exercise the small-slot walker or subsequent random draws."
+  ],
+  "blocks": [
+    {
+      "at": "08F01F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Move on the activation visit and on every airborne recoil visit.",
+      "notes": {
+        "08F01F": "Read the current attribute before selecting the recoil palette bits.",
+        "08F023": "Merge $0C into the cleared field.",
+        "08F027": "Integrate the current horizontal speed and downward acceleration.",
+        "08F02B": "Resolve terrain against the saved prior position. The incoming +$2F can outlive Hop mode.",
+        "08F031": "Select the floor bit.",
+        "08F033": "Without floor, consider the two horizontal bits.",
+        "08F035": "Clear both bytes of upward velocity, retaining horizontal speed.",
+        "08F03B": "Wait at phase four from the next dispatch.",
+        "08F03F": "Load 65 on the landing visit without decrementing it.",
+        "08F041": "Advance the pose without testing the side bits."
+      }
+    },
+    {
+      "at": "08F043",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Block horizontal recoil only on a side-only contact.",
+      "notes": {
+        "08F045": "Mask both side bits.",
+        "08F047": "With no side contact retain both velocities.",
+        "08F049": "Zero horizontal velocity in two byte stores.",
+        "08F04D": "Advance the selected pose after the movement and contact checks.",
+        "08F050": "Return to the body response selector."
+      }
+    },
+    {
+      "at": "08F051",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the ground, request five children, then choose Volley.",
+      "notes": {
+        "08F053": "Preserve attribute bits outside $0E.",
+        "08F055": "Select the recoil palette again.",
+        "08F059": "Consume one grounded visit.",
+        "08F05B": "Skip all release work until zero.",
+        "08F05F": "Request the first $8E shard.",
+        "08F065": "Request a second $8E even when the first failed.",
+        "08F06B": "Request the first $8F.",
+        "08F071": "Request the second $8F.",
+        "08F077": "Request the final $8F.",
+        "08F07D": "Refresh hit cooldown to 60 before the common decrement.",
+        "08F081": "Enter Volley on the next body dispatch.",
+        "08F083": "Start its phase at zero.",
+        "08F085": "Advance the current script even on release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Volley action offset ten on release.",
+      "refs": [
+        "08F081"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Ground wait phase four or reset to zero for Volley.",
+      "refs": [
+        "08F03B",
+        "08F083"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute palette bits $0C while the recoil script owns the color.",
+      "refs": [
+        "08F01F",
+        "08F025",
+        "08F051",
+        "08F057"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed, cleared on side contact without floor.",
+      "refs": [
+        "08F049",
+        "08F04B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward rate, cleared on floor contact.",
+      "refs": [
+        "08F035",
+        "08F037"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain results. Bit two outranks bits zero and one.",
+      "refs": [
+        "08F02F",
+        "08F043"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Ground wait counted from the visit after landing.",
+      "refs": [
+        "08F03F",
+        "08F059"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Response timer refreshed before the weapon gate.",
+      "refs": [
+        "08F07D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08F028",
+      "width": 3,
+      "target": "00D98D",
+      "use": "08F027",
+      "meaning": "Integrate the current horizontal speed and downward acceleration."
+    },
+    {
+      "at": "08F02C",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "08F02B",
+      "meaning": "Resolve terrain against the saved prior position. The incoming +$2F can outlive Hop mode."
+    },
+    {
+      "at": "08F04E",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08F04D",
+      "meaning": "Advance the selected pose after the movement and contact checks."
+    },
+    {
+      "at": "08F060",
+      "width": 3,
+      "target": "08F691",
+      "use": "08F05F",
+      "meaning": "Request the first $8E shard."
+    },
+    {
+      "at": "08F066",
+      "width": 3,
+      "target": "08F691",
+      "use": "08F065",
+      "meaning": "Request a second $8E even when the first failed."
+    },
+    {
+      "at": "08F06C",
+      "width": 3,
+      "target": "08F691",
+      "use": "08F06B",
+      "meaning": "Request the first $8F."
+    },
+    {
+      "at": "08F072",
+      "width": 3,
+      "target": "08F691",
+      "use": "08F071",
+      "meaning": "Request the second $8F."
+    },
+    {
+      "at": "08F078",
+      "width": 3,
+      "target": "08F691",
+      "use": "08F077",
+      "meaning": "Request the final $8F."
+    },
+    {
+      "at": "08F086",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08F085",
+      "meaning": "Advance the current script even on release."
+    }
+  ]
+}

@@ -1,0 +1,502 @@
+{
+  "id": "x3-shared-04de22",
+  "game": "X3",
+  "title": "Discrete launch velocity, coefficient selection and three-title execution controls",
+  "summary": "$04:DE22 (headerless file offset $025E22). A direct test can enter this 369-byte service in X3, although the pinned image contains no exact 24-bit operand for either mirror. It overwrites two target words with horizontal and upward velocities in 1/256 pixel units. It restores D and status, including the input carry, without guaranteeing reachability. The algebra shared with X1 and X2 admits row zero or one of 32 even output rows. An equal-height speed sweep in test_x3_launch_solver.py exercises all 64 rows read during these searches. Only X1 and X2 have proven launch callers here.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-actor-30.md",
+    "docs/parity/native-code/x2/x2-shared-0481c1.md",
+    "XSharpShared/Math/Fixed/Physics/MovementUtil.Discrete.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeProjectile.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/ScramblerMotion.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaAimData.cs",
+    "XSharp.Enemies.X2/Enemies/AclandaHead.cs",
+    "XSharp.Tests/X2WireSpongeProjectileTests.cs",
+    "XSharp.Tests/X2ScramblerReviewTests.cs",
+    "XSharp.Tests/AclandaHeadTests.cs",
+    "XSharp.Tests/Fixtures/X2/aclanda-aim.csv"
+  ],
+  "blocks": [
+    {
+      "at": "04DE22",
+      "m": 16,
+      "x": 16,
+      "count": 16,
+      "role": "Preserve P and D, use absolute scratch through D=0 and normalize X.",
+      "notes": {
+        "04DE22": "The listing chooses M16/X16 with decimal clear, DBR=$06 for both device mirrors and the coefficient bank. All four combinations of native widths restore correctly in the test.",
+        "04DE26": "Force byte indexes. This discards the high bytes of both X and Y.",
+        "04DE2B": "The caller can have actor D. The input block must already be at $00:0000.",
+        "04DE2C": "Clear the two sign bytes. Subsequent INC instructions still operate on words.",
+        "04DE31": "Angle byte $FF wraps to row zero after a byte INC. Its high byte stays $FF.",
+        "04DE36": "dx is the low word of target X minus source X.",
+        "04DE38": "Branch on N clear, independent of signed overflow.",
+        "04DE3F": "Negate modulo 65536. Magnitude $8000 remains representable as an unsigned word."
+      }
+    },
+    {
+      "at": "04DE40",
+      "m": 16,
+      "x": 8,
+      "count": 22,
+      "role": "Use the native sign after subtraction, then swap bytes for the vertical threshold.",
+      "notes": {
+        "04DE45": "dy = source Y minus target Y. Normally positive for a higher target.",
+        "04DE47": "Only N after dy-$0100 matters. Word values $0100..$80FF clamp to $00FF, including the negative wrap corner.",
+        "04DE54": "Increment the high sign byte at $13. The overlapping high byte at $14 is cleared on each time trial.",
+        "04DE5C": "Swap both bytes of the magnitude. A target 256 pixels below yields threshold 1.",
+        "04DE66": "Keep the word shifted right five in $08. Only its low signed byte feeds the coefficient multiplications."
+      }
+    },
+    {
+      "at": "04DE68",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Try the row-zero fallback.",
+      "notes": {
+        "04DE6A": "Compute both components before any reach test.",
+        "04DE70": "Nonzero means height failed before vertical speed could step down by another 64. Enter the angle search regardless of horizontal range.",
+        "04DE77": "Carry clear means a short horizontal projection at the fallback angle. Return that pair immediately."
+      }
+    },
+    {
+      "at": "04DE79",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Five angle decisions, subtracting the step on a short projection.",
+      "notes": {
+        "04DE79": "Step sizes are 16, 8, 4, 2 and 1.",
+        "04DE7D": "Starting angle 32 selects coefficient row 33.",
+        "04DE89": "An impossible height skips the projection and takes the addition branch.",
+        "04DE8E": "An unsigned projection equal to the magnitude also adds the step.",
+        "04DE93": "Only a reachable height with short projection lowers the angle."
+      }
+    },
+    {
+      "at": "04DE97",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Increase the angle or join the decrement path and refine.",
+      "notes": {
+        "04DE9A": "A larger angle increases the vertical share for ordinary positive scales.",
+        "04DE9E": "LSR halves the byte step. Reload for Z before taking the back edge.",
+        "04DEA4": "The last adjustment left an odd angle from 1 through 63. Emit the following even row without another flight or distance test."
+      }
+    },
+    {
+      "at": "04DEA7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Restore the requested horizontal sign.",
+      "notes": {
+        "04DEA9": "Nonnegative dx jumps to PLD with A still narrow.",
+        "04DEAF": "Negate only horizontal velocity in word mode. The caller chooses how to interpret vertical velocity."
+      }
+    },
+    {
+      "at": "04DEB5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Restore D and P on both sign paths.",
+      "notes": {
+        "04DEB5": "PLD is independent of M. This listing follows the nonnegative path. PLP also restores M and X."
+      }
+    },
+    {
+      "at": "04DEB7",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return with the supplied status.",
+      "notes": {
+        "04DEB7": "A and X are scratch. Y retains only its low byte. Carry retains the entry value."
+      }
+    },
+    {
+      "at": "04DEB8",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Compare the high product word to unsigned distance.",
+      "notes": {
+        "04DEBA": "Two writes to M7A supply the low and high bytes of trial horizontal speed.",
+        "04DEC4": "Write zero then the trial time low byte to M7B. The high factor used by MPY is signed eight-bit.",
+        "04DECA": "Read and discard product bits 0..7.",
+        "04DECF": "Use bits 8..23 as an unsigned word for CMP. Time 140 can therefore project as -116 times velocity before the shift.",
+        "04DED4": "The relative displacement is zero. Both paths reach SEP with CMP carry intact."
+      }
+    },
+    {
+      "at": "04DED9",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Measure how many trial steps stay strictly below the vertical threshold.",
+      "notes": {
+        "04DEDE": "Clear the count and impossible flag. Save trial vertical speed in $16.",
+        "04DEEA": "Add into a word accumulator. Carry is an immediate exit before the threshold comparison.",
+        "04DEF0": "Equality ends the loop without counting this step.",
+        "04DEF4": "Retain the accumulated sum while updating speed.",
+        "04DEF5": "Byte sign marker. Nonzero means target below the source in ordinary range.",
+        "04DEFC": "Add 64 to the current step speed.",
+        "04DF02": "A result at least $2000 exits through PLA without setting the impossible flag or replacing $16."
+      }
+    },
+    {
+      "at": "04DF09",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Subtract 64 for a level or higher target.",
+      "notes": {
+        "04DF0F": "Borrow sets the impossible flag, even if the last speed was zero.",
+        "04DF13": "Restore the partial height and retry."
+      }
+    },
+    {
+      "at": "04DF16",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Mark failure or pop the capped step.",
+      "notes": {
+        "04DF16": "Only the subtract-borrow path increments $1A. The addition cap enters one instruction later."
+      }
+    },
+    {
+      "at": "04DF19",
+      "m": 16,
+      "x": 8,
+      "count": 20,
+      "role": "Divide original vertical speed by 64 and add the step count for a lower target.",
+      "notes": {
+        "04DF1B": "Write the original trial speed as a word to WRDIVL and WRDIVH.",
+        "04DF20": "Write byte divisor $40 to WRDIVB.",
+        "04DF23": "Eight NOPs separate divisor write and quotient read.",
+        "04DF2E": "Base time is twice floor(unsigned speed / 64).",
+        "04DF34": "Add the count modulo 65536 for a lower target.",
+        "04DF38": "Restore entry flags and widths."
+      }
+    },
+    {
+      "at": "04DF39",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return the lower-target trial.",
+      "notes": {
+        "04DF39": "The caller reloads $1A explicitly."
+      }
+    },
+    {
+      "at": "04DF3A",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Subtract the count for the other vertical direction.",
+      "notes": {
+        "04DF3A": "This can wrap when the impossible flag is set. The caller then omits the horizontal check."
+      }
+    },
+    {
+      "at": "04DF40",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return the second time trial.",
+      "notes": {
+        "04DF40": "$14 holds the computed word, even when $1A is nonzero."
+      }
+    },
+    {
+      "at": "04DF41",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Index the 65-pair coefficient array and extract horizontal velocity.",
+      "notes": {
+        "04DF43": "Increment in byte mode before widening. $FF becomes zero.",
+        "04DF46": "Discard B before multiplying the row by four. The last row has byte offset $0100.",
+        "04DF4E": "Byte loads at DBR=$06 select a signed 16-bit Q13 horizontal coefficient.",
+        "04DF5C": "Load the M7B high byte with the signed speed scale after writing zero.",
+        "04DF62": "Discard bits 0..7. Store the next two bytes at $00 and $01."
+      }
+    },
+    {
+      "at": "04DF6F",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Read the paired vertical coefficient and truncate the index.",
+      "notes": {
+        "04DF6F": "The second word is the Q13 vertical coefficient.",
+        "04DF86": "Copy product bits 8..23 into $02 and $03 in little-endian order.",
+        "04DF90": "X becomes a byte. Row 64 clears its visible index to zero. Callers needing a slot pointer must preserve it."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Target X, then trial horizontal speed. Final speed is signed and uses 1/256 pixel units.",
+      "refs": [
+        "04DE33",
+        "04DF68",
+        "04DEB3"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Target Y, then trial and final vertical speed. Ordinary positive output means up in the X1 pickaxe and X2 seed call conventions.",
+      "refs": [
+        "04DE45",
+        "04DF89",
+        "04DEE2"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Integer source X.",
+      "refs": [
+        "04DE36"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Integer source Y.",
+      "refs": [
+        "04DE42"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial speed in 8.8 units. Replaced by scale before the first trial.",
+      "refs": [
+        "04DE5F",
+        "04DE66",
+        "04DF5A",
+        "04DF7B"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Unsigned horizontal distance after low-word subtraction.",
+      "refs": [
+        "04DE40",
+        "04DED2"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Absolute vertical distance after N-based upper clamp.",
+      "refs": [
+        "04DE5A"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Vertical distance with the two bytes swapped.",
+      "refs": [
+        "04DE5D",
+        "04DEEE"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Low byte is the angle. The high byte stays $FF.",
+      "refs": [
+        "04DE31",
+        "04DE7F",
+        "04DE9C",
+        "04DF41"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Horizontal sign marker. One means the final word is negated.",
+      "refs": [
+        "04DE2C",
+        "04DE3A",
+        "04DEA7"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Vertical sign marker. One selects the lower-target update.",
+      "refs": [
+        "04DE54",
+        "04DEF5",
+        "04DF2F"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Trial count overwritten with time. The low byte is the signed projection multiplier.",
+      "refs": [
+        "04DEDE",
+        "04DEF2",
+        "04DF36",
+        "04DF3D",
+        "04DEC2"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Step speed for the vertical accumulator.",
+      "refs": [
+        "04DEE4",
+        "04DEEA",
+        "04DF04",
+        "04DF11"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Angle step byte. A short fallback return leaves its prior value untouched.",
+      "refs": [
+        "04DE7B",
+        "04DE93",
+        "04DE9A",
+        "04DE9E"
+      ]
+    },
+    {
+      "base": "Solver scratch, D=$0000",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Impossible-height flag for the most recent measured trial. The final direction does not refresh this field.",
+      "refs": [
+        "04DEE0",
+        "04DF16",
+        "04DE70",
+        "04DE87"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04DE6B",
+      "width": 2,
+      "bank": "04",
+      "target": "04DF41",
+      "use": "04DE6A",
+      "meaning": "Use row zero for the first trial."
+    },
+    {
+      "at": "04DE6E",
+      "width": 2,
+      "bank": "04",
+      "target": "04DED9",
+      "use": "04DE6D",
+      "meaning": "Measure vertical feasibility and time for the fallback."
+    },
+    {
+      "at": "04DE75",
+      "width": 2,
+      "bank": "04",
+      "target": "04DEB8",
+      "use": "04DE74",
+      "meaning": "Check the projected distance unless the first height failed."
+    },
+    {
+      "at": "04DE82",
+      "width": 2,
+      "bank": "04",
+      "target": "04DF41",
+      "use": "04DE81",
+      "meaning": "Translate the current search angle to a pair of velocity words."
+    },
+    {
+      "at": "04DE85",
+      "width": 2,
+      "bank": "04",
+      "target": "04DED9",
+      "use": "04DE84",
+      "meaning": "Measure time for this search trial."
+    },
+    {
+      "at": "04DE8C",
+      "width": 2,
+      "bank": "04",
+      "target": "04DEB8",
+      "use": "04DE8B",
+      "meaning": "Check the search trial projection."
+    },
+    {
+      "at": "04DEA5",
+      "width": 2,
+      "bank": "04",
+      "target": "04DF41",
+      "use": "04DEA4",
+      "meaning": "Replace the last trial velocities with the selected output."
+    }
+  ],
+  "gaps": [
+    "Regression in test_x3_launch_solver.py. Equal-height speed $0600 with dx=135 checks rows 0,33,17,9,5,7 and emits row 8, giving (974,1187). At 136 the service returns (1086,1086) from row zero. A separate sweep uses synthetic $0CC0 to distinguish all even outputs. The tests supply completed signed Mode 7 products and unsigned quotients after checking the observed register writes. They establish CPU arithmetic and ordering without measuring device latency.",
+    "In X3 neither long mirror of this address appears as a three-byte operand. All three bank-local occurrences of bytes 22 DE begin JSL $02:D8DE. Dynamic address formation, indirect callers and other revisions remain open. DBR=$06 is the tested mapping. No X3 actor association or active use follows from this service alone.",
+    "X1 $84:ACB4 plus $84:ADEB and X2 $04:81C1 match the 369 X3 bytes once seven local calls and four indexed loads are relocated. X1 inserts another entry before its direction reader. All 130 coefficient words match X1 $86:BBD7 and X2 $06:B332. The controls exercise X1 Dig Labour $83:CEE4 in both facings, X2 Wire Sponge $03:DA5F, Scrambler $02:B2FC and Aclanda $29:B29D. Seed motion is a separate slice after the control request. The dive integrates on its next update.",
+    "XSharp MovementUtil.GetObliqueLaunchVelocity increments the angle and converts to positive-down Y. WireSpongeProjectile.Aim and ScramblerMotion.Aim use the angle itself after the first trial in this source revision. Seven of eight seed expectations and three of seven dive expectations differ from the CPU, while all 50 Aclanda fixture pairs agree. For a seed at dx=48, dy=0 the CPU emits (262,1513) before motion. The historical theory expects (281,1509). These are X2 controller comparisons only."
+  ],
+  "dataReads": [
+    {
+      "at": "06B55E",
+      "uses": [
+        "04DF4E",
+        "04DF54",
+        "04DF6F",
+        "04DF75"
+      ],
+      "firstIndex": 0,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Fallback Q13 pair at headerless offset $03355E. The test compares the entire 260-byte array across titles but excludes unused row one from this reader footprint."
+    },
+    {
+      "at": "06B55E",
+      "uses": [
+        "04DF4E",
+        "04DF54",
+        "04DF6F",
+        "04DF75"
+      ],
+      "firstIndex": 8,
+      "count": 63,
+      "stride": 4,
+      "meaning": "Rows 2 through 64 are horizontal and vertical pairs. Odd rows 3..63 are trials. Even rows 2..64 are outputs. A horizontal sweep at scale 102 reaches every one."
+    }
+  ]
+}

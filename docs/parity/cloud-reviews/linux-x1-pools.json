@@ -1,0 +1,7994 @@
+{
+  "provenance": {
+    "game": "X1",
+    "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+    "emulator": "BizHawk 2.11 Linux",
+    "core": "Snes9x",
+    "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "snes9xWbxZstSha256": "C8E290526BFB9AB48303B736E40871BC6D706F2E8B1AE8ECB0BAADFF24CB7529",
+    "warnings": {
+      "route-wet": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-normal": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-nofg": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-noobj": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-bg1": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-bg2": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "route-dry": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "dry-normal": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "dry-nofg": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "dry-noobj": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "dry-bg1": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "dry-bg2": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "route-3": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "3-normal": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "3-nobg2": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "3-nofg": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "3-noobj": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "3-bg1": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "3-bg2": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "route-4": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "4-normal": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "4-nobg2": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "4-nofg": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "4-noobj": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "4-bg1": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "4-bg2": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-obj": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "dry-obj": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "3-obj": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "4-obj": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-follow": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-child": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      },
+      "wet-both": {
+        "waterboxHashMismatch": 0,
+        "x11BadMatch": 2
+      }
+    },
+    "routes": {
+      "route-wet": "541DA6ED904E0AABBDFD7DC617A95148A5D5499A09C0C86314BBA204121A6539",
+      "route-dry": "49BE902EE8699540C125C5A116CD17700A0F6DBF82022CC1B9B507B916CF059A",
+      "route-3": "9B597C674F9BB762F6BCEF4A92576A3B5984F979A33B01E5BA1B273DA5C5FB8B",
+      "route-4": "7F13439A33DE16E82C0D1FF5376333AC62DE45AE5FF3BAB6DCE64C0FB256E9C6"
+    }
+  },
+  "commonSha256": "25C31549C5900D1E9470F1D84CF0BFE3AE3188231C046B2D71EEFEE07BD51D65",
+  "format": {
+    "coordinates": "world or screen pixels, right and bottom excluded",
+    "scroll": "BG1 and BG2 from previous WRAM",
+    "controls": "C0, C1, C9, CA, 1D08",
+    "action": "0BAA, 0BAB, 0BCF",
+    "colors": "RGB5 least significant component red",
+    "vram": "byte offset"
+  },
+  "cases": {
+    "wet": {
+      "job": {
+        "first": 916,
+        "stage": 2,
+        "checkpointWrite": 939,
+        "resource": "0D",
+        "bytes": 29696,
+        "byteAddress": 8704,
+        "complete": 938,
+        "sha256": "DAA35676D05E859EACE665E7CB51482E5D54A2616D65C8F7C4EE91A519F7656C"
+      },
+      "checkpoint": 0,
+      "variant": 92,
+      "start": 1280,
+      "matches": 91,
+      "commonSample": 1360,
+      "stageSha256": "E1053CA8019B0A9342691CFD7D38F1330169F01096B56F02B37E2F40B37B9277",
+      "logSha256": "2A5E9DD75F915683940C247DB9EE8B19C2BE30C40BB4875EA609DF294C842DDC",
+      "samples": 39,
+      "frameTableSha256": "4391E122EAF6E12A8E383C4FFB6EBAC4C3891B845E47824E23FEDED7BF524FE2",
+      "rgbaSequences": {
+        "normal": "E80FFCE82A30E305FC78D2E9C80806A9DDD4CA9DA7509A9414DF5F1AF7F5FF3A",
+        "nofg": "ED64D46159F334D6413E84FD33D14E8CF71293F60906DAD2BC527261C1B00E2F",
+        "noobj": "A41571C5BE18F9194480D165124A1E80CFD0D5FC10DB8A52E395C1F4880E61C7",
+        "bg1": "A36CC07F7D2657483C8EFFB161085C58FAD0262893C0DA6BF98BFBDE0C2C9C27",
+        "bg2": "4489CE0D6458E09E35EC3984951D452D14AD951279CC5ACFB03D554E935BCE56",
+        "obj": "2AD578A094F1094A4F3323AB9CDD3739772115286FEA291C00B09FA50DCF5BB0"
+      },
+      "highestTiles": [
+        942,
+        709
+      ],
+      "objectsFrom": 1332,
+      "extraFrameTable": "F3B22264F2E7128DD6EC38523056BDC8FF4500ED7B82F64F22352B3F4B9D8DCE",
+      "pixels": 2236416,
+      "totals": {
+        "dependsOnBG1": 1207753,
+        "dependsOnOBJ": 96311,
+        "objDirect": 96311,
+        "objHidden": 5847,
+        "currentPaletteMisses": 3365,
+        "currentScrollMisses": 1248814
+      },
+      "example": null,
+      "pins": [
+        {
+          "world": [
+            288,
+            705
+          ],
+          "screen": [
+            96,
+            192
+          ],
+          "texels": [
+            {
+              "vram": "AE08",
+              "word": "27A1",
+              "slot": "19",
+              "color": "724D"
+            },
+            {
+              "vram": "B630",
+              "word": "180B",
+              "slot": "6B",
+              "color": "1903"
+            }
+          ],
+          "views": {
+            "normal": "724D",
+            "nofg": "1903",
+            "noobj": "724D",
+            "bg1": "724D",
+            "bg2": "1903",
+            "obj": "10E2"
+          }
+        },
+        {
+          "world": [
+            290,
+            704
+          ],
+          "screen": [
+            98,
+            191
+          ],
+          "texels": [
+            {
+              "vram": "AE08",
+              "word": "27A1",
+              "slot": "18",
+              "color": "2D66"
+            },
+            {
+              "vram": "B630",
+              "word": "180B",
+              "slot": "6B",
+              "color": "1903"
+            }
+          ],
+          "views": {
+            "normal": "2D66",
+            "nofg": "1903",
+            "noobj": "2D66",
+            "bg1": "2D66",
+            "bg2": "1903",
+            "obj": "10E2"
+          }
+        },
+        {
+          "world": [
+            292,
+            705
+          ],
+          "screen": [
+            100,
+            192
+          ],
+          "texels": [
+            {
+              "vram": "AE08",
+              "word": "27A1",
+              "slot": "1A",
+              "color": "7B55"
+            },
+            {
+              "vram": "B630",
+              "word": "180B",
+              "slot": "6B",
+              "color": "1903"
+            }
+          ],
+          "views": {
+            "normal": "7B55",
+            "nofg": "1903",
+            "noobj": "7B55",
+            "bg1": "7B55",
+            "bg2": "1903",
+            "obj": "10E2"
+          }
+        },
+        {
+          "world": [
+            294,
+            706
+          ],
+          "screen": [
+            102,
+            193
+          ],
+          "texels": [
+            {
+              "vram": "AE08",
+              "word": "27A1",
+              "slot": "1A",
+              "color": "7B55"
+            },
+            {
+              "vram": "B630",
+              "word": "180B",
+              "slot": "6B",
+              "color": "1903"
+            }
+          ],
+          "views": {
+            "normal": "7B55",
+            "nofg": "1903",
+            "noobj": "7B55",
+            "bg1": "7B55",
+            "bg2": "1903",
+            "obj": "10E2"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "frame": 1333,
+          "lag": 0,
+          "logic": 240,
+          "scroll": [
+            [
+              167,
+              512
+            ],
+            [
+              83,
+              256
+            ]
+          ],
+          "player": [
+            295,
+            671
+          ],
+          "action": [
+            8,
+            0,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31520,
+            "dependsOnOBJ": 2113,
+            "objDirect": 2113,
+            "objHidden": 28,
+            "currentPaletteMisses": 795,
+            "currentScrollMisses": 0
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 295,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1334,
+          "lag": 0,
+          "logic": 241,
+          "scroll": [
+            [
+              167,
+              512
+            ],
+            [
+              83,
+              256
+            ]
+          ],
+          "player": [
+            296,
+            671
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31530,
+            "dependsOnOBJ": 2114,
+            "objDirect": 2114,
+            "objHidden": 28,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 34909
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 296,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1335,
+          "lag": 0,
+          "logic": 242,
+          "scroll": [
+            [
+              168,
+              512
+            ],
+            [
+              84,
+              256
+            ]
+          ],
+          "player": [
+            297,
+            671
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31558,
+            "dependsOnOBJ": 2094,
+            "objDirect": 2094,
+            "objHidden": 28,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18341
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 297,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1336,
+          "lag": 0,
+          "logic": 243,
+          "scroll": [
+            [
+              169,
+              512
+            ],
+            [
+              84,
+              256
+            ]
+          ],
+          "player": [
+            299,
+            672
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31558,
+            "dependsOnOBJ": 2094,
+            "objDirect": 2094,
+            "objHidden": 28,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39852
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 299,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1337,
+          "lag": 0,
+          "logic": 244,
+          "scroll": [
+            [
+              171,
+              512
+            ],
+            [
+              85,
+              256
+            ]
+          ],
+          "player": [
+            300,
+            673
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31468,
+            "dependsOnOBJ": 2083,
+            "objDirect": 2083,
+            "objHidden": 28,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 34907
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 300,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1338,
+          "lag": 0,
+          "logic": 245,
+          "scroll": [
+            [
+              172,
+              512
+            ],
+            [
+              86,
+              256
+            ]
+          ],
+          "player": [
+            302,
+            674
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31424,
+            "dependsOnOBJ": 2076,
+            "objDirect": 2076,
+            "objHidden": 28,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39849
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 302,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1339,
+          "lag": 0,
+          "logic": 246,
+          "scroll": [
+            [
+              174,
+              512
+            ],
+            [
+              87,
+              256
+            ]
+          ],
+          "player": [
+            303,
+            676
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31319,
+            "dependsOnOBJ": 2143,
+            "objDirect": 2143,
+            "objHidden": 28,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18348
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1340,
+          "lag": 0,
+          "logic": 247,
+          "scroll": [
+            [
+              175,
+              512
+            ],
+            [
+              87,
+              256
+            ]
+          ],
+          "player": [
+            305,
+            678
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31298,
+            "dependsOnOBJ": 1911,
+            "objDirect": 1911,
+            "objHidden": 28,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39879
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 305,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1341,
+          "lag": 0,
+          "logic": 248,
+          "scroll": [
+            [
+              177,
+              512
+            ],
+            [
+              88,
+              256
+            ]
+          ],
+          "player": [
+            306,
+            680
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31200,
+            "dependsOnOBJ": 2015,
+            "objDirect": 2015,
+            "objHidden": 28,
+            "currentPaletteMisses": 490,
+            "currentScrollMisses": 34889
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 306,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1342,
+          "lag": 0,
+          "logic": 249,
+          "scroll": [
+            [
+              178,
+              512
+            ],
+            [
+              89,
+              256
+            ]
+          ],
+          "player": [
+            308,
+            682
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31144,
+            "dependsOnOBJ": 1969,
+            "objDirect": 1969,
+            "objHidden": 31,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39831
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 308,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1343,
+          "lag": 0,
+          "logic": 250,
+          "scroll": [
+            [
+              180,
+              512
+            ],
+            [
+              90,
+              256
+            ]
+          ],
+          "player": [
+            309,
+            684
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31052,
+            "dependsOnOBJ": 2024,
+            "objDirect": 2024,
+            "objHidden": 44,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18346
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 309,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1344,
+          "lag": 0,
+          "logic": 251,
+          "scroll": [
+            [
+              181,
+              512
+            ],
+            [
+              90,
+              256
+            ]
+          ],
+          "player": [
+            311,
+            687
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30987,
+            "dependsOnOBJ": 2059,
+            "objDirect": 2059,
+            "objHidden": 59,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39830
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 311,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1345,
+          "lag": 0,
+          "logic": 252,
+          "scroll": [
+            [
+              183,
+              512
+            ],
+            [
+              91,
+              256
+            ]
+          ],
+          "player": [
+            312,
+            690
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30864,
+            "dependsOnOBJ": 1991,
+            "objDirect": 1991,
+            "objHidden": 83,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 34910
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 312,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1346,
+          "lag": 0,
+          "logic": 253,
+          "scroll": [
+            [
+              184,
+              512
+            ],
+            [
+              92,
+              256
+            ]
+          ],
+          "player": [
+            314,
+            693
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30844,
+            "dependsOnOBJ": 2023,
+            "objDirect": 2023,
+            "objHidden": 99,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40008
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 314,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1347,
+          "lag": 0,
+          "logic": 254,
+          "scroll": [
+            [
+              186,
+              512
+            ],
+            [
+              93,
+              256
+            ]
+          ],
+          "player": [
+            315,
+            696
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30941,
+            "dependsOnOBJ": 2118,
+            "objDirect": 2118,
+            "objHidden": 100,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18456
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 315,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1348,
+          "lag": 0,
+          "logic": 255,
+          "scroll": [
+            [
+              187,
+              512
+            ],
+            [
+              93,
+              256
+            ]
+          ],
+          "player": [
+            317,
+            699
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30979,
+            "dependsOnOBJ": 2118,
+            "objDirect": 2118,
+            "objHidden": 99,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40106
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 317,
+            "y": 704,
+            "children": 1
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1349,
+          "lag": 0,
+          "logic": 0,
+          "scroll": [
+            [
+              189,
+              512
+            ],
+            [
+              94,
+              256
+            ]
+          ],
+          "player": [
+            318,
+            702
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31026,
+            "dependsOnOBJ": 2224,
+            "objDirect": 2224,
+            "objHidden": 126,
+            "currentPaletteMisses": 795,
+            "currentScrollMisses": 35189
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 318,
+            "y": 704,
+            "children": 1
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1350,
+          "lag": 0,
+          "logic": 1,
+          "scroll": [
+            [
+              190,
+              512
+            ],
+            [
+              95,
+              256
+            ]
+          ],
+          "player": [
+            320,
+            703
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31062,
+            "dependsOnOBJ": 2254,
+            "objDirect": 2254,
+            "objHidden": 127,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40276
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 320,
+            "y": 704,
+            "children": 1
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1351,
+          "lag": 0,
+          "logic": 2,
+          "scroll": [
+            [
+              192,
+              512
+            ],
+            [
+              96,
+              256
+            ]
+          ],
+          "player": [
+            321,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31126,
+            "dependsOnOBJ": 2421,
+            "objDirect": 2421,
+            "objHidden": 130,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18693
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 321,
+            "y": 704,
+            "children": 4
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1352,
+          "lag": 0,
+          "logic": 3,
+          "scroll": [
+            [
+              193,
+              512
+            ],
+            [
+              96,
+              256
+            ]
+          ],
+          "player": [
+            322,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31120,
+            "dependsOnOBJ": 2407,
+            "objDirect": 2407,
+            "objHidden": 133,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35280
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 322,
+            "y": 704,
+            "children": 4
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1353,
+          "lag": 0,
+          "logic": 4,
+          "scroll": [
+            [
+              194,
+              512
+            ],
+            [
+              97,
+              256
+            ]
+          ],
+          "player": [
+            324,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31073,
+            "dependsOnOBJ": 2450,
+            "objDirect": 2450,
+            "objHidden": 139,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40111
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 324,
+            "y": 704,
+            "children": 4
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1354,
+          "lag": 0,
+          "logic": 5,
+          "scroll": [
+            [
+              196,
+              512
+            ],
+            [
+              98,
+              256
+            ]
+          ],
+          "player": [
+            325,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30986,
+            "dependsOnOBJ": 2578,
+            "objDirect": 2578,
+            "objHidden": 162,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18695
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 325,
+            "y": 704,
+            "children": 4
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1355,
+          "lag": 0,
+          "logic": 6,
+          "scroll": [
+            [
+              197,
+              512
+            ],
+            [
+              98,
+              256
+            ]
+          ],
+          "player": [
+            327,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30968,
+            "dependsOnOBJ": 2591,
+            "objDirect": 2591,
+            "objHidden": 167,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40145
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 327,
+            "y": 704,
+            "children": 6
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1356,
+          "lag": 0,
+          "logic": 7,
+          "scroll": [
+            [
+              199,
+              512
+            ],
+            [
+              99,
+              256
+            ]
+          ],
+          "player": [
+            328,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30895,
+            "dependsOnOBJ": 2822,
+            "objDirect": 2822,
+            "objHidden": 250,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35237
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 328,
+            "y": 704,
+            "children": 5
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1357,
+          "lag": 0,
+          "logic": 8,
+          "scroll": [
+            [
+              200,
+              512
+            ],
+            [
+              100,
+              256
+            ]
+          ],
+          "player": [
+            330,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30886,
+            "dependsOnOBJ": 2833,
+            "objDirect": 2833,
+            "objHidden": 271,
+            "currentPaletteMisses": 795,
+            "currentScrollMisses": 40181
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 330,
+            "y": 704,
+            "children": 6
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1358,
+          "lag": 0,
+          "logic": 9,
+          "scroll": [
+            [
+              202,
+              512
+            ],
+            [
+              101,
+              256
+            ]
+          ],
+          "player": [
+            331,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30888,
+            "dependsOnOBJ": 2865,
+            "objDirect": 2865,
+            "objHidden": 285,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18727
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 331,
+            "y": 704,
+            "children": 6
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1359,
+          "lag": 0,
+          "logic": 10,
+          "scroll": [
+            [
+              203,
+              512
+            ],
+            [
+              101,
+              256
+            ]
+          ],
+          "player": [
+            333,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30898,
+            "dependsOnOBJ": 2848,
+            "objDirect": 2848,
+            "objHidden": 293,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40183
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 333,
+            "y": 704,
+            "children": 6
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1360,
+          "lag": 0,
+          "logic": 11,
+          "scroll": [
+            [
+              205,
+              512
+            ],
+            [
+              102,
+              256
+            ]
+          ],
+          "player": [
+            334,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30897,
+            "dependsOnOBJ": 2889,
+            "objDirect": 2889,
+            "objHidden": 259,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35235
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 334,
+            "y": 704,
+            "children": 6
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1361,
+          "lag": 0,
+          "logic": 12,
+          "scroll": [
+            [
+              206,
+              512
+            ],
+            [
+              103,
+              256
+            ]
+          ],
+          "player": [
+            336,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30898,
+            "dependsOnOBJ": 2922,
+            "objDirect": 2922,
+            "objHidden": 265,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40156
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 336,
+            "y": 704,
+            "children": 7
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1362,
+          "lag": 0,
+          "logic": 13,
+          "scroll": [
+            [
+              208,
+              512
+            ],
+            [
+              104,
+              256
+            ]
+          ],
+          "player": [
+            337,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31020,
+            "dependsOnOBJ": 2730,
+            "objDirect": 2730,
+            "objHidden": 261,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18656
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 337,
+            "y": 704,
+            "children": 6
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1363,
+          "lag": 0,
+          "logic": 14,
+          "scroll": [
+            [
+              209,
+              512
+            ],
+            [
+              104,
+              256
+            ]
+          ],
+          "player": [
+            339,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30980,
+            "dependsOnOBJ": 2741,
+            "objDirect": 2741,
+            "objHidden": 267,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40172
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 339,
+            "y": 704,
+            "children": 8
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1364,
+          "lag": 0,
+          "logic": 15,
+          "scroll": [
+            [
+              211,
+              512
+            ],
+            [
+              105,
+              256
+            ]
+          ],
+          "player": [
+            340,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30841,
+            "dependsOnOBJ": 2811,
+            "objDirect": 2811,
+            "objHidden": 273,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 34925
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 340,
+            "y": 704,
+            "children": 7
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1365,
+          "lag": 0,
+          "logic": 16,
+          "scroll": [
+            [
+              212,
+              512
+            ],
+            [
+              106,
+              256
+            ]
+          ],
+          "player": [
+            342,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30789,
+            "dependsOnOBJ": 2830,
+            "objDirect": 2830,
+            "objHidden": 259,
+            "currentPaletteMisses": 490,
+            "currentScrollMisses": 39991
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 342,
+            "y": 704,
+            "children": 7
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1366,
+          "lag": 0,
+          "logic": 17,
+          "scroll": [
+            [
+              214,
+              512
+            ],
+            [
+              107,
+              256
+            ]
+          ],
+          "player": [
+            343,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30594,
+            "dependsOnOBJ": 2921,
+            "objDirect": 2921,
+            "objHidden": 255,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18300
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 343,
+            "y": 704,
+            "children": 6
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1367,
+          "lag": 0,
+          "logic": 18,
+          "scroll": [
+            [
+              215,
+              512
+            ],
+            [
+              107,
+              256
+            ]
+          ],
+          "player": [
+            344,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30518,
+            "dependsOnOBJ": 2953,
+            "objDirect": 2953,
+            "objHidden": 263,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 34675
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 344,
+            "y": 704,
+            "children": 9
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1368,
+          "lag": 0,
+          "logic": 19,
+          "scroll": [
+            [
+              216,
+              512
+            ],
+            [
+              108,
+              256
+            ]
+          ],
+          "player": [
+            346,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30408,
+            "dependsOnOBJ": 2972,
+            "objDirect": 2972,
+            "objHidden": 221,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39687
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 346,
+            "y": 704,
+            "children": 8
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1369,
+          "lag": 0,
+          "logic": 20,
+          "scroll": [
+            [
+              218,
+              512
+            ],
+            [
+              109,
+              256
+            ]
+          ],
+          "player": [
+            347,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30207,
+            "dependsOnOBJ": 3038,
+            "objDirect": 3038,
+            "objHidden": 217,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18065
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 347,
+            "y": 704,
+            "children": 9
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1370,
+          "lag": 0,
+          "logic": 21,
+          "scroll": [
+            [
+              219,
+              512
+            ],
+            [
+              109,
+              256
+            ]
+          ],
+          "player": [
+            349,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30093,
+            "dependsOnOBJ": 3080,
+            "objDirect": 3080,
+            "objHidden": 221,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39501
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 349,
+            "y": 704,
+            "children": 9
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1371,
+          "lag": 0,
+          "logic": 22,
+          "scroll": [
+            [
+              221,
+              512
+            ],
+            [
+              110,
+              256
+            ]
+          ],
+          "player": [
+            350,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 29894,
+            "dependsOnOBJ": 3186,
+            "objDirect": 3186,
+            "objHidden": 236,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 34273
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 350,
+            "y": 704,
+            "children": 10
+          },
+          "slot19": 31573
+        }
+      ]
+    },
+    "dry": {
+      "job": {
+        "first": 916,
+        "stage": 2,
+        "checkpointWrite": 939,
+        "resource": "0D",
+        "bytes": 29696,
+        "byteAddress": 8704,
+        "complete": 938,
+        "sha256": "DAA35676D05E859EACE665E7CB51482E5D54A2616D65C8F7C4EE91A519F7656C"
+      },
+      "checkpoint": 0,
+      "variant": 0,
+      "start": 1280,
+      "matches": 91,
+      "commonSample": 1360,
+      "stageSha256": "53F57D2FC5078BBCB9F6ED146D2A0086480FF3C1F3826A66BE7C07A35497FB30",
+      "logSha256": "95BB9796502C153B1A09CE2FCEDDB68CC8E0EE7B6E150554ED6BA988AE246D4B",
+      "samples": 39,
+      "frameTableSha256": "7D9E6C764369C6CEBA1A5CCE44BE8684C705E441C2D5CBB0A8BD8318254F9588",
+      "rgbaSequences": {
+        "normal": "793A218ECD2FCD58C4D2E4C4B3B38FB9CA32C7186B6EE2812C539EDF9413D2A6",
+        "nofg": "D07DA9BA6AA410A6182A449AF60DD70F5CFC234DE4BA7B5A207CE35A1C7886A4",
+        "noobj": "40095C62ECEEAEB22700AC610D7B882EB3AE2F19A611F21BBE150DCCDF5EF9AE",
+        "bg1": "44219E9A7A7B41323F422147E831D3518A94F75663329A45745B70C614DBAE86",
+        "bg2": "4489CE0D6458E09E35EC3984951D452D14AD951279CC5ACFB03D554E935BCE56",
+        "obj": "6E6674CB1B49E54189DD1F27AC98DD648AA4DEDC43C8788FF1F6C491C4E8C775"
+      },
+      "highestTiles": [
+        840,
+        709
+      ],
+      "objectsFrom": 1332,
+      "extraFrameTable": "38777E597DB072E587FD506D19CD4655C3FE1EE6F16176BFA1FCFBECBAE4E517",
+      "pixels": 2236416,
+      "totals": {
+        "dependsOnBG1": 1206536,
+        "dependsOnOBJ": 96087,
+        "objDirect": 96087,
+        "currentPaletteMisses": 0,
+        "currentScrollMisses": 1251283
+      },
+      "example": null,
+      "pins": [
+        {
+          "world": [
+            288,
+            705
+          ],
+          "screen": [
+            96,
+            192
+          ],
+          "texels": [
+            {
+              "vram": "AE08",
+              "word": "0000",
+              "slot": "00",
+              "color": "10E2"
+            },
+            {
+              "vram": "B630",
+              "word": "180B",
+              "slot": "6B",
+              "color": "1903"
+            }
+          ],
+          "views": {
+            "normal": "1903",
+            "nofg": "1903",
+            "noobj": "1903",
+            "bg1": "10E2",
+            "bg2": "1903",
+            "obj": "10E2"
+          }
+        },
+        {
+          "world": [
+            290,
+            704
+          ],
+          "screen": [
+            98,
+            191
+          ],
+          "texels": [
+            {
+              "vram": "AE08",
+              "word": "0000",
+              "slot": "00",
+              "color": "10E2"
+            },
+            {
+              "vram": "B630",
+              "word": "180B",
+              "slot": "6B",
+              "color": "1903"
+            }
+          ],
+          "views": {
+            "normal": "1903",
+            "nofg": "1903",
+            "noobj": "1903",
+            "bg1": "10E2",
+            "bg2": "1903",
+            "obj": "10E2"
+          }
+        },
+        {
+          "world": [
+            292,
+            705
+          ],
+          "screen": [
+            100,
+            192
+          ],
+          "texels": [
+            {
+              "vram": "AE08",
+              "word": "0000",
+              "slot": "00",
+              "color": "10E2"
+            },
+            {
+              "vram": "B630",
+              "word": "180B",
+              "slot": "6B",
+              "color": "1903"
+            }
+          ],
+          "views": {
+            "normal": "1903",
+            "nofg": "1903",
+            "noobj": "1903",
+            "bg1": "10E2",
+            "bg2": "1903",
+            "obj": "10E2"
+          }
+        },
+        {
+          "world": [
+            294,
+            706
+          ],
+          "screen": [
+            102,
+            193
+          ],
+          "texels": [
+            {
+              "vram": "AE08",
+              "word": "0000",
+              "slot": "00",
+              "color": "10E2"
+            },
+            {
+              "vram": "B630",
+              "word": "180B",
+              "slot": "6B",
+              "color": "1903"
+            }
+          ],
+          "views": {
+            "normal": "1903",
+            "nofg": "1903",
+            "noobj": "1903",
+            "bg1": "10E2",
+            "bg2": "1903",
+            "obj": "10E2"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "frame": 1333,
+          "lag": 0,
+          "logic": 240,
+          "scroll": [
+            [
+              167,
+              512
+            ],
+            [
+              83,
+              256
+            ]
+          ],
+          "player": [
+            295,
+            671
+          ],
+          "action": [
+            8,
+            0,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31557,
+            "dependsOnOBJ": 2141,
+            "objDirect": 2141,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 295,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1334,
+          "lag": 0,
+          "logic": 241,
+          "scroll": [
+            [
+              167,
+              512
+            ],
+            [
+              83,
+              256
+            ]
+          ],
+          "player": [
+            296,
+            671
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31557,
+            "dependsOnOBJ": 2142,
+            "objDirect": 2142,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35131
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 296,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1335,
+          "lag": 0,
+          "logic": 242,
+          "scroll": [
+            [
+              168,
+              512
+            ],
+            [
+              84,
+              256
+            ]
+          ],
+          "player": [
+            297,
+            671
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31585,
+            "dependsOnOBJ": 2122,
+            "objDirect": 2122,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18563
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 297,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1336,
+          "lag": 0,
+          "logic": 243,
+          "scroll": [
+            [
+              169,
+              512
+            ],
+            [
+              84,
+              256
+            ]
+          ],
+          "player": [
+            299,
+            672
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31585,
+            "dependsOnOBJ": 2122,
+            "objDirect": 2122,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39723
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 299,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1337,
+          "lag": 0,
+          "logic": 244,
+          "scroll": [
+            [
+              171,
+              512
+            ],
+            [
+              85,
+              256
+            ]
+          ],
+          "player": [
+            300,
+            673
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31495,
+            "dependsOnOBJ": 2111,
+            "objDirect": 2111,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35129
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 300,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1338,
+          "lag": 0,
+          "logic": 245,
+          "scroll": [
+            [
+              172,
+              512
+            ],
+            [
+              86,
+              256
+            ]
+          ],
+          "player": [
+            302,
+            674
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31451,
+            "dependsOnOBJ": 2104,
+            "objDirect": 2104,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39720
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 302,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1339,
+          "lag": 0,
+          "logic": 246,
+          "scroll": [
+            [
+              174,
+              512
+            ],
+            [
+              87,
+              256
+            ]
+          ],
+          "player": [
+            303,
+            676
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31346,
+            "dependsOnOBJ": 2171,
+            "objDirect": 2171,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18570
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1340,
+          "lag": 0,
+          "logic": 247,
+          "scroll": [
+            [
+              175,
+              512
+            ],
+            [
+              87,
+              256
+            ]
+          ],
+          "player": [
+            305,
+            678
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31325,
+            "dependsOnOBJ": 1939,
+            "objDirect": 1939,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39750
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 305,
+            "y": 672,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1341,
+          "lag": 0,
+          "logic": 248,
+          "scroll": [
+            [
+              177,
+              512
+            ],
+            [
+              88,
+              256
+            ]
+          ],
+          "player": [
+            306,
+            680
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31227,
+            "dependsOnOBJ": 2043,
+            "objDirect": 2043,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35111
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 306,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1342,
+          "lag": 0,
+          "logic": 249,
+          "scroll": [
+            [
+              178,
+              512
+            ],
+            [
+              89,
+              256
+            ]
+          ],
+          "player": [
+            308,
+            682
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31173,
+            "dependsOnOBJ": 2000,
+            "objDirect": 2000,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39702
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 308,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1343,
+          "lag": 0,
+          "logic": 250,
+          "scroll": [
+            [
+              180,
+              512
+            ],
+            [
+              90,
+              256
+            ]
+          ],
+          "player": [
+            309,
+            684
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31081,
+            "dependsOnOBJ": 2068,
+            "objDirect": 2068,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18568
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 309,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1344,
+          "lag": 0,
+          "logic": 251,
+          "scroll": [
+            [
+              181,
+              512
+            ],
+            [
+              90,
+              256
+            ]
+          ],
+          "player": [
+            311,
+            687
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31014,
+            "dependsOnOBJ": 2118,
+            "objDirect": 2118,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39701
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 311,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1345,
+          "lag": 0,
+          "logic": 252,
+          "scroll": [
+            [
+              183,
+              512
+            ],
+            [
+              91,
+              256
+            ]
+          ],
+          "player": [
+            312,
+            690
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30887,
+            "dependsOnOBJ": 2074,
+            "objDirect": 2074,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35132
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 312,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1346,
+          "lag": 0,
+          "logic": 253,
+          "scroll": [
+            [
+              184,
+              512
+            ],
+            [
+              92,
+              256
+            ]
+          ],
+          "player": [
+            314,
+            693
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30864,
+            "dependsOnOBJ": 2122,
+            "objDirect": 2122,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39879
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 314,
+            "y": 688,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1347,
+          "lag": 0,
+          "logic": 254,
+          "scroll": [
+            [
+              186,
+              512
+            ],
+            [
+              93,
+              256
+            ]
+          ],
+          "player": [
+            315,
+            697
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30956,
+            "dependsOnOBJ": 2218,
+            "objDirect": 2218,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18678
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 315,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1348,
+          "lag": 0,
+          "logic": 255,
+          "scroll": [
+            [
+              187,
+              512
+            ],
+            [
+              93,
+              256
+            ]
+          ],
+          "player": [
+            317,
+            701
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30960,
+            "dependsOnOBJ": 2217,
+            "objDirect": 2217,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39977
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 317,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1349,
+          "lag": 0,
+          "logic": 0,
+          "scroll": [
+            [
+              189,
+              512
+            ],
+            [
+              94,
+              256
+            ]
+          ],
+          "player": [
+            318,
+            703
+          ],
+          "action": [
+            8,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30963,
+            "dependsOnOBJ": 2313,
+            "objDirect": 2313,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35411
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 318,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1350,
+          "lag": 0,
+          "logic": 1,
+          "scroll": [
+            [
+              190,
+              512
+            ],
+            [
+              95,
+              256
+            ]
+          ],
+          "player": [
+            320,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31003,
+            "dependsOnOBJ": 2338,
+            "objDirect": 2338,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40147
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 320,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1351,
+          "lag": 0,
+          "logic": 2,
+          "scroll": [
+            [
+              192,
+              512
+            ],
+            [
+              96,
+              256
+            ]
+          ],
+          "player": [
+            321,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31170,
+            "dependsOnOBJ": 2375,
+            "objDirect": 2375,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18915
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 321,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1352,
+          "lag": 0,
+          "logic": 3,
+          "scroll": [
+            [
+              193,
+              512
+            ],
+            [
+              96,
+              256
+            ]
+          ],
+          "player": [
+            322,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31087,
+            "dependsOnOBJ": 2431,
+            "objDirect": 2431,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35502
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 322,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1353,
+          "lag": 0,
+          "logic": 4,
+          "scroll": [
+            [
+              194,
+              512
+            ],
+            [
+              97,
+              256
+            ]
+          ],
+          "player": [
+            324,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 31028,
+            "dependsOnOBJ": 2525,
+            "objDirect": 2525,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39982
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 324,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1354,
+          "lag": 0,
+          "logic": 5,
+          "scroll": [
+            [
+              196,
+              512
+            ],
+            [
+              98,
+              256
+            ]
+          ],
+          "player": [
+            325,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30920,
+            "dependsOnOBJ": 2609,
+            "objDirect": 2609,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18917
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 325,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1355,
+          "lag": 0,
+          "logic": 6,
+          "scroll": [
+            [
+              197,
+              512
+            ],
+            [
+              98,
+              256
+            ]
+          ],
+          "player": [
+            327,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30887,
+            "dependsOnOBJ": 2626,
+            "objDirect": 2626,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40016
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 327,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1356,
+          "lag": 0,
+          "logic": 7,
+          "scroll": [
+            [
+              199,
+              512
+            ],
+            [
+              99,
+              256
+            ]
+          ],
+          "player": [
+            328,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30874,
+            "dependsOnOBJ": 2658,
+            "objDirect": 2658,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35459
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 328,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1357,
+          "lag": 0,
+          "logic": 8,
+          "scroll": [
+            [
+              200,
+              512
+            ],
+            [
+              100,
+              256
+            ]
+          ],
+          "player": [
+            330,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30850,
+            "dependsOnOBJ": 2676,
+            "objDirect": 2676,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40052
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 330,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 29261
+        },
+        {
+          "frame": 1358,
+          "lag": 0,
+          "logic": 9,
+          "scroll": [
+            [
+              202,
+              512
+            ],
+            [
+              101,
+              256
+            ]
+          ],
+          "player": [
+            331,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30832,
+            "dependsOnOBJ": 2688,
+            "objDirect": 2688,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18949
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 331,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1359,
+          "lag": 0,
+          "logic": 10,
+          "scroll": [
+            [
+              203,
+              512
+            ],
+            [
+              101,
+              256
+            ]
+          ],
+          "player": [
+            333,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30865,
+            "dependsOnOBJ": 2679,
+            "objDirect": 2679,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40054
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 333,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1360,
+          "lag": 0,
+          "logic": 11,
+          "scroll": [
+            [
+              205,
+              512
+            ],
+            [
+              102,
+              256
+            ]
+          ],
+          "player": [
+            334,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30895,
+            "dependsOnOBJ": 2696,
+            "objDirect": 2696,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35457
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 334,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1361,
+          "lag": 0,
+          "logic": 12,
+          "scroll": [
+            [
+              206,
+              512
+            ],
+            [
+              103,
+              256
+            ]
+          ],
+          "player": [
+            336,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30853,
+            "dependsOnOBJ": 2717,
+            "objDirect": 2717,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40027
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 336,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1362,
+          "lag": 0,
+          "logic": 13,
+          "scroll": [
+            [
+              208,
+              512
+            ],
+            [
+              104,
+              256
+            ]
+          ],
+          "player": [
+            337,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30895,
+            "dependsOnOBJ": 2708,
+            "objDirect": 2708,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18878
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 337,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1363,
+          "lag": 0,
+          "logic": 14,
+          "scroll": [
+            [
+              209,
+              512
+            ],
+            [
+              104,
+              256
+            ]
+          ],
+          "player": [
+            339,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30850,
+            "dependsOnOBJ": 2721,
+            "objDirect": 2721,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 40043
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 339,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1364,
+          "lag": 0,
+          "logic": 15,
+          "scroll": [
+            [
+              211,
+              512
+            ],
+            [
+              105,
+              256
+            ]
+          ],
+          "player": [
+            340,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30720,
+            "dependsOnOBJ": 2769,
+            "objDirect": 2769,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 35147
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 340,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1365,
+          "lag": 0,
+          "logic": 16,
+          "scroll": [
+            [
+              212,
+              512
+            ],
+            [
+              106,
+              256
+            ]
+          ],
+          "player": [
+            342,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30650,
+            "dependsOnOBJ": 2802,
+            "objDirect": 2802,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39862
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 342,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 19880
+        },
+        {
+          "frame": 1366,
+          "lag": 0,
+          "logic": 17,
+          "scroll": [
+            [
+              214,
+              512
+            ],
+            [
+              107,
+              256
+            ]
+          ],
+          "player": [
+            343,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30478,
+            "dependsOnOBJ": 2879,
+            "objDirect": 2879,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18522
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 343,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1367,
+          "lag": 0,
+          "logic": 18,
+          "scroll": [
+            [
+              215,
+              512
+            ],
+            [
+              107,
+              256
+            ]
+          ],
+          "player": [
+            344,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30434,
+            "dependsOnOBJ": 2901,
+            "objDirect": 2901,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 34897
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 344,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1368,
+          "lag": 0,
+          "logic": 19,
+          "scroll": [
+            [
+              216,
+              512
+            ],
+            [
+              108,
+              256
+            ]
+          ],
+          "player": [
+            346,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30328,
+            "dependsOnOBJ": 2940,
+            "objDirect": 2940,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39558
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 346,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1369,
+          "lag": 0,
+          "logic": 20,
+          "scroll": [
+            [
+              218,
+              512
+            ],
+            [
+              109,
+              256
+            ]
+          ],
+          "player": [
+            347,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 30126,
+            "dependsOnOBJ": 3017,
+            "objDirect": 3017,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 18287
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 347,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1370,
+          "lag": 0,
+          "logic": 21,
+          "scroll": [
+            [
+              219,
+              512
+            ],
+            [
+              109,
+              256
+            ]
+          ],
+          "player": [
+            349,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 29978,
+            "dependsOnOBJ": 3119,
+            "objDirect": 3119,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 39372
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 349,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        },
+        {
+          "frame": 1371,
+          "lag": 0,
+          "logic": 22,
+          "scroll": [
+            [
+              221,
+              512
+            ],
+            [
+              110,
+              256
+            ]
+          ],
+          "player": [
+            350,
+            703
+          ],
+          "action": [
+            4,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counts": {
+            "dependsOnBG1": 29787,
+            "dependsOnOBJ": 3188,
+            "objDirect": 3188,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 34495
+          },
+          "follower": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 350,
+            "y": 704,
+            "children": 0
+          },
+          "slot19": 31573
+        }
+      ]
+    },
+    "3": {
+      "job": {
+        "first": 916,
+        "stage": 11,
+        "checkpointWrite": 922,
+        "resource": "94",
+        "bytes": 7488,
+        "byteAddress": 8704,
+        "complete": 921,
+        "sha256": "1D21C7DE4CD0B49E4770C0AEEBDCA999DE91E7FF02445049FBC9EE9496721A57"
+      },
+      "checkpoint": 3,
+      "variant": 0,
+      "start": 1450,
+      "matches": 50,
+      "commonSample": 1500,
+      "stageSha256": "C62C52DC92E6CF8A761B439A1776F06AED073C51EC221C1E10A7BB4A6A45536C",
+      "logSha256": "7B903642E8778E18771504EF5A98D1AB22A861CD2AC9EDE5B3E7F59396AC6BDA",
+      "samples": 15,
+      "frameTableSha256": "D6754A973177E6F351DD2E0BA6E34ECD20269D02FD53058B55397536B80AAD9E",
+      "rgbaSequences": {
+        "normal": "A79504155BBA73257E10017E152B7AE78BD305FCBEE381F1D836EB9A174E66A3",
+        "nofg": "D74B615A7EDA6997C1CFF88DC627A76AAEBC34DA1B45FB84281A3989C44A7CA0",
+        "noobj": "BBAE460340B16298CA6D49C4AE350ABFFFEEFF5728074B96E560697E8D19188E",
+        "bg1": "4348F706E568768601B35736AC2060A1DF9200BE75E7E9646B952FDC8D91D8E0",
+        "bg2": "5915C4393F40E466A3B3E3953369DA38D3FDF909D75446A382E19474511B4222",
+        "nobg2": "78FEBDE4CD4C9A11C6CF89657C859C6CD0955B20187264DB969009DF6EC80E93",
+        "obj": "AD5F7601F1C4C8A728CA6D9D6DC337BEFB2030294696BBB01BA838A43DFE0FA8"
+      },
+      "highestTiles": [
+        156,
+        175
+      ],
+      "objectsFrom": 1485,
+      "extraFrameTable": "2A83401392CE4E0DDB1340048D0C2928757397FBE18DA1DDF251F11808B66CA2",
+      "pixels": 860160,
+      "totals": {
+        "dependsOnBG1": 817717,
+        "dependsOnOBJ": 42383,
+        "objDirect": 10740,
+        "mixedTerrain": 675780,
+        "greenCarry": 840,
+        "dependsOnBG2": 665850,
+        "objMixed": 31643,
+        "objGreenCarry": 0,
+        "currentPaletteMisses": 102,
+        "currentScrollMisses": 0
+      },
+      "example": {
+        "frame": 1486,
+        "screen": [
+          9,
+          49
+        ],
+        "first": 23414,
+        "second": 25233,
+        "rgb555": 24307,
+        "observed": 24339
+      },
+      "pins": [
+        {
+          "world": [
+            1568,
+            768
+          ],
+          "screen": [
+            32,
+            48
+          ],
+          "texels": [
+            {
+              "vram": "A008",
+              "word": "1491",
+              "slot": "5B",
+              "color": "18C4"
+            },
+            {
+              "vram": "B008",
+              "word": "34A7",
+              "slot": "58",
+              "color": "40C0"
+            }
+          ],
+          "views": {
+            "normal": "2CC2",
+            "nofg": "40C0",
+            "noobj": "2CC2",
+            "bg1": "18C4",
+            "bg2": "40C0",
+            "nobg2": "18C4",
+            "obj": "0000"
+          }
+        },
+        {
+          "world": [
+            1575,
+            770
+          ],
+          "screen": [
+            39,
+            50
+          ],
+          "texels": [
+            {
+              "vram": "A008",
+              "word": "1491",
+              "slot": "59",
+              "color": "0C80"
+            },
+            {
+              "vram": "B008",
+              "word": "34A7",
+              "slot": "54",
+              "color": "7357"
+            }
+          ],
+          "views": {
+            "normal": "3DEB",
+            "nofg": "7357",
+            "noobj": "3DEB",
+            "bg1": "0C80",
+            "bg2": "7357",
+            "nobg2": "0C80",
+            "obj": "0000"
+          }
+        },
+        {
+          "world": [
+            1578,
+            859
+          ],
+          "screen": [
+            42,
+            139
+          ],
+          "texels": [
+            {
+              "vram": "A2CA",
+              "word": "1491",
+              "slot": "5A",
+              "color": "10A2"
+            },
+            {
+              "vram": "B2CA",
+              "word": "34AF",
+              "slot": "53",
+              "color": "4945"
+            }
+          ],
+          "views": {
+            "normal": "2CE3",
+            "nofg": "4945",
+            "noobj": "2CE3",
+            "bg1": "10A2",
+            "bg2": "4945",
+            "nobg2": "10A2",
+            "obj": "0000"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "frame": 1486,
+          "lag": 0,
+          "logic": 163,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            0,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54633,
+            "dependsOnOBJ": 2707,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 1991,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1487,
+          "lag": 0,
+          "logic": 164,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54633,
+            "dependsOnOBJ": 2707,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 1991,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1488,
+          "lag": 0,
+          "logic": 165,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54633,
+            "dependsOnOBJ": 2707,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 1991,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1489,
+          "lag": 0,
+          "logic": 166,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54633,
+            "dependsOnOBJ": 2707,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 1991,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1490,
+          "lag": 0,
+          "logic": 167,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54511,
+            "dependsOnOBJ": 2829,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2113,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1491,
+          "lag": 0,
+          "logic": 168,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54544,
+            "dependsOnOBJ": 2796,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2080,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 51,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1492,
+          "lag": 0,
+          "logic": 169,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54500,
+            "dependsOnOBJ": 2840,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2124,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1493,
+          "lag": 0,
+          "logic": 170,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54504,
+            "dependsOnOBJ": 2836,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2120,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1494,
+          "lag": 0,
+          "logic": 171,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54465,
+            "dependsOnOBJ": 2875,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2159,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1495,
+          "lag": 0,
+          "logic": 172,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54468,
+            "dependsOnOBJ": 2872,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2156,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1496,
+          "lag": 0,
+          "logic": 173,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54433,
+            "dependsOnOBJ": 2907,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2191,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1497,
+          "lag": 0,
+          "logic": 174,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54460,
+            "dependsOnOBJ": 2880,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2164,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1498,
+          "lag": 0,
+          "logic": 175,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54428,
+            "dependsOnOBJ": 2912,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2196,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1499,
+          "lag": 0,
+          "logic": 176,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54453,
+            "dependsOnOBJ": 2887,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2171,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 51,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1500,
+          "lag": 0,
+          "logic": 177,
+          "scroll": [
+            [
+              1536,
+              719
+            ],
+            [
+              1536,
+              719
+            ]
+          ],
+          "player": [
+            1575,
+            847
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 54419,
+            "dependsOnOBJ": 2921,
+            "objDirect": 716,
+            "mixedTerrain": 45052,
+            "greenCarry": 56,
+            "dependsOnBG2": 44390,
+            "objMixed": 2205,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        }
+      ]
+    },
+    "4": {
+      "job": {
+        "first": 916,
+        "stage": 11,
+        "checkpointWrite": 922,
+        "resource": "94",
+        "bytes": 7488,
+        "byteAddress": 8704,
+        "complete": 921,
+        "sha256": "1D21C7DE4CD0B49E4770C0AEEBDCA999DE91E7FF02445049FBC9EE9496721A57"
+      },
+      "checkpoint": 4,
+      "variant": 0,
+      "start": 1450,
+      "matches": 50,
+      "commonSample": 1500,
+      "stageSha256": "81B0508077ABAF145B21E335954874BDE6C97033B4BABC3BB9311A25ABB2E558",
+      "logSha256": "4BA21766D068D4DEA99127808A7FD127EB11EDA2A81F05A5D64AA85C8D4D254B",
+      "samples": 15,
+      "frameTableSha256": "4F90376799ADC164B24CE6E0BE1DF5D77E37CF240A7B2BFC1BC47508BF915D78",
+      "rgbaSequences": {
+        "normal": "12B6F11DBF75AE974896A406FBAA6FF6520005C6EB95D8C5BC651BB0E5B002DB",
+        "nofg": "2C6BBF297B96BC6AD0846CDA91EAEB51FAA9DC3342D00D0A0253639457B264EC",
+        "noobj": "64AC661422EFDD78A987CE053A019215511D0BAFBF375C07ADB8B72CE56960C4",
+        "bg1": "98F7B0195093FD4AD4EAA10BCC6B8C2717D9F166ED0B8EB78DA1AA524DAE4C6C",
+        "bg2": "ABC2C19045D55E65D23C26B8F1CADA036E8B4B2EECE157F41051DE7C859E3641",
+        "nobg2": "CFB5259F4B9C0A9FBED1847E17B70494DC096C3D2958F5A7A980941B9AB73952",
+        "obj": "2AF21ACCEE039392162C06F9BF7D45FA7204D80772F39137131EC9E6D9CD9F84"
+      },
+      "highestTiles": [
+        165,
+        175
+      ],
+      "objectsFrom": 1485,
+      "extraFrameTable": "68BDAE241719AE0191BE9422FDA4978BBA2810394897FC71F7B55A653DFDD444",
+      "pixels": 860160,
+      "totals": {
+        "dependsOnBG1": 840933,
+        "dependsOnOBJ": 19227,
+        "objDirect": 10890,
+        "mixedTerrain": 430080,
+        "greenCarry": 915,
+        "dependsOnBG2": 430080,
+        "objMixed": 8337,
+        "objGreenCarry": 0,
+        "currentPaletteMisses": 44,
+        "currentScrollMisses": 0
+      },
+      "example": {
+        "frame": 1486,
+        "screen": [
+          9,
+          113
+        ],
+        "first": 23414,
+        "second": 25233,
+        "rgb555": 24307,
+        "observed": 24339
+      },
+      "pins": [
+        {
+          "world": [
+            2656,
+            768
+          ],
+          "screen": [
+            96,
+            112
+          ],
+          "texels": [
+            {
+              "vram": "A018",
+              "word": "1491",
+              "slot": "5B",
+              "color": "18C4"
+            },
+            {
+              "vram": "B018",
+              "word": "34A7",
+              "slot": "58",
+              "color": "40C0"
+            }
+          ],
+          "views": {
+            "normal": "2CC2",
+            "nofg": "40C0",
+            "noobj": "2CC2",
+            "bg1": "18C4",
+            "bg2": "40C0",
+            "nobg2": "18C4",
+            "obj": "0000"
+          }
+        },
+        {
+          "world": [
+            2663,
+            770
+          ],
+          "screen": [
+            103,
+            114
+          ],
+          "texels": [
+            {
+              "vram": "A018",
+              "word": "1491",
+              "slot": "59",
+              "color": "0C80"
+            },
+            {
+              "vram": "B018",
+              "word": "34A7",
+              "slot": "54",
+              "color": "7357"
+            }
+          ],
+          "views": {
+            "normal": "5A0D",
+            "nofg": "5A0D",
+            "noobj": "3DEB",
+            "bg1": "0C80",
+            "bg2": "7357",
+            "nobg2": "40C4",
+            "obj": "40C4"
+          }
+        },
+        {
+          "world": [
+            2700,
+            824
+          ],
+          "screen": [
+            140,
+            168
+          ],
+          "texels": [
+            {
+              "vram": "A1E2",
+              "word": "1491",
+              "slot": "5B",
+              "color": "18C4"
+            },
+            {
+              "vram": "B1E2",
+              "word": "34AF",
+              "slot": "52",
+              "color": "3CE2"
+            }
+          ],
+          "views": {
+            "normal": "28C3",
+            "nofg": "3CE2",
+            "noobj": "28C3",
+            "bg1": "18C4",
+            "bg2": "3CE2",
+            "nobg2": "18C4",
+            "obj": "0000"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "frame": 1486,
+          "lag": 0,
+          "logic": 168,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 22,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1487,
+          "lag": 0,
+          "logic": 169,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1488,
+          "lag": 0,
+          "logic": 170,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56083,
+            "dependsOnOBJ": 1261,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 535,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1489,
+          "lag": 0,
+          "logic": 171,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56063,
+            "dependsOnOBJ": 1281,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 555,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1490,
+          "lag": 0,
+          "logic": 172,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56058,
+            "dependsOnOBJ": 1286,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 560,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1491,
+          "lag": 0,
+          "logic": 173,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1492,
+          "lag": 0,
+          "logic": 174,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1493,
+          "lag": 0,
+          "logic": 175,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1494,
+          "lag": 0,
+          "logic": 176,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 22,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1495,
+          "lag": 0,
+          "logic": 177,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1496,
+          "lag": 0,
+          "logic": 178,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56077,
+            "dependsOnOBJ": 1267,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 541,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1497,
+          "lag": 0,
+          "logic": 179,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56063,
+            "dependsOnOBJ": 1281,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 555,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1498,
+          "lag": 0,
+          "logic": 180,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56058,
+            "dependsOnOBJ": 1286,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 560,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1499,
+          "lag": 0,
+          "logic": 181,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        },
+        {
+          "frame": 1500,
+          "lag": 0,
+          "logic": 182,
+          "scroll": [
+            [
+              2560,
+              655
+            ],
+            [
+              2560,
+              655
+            ]
+          ],
+          "player": [
+            2660,
+            783
+          ],
+          "action": [
+            0,
+            2,
+            16
+          ],
+          "controls": [
+            23,
+            21,
+            2,
+            127,
+            1
+          ],
+          "counts": {
+            "dependsOnBG1": 56059,
+            "dependsOnOBJ": 1285,
+            "objDirect": 726,
+            "mixedTerrain": 28672,
+            "greenCarry": 61,
+            "dependsOnBG2": 28672,
+            "objMixed": 559,
+            "objGreenCarry": 0,
+            "currentPaletteMisses": 0,
+            "currentScrollMisses": 0
+          }
+        }
+      ]
+    }
+  },
+  "interventions": {
+    "follow": {
+      "samples": 39,
+      "frameTableSha256": "4391E122EAF6E12A8E383C4FFB6EBAC4C3891B845E47824E23FEDED7BF524FE2",
+      "rgbaSequences": {
+        "normal": "E80FFCE82A30E305FC78D2E9C80806A9DDD4CA9DA7509A9414DF5F1AF7F5FF3A",
+        "follow": "2435741E2E9F155E9C5B7958F82715596EA73D654E68021332302D11BAF7F8D0"
+      },
+      "interventionSha256": "4B92EF1A5F10408A59BAF6F7D3A2E5A5572AEE1745B384381306BEA381FCC981",
+      "logSha256": "ACECD33644F3F906C154846BCF1F42C04525952AC72538068EB0454FBA99F573",
+      "resets": 1,
+      "firstOmitted": 1340,
+      "firstChanged": 1352,
+      "changedImages": 20,
+      "changedPixels": 2053,
+      "frames": [
+        {
+          "frame": 1333,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 295,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1334,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 296,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1335,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 297,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1336,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 299,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1337,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 300,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1338,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 302,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1339,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1340,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1341,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1342,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1343,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1344,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1345,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1346,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1347,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1348,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1349,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1350,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1351,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1352,
+          "changed": 51,
+          "bounds": [
+            114,
+            184,
+            145,
+            191
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1353,
+          "changed": 47,
+          "bounds": [
+            115,
+            184,
+            145,
+            191
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1354,
+          "changed": 69,
+          "bounds": [
+            114,
+            184,
+            145,
+            212
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1355,
+          "changed": 70,
+          "bounds": [
+            115,
+            184,
+            145,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 5
+          }
+        },
+        {
+          "frame": 1356,
+          "changed": 89,
+          "bounds": [
+            114,
+            184,
+            146,
+            210
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1357,
+          "changed": 79,
+          "bounds": [
+            114,
+            184,
+            146,
+            209
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1358,
+          "changed": 78,
+          "bounds": [
+            114,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1359,
+          "changed": 82,
+          "bounds": [
+            114,
+            184,
+            146,
+            210
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1360,
+          "changed": 87,
+          "bounds": [
+            114,
+            184,
+            146,
+            209
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1361,
+          "changed": 87,
+          "bounds": [
+            114,
+            184,
+            146,
+            209
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1362,
+          "changed": 112,
+          "bounds": [
+            111,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1363,
+          "changed": 111,
+          "bounds": [
+            109,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 5
+          }
+        },
+        {
+          "frame": 1364,
+          "changed": 150,
+          "bounds": [
+            107,
+            184,
+            146,
+            210
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1365,
+          "changed": 134,
+          "bounds": [
+            106,
+            184,
+            146,
+            209
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1366,
+          "changed": 135,
+          "bounds": [
+            104,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 2
+          }
+        },
+        {
+          "frame": 1367,
+          "changed": 122,
+          "bounds": [
+            104,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1368,
+          "changed": 147,
+          "bounds": [
+            101,
+            184,
+            146,
+            210
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1369,
+          "changed": 137,
+          "bounds": [
+            99,
+            184,
+            146,
+            209
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 4
+          }
+        },
+        {
+          "frame": 1370,
+          "changed": 141,
+          "bounds": [
+            98,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1371,
+          "changed": 125,
+          "bounds": [
+            96,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 5
+          }
+        }
+      ]
+    },
+    "child": {
+      "samples": 39,
+      "frameTableSha256": "4391E122EAF6E12A8E383C4FFB6EBAC4C3891B845E47824E23FEDED7BF524FE2",
+      "rgbaSequences": {
+        "normal": "E80FFCE82A30E305FC78D2E9C80806A9DDD4CA9DA7509A9414DF5F1AF7F5FF3A",
+        "child": "C5401B06F5FBC024758B20C978EC62B06505199AAF52AE7A206DBCF832C31C0E"
+      },
+      "interventionSha256": "369D1418FA859DAC0519857D888738E06BC1FE1293D71B67F25A998DDD8779E1",
+      "logSha256": "22EAD64DBE7D67A9957615E686A71457F9F6BDC337C790DF1D2B3C41F5D1CEEA",
+      "resets": 21,
+      "firstOmitted": 1349,
+      "firstChanged": 1350,
+      "changedImages": 22,
+      "changedPixels": 3572,
+      "frames": [
+        {
+          "frame": 1333,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 295,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1334,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 296,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1335,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 297,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1336,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 299,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1337,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 300,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1338,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 302,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1339,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1340,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 305,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1341,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 306,
+            "y": 688,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1342,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 308,
+            "y": 688,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1343,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 309,
+            "y": 688,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1344,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 311,
+            "y": 688,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1345,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 312,
+            "y": 688,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1346,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 314,
+            "y": 688,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1347,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 315,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1348,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 317,
+            "y": 704,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1349,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 318,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1350,
+          "changed": 18,
+          "bounds": [
+            118,
+            189,
+            132,
+            191
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 320,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1351,
+          "changed": 18,
+          "bounds": [
+            116,
+            189,
+            130,
+            191
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 321,
+            "y": 704,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1352,
+          "changed": 18,
+          "bounds": [
+            110,
+            188,
+            134,
+            191
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 322,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1353,
+          "changed": 45,
+          "bounds": [
+            109,
+            188,
+            133,
+            206
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 324,
+            "y": 704,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1354,
+          "changed": 34,
+          "bounds": [
+            107,
+            188,
+            131,
+            204
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 325,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1355,
+          "changed": 47,
+          "bounds": [
+            106,
+            188,
+            136,
+            211
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 327,
+            "y": 704,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1356,
+          "changed": 299,
+          "bounds": [
+            101,
+            177,
+            134,
+            224
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 328,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1357,
+          "changed": 315,
+          "bounds": [
+            100,
+            177,
+            133,
+            224
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 330,
+            "y": 704,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1358,
+          "changed": 307,
+          "bounds": [
+            98,
+            177,
+            131,
+            224
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 331,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1359,
+          "changed": 324,
+          "bounds": [
+            97,
+            177,
+            129,
+            224
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 333,
+            "y": 704,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1360,
+          "changed": 318,
+          "bounds": [
+            95,
+            177,
+            127,
+            224
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 334,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1361,
+          "changed": 347,
+          "bounds": [
+            94,
+            177,
+            132,
+            224
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 336,
+            "y": 704,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1362,
+          "changed": 188,
+          "bounds": [
+            93,
+            187,
+            140,
+            212
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 337,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1363,
+          "changed": 164,
+          "bounds": [
+            92,
+            187,
+            139,
+            211
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 339,
+            "y": 704,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1364,
+          "changed": 154,
+          "bounds": [
+            90,
+            187,
+            137,
+            210
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 340,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1365,
+          "changed": 171,
+          "bounds": [
+            89,
+            187,
+            136,
+            209
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 342,
+            "y": 704,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1366,
+          "changed": 158,
+          "bounds": [
+            87,
+            187,
+            134,
+            209
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 343,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1367,
+          "changed": 168,
+          "bounds": [
+            86,
+            187,
+            132,
+            211
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 344,
+            "y": 704,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1368,
+          "changed": 104,
+          "bounds": [
+            87,
+            188,
+            131,
+            210
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 346,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1369,
+          "changed": 132,
+          "bounds": [
+            85,
+            188,
+            136,
+            209
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 347,
+            "y": 704,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1370,
+          "changed": 118,
+          "bounds": [
+            84,
+            188,
+            135,
+            208
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 349,
+            "y": 704,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1371,
+          "changed": 125,
+          "bounds": [
+            82,
+            188,
+            133,
+            211
+          ],
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 2,
+            "latch": 1,
+            "x": 350,
+            "y": 704,
+            "children": 3
+          }
+        }
+      ]
+    },
+    "both": {
+      "samples": 39,
+      "frameTableSha256": "4391E122EAF6E12A8E383C4FFB6EBAC4C3891B845E47824E23FEDED7BF524FE2",
+      "rgbaSequences": {
+        "normal": "E80FFCE82A30E305FC78D2E9C80806A9DDD4CA9DA7509A9414DF5F1AF7F5FF3A",
+        "both": "626DB0F5AE1C2AC49AFDD44957D238743F2DBE34D830B1ED47446E12FF48A017"
+      },
+      "interventionSha256": "6BA116C2AA7420783500811BD020EFFCD33483FDAB9F30D6D692326444DD1182",
+      "logSha256": "FC0CE254A32096F35E728E374C1BB67DAFF05682F07E8713D104BB01879A4539",
+      "resets": 17,
+      "firstOmitted": 1340,
+      "firstChanged": 1350,
+      "changedImages": 22,
+      "changedPixels": 4777,
+      "frames": [
+        {
+          "frame": 1333,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 295,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1334,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 296,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1335,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 297,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1336,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 299,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1337,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 300,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1338,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 302,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1339,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 1,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1340,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1341,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1342,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1343,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1344,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1345,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1346,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1347,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1348,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 1
+          }
+        },
+        {
+          "frame": 1349,
+          "changed": 0,
+          "bounds": null,
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1350,
+          "changed": 18,
+          "bounds": [
+            118,
+            189,
+            132,
+            191
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1351,
+          "changed": 18,
+          "bounds": [
+            116,
+            189,
+            130,
+            191
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1352,
+          "changed": 73,
+          "bounds": [
+            110,
+            184,
+            145,
+            191
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1353,
+          "changed": 100,
+          "bounds": [
+            109,
+            184,
+            145,
+            206
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1354,
+          "changed": 110,
+          "bounds": [
+            107,
+            184,
+            145,
+            212
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1355,
+          "changed": 102,
+          "bounds": [
+            106,
+            184,
+            145,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1356,
+          "changed": 380,
+          "bounds": [
+            101,
+            177,
+            146,
+            224
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1357,
+          "changed": 362,
+          "bounds": [
+            100,
+            177,
+            146,
+            224
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1358,
+          "changed": 369,
+          "bounds": [
+            98,
+            177,
+            146,
+            224
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1359,
+          "changed": 371,
+          "bounds": [
+            97,
+            177,
+            146,
+            224
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1360,
+          "changed": 381,
+          "bounds": [
+            95,
+            177,
+            146,
+            224
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1361,
+          "changed": 394,
+          "bounds": [
+            94,
+            177,
+            146,
+            224
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1362,
+          "changed": 223,
+          "bounds": [
+            93,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1363,
+          "changed": 211,
+          "bounds": [
+            92,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1364,
+          "changed": 253,
+          "bounds": [
+            90,
+            184,
+            146,
+            210
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1365,
+          "changed": 226,
+          "bounds": [
+            89,
+            184,
+            146,
+            209
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1366,
+          "changed": 234,
+          "bounds": [
+            87,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1367,
+          "changed": 223,
+          "bounds": [
+            86,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        },
+        {
+          "frame": 1368,
+          "changed": 192,
+          "bounds": [
+            87,
+            184,
+            146,
+            210
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1369,
+          "changed": 179,
+          "bounds": [
+            85,
+            184,
+            146,
+            209
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1370,
+          "changed": 186,
+          "bounds": [
+            84,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 0
+          }
+        },
+        {
+          "frame": 1371,
+          "changed": 172,
+          "bounds": [
+            82,
+            184,
+            146,
+            211
+          ],
+          "record": {
+            "status": 0,
+            "kind": 24,
+            "mode": 0,
+            "latch": 0,
+            "x": 303,
+            "y": 672,
+            "children": 3
+          }
+        }
+      ]
+    }
+  },
+  "playerDifferences": [
+    {
+      "frame": 1347,
+      "wet": [
+        315,
+        696,
+        8,
+        2,
+        16
+      ],
+      "dry": [
+        315,
+        697,
+        8,
+        2,
+        16
+      ]
+    },
+    {
+      "frame": 1348,
+      "wet": [
+        317,
+        699,
+        8,
+        2,
+        16
+      ],
+      "dry": [
+        317,
+        701,
+        8,
+        2,
+        16
+      ]
+    },
+    {
+      "frame": 1349,
+      "wet": [
+        318,
+        702,
+        8,
+        2,
+        16
+      ],
+      "dry": [
+        318,
+        703,
+        8,
+        2,
+        16
+      ]
+    },
+    {
+      "frame": 1350,
+      "wet": [
+        320,
+        703,
+        8,
+        2,
+        16
+      ],
+      "dry": [
+        320,
+        703,
+        4,
+        2,
+        16
+      ]
+    }
+  ]
+}

@@ -2,13 +2,18 @@
   "id": "x1-pool-f3cf-23",
   "game": "X1",
   "title": "Small-effect $23 debris from highway collapses and Mole Borer",
-  "summary": "All 13 X1 stage streams have zero type-1 $23 records. Two runtime emitters allocate from the same 31-slot pool. The highway routine attempts eight pieces from a reverse-indexed random row. Mole Borer attempts four high-bit variants around a single cell. On the first active visit the child chooses its script group, gravity and signed launch pair, then immediately runs the same step as older pieces. Movement is unconditional. Only a mismatch between the low bits of the variant and $0B9C runs the visibility check and allows release.",
+  "summary": "All 13 X1 stage streams have zero type-1 $23 records. Two runtime emitters allocate from the same 31-slot pool. The highway routine attempts eight pieces from a reverse-indexed random row. Mole Borer attempts four high-bit variants around a single cell. On the first active visit the child chooses its script group, gravity and signed launch pair, then immediately runs the same step as older pieces. Movement is unconditional. Only a mismatch between the low bits of the variant and $0B9C runs the visibility check and allows release. The shared controller at $82:F637 (file $017637) enters with D at the small slot, DBR $86 and M8/X8. The two tested producers cover all 16 low launch indexes, with bit seven clear on the highway and set for the drill. Their repeated data reads span $86:DEB6..DF15 (file $035EB6..035F15). This is separate from the two random row directories at $86:DA5F and $86:CEBB. The latter comes from a distinct selector namespace, actor $2C in stage 03.",
   "sources": [
     "docs/parity/x1-intro/README.md",
     "docs/enemies/native/review/X1-MoleBorer.md",
     "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseEffectMotion.cs",
     "tools/parity/x1_highway_effects.py",
-    "MegaEDXCore/MegaEDX/MMXCore.cs"
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "tools/parity/test_x1_highway_emitters.py",
+    "XSharp.Enemies.X1/Enemies/Functional/MoleBorerDebris.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MoleBorerTerrain.cs",
+    "tools/parity/test_x1_mole_borer.py",
+    "tools/parity/test_x1_bank82_successors.py"
   ],
   "blocks": [
     {
@@ -252,7 +257,7 @@
         "82EA82": "Stop at the first failed allocation.",
         "82EA84": "Mark the free header active.",
         "82EA89": "Assign child ID $23.",
-        "82EA8C": "Read the current column of the chosen row.",
+        "82EA8C": "D+$26 points at $DA5F+8*(draw & 7) within DBR $86. Read successful allocations in descending Y order from 7 to 0.",
         "82EA8E": "Set the low variant without a group override.",
         "82EA93": "Inherit parent byte $11.",
         "82EA98": "Inherit parent byte $18."
@@ -300,7 +305,7 @@
         "83C36A": "Center Y. Adding eight to an aligned word leaves carry clear.",
         "83C372": "Add the row offset to the descending column.",
         "83C374": "Retain only the low byte in word Y.",
-        "83C37A": "Read a variant with bit seven set.",
+        "83C37A": "Read a high-bit variant from the selected four-byte row. With the tested hit positions, one cut pass enters this producer three times.",
         "83C37D": "Set the child variant.",
         "83C382": "Stop after column zero, otherwise allocate again.",
         "83C384": "Restore eight-bit indexes on success and failure."
@@ -776,6 +781,52 @@
   "gaps": [
     "This listing targets X1 USA 1.0. The Rev 1 entry $82:F63E in the highway research shifts to $82:F637 here. Compare by code and data before moving any individual address between revisions.",
     "HighwayCollapseEffectMotion reproduces the reverse eight-byte row, the launch/gravity values, gravity before translation and the parity-dependent window check. The C# bounds check on the low seven bits is stronger than the native mask. Both documented emission tables stay in $00..$0F after masking. Other producers and malformed parameters remain untested.",
-    "Static paths and data were checked without a frame trace. Exact first-visit scheduling under slot pressure, status side effects of the shared presentation tail and pixel output remain unverified."
+    "test_x1_highway_emitters.py holds the earlier slab children and follows stage 00 event 56 on release. Varying the generator seed covers all 64 indirect reads at $86:DA5F..DA9E. The indexed-read ledger omits that computed pointer. All five single slabs select their observed side. Stage 03 event 48, tick 17 reaches three four-piece bursts at X=2632, 2648 and 2664, Y=824. The test varies only the generator state for those sixteen rows. The seed controls are not movie observations.",
+    "With seed $45F1 the slab ends at $D1C2 even with no capacity. The three drill bursts end at $5F96 whether 0, 1 or 3 slots are free. A failed allocation stops that row before reading another variant. These are parent-only passes before individual child dispatch. Whole-room saturation and host scheduling remain unmeasured.",
+    "The near-window test retires variant $82 on its first update at clock 17 with camera Y=856 and initial Y=824. Variant $83 skips that check, moves on both visits and retires at clock 18. A separate controlled call to $83:C316 accepts negative X and Y offsets before snapping each coordinate to a tile center. The ordinary observed drill pass supplies positive X offsets. MoleBorerTerrain.Burst and HighwayCollapseEffectMotion use the same reverse order and gravity-first rule by inspection. None of the four complete coefficient arrays or two variant directories appears verbatim in X2 or X3. Similar effects there can use different representations."
+  ],
+  "dataReads": [
+    {
+      "at": "86CEBB",
+      "use": "83C37A",
+      "count": 64,
+      "stride": 1,
+      "meaning": "Sixteen groups of four variants with bit seven set. Test seeds 0,4,...,60 drive the real stage 03 emitter through each row."
+    },
+    {
+      "at": "86DA4A",
+      "use": "82EA55",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Side flag at each of three Y indexes passed by five single slabs. Bit six selects +16 instead of -16."
+    },
+    {
+      "at": "86DEB6",
+      "use": "82F653",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Pose selector per low index. Both caller families supply exactly 0 through 15 after masking."
+    },
+    {
+      "at": "86DEC6",
+      "use": "82F660",
+      "count": 16,
+      "stride": 2,
+      "meaning": "Signed X impulse. The byte ASL doubles the original variant and discards bit seven before the M16 load."
+    },
+    {
+      "at": "86DEE6",
+      "use": "82F665",
+      "count": 16,
+      "stride": 2,
+      "meaning": "Signed upward impulse before gravity. Indexed by the same even byte offsets."
+    },
+    {
+      "at": "86DF06",
+      "use": "82F64E",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Unsigned gravity subtracted before the first translation, even when the camera check is skipped."
+    }
   ]
 }

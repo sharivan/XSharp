@@ -1,0 +1,318 @@
+{
+  "id": "x2-shared-29a9a0",
+  "title": "Violen, one velocity solve and a distance check before each return step",
+  "game": "X2",
+  "summary": "Entry `$29:A9A0` at file offset `$14A9A0` in the unheadered image. The step-six and step-$0E words at $29:A8E4 and $29:A8EC both select this recall. D points to the weapon and DBR=$06 maps its +$0C link to the current body. Byte registers enter. A zero latch calls page 02 command $0D once with integer body minus weapon deltas and magnitude $0400. The horizontal result is copied and the screen-Y result negated for the upward motion convention. Page 02 command $15 then recomputes the distance before every movement, including the first. Fewer than eight pixels acknowledges completion without snapping. Eight still moves.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-shared-29ae4b.md",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/native_cx4_bridge.py",
+    "tools/parity/native_cx4_preview.py",
+    "tools/parity/native_cx4_segments.py",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "tools/parity/test_x2_bank29_weapon.py"
+  ],
+  "gaps": [
+    "At visit 553 in stage 09 the weapon starts at (2784,43) against body (2768,165). The signed deltas (-16,122) yield distance 123 and speed (-133,-1015) in horizontal and upward subpixels. First motion reaches (2783,46). The first distance below eight on 583 leaves it at (2768,161) with body bit six raised. The second and third recalls start on 850 and 975 and acknowledge on 853 and 999.",
+    "$29:ADA8 overwrites the low words at $7F80 and $7F83 and the full magnitude at $7F86. It does not write $7F82 or $7F85. RecallMath keeps the previous command's register high bytes at each submission. The isolated test additionally seeds pairs ($00,$00), ($FF,$FF), ($12,$85) before normalization and swaps those controls before a separate distance call. All six vectors give identical movement and distance across those three initial conditions. Other command histories remain untested.",
+    "The test executes the loaded WRAM launcher and both command programs via SynchronousMath with the mathematical SquareRoot input and optionally compares the private data ROM. Completion is synchronous. Hardware busy periods and cache latency are outside the trial. The zero vector produces stored velocity (-1,+1) but no motion. X2Cx4Geometry exposes heading and polar velocity. Applying a new polar heading every visit would lose this one-shot solve and the strict pre-motion gate."
+  ],
+  "blocks": [
+    {
+      "at": "29A9A0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Solve velocity once and test distance before moving",
+      "notes": {
+        "29A9A0": "Read the return latch.",
+        "29A9A2": "A nonzero latch preserves both speeds.",
+        "29A9A4": "Arm the latch.",
+        "29A9A6": "Compute the initial velocity.",
+        "29A9A9": "Measure from the current integer coordinates.",
+        "29A9AC": "Carry set includes exactly eight pixels and continues motion.",
+        "29A9AE": "Acknowledge without snapping either coordinate."
+      }
+    },
+    {
+      "at": "29A9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Move without the outbound terrain response",
+      "notes": {
+        "29A9B1": "Apply the retained velocity.",
+        "29A9B5": "Run the weapon receiver scan.",
+        "29A9B9": "Check player contact.",
+        "29A9BD": "Return with the recall pending."
+      }
+    },
+    {
+      "at": "29AD74",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Load the two velocity words returned by command $0D",
+      "notes": {
+        "29AD74": "Upload integer deltas and magnitude.",
+        "29AD77": "Select command page two.",
+        "29AD79": "Select normalization.",
+        "29AD7B": "Issue the command through the loaded WRAM launcher.",
+        "29AD7F": "Widen accumulator and memory operations.",
+        "29AD81": "Read the horizontal component.",
+        "29AD84": "Store it unchanged.",
+        "29AD86": "Read the screen-Y component.",
+        "29AD89": "Complement its low word.",
+        "29AD8C": "Complete negation for upward velocity.",
+        "29AD8D": "Store upward speed.",
+        "29AD8F": "Return to byte operations.",
+        "29AD91": "Return short."
+      }
+    },
+    {
+      "at": "29AD92",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set carry at distance eight or greater",
+      "notes": {
+        "29AD92": "Rebuild arguments before this command too.",
+        "29AD95": "Select command page two.",
+        "29AD97": "Select distance.",
+        "29AD99": "Issue through the same WRAM launcher.",
+        "29AD9D": "Use word memory operations.",
+        "29AD9F": "Read the unsigned distance low word.",
+        "29ADA2": "Compare against eight.",
+        "29ADA5": "Return to byte width without changing carry.",
+        "29ADA7": "Pass carry to the caller."
+      }
+    },
+    {
+      "at": "29ADA8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare integer deltas and fixed magnitude",
+      "notes": {
+        "29ADA8": "Widen accumulator and both indexes.",
+        "29ADAA": "Read the body link.",
+        "29ADAC": "Fetch body X.",
+        "29ADAF": "Begin subtraction without borrow.",
+        "29ADB0": "Subtract the weapon X.",
+        "29ADB2": "Replace the first low word only.",
+        "29ADB5": "Fetch body Y.",
+        "29ADB8": "Begin subtraction without borrow.",
+        "29ADB9": "Subtract the weapon Y.",
+        "29ADBB": "Replace the second low word only.",
+        "29ADBE": "Magnitude 1024.",
+        "29ADC1": "Replace its low word.",
+        "29ADC4": "Narrow both register classes.",
+        "29ADC6": "Clear only the magnitude extension byte.",
+        "29ADC9": "Return short."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Velocity solve latch.",
+      "refs": [
+        "29A9A0",
+        "29A9A4"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Weapon integer X.",
+      "refs": [
+        "29ADB0"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Weapon integer Y.",
+      "refs": [
+        "29ADB9"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Current body address.",
+      "refs": [
+        "29ADAA"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Retained horizontal speed.",
+      "refs": [
+        "29AD84"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Retained upward speed.",
+      "refs": [
+        "29AD8D"
+      ]
+    },
+    {
+      "base": "Linked body",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body X.",
+      "refs": [
+        "29ADAC"
+      ]
+    },
+    {
+      "base": "Linked body",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body Y.",
+      "refs": [
+        "29ADB5"
+      ]
+    },
+    {
+      "base": "CX4 ports",
+      "offset": "$7F80",
+      "size": 2,
+      "meaning": "Delta X low word replaced by the command $15 distance.",
+      "refs": [
+        "29ADB2",
+        "29AD9F"
+      ]
+    },
+    {
+      "base": "CX4 ports",
+      "offset": "$7F83",
+      "size": 2,
+      "meaning": "Delta Y low word.",
+      "refs": [
+        "29ADBB"
+      ]
+    },
+    {
+      "base": "CX4 ports",
+      "offset": "$7F86",
+      "size": 3,
+      "meaning": "Fixed magnitude with explicit zero extension.",
+      "refs": [
+        "29ADC1",
+        "29ADC6"
+      ]
+    },
+    {
+      "base": "CX4 ports",
+      "offset": "$7F89",
+      "size": 2,
+      "meaning": "Normalized horizontal low word.",
+      "refs": [
+        "29AD81"
+      ]
+    },
+    {
+      "base": "CX4 ports",
+      "offset": "$7F8C",
+      "size": 2,
+      "meaning": "Normalized vertical low word.",
+      "refs": [
+        "29AD86"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A9A7",
+      "width": 2,
+      "bank": "29",
+      "target": "29AD74",
+      "use": "29A9A6",
+      "meaning": "Compute the initial velocity."
+    },
+    {
+      "at": "29A9AA",
+      "width": 2,
+      "bank": "29",
+      "target": "29AD92",
+      "use": "29A9A9",
+      "meaning": "Measure from the current integer coordinates."
+    },
+    {
+      "at": "29A9AF",
+      "width": 2,
+      "bank": "29",
+      "target": "29ACF4",
+      "use": "29A9AE",
+      "meaning": "Acknowledge without snapping either coordinate."
+    },
+    {
+      "at": "29A9B2",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29A9B1",
+      "meaning": "Apply the retained velocity."
+    },
+    {
+      "at": "29A9B6",
+      "width": 3,
+      "target": "08D79A",
+      "use": "29A9B5",
+      "meaning": "Run the weapon receiver scan."
+    },
+    {
+      "at": "29A9BA",
+      "width": 3,
+      "target": "08D752",
+      "use": "29A9B9",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "29AD75",
+      "width": 2,
+      "bank": "29",
+      "target": "29ADA8",
+      "use": "29AD74",
+      "meaning": "Upload integer deltas and magnitude."
+    },
+    {
+      "at": "29AD7C",
+      "width": 3,
+      "target": "7E2683",
+      "use": "29AD7B",
+      "meaning": "Issue the command through the loaded WRAM launcher."
+    },
+    {
+      "at": "29AD93",
+      "width": 2,
+      "bank": "29",
+      "target": "29ADA8",
+      "use": "29AD92",
+      "meaning": "Rebuild arguments before this command too."
+    },
+    {
+      "at": "29AD9A",
+      "width": 3,
+      "target": "7E2683",
+      "use": "29AD99",
+      "meaning": "Issue through the same WRAM launcher."
+    }
+  ]
+}

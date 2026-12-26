@@ -1,0 +1,233 @@
+{
+  "id": "x2-shared-08f3ef",
+  "title": "Overdrive Ostrich scale parameters and three-part Cx4 publication",
+  "game": "X2",
+  "summary": "Entry `$08:F3EF` at file offset `$0473EF` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. Role 2 enters through $08:F3EB after each anticipation or in-window jump step. Its preceding $08:CA5C call submits the pose, including a repeated pose. This continuation writes eight three-byte parameters through DBR $06, calls the relocated $7E:2680 procedure with A=3, X=1, Y=0, copies the current result and appends a queue group only after part 2. The room-opening fixture counts 52 calls on t90–141. The 17 complete triples queue on t92,95,…,140. The final part 0 on t141 has no following group in this role.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-shared-08ca5c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs",
+    "XSharp.Tests/X2OverdriveRunnerControlTests.cs",
+    "XSharp.Bosses.X2/OverdriveAtlas.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-shared-03b364.md",
+    "tools/parity/test_x2_bank08_ostrich_runner.py"
+  ],
+  "gaps": [
+    "The CPU probe runs the original loader at $00:CE41 and the relocated code from $00:CCF2. Device-ready reads use $7F5E=0. Synthetic identifiers in the three output windows verify the source selection, all 480 byte writes per part and each of nine descriptors after the last part. Starting queue cursor 8 and workload 2 end at 80 and 47. No transformed device data, VRAM transfer timing or pixels are inferred.",
+    "OverdriveRunnerControl.Scale advances each jump visit and OverdriveAtlas.RunnerIndex maps image 3 to seven discrete scale ranges. The CPU presents the scale separately on each of three successive visits before queueing. A single displayed pose cannot establish whether these partial updates match in the rendered scene."
+  ],
+  "blocks": [
+    {
+      "at": "08F3EF",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Write parameters, run program 3 and queue each completed triple",
+      "notes": {
+        "08F3EF": "Widen A for the first two bytes. X stays 8.",
+        "08F3F4": "Begin the zero triplet in the Cx4 window. These absolute addresses use DBR $06.",
+        "08F3F9": "Complete the first triplet with byte A restored.",
+        "08F3FE": "Second triplet $000014.",
+        "08F409": "Third triplet $000024.",
+        "08F414": "Fourth triplet $000028.",
+        "08F41F": "Fifth triplet $000048.",
+        "08F428": "Read the low scale byte.",
+        "08F42A": "Start two equal positive triplets.",
+        "08F430": "Read the high scale byte.",
+        "08F435": "Complete the second middle byte.",
+        "08F438": "Clear both extensions.",
+        "08F440": "Initialize the variable triplet before replacing its low byte.",
+        "08F448": "Keep the middle byte at $18.",
+        "08F44B": "Index by part 0, 1 or 2.",
+        "08F44D": "Read $00, $18 or $30 from $06:CF60.",
+        "08F450": "Write the variable low byte last.",
+        "08F459": "Invoke the relocated procedure with A=3, X=1, Y=0 after the pose upload.",
+        "08F460": "Part plus 8 gives movement selectors 8, 9 and 10.",
+        "08F462": "The records at $06:B1E0, $06:B1E8 and $06:B1F0 move 480 bytes each from $00:6000, $61E0 and $63C0 to $7F:C040, $C220 and $C400.",
+        "08F466": "Count only after the copy.",
+        "08F46C": "A partial group returns here without publishing.",
+        "08F46E": "Reset the part before queueing.",
+        "08F470": "Byte offset $18 selects the template at $06:B168.",
+        "08F472": "Append nine 160-byte records, source increasing by $00A0 from $7F:C040 and destination increasing by $0100 from $7000.",
+        "08F476": "Return with M8 X8, D and DBR restored."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Role 2 scale. Both triplets receive the same word.",
+      "refs": [
+        "08F428",
+        "08F430"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Part 0, 1, 2, then reset.",
+      "refs": [
+        "08F44B",
+        "08F45E",
+        "08F466",
+        "08F468",
+        "08F46E"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$06:7F80",
+      "size": 3,
+      "meaning": "Zero.",
+      "refs": [
+        "08F3F4",
+        "08F3F9"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$06:7F83",
+      "size": 3,
+      "meaning": "Constant 20.",
+      "refs": [
+        "08F3FE",
+        "08F401",
+        "08F404"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$06:7F86",
+      "size": 3,
+      "meaning": "Constant 36.",
+      "refs": [
+        "08F409",
+        "08F40C",
+        "08F40F"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$06:7F89",
+      "size": 3,
+      "meaning": "Constant 40.",
+      "refs": [
+        "08F414",
+        "08F417",
+        "08F41A"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$06:7F8C",
+      "size": 3,
+      "meaning": "Constant 72.",
+      "refs": [
+        "08F41F",
+        "08F422",
+        "08F425"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$06:7F8F",
+      "size": 3,
+      "meaning": "First scale copy.",
+      "refs": [
+        "08F42A",
+        "08F432",
+        "08F438"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$06:7F92",
+      "size": 3,
+      "meaning": "Second scale copy.",
+      "refs": [
+        "08F42D",
+        "08F435",
+        "08F43B"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$06:7F95",
+      "size": 3,
+      "meaning": "Part-dependent parameter $001800, $001818 or $001830.",
+      "refs": [
+        "08F440",
+        "08F443",
+        "08F448",
+        "08F450"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Queue cursor advanced by 72 bytes on a completed triple.",
+      "refs": [
+        "08F472"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Queued work increases by 45 units.",
+      "refs": [
+        "08F472"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08F45A",
+      "width": 3,
+      "target": "7E2680",
+      "use": "08F459",
+      "meaning": "Invoke the relocated procedure with A=3, X=1, Y=0 after the pose upload."
+    },
+    {
+      "at": "08F463",
+      "width": 3,
+      "target": "08E39B",
+      "use": "08F462",
+      "meaning": "The records at $06:B1E0, $06:B1E8 and $06:B1F0 move 480 bytes each from $00:6000, $61E0 and $63C0 to $7F:C040, $C220 and $C400."
+    },
+    {
+      "at": "08F473",
+      "width": 3,
+      "target": "08E303",
+      "use": "08F472",
+      "meaning": "Append nine 160-byte records, source increasing by $00A0 from $7F:C040 and destination increasing by $0100 from $7000."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06CF60",
+      "use": "08F44D",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Low byte of the final Cx4 parameter for the three parts."
+    }
+  ]
+}

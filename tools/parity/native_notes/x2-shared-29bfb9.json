@@ -1,0 +1,167 @@
+{
+  "id": "x2-shared-29bfb9",
+  "title": "Zero high-target approach and one-time fortress map change",
+  "game": "X2",
+  "summary": "Entry `$29:BFB9` at file offset `$14BFB9` in the unheadered image. Mode two action eight uses the six-entry step table at $29:BFAD. D is the $68 actor, DBR=$06 and A/X/Y are bytes. Step four compares the low byte of the absolute X distance before moving. Below 32 it stops immediately. Otherwise it moves and tests walls or ceiling after correction, ignoring floor. Both stopping paths clear $7F:CD90 before selecting step six and pose eight. The close high-target decision can also enter step six directly. Animation bit six at $29:BFEC triggers a shake with X=2, step eight and a command before the separate latch at $29:C00A. Only the first pass updates terrain and requests the stronger shake and small effect.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-shared-298083.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2e.md",
+    "tools/parity/native_map_programs.py",
+    "docs/parity/native-code/x2/x2-shared-29c740.md",
+    "tools/parity/test_x2_bank29_fortress.py"
+  ],
+  "gaps": [
+    "On the stage 05 grid the regression compares the actual ordered writes with both independently decoded map programs. Selector eight at $04:E3E4 supplies 17 words and selector nine at $04:E41B supplies 24. The 82 byte writes match in order. A full small pool still commits both programs and the latch. The $29:C60D allocator itself respects failure. An available slot receives ID $3F, argument six. The retrigger control supplies animation bit six again and sees only the first shake.",
+    "Both orientations are tested at distances 31 and 32 on the edited room floor. A target moved farther away on subsequent visits causes a wall stop. XSharp has no matching $68 handler in this checkout. Keep the approach condition separate from the one-shot map change, and the two shake requests separate from any displayed result. No visible tile or hardware timing claim follows from the WRAM checks."
+  ],
+  "blocks": [
+    {
+      "at": "29BFB9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stop at close range before moving, otherwise choose the horizontal service",
+      "notes": {
+        "29BFB9": "Compute the word X magnitude, exposing the low byte.",
+        "29BFBC": "Compare with 32.",
+        "29BFBE": "Below 32 skip motion and contact tests.",
+        "29BFC0": "Read facing into V.",
+        "29BFC2": "Clear V takes the left path.",
+        "29BFC4": "Apply rightward motion.",
+        "29BFC8": "Join terrain correction."
+      }
+    },
+    {
+      "at": "29BFCA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stop on a side or ceiling and clear the active effect",
+      "notes": {
+        "29BFCA": "Apply leftward motion.",
+        "29BFCE": "Resolve the new actor position.",
+        "29BFD2": "Read contacts.",
+        "29BFD4": "Exclude floor from the stop mask.",
+        "29BFD6": "With no wall or ceiling, keep approaching.",
+        "29BFD8": "Prepare zero.",
+        "29BFDA": "Clear the active effect before step six."
+      }
+    },
+    {
+      "at": "29C00A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the map change once before attempting the extra effect",
+      "notes": {
+        "29C00A": "Read the encounter latch.",
+        "29C00E": "Once set, skip both changes, the second shake and allocation.",
+        "29C010": "Increment zero to one.",
+        "29C011": "Commit before the first map call.",
+        "29C015": "Choose program eight.",
+        "29C017": "Apply the first 17 foreground words.",
+        "29C01B": "Choose program nine.",
+        "29C01D": "Apply the next 24 words.",
+        "29C021": "Load 60 visits.",
+        "29C023": "Select magnitude four.",
+        "29C025": "Set Y to one.",
+        "29C027": "Request the second shake before $29:C02B prepares the effect."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit for the movement service.",
+      "refs": [
+        "29BFC0"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Post-correction stop mask.",
+      "refs": [
+        "29BFD2"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Cleared on approach termination.",
+      "refs": [
+        "29BFDA"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "One-time latch initialized at $29:BB4E.",
+      "refs": [
+        "29C00A",
+        "29C011"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29BFBA",
+      "width": 2,
+      "bank": "29",
+      "target": "29C620",
+      "use": "29BFB9",
+      "meaning": "Compute the word X magnitude, exposing the low byte."
+    },
+    {
+      "at": "29BFC5",
+      "width": 3,
+      "target": "00D93A",
+      "use": "29BFC4",
+      "meaning": "Apply rightward motion."
+    },
+    {
+      "at": "29BFCB",
+      "width": 3,
+      "target": "00D919",
+      "use": "29BFCA",
+      "meaning": "Apply leftward motion."
+    },
+    {
+      "at": "29BFCF",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "29BFCE",
+      "meaning": "Resolve the new actor position."
+    },
+    {
+      "at": "29C018",
+      "width": 3,
+      "target": "2AA800",
+      "use": "29C017",
+      "meaning": "Apply the first 17 foreground words."
+    },
+    {
+      "at": "29C01E",
+      "width": 3,
+      "target": "2AA800",
+      "use": "29C01D",
+      "meaning": "Apply the next 24 words."
+    },
+    {
+      "at": "29C028",
+      "width": 3,
+      "target": "08DFB2",
+      "use": "29C027",
+      "meaning": "Request the second shake before $29:C02B prepares the effect."
+    }
+  ]
+}

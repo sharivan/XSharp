@@ -7,7 +7,10 @@
     "docs/levels/x3-event-review.md",
     "docs/levels/native-spatial-triggers.md",
     "ROMExporter/MegaEDX/MMXCoreLoader.cs",
-    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel"
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "tools/parity/native_cx4_windows.py",
+    "tools/parity/test_x3_cx4_windows.py",
+    "docs/parity/native-cx4-windows/README.md"
   ],
   "blocks": [
     {
@@ -676,9 +679,9 @@
     }
   ],
   "gaps": [
-    "Static control-flow and record review only. Event placement does not establish the first accepted slot or lifetime. The second record can be discarded while $1F56 is nonzero. Other controllers also use this global. The local guard does not test ownership.",
-    "Both placements select the first four-byte tuple. No count or bounds check here establishes a larger valid subtype range. The active extent uses only low bytes, including after the initial 16-bit subtraction. Zero selects 256 passes in the post-tested loops. Actual scene, scroll and timer values were not traced.",
+    "The controlled opening reaches this slot at D=$1518. Event placement does not establish the first accepted slot or lifetime. The second record can be discarded while $1F56 is nonzero. Other controllers also use this global. The local guard does not test ownership.",
+    "Both placements select the first four-byte tuple. No count or bounds check here establishes a larger valid subtype range. The active extent uses only low bytes, including after the initial 16-bit subtraction. Zero selects 256 passes in the post-tested loops. The first command uses scroll (896,1024) and $09CC=$B5 after the scripted opening and supplied Right. Further visits hold the scroll fixed.",
     "MMXCoreLoader handles selector $09 for game Type 0, the X1 highway case. The X3 Type 2 branch at $08 is the separate Intro signal described in x3-event-review.md. Neither case implements this X3 $09 route. Both event rows remain in 00.xlevel events/native.json, but neither position appears in entities/entities.json. Runtime rendering and event parity remain unverified.",
-    "The call into $7E:26A3 is in writable memory. Registers, input offsets and subsequent buffer accesses are verified at the call site. The callee's runtime contents, hardware timing and final visual effect were not reconstructed."
+    "The device study follows $7E:26A3 through command $22. The first odd copy updates eight descriptor bytes. The right pointer stays zero at the first interrupt and holds $E100 after an even copy. Hardware timing and any visible seam remain open."
   ]
 }

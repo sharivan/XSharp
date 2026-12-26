@@ -2,11 +2,18 @@
   "id": "x1-pool-f3cf-24",
   "game": "X1",
   "title": "X1 type 1 ID $24 nine-member fragment burst",
-  "summary": "No type 1 ID $24 placements occur in the stage tuples. Emitter state 4 at $82:E664 tests +$2B and on a nonzero result requests two ID $22 records before up to nine ID $24 records. The latter descend from parameter 8 through 0, ending at the first full-pool result. The word at $80:F417 in the $80:F3CF table selects $80:F4FF and its long call to $82:F689. Byte A and indices follow SEP #$30 at $80:D361 or $80:D386. Initialization reads six contiguous nine-byte columns using DBR $86, matches the parent position plus signed offsets, then immediately integrates. For XSharp, distinguish the outer lifetime bounds from the smaller submission rectangle and preserve the descending order when capacity is scarce.",
+  "summary": "No type 1 ID $24 placements occur in the stage tuples. Emitter state 4 at $82:E664 tests +$2B and on a nonzero result requests two ID $22 records before up to nine ID $24 records. The latter descend from parameter 8 through 0, ending at the first full-pool result. The word at $80:F417 in the $80:F3CF table selects $80:F4FF and its long call to $82:F689. Byte A and indices follow SEP #$30 at $80:D361 or $80:D386. Initialization reads six contiguous nine-byte columns using DBR $86, matches the parent position plus signed offsets, then immediately integrates. For XSharp, distinguish the outer lifetime bounds from the smaller submission rectangle and preserve the descending order when capacity is scarce. The producer is the Bee Blader deck. $82:F689 maps to file $017689. In test_x1_bee_capacity the stage 00 slots from rows 40 and 48 emit the nine variants at ages 82 and 73 after the controlled lethal hit. The deck at Y=616 passes attributes $2C from the selector-four metadata. The moving pieces all retire on their birth pass with a fixed camera Y=256. A separate controlled rise of camera Y to 400 retains them. Both runs consume the launch columns at $86:DF16..DF4B (file $035F16..035F4B). Two overlapping word reads include the next column’s first byte at X=8. The adjacent control seeds old fractions $87 and $A1 and queue byte four. Every variant preserves that byte and incorporates the old fractions before moving. With two free records the two $22/03 requests take both. Three free records also admit $24/08. Neither explosion attempt is conditional on the other succeeding.",
   "sources": [
     "docs/parity/native-code/x1/x1-actor-amenhopper.md",
     "docs/parity/native-code/x1/x1-actor-batton-bone.md",
-    "EnemyExtractor/Cpu65816.cs"
+    "EnemyExtractor/Cpu65816.cs",
+    "tools/parity/test_x1_bee_capacity.py",
+    "tools/parity/native_bee_capacity.py",
+    "docs/parity/x1-intro/bee-blader.csv",
+    "XSharp.Bosses.X1/BeeBlader.cs",
+    "XSharp.Bosses.X1/BeeBladerDeck.cs",
+    "XSharp.Bosses.X1/BeeBladerMotion.cs",
+    "XSharp.Bosses.X1/HighwayImpactDebrisMotion.cs"
   ],
   "blocks": [
     {
@@ -777,7 +784,51 @@
     }
   ],
   "gaps": [
-    "The data bank is inferred from the $86 setup at $80:801B, the common X1 object convention and coherent column contents. There is no per-call trace of DBR or player-visible outcome.",
-    "The producer and its state table are verified. Its final gameplay label, map reachability, other emitters and dynamic C# equivalence remain open. The conditional services before the burst and downstream rendering targets are outside this listing."
+    "This CPU probe reuses the controlled camera, collision and clock boundaries of x1-event-1b. It confirms the DBR $86 reads at their use sites. The queued register values, actual graphics submission and visible output during ordinary play need a separate capture.",
+    "BeeBlader.LandDeck requests two independent effects then a descending $24 burst. The separate capacity comparison uses the real callbacks and the large pools. It does not run the small-effect renderer or establish how often the 31-record pool fills in an unmodified fight."
+  ],
+  "dataReads": [
+    {
+      "at": "86DF16",
+      "use": "82F697",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Pose selector for the admission script."
+    },
+    {
+      "at": "86DF1F",
+      "use": "82F6B5",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Signed whole-pixel X offset. The final M16 load also reads the first byte of the next column before masking to eight bits."
+    },
+    {
+      "at": "86DF28",
+      "use": "82F6C8",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Signed whole-pixel Y offset. The final M16 load also reads the first byte of the next column before masking to eight bits."
+    },
+    {
+      "at": "86DF31",
+      "use": "82F6A5",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Signed horizontal launch speed, whole pixels."
+    },
+    {
+      "at": "86DF3A",
+      "use": "82F6AC",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Signed upward launch speed, whole pixels."
+    },
+    {
+      "at": "86DF43",
+      "use": "82F6A0",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Gravity applied before the first displacement, in 1/256 pixel units."
+    }
   ]
 }

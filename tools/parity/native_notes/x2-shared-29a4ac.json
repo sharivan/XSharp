@@ -1,0 +1,194 @@
+{
+  "id": "x2-shared-29a4ac",
+  "title": "Violen, drop after a jump and the delayed landing cue",
+  "game": "X2",
+  "summary": "Entry `$29:A4AC` at file offset `$14A4AC` in the unheadered image. D points to the $5A body, DBR=$06 and byte registers. The jump checks contact bit three or a descending speed, then a random low bit at $29:A4A3. An odd draw sends action four here. The +$03 table selects initialization, fall and recovery. Falling tests the previous contact byte before motion, clamps downward velocity only after integrating the position and exits through the normal terrain pass at $29:A3BE. This makes floor detection and the camera request separate visits.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-shared-29ae4b.md",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_bank29_weapon.py"
+  ],
+  "gaps": [
+    "Regression starts from stage 09 event 103 in the active jump step four with forced ceiling contact, Y=41, old upward velocity $0321 and RNG seed one. The real $00:D211 dispatch selects the drop on zero. Visit one overwrites the old velocity and begins the fall. At 20 the cap first stores $FB00 and Y is 93. At 21 Y is 98. Contact at Y=165 arrives on 34 but the vertical camera request for 30 appears on 35 with substep four.",
+    "Animation sets bit seven at 53. The next body visit clears both state bytes before advancing animation once more. The test keeps camera timing outside the actor. X2BossesModule lacks a Violen controller. Reuse the earlier collision byte for action dispatch and the fresh result for the following visit, including the extra pass after the pose marker."
+  ],
+  "blocks": [
+    {
+      "at": "29A4AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by a byte offset in a table of near words",
+      "notes": {
+        "29A4AC": "Read the body substep.",
+        "29A4AE": "Jump to the current drop phase in bank $29."
+      }
+    },
+    {
+      "at": "29A4B7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Clear both speed bytes on entry and consume saved contact",
+      "notes": {
+        "29A4B7": "Select the fall phase.",
+        "29A4B9": "Publish two before testing contact.",
+        "29A4BB": "Clear the fractional speed byte.",
+        "29A4BD": "Clear the signed integer speed byte.",
+        "29A4BF": "Read the contact saved by the preceding terrain pass.",
+        "29A4C1": "Test floor contact.",
+        "29A4C3": "Airborne continues into gravity.",
+        "29A4C5": "Advance to the recovery pose.",
+        "29A4C7": "Install substep four.",
+        "29A4C9": "Request thirty vertical shake ticks.",
+        "29A4CB": "Set the vertical shake parameters.",
+        "29A4CF": "Select pose two.",
+        "29A4D1": "Update the attachment and tail-call the animation selector."
+      }
+    },
+    {
+      "at": "29A4D4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Cap the updated speed after applying movement",
+      "notes": {
+        "29A4D4": "Integrate gravity and move.",
+        "29A4D8": "Use word accumulator and memory operations.",
+        "29A4DA": "Downward cap of five pixels per visit.",
+        "29A4DD": "Subtract current speed for flags.",
+        "29A4DF": "Negative leaves the less negative speed alone in the tested range.",
+        "29A4E1": "Store the cap on equality or faster descent.",
+        "29A4E3": "Return to byte operations.",
+        "29A4E5": "Resume the common terrain pass."
+      }
+    },
+    {
+      "at": "29A4E6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the marker before animation advances",
+      "notes": {
+        "29A4E6": "Read the saved pose marker.",
+        "29A4E8": "Nonnegative holds both state bytes.",
+        "29A4EA": "Reset action.",
+        "29A4EC": "Reset phase.",
+        "29A4EE": "Advance the current pose in either case."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action four returns to zero when the marker is negative.",
+      "refs": [
+        "29A4EA"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offsets zero, two and four.",
+      "refs": [
+        "29A4AC",
+        "29A4B9",
+        "29A4C7",
+        "29A4EC"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker with completion in bit seven.",
+      "refs": [
+        "29A4E6"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in subpixels per visit.",
+      "refs": [
+        "29A4BB",
+        "29A4BD",
+        "29A4DD",
+        "29A4E1"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two gives floor contact after the previous pass.",
+      "refs": [
+        "29A4BF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A4B1",
+      "width": 2,
+      "bank": "29",
+      "target": "29A4B7",
+      "use": "29A4AE",
+      "meaning": "Offset $00. Initialize the fall."
+    },
+    {
+      "at": "29A4B3",
+      "width": 2,
+      "bank": "29",
+      "target": "29A4BF",
+      "use": "29A4AE",
+      "meaning": "Offset $02. Check contact before updating the position."
+    },
+    {
+      "at": "29A4B5",
+      "width": 2,
+      "bank": "29",
+      "target": "29A4E6",
+      "use": "29A4AE",
+      "meaning": "Offset $04. Wait for the animation marker."
+    },
+    {
+      "at": "29A4CC",
+      "width": 3,
+      "target": "08DFA9",
+      "use": "29A4CB",
+      "meaning": "Set the vertical shake parameters."
+    },
+    {
+      "at": "29A4D2",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC40",
+      "use": "29A4D1",
+      "meaning": "Update the attachment and tail-call the animation selector."
+    },
+    {
+      "at": "29A4D5",
+      "width": 3,
+      "target": "00D919",
+      "use": "29A4D4",
+      "meaning": "Integrate gravity and move."
+    },
+    {
+      "at": "29A4EF",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC54",
+      "use": "29A4EE",
+      "meaning": "Advance the current pose in either case."
+    }
+  ]
+}

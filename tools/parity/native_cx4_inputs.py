@@ -241,7 +241,11 @@ def documents(images, catalogues):
               "The CPU then clears `$1F69` and increments `$1F67`. Both relocated calls are intercepted. "
               "An additional test changes the live count before consumption to distinguish the two "
               "sources of data.", "",
-              "## Inferred list layout", "",
+              "The separate [HG51B command study](../native-cx4-programs/segments.md) runs the "
+              "relocated service and verifies the count, continuation markers, point fetches "
+              "and low attribute bits on all sixteen lists. It also checks a change to the "
+              "adjacent byte at `$6296` for each submission.", "",
+              "## List layout", "",
               "These inputs are consistent with five-byte segment records. The first two words are "
               "big-endian near references in the selected bank. FFFF occurs only at the first endpoint "
               "after the first record, consistent with continuing the preceding segment. The fifth "

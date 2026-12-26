@@ -1,0 +1,407 @@
+{
+  "id": "x2-shared-07bcbf",
+  "title": "Crystal Snail jumping pursuit from ground selection to the landing marker",
+  "game": "X2",
+  "summary": "Entry `$07:BCBF` at file offset `$03BCBF` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. Separation gives priority to $07:BEAA. Only a shell with the floor bit on an even clock selects the run. The jump uses the low byte of the signed displacement and its original sign to set a horizontal velocity. Facing compares the full unsigned X words independently. $07:BCBF is the nonterminal arm of the existing landing test in x2-crystal-snail. The test follows the shell projectile before the boss on every turn.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-f90d-0d.md",
+    "XSharp.Bosses.X2/CrystalSnailShell.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailShellControl.cs",
+    "XSharp.Tests/X2CrystalSnailShellTests.cs",
+    "tools/parity/test_x2_bank07_snail_recovery.py"
+  ],
+  "gaps": [
+    "Stage six actor fixture, camera (5376,512), first exposed body (5584,681+76/256), HP 32. An admitted pose-two mine from (5547,687) dislodges it at t0. Clock zero here counts actor passes from the mine hit. $00:CEAB through the stop at $00:CF10 executes the weapon and enemy projectile passes, the boss, contacts and terrain. Player motion and pad history are outside this probe. The foreground, shell script and animation markers come from the unmodified image.",
+    "At t173 the shell at X=5541 is on the floor. Clock 173 selects jump. The same bit test with clock 174 instead selects run. At t174 the body at X=5410 starts with velocity (524,2048) in 8.8 units, positive vertical upward. The script changes phase again at t183. At t251 the prior floor flag starts landing with command nine and animation thirteen. The same visit still moves to X=5549 and limits the vertical velocity to −1280. At t264 distance −8 qualifies and the body clears separation, selects animation eleven and clears the shell header. The first rejoin visit repeats that animation setup at t265. Ascent follows at t308.",
+    "The projection for word delta d is 4 × (d & 255) minus 1024 when its sign is set. Directed controls at −257 and −1 both give −4. At −256 it gives −1024 and at +256 it gives zero. Equal positions face right. CrystalSnailControl.Retrieve and SeekShell use the same projection and floor/parity rules. Its Gravity method matches the high-byte limit in the measured speed domain. A directed input high byte $7C sets $FB on CPU because the CMP result wraps to $7F. Such a speed has no demonstrated producer here."
+  ],
+  "blocks": [
+    {
+      "at": "07BEAA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Choose pursuit and reset its phase.",
+      "notes": {
+        "07BEAA": "Widen only indexes.",
+        "07BEAC": "Load the stored projectile base without checking its ID.",
+        "07BEAF": "Read the linked shell terrain byte.",
+        "07BEB2": "Isolate bit two in Z.",
+        "07BEB4": "Restore byte indexes without changing Z.",
+        "07BEB6": "An airborne shell forces jump.",
+        "07BEB8": "Assume run.",
+        "07BEBA": "Read the clock low byte.",
+        "07BEBD": "Move parity into carry.",
+        "07BEBE": "Even clock keeps run.",
+        "07BEC0": "Jump offset $14.",
+        "07BEC2": "Store the even combat offset.",
+        "07BEC4": "Begin setup on the next body call."
+      }
+    },
+    {
+      "at": "07BC08",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link the three setup words to the established jumping dispatcher.",
+      "notes": {
+        "07BC08": "X is the current phase. The offset-six word and its decision are in x2-crystal-snail."
+      }
+    },
+    {
+      "at": "07BC13",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Project a jump from the current integer shell position.",
+      "notes": {
+        "07BC15": "Select offset two before touching the linked projectile.",
+        "07BC19": "Initialize animation fourteen.",
+        "07BC1D": "Work in word widths.",
+        "07BC1F": "Index the detached shell.",
+        "07BC22": "Clear the sign-fill mask in low WRAM.",
+        "07BC25": "Load its integer X.",
+        "07BC29": "Subtract the body integer X with carry set.",
+        "07BC2B": "Keep a zero mask for nonnegative word differences.",
+        "07BC2D": "Use bit fifteen on each right shift of a negative difference.",
+        "07BC30": "Publish the mask.",
+        "07BC33": "Discard the high byte after sampling the sign.",
+        "07BC36": "Shift the retained byte into the high half.",
+        "07BC37": "First logical shift.",
+        "07BC38": "Restore the sign on every one of six shifts.",
+        "07BC4C": "Complete the sixth sign fill.",
+        "07BC4F": "Store the resulting horizontal velocity.",
+        "07BC54": "Begin with upward speed eight pixels per turn.",
+        "07BC56": "Restore both byte widths.",
+        "07BC58": "Tail call the common facing comparison."
+      }
+    },
+    {
+      "at": "07BC5B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the launch program and advance the selected script immediately.",
+      "notes": {
+        "07BC5B": "Read marker sign.",
+        "07BC5D": "While clear, advance the current program.",
+        "07BC61": "Select phase four.",
+        "07BC65": "Start animation fifteen.",
+        "07BC69": "Advance even when the program just changed."
+      }
+    },
+    {
+      "at": "07BC6E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Move through the first grounded visit.",
+      "notes": {
+        "07BC6E": "Read the prior body collision byte.",
+        "07BC70": "Isolate floor.",
+        "07BC72": "Without it, only integrate and limit.",
+        "07BC76": "Select landing offset six.",
+        "07BC7A": "Queue command nine.",
+        "07BC80": "Initialize animation thirteen.",
+        "07BC84": "Subtract acceleration and integrate both components before limiting.",
+        "07BC88": "Limit the high byte of the vertical speed."
+      }
+    },
+    {
+      "at": "07BCBF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing marker.",
+      "notes": {
+        "07BCBF": "Advance animation thirteen. The shell is tested on a later visit when +$0F becomes negative."
+      }
+    },
+    {
+      "at": "07BD8E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Limit only the vertical high byte after movement.",
+      "notes": {
+        "07BD8E": "Use −5 as the high-byte limit.",
+        "07BD90": "Compare $FB with the current high byte.",
+        "07BD92": "N set skips the write. This is the sign of the wrapped difference.",
+        "07BD94": "Keep the low fraction untouched."
+      }
+    },
+    {
+      "at": "07BFCD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Face the shell on the setup visit of either pursuit.",
+      "notes": {
+        "07BFCD": "Widen A and indexes.",
+        "07BFCF": "Reload the pointer independently of the projection.",
+        "07BFD2": "Default to right.",
+        "07BFD5": "Read the integer shell coordinate.",
+        "07BFD8": "Compare absolute unsigned X values.",
+        "07BFDA": "Equality keeps right facing.",
+        "07BFDC": "Choose left for a smaller shell X.",
+        "07BFDF": "Restore byte widths.",
+        "07BFE1": "Update pending facing without changing the displayed orientation here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action $14 or $16, selected in the previous action.",
+      "refs": [
+        "07BEC2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even local phase.",
+      "refs": [
+        "07BEC4",
+        "07BC08",
+        "07BC15",
+        "07BC61",
+        "07BC76"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X.",
+      "refs": [
+        "07BC29",
+        "07BFD8"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative marker permits launch.",
+      "refs": [
+        "07BC5B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity.",
+      "refs": [
+        "07BC4F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity before movement.",
+      "refs": [
+        "07BC54"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "High byte of vertical velocity after movement.",
+      "refs": [
+        "07BD90",
+        "07BD94"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Body terrain bit two is floor.",
+      "refs": [
+        "07BC6E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Pending orientation. Bit six faces right.",
+      "refs": [
+        "07BFE1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Sign-fill mask, zero or $8000.",
+      "refs": [
+        "07BC22",
+        "07BC30",
+        "07BC38",
+        "07BC4C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock low bit breaks a grounded tie.",
+      "refs": [
+        "07BEBA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 2,
+      "meaning": "Projectile slot base. No occupancy test.",
+      "refs": [
+        "07BEAC",
+        "07BC1F",
+        "07BFCF"
+      ]
+    },
+    {
+      "base": "Linked shell at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X sampled at pursuit setup.",
+      "refs": [
+        "07BC25",
+        "07BFD5"
+      ]
+    },
+    {
+      "base": "Linked shell at X",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor flag sampled before choosing the action.",
+      "refs": [
+        "07BEAF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07BC0B",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC13",
+      "use": "07BC08",
+      "meaning": "Jumping pursuit offset $00."
+    },
+    {
+      "at": "07BC0D",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC5B",
+      "use": "07BC08",
+      "meaning": "Jumping pursuit offset $02."
+    },
+    {
+      "at": "07BC0F",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC6E",
+      "use": "07BC08",
+      "meaning": "Jumping pursuit offset $04."
+    },
+    {
+      "at": "07BC1A",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BC19",
+      "meaning": "Initialize animation fourteen."
+    },
+    {
+      "at": "07BC59",
+      "width": 2,
+      "bank": "07",
+      "target": "07BFCD",
+      "use": "07BC58",
+      "meaning": "Tail call the common facing comparison."
+    },
+    {
+      "at": "07BC66",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BC65",
+      "meaning": "Start animation fifteen."
+    },
+    {
+      "at": "07BC6A",
+      "width": 3,
+      "target": "08C673",
+      "use": "07BC69",
+      "meaning": "Advance even when the program just changed."
+    },
+    {
+      "at": "07BC7B",
+      "width": 3,
+      "target": "00851E",
+      "use": "07BC7A",
+      "meaning": "Queue command nine."
+    },
+    {
+      "at": "07BC81",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BC80",
+      "meaning": "Initialize animation thirteen."
+    },
+    {
+      "at": "07BC85",
+      "width": 3,
+      "target": "00D919",
+      "use": "07BC84",
+      "meaning": "Subtract acceleration and integrate both components before limiting."
+    },
+    {
+      "at": "07BC89",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD8E",
+      "use": "07BC88",
+      "meaning": "Limit the high byte of the vertical speed."
+    },
+    {
+      "at": "07BCC0",
+      "width": 3,
+      "target": "08C673",
+      "use": "07BCBF",
+      "meaning": "Advance animation thirteen. The shell is tested on a later visit when +$0F becomes negative."
+    }
+  ]
+}

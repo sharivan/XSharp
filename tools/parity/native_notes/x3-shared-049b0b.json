@@ -1,0 +1,165 @@
+{
+  "id": "x3-shared-049b0b",
+  "game": "X3",
+  "title": "Airborne second arm shot after the emission check",
+  "summary": "$04:9B0B (headerless file offset $021B0B). Action $50, D=$09D8, DBR $06. M8 and usually X8. Reach $04:9B0B from the bit-6 test at $04:9AF2, the failed word scan at $04:9AF8 with X16, or a successful allocation followed by SEP #$10 at $04:9B09. The instruction boundaries in this tail agree for both index widths. The listing shows the ordinary X8 case. Neither an exhausted scan nor a successful shot bypasses this visit's animation and movement decision.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-049c31.md",
+    "docs/parity/native-code/x3/x3-service-04ad76.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-01.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-03.md",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/PlayerArmBuster.cs",
+    "XSharp.Tests/PlayerArmFiringTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "049B0B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Test completion before advancing the pose. Negative current flags take the immediate fall exit.",
+      "notes": {
+        "049B0B": "Reload the pose flags. Do not reuse N from the allocator or weapon initializer.",
+        "049B0D": "If bit 7 is clear, advance the pose even when the allocator just failed.",
+        "049B11": "OR $04 into +$87, preserving other bits.",
+        "049B13": "Clear bit 0 of +$7E through $04:9CF7.",
+        "049B16": "$04:A75B sets M8/X8, selects action $08 with substate zero and sets +$2F to 8. No movement through this branch."
+      }
+    },
+    {
+      "at": "049B19",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Ongoing animation, downward clamp, movement and extra horizontal displacement.",
+      "notes": {
+        "049B19": "$04:B8FB wraps the pose advance. The index width survives the call.",
+        "049B1C": "Widen A only.",
+        "049B1E": "Read the vertical limit. The stage 01 path uses $FA80, or -1408 in units of 1/256 pixel.",
+        "049B22": "Skip replacement on N from limit minus velocity. This is a wrapped subtraction, including at a difference of $8000.",
+        "049B24": "Clamp before the unsigned $40 acceleration step. $02:D6F8 can take $FA80 to $FA40 and then displace Y.",
+        "049B26": "Narrow A only. X remains wide on the failed allocation path.",
+        "049B28": "$04:B86C invokes $02:D6F8 to update velocities and positions.",
+        "049B2B": "$04:B540 adds the signed +$79 term into the horizontal coordinate before returning to $04:8244."
+      }
+    },
+    {
+      "at": "049B2E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Substate offset $04, isolated dispatch only.",
+      "notes": {
+        "049B2E": "Immediate return. The jump scenarios exercised $00 and $02 in gameplay."
+      }
+    },
+    {
+      "at": "0499F6",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Dispatcher operand retained to verify the previously unlisted third destination.",
+      "notes": {
+        "0499F6": "Read a word at $04:99F9 plus the even offset from +$03. Earlier offsets are listed in x3-shared-049c31."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current animation flags. Negative means finish without advancing the sequence.",
+      "refs": [
+        "049B0B"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Set mask $04 when the airborne sequence finishes.",
+      "refs": [
+        "049B11"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed. Positive means upward.",
+      "refs": [
+        "049B20",
+        "049B24"
+      ]
+    },
+    {
+      "base": "Player at D",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Vertical limit compared before acceleration.",
+      "refs": [
+        "049B1E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0499FD",
+      "width": 2,
+      "bank": "04",
+      "target": "049B2E",
+      "use": "0499F6",
+      "meaning": "Third substate, offset $04."
+    },
+    {
+      "at": "049B14",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049B13",
+      "meaning": "Clear the action lock."
+    },
+    {
+      "at": "049B17",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "049B16",
+      "meaning": "Select fall."
+    },
+    {
+      "at": "049B1A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "049B19",
+      "meaning": "Advance the pose."
+    },
+    {
+      "at": "049B29",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "049B28",
+      "meaning": "Integrate movement."
+    },
+    {
+      "at": "049B2C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B540",
+      "use": "049B2B",
+      "meaning": "Apply the extra horizontal term."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_arm_secondary uses stage $01 checkpoint 1, t0 on the first gameplay visit after READY. Give X the arm upgrade at t40 and hold Shot for t40..180. t188 creates four $1D records and leaves the second tier at one. No later positioning edits. Hold Jump from t221 and press Shot once at t225. The t232 flags $43 permit a second shot at t233. The first free slot is $11D8, ID $01, pose $92 at (2904,1430). Support sampled at t237 transfers action $50 to $4C at t238. The preserved offset five resumes at $CE02 with 15 visits at t239.",
+    "Open air control. Walk right t221..410, pause t411..420, hold Jump from t421 and press Shot once at t433. The same marker emits at t441 at (3178,1382). The t454 flags $86 finish on t455 with Y 1400+160/256 unchanged. The fall integrates on t456 and the floor is sampled at t465.",
+    "Capacity controls at t233. Duplicate the fourth live $1D record into the remaining slots and adjust the count, or set only their mode bytes. One vacancy at $12D8 is enough. With all nine words occupied, $02:D8C4 returns failure and X16 survives to $04:B3C1. Both widths then become 8. The failed branch preserves +$8F and leaves +$A5 bit 3 clear. Clearing the five synthetic modes on t234 does not retry the marker. A new Shot at t257 fires from the ground at t266. This does not establish all nine records arising from the tested inputs.",
+    "XSharp SnesArmFiringControl.Step checks canEmit and the pose flags before advancing. PlayerArmFiring consumes stock only after FireX3StoredArmShot succeeds. Distinguish the capacity of the native word scan from managed entity limits. X2 uses different selectors and staging. Compare test_x2_bank08_arm_shaft separately from the X3 tunnel."
+  ]
+}

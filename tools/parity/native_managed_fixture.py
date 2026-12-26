@@ -9,13 +9,27 @@ import xml.etree.ElementTree as ET
 import annotated_routines as asm
 
 
-def run_fixture(sources, selection, collect, *, enemy_definitions=False):
+ENEMIES = ("XSharp.Enemies.X1", "XSharp.Enemies.X2", "XSharp.Enemies.X3")
+OPTIONAL = ("XSharp.Bosses.X1",)
+
+
+def input_patterns(*, enemy_definitions, extra_definitions=()):
+    """Share exactly the same project selection with the measurement receipt."""
+    if not isinstance(extra_definitions, tuple) or any(p not in OPTIONAL for p in extra_definitions):
+        raise ValueError("Unknown optional definition project")
+    patterns = ["*.cs", "*.csproj", "global.json"]
+    if enemy_definitions:
+        patterns.append("XSharp.Enemies.X[123]/Assets/Enemies/*.json")
+    patterns.extend(p+"/Assets/Enemies/*.json" for p in sorted(set(extra_definitions)))
+    return patterns
+
+
+def run_fixture(sources, selection, collect, *, enemy_definitions=False, extra_definitions=()):
     """Build copies of the tracked C# sources. Skip asset items and extraction imports."""
     with TemporaryDirectory(prefix="xsharp-research-") as directory:
         root = Path(directory)
-        patterns = ["*.cs", "*.csproj", "global.json"]
-        if enemy_definitions:
-            patterns.append("XSharp.Enemies.X[123]/Assets/Enemies/*.json")
+        patterns = input_patterns(enemy_definitions=enemy_definitions, extra_definitions=extra_definitions)
+        projects = (ENEMIES if enemy_definitions else ()) + extra_definitions
         paths = subprocess.check_output(["git", "ls-files", "-z", "--", *patterns],
                                         cwd=asm.ROOT).decode().rstrip("\0").split("\0")
         for name in paths:
@@ -36,7 +50,7 @@ def run_fixture(sources, selection, collect, *, enemy_definitions=False):
             if relative.parent.name in ("XSharp.Tests", "XSharp.Enemies.X1"):
                 for item in project.findall("Import"):
                     project.getroot().remove(item)
-            if enemy_definitions and relative.parent.name in ("XSharp.Enemies.X1", "XSharp.Enemies.X2", "XSharp.Enemies.X3"):
+            if relative.parent.name in projects:
                 # EnemyDefinition requires the tracked JSON sidecars even for memory-only tests.
                 group = ET.SubElement(project.getroot(), "ItemGroup")
                 ET.SubElement(group, "EmbeddedResource", Include="Assets/Enemies/*.json")

@@ -1,0 +1,428 @@
+{
+  "id": "x2-shared-29c2e4",
+  "title": "Zero, six shared actions from approach through release",
+  "game": "X2",
+  "summary": "Entry `$29:C2E4` at file offset `$14C2E4` in the unheadered image. The last six words of the mode-six table at $29:C0DE and mode-eight table at $29:C3FF are identical. They select $C2E4, $C30C, $C321, $C358, $C3A4 and $C3C8 at action offsets $12..$1C and $14..$1E respectively. D points at the actor with DBR=$06 and byte registers. X is compared with 3752 after movement. The actor turns, pauses 30 visits and selects pose eight. Bit six triggers a conditional map change followed by a mandatory one and an unmasked decrement of +$27. The next delay expires only when decrementing zero. The last window then gates the final exit until $00:D813 reports an out-of-bounds actor.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-shared-29c740.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "tools/parity/native_map_programs.py",
+    "tools/parity/test_x2_bank29_reunion.py"
+  ],
+  "gaps": [
+    "The two integrated trials run the player from visit four and independently resume the text worker with Start held. Counting from the original $08 event scan, complete and incomplete paths enter the shared route on 1761 and 1580. They reach X=3754 on 1777 and 1602, select pose eight on 1807 and 1632 and trigger the map action on 1819 and 1644. Here +$27 changes from zero to $FF on the complete route and from one to zero after combat. This arithmetic belongs to the scene. It is not a general HP subtraction rule.",
+    "With $7F:CD91 clear, selector nine at $04:E41B updates 24 words and the actor requests $3F/$06. Selector $0B at $04:E46C always updates 13 words. The control with $7F:CD91 already set omits the first program and effect. Neither branch writes the latch here. Both arms then request the shake. Over the next 61 visits $08:E10B receives base offsets (-64,38), masks ($20,$14) and period mask seven. The zero-to-$FF visit also applies relative program $0D at (3824,416) and asks for selector $14 on 1880 or 1705.",
+    "The last worker starts on 1971 or 1796 with 48 entries. The actor starts its departure on 2069 or 1894. $00:D813 accepts horizontal [-64,320) and vertical [-64,288) relative to the camera. On the 43rd move X advances from 3901 to 3905 at camera X=3584. Visits 2112 and 1937 issue player command $80 before retiring the actor and clearing $1F1D and $1F4F. The following eligible player scan reaches action zero step two. XSharp has no corresponding registered $68 room controller in the reviewed checkout. Verify the load, input recording and subsequent stage transition separately."
+  ],
+  "blocks": [
+    {
+      "at": "29C2E4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the second X threshold and arm the pose delay",
+      "notes": {
+        "29C2E4": "Integrate the actor position.",
+        "29C2E8": "Widen A for X.",
+        "29C2EA": "Read the moved coordinate.",
+        "29C2EC": "Compare with 3752.",
+        "29C2EF": "Restore byte A while retaining N.",
+        "29C2F1": "Keep moving if the comparison is negative.",
+        "29C2F3": "Read attributes.",
+        "29C2F5": "Invert facing.",
+        "29C2F7": "Publish it.",
+        "29C2F9": "Advance the action.",
+        "29C2FB": "Complete the two-byte index increment.",
+        "29C2FD": "Prepare zero.",
+        "29C2FF": "Clear the active effect.",
+        "29C303": "Select pose zero.",
+        "29C307": "Load 30.",
+        "29C309": "Arm the delay.",
+        "29C30B": "Return."
+      }
+    },
+    {
+      "at": "29C30C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select pose eight after 30 visits",
+      "notes": {
+        "29C30C": "Decrement the timer.",
+        "29C30E": "A nonzero count waits.",
+        "29C310": "Advance the action.",
+        "29C312": "Complete the two-byte index increment.",
+        "29C314": "Select pose eight.",
+        "29C316": "Install it.",
+        "29C31A": "Load command $19.",
+        "29C31C": "Issue the command.",
+        "29C320": "Return."
+      }
+    },
+    {
+      "at": "29C325",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Marker-triggered conditional and mandatory map calls",
+      "notes": {
+        "29C325": "Inspect the previous change latch after the bit-six gate.",
+        "29C329": "A prior change skips the first program and small effect.",
+        "29C32B": "Choose program nine.",
+        "29C32D": "Apply 24 words.",
+        "29C331": "Choose argument six.",
+        "29C333": "Pass it through scratch.",
+        "29C336": "Attempt a small $3F effect.",
+        "29C33A": "Select program eleven on both paths.",
+        "29C33C": "Apply 13 words.",
+        "29C340": "Decrement the full actor byte with wrap.",
+        "29C342": "Set duration 60.",
+        "29C344": "Select magnitude six.",
+        "29C346": "Set Y to one.",
+        "29C348": "Request the shake before arming the delay."
+      }
+    },
+    {
+      "at": "29C35C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "On timer underflow update the right wall and proceed to the last window",
+      "notes": {
+        "29C35C": "Widen A after the negative timer result.",
+        "29C35E": "Load 3824.",
+        "29C361": "Set the relative X origin.",
+        "29C364": "Load 416.",
+        "29C367": "Set the relative Y origin.",
+        "29C36A": "Restore byte A.",
+        "29C36C": "Select program thirteen.",
+        "29C36E": "Apply it at the right wall.",
+        "29C372": "Advance the action.",
+        "29C374": "Complete the index increment before the existing selector $14 request."
+      }
+    },
+    {
+      "at": "29C37B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the masked effect request, including the final underflow visit",
+      "notes": {
+        "29C37B": "Use word offsets.",
+        "29C37D": "Load -64.",
+        "29C380": "Set the first offset.",
+        "29C383": "Load 38.",
+        "29C386": "Set the second offset.",
+        "29C389": "Load the X mask $20.",
+        "29C38C": "Pass the first mask.",
+        "29C38F": "Load the Y mask $14.",
+        "29C392": "Pass the second mask.",
+        "29C395": "Restore byte A.",
+        "29C397": "Load the period mask seven.",
+        "29C399": "Set the mask consumed by $08:E10B."
+      }
+    },
+    {
+      "at": "29C3A4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the departure state when the final lock clears",
+      "notes": {
+        "29C3A4": "Read the window lock.",
+        "29C3A7": "Negative selects dialogue.",
+        "29C3A9": "Increment the action.",
+        "29C3AB": "Complete the index increment.",
+        "29C3AD": "Read attributes.",
+        "29C3AF": "Reverse facing.",
+        "29C3B1": "Save attributes.",
+        "29C3B3": "Select pose six.",
+        "29C3B5": "Install it.",
+        "29C3B9": "Attempt two attached effects.",
+        "29C3BC": "Load one.",
+        "29C3BE": "Set the travel flag.",
+        "29C3C2": "Skip dialogue on the departure visit."
+      }
+    },
+    {
+      "at": "29C3C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue dialogue or return",
+      "notes": {
+        "29C3C4": "Run the normal mouth helper.",
+        "29C3C7": "Return to the mode-specific tail."
+      }
+    },
+    {
+      "at": "29C3C8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move out of bounds, release the player and retire the actor",
+      "notes": {
+        "29C3C8": "Integrate the departure move.",
+        "29C3CC": "Check the camera-relative rectangle.",
+        "29C3D0": "Clear carry retains the actor.",
+        "29C3D2": "Prepare zero.",
+        "29C3D4": "Clear the travel flag.",
+        "29C3D8": "Write player command $80.",
+        "29C3DC": "Retire the actor.",
+        "29C3E0": "Clear the encounter gate.",
+        "29C3E3": "Clear the mode's global byte.",
+        "29C3E6": "Return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Shared action index, two bytes larger on mode eight.",
+      "refs": [
+        "29C2F9",
+        "29C2FB",
+        "29C310",
+        "29C312",
+        "29C372",
+        "29C374",
+        "29C3A9",
+        "29C3AB"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X after movement.",
+      "refs": [
+        "29C2EA"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction at both turns.",
+      "refs": [
+        "29C2F3",
+        "29C2F7",
+        "29C3AD",
+        "29C3B1"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Unmasked decrement during terrain change.",
+      "refs": [
+        "29C340"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Thirty visits before pose eight.",
+      "refs": [
+        "29C309",
+        "29C30C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 9,
+      "meaning": "Offsets, masks and cadence argument of the common effect.",
+      "refs": [
+        "29C380",
+        "29C386",
+        "29C38C",
+        "29C392",
+        "29C399"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Origin of the relative right-wall program.",
+      "refs": [
+        "29C361",
+        "29C367"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Final dialogue lock.",
+      "refs": [
+        "29C3A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Encounter gate cleared after actor retirement.",
+      "refs": [
+        "29C3E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Cleared after retirement.",
+      "refs": [
+        "29C3E3"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Travel flag.",
+      "refs": [
+        "29C2FF",
+        "29C3BE",
+        "29C3D4"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Earlier terrain-change flag, only read here.",
+      "refs": [
+        "29C325"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29C2E5",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29C2E4",
+      "meaning": "Integrate the actor position."
+    },
+    {
+      "at": "29C304",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C303",
+      "meaning": "Select pose zero."
+    },
+    {
+      "at": "29C317",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C316",
+      "meaning": "Install it."
+    },
+    {
+      "at": "29C31D",
+      "width": 3,
+      "target": "008457",
+      "use": "29C31C",
+      "meaning": "Issue the command."
+    },
+    {
+      "at": "29C32E",
+      "width": 3,
+      "target": "2AA800",
+      "use": "29C32D",
+      "meaning": "Apply 24 words."
+    },
+    {
+      "at": "29C337",
+      "width": 3,
+      "target": "29C60D",
+      "use": "29C336",
+      "meaning": "Attempt a small $3F effect."
+    },
+    {
+      "at": "29C33D",
+      "width": 3,
+      "target": "2AA800",
+      "use": "29C33C",
+      "meaning": "Apply 13 words."
+    },
+    {
+      "at": "29C349",
+      "width": 3,
+      "target": "08DFB2",
+      "use": "29C348",
+      "meaning": "Request the shake before arming the delay."
+    },
+    {
+      "at": "29C36F",
+      "width": 3,
+      "target": "2AA811",
+      "use": "29C36E",
+      "meaning": "Apply it at the right wall."
+    },
+    {
+      "at": "29C3B6",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C3B5",
+      "meaning": "Install it."
+    },
+    {
+      "at": "29C3BA",
+      "width": 2,
+      "bank": "29",
+      "target": "29C631",
+      "use": "29C3B9",
+      "meaning": "Attempt two attached effects."
+    },
+    {
+      "at": "29C3C5",
+      "width": 2,
+      "bank": "29",
+      "target": "29C6D6",
+      "use": "29C3C4",
+      "meaning": "Run the normal mouth helper."
+    },
+    {
+      "at": "29C3C9",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29C3C8",
+      "meaning": "Integrate the departure move."
+    },
+    {
+      "at": "29C3CD",
+      "width": 3,
+      "target": "00D813",
+      "use": "29C3CC",
+      "meaning": "Check the camera-relative rectangle."
+    },
+    {
+      "at": "29C3D9",
+      "width": 3,
+      "target": "08DD02",
+      "use": "29C3D8",
+      "meaning": "Write player command $80."
+    },
+    {
+      "at": "29C3DD",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "29C3DC",
+      "meaning": "Retire the actor."
+    }
+  ]
+}

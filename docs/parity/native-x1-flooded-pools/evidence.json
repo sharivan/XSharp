@@ -1,0 +1,848 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "scope": "CPU writes and conditional layer samples",
+  "screenRegisters": [
+    "212C",
+    "212D",
+    "2130",
+    "2131",
+    "420C"
+  ],
+  "stages": [
+    {
+      "stage": "02",
+      "resource": "0D",
+      "foreground": {
+        "changedCells": 340,
+        "transitions": {
+          "00 to 0D": 210,
+          "00 to 0E": 43,
+          "3B to 0E": 20,
+          "3B to 3B": 60,
+          "3C to 3C": 7
+        },
+        "surfaceCells": 63,
+        "interiorCells": 210,
+        "surfaceRuns": [
+          [
+            688,
+            608,
+            768
+          ],
+          [
+            688,
+            1056,
+            1184
+          ],
+          [
+            704,
+            288,
+            384
+          ],
+          [
+            848,
+            1024,
+            1392
+          ],
+          [
+            848,
+            1408,
+            1664
+          ]
+        ],
+        "surfacePriorities": {
+          "high": 106,
+          "low": 20
+        },
+        "excludedSurfaceCells": 63,
+        "excludedInteriorCells": 210
+      },
+      "script": {
+        "event": 0,
+        "selector": "16",
+        "placement": {
+          "bus": "85:87BC",
+          "fileOffset": "0287BC"
+        },
+        "header": {
+          "address": "85:80DB",
+          "fileOffset": "0280DB"
+        },
+        "playerX": [
+          0,
+          1984
+        ],
+        "period": 24,
+        "changingSlots": [
+          "11",
+          "12",
+          "17",
+          "18",
+          "19",
+          "1A",
+          "1B"
+        ]
+      },
+      "crossings": [
+        {
+          "bus": "85:8944",
+          "fileOffset": "028944",
+          "index": 50,
+          "x": 5184,
+          "parameter": "02"
+        },
+        {
+          "bus": "85:89B4",
+          "fileOffset": "0289B4",
+          "index": 64,
+          "x": 6976,
+          "parameter": "01"
+        }
+      ],
+      "samples": [
+        {
+          "x": 288,
+          "y": 705,
+          "bg1": {
+            "map": "2AC",
+            "descriptor": {
+              "bus": "98:9560",
+              "fileOffset": "0C1560"
+            },
+            "word": "27A1",
+            "high": true,
+            "slot": "19"
+          },
+          "colors": [
+            "4DA8",
+            "7B55",
+            "724D"
+          ]
+        },
+        {
+          "x": 608,
+          "y": 689,
+          "bg1": {
+            "map": "297",
+            "descriptor": {
+              "bus": "98:94B8",
+              "fileOffset": "0C14B8"
+            },
+            "word": "27A1",
+            "high": true,
+            "slot": "19"
+          },
+          "colors": [
+            "4DA8",
+            "7B55",
+            "724D"
+          ]
+        },
+        {
+          "x": 1056,
+          "y": 689,
+          "bg1": {
+            "map": "2AC",
+            "descriptor": {
+              "bus": "98:9560",
+              "fileOffset": "0C1560"
+            },
+            "word": "27A1",
+            "high": true,
+            "slot": "19"
+          },
+          "colors": [
+            "4DA8",
+            "7B55",
+            "724D"
+          ]
+        },
+        {
+          "x": 1024,
+          "y": 849,
+          "bg1": {
+            "map": "322",
+            "descriptor": {
+              "bus": "98:9910",
+              "fileOffset": "0C1910"
+            },
+            "word": "078B",
+            "high": false,
+            "slot": "19"
+          },
+          "colors": [
+            "4DA8",
+            "7B55",
+            "724D"
+          ]
+        },
+        {
+          "x": 1408,
+          "y": 849,
+          "bg1": {
+            "map": "329",
+            "descriptor": {
+              "bus": "98:9948",
+              "fileOffset": "0C1948"
+            },
+            "word": "278B",
+            "high": true,
+            "slot": "19"
+          },
+          "colors": [
+            "4DA8",
+            "7B55",
+            "724D"
+          ]
+        }
+      ],
+      "highBounds": [
+        16,
+        240,
+        512,
+        688
+      ],
+      "admissions": [
+        {
+          "checkpoint": 0,
+          "flag": "00",
+          "phase": "0E",
+          "confirmed": [
+            0,
+            2
+          ],
+          "player": [
+            128,
+            512
+          ],
+          "scroll": [
+            0,
+            512,
+            0,
+            256
+          ],
+          "ports": [
+            "17",
+            "00",
+            "00",
+            "00",
+            "00"
+          ],
+          "events": [
+            {
+              "player": [
+                128,
+                624
+              ],
+              "writers": [],
+              "ports": [
+                "17",
+                "00",
+                "00",
+                "00",
+                "00"
+              ]
+            }
+          ],
+          "steppedScroll": [
+            4,
+            516,
+            2,
+            260
+          ],
+          "steppedPorts": [
+            "17",
+            "00",
+            "00",
+            "00",
+            "00"
+          ]
+        },
+        {
+          "checkpoint": 0,
+          "flag": "5C",
+          "phase": "0E",
+          "confirmed": [
+            0,
+            2
+          ],
+          "player": [
+            128,
+            512
+          ],
+          "scroll": [
+            0,
+            512,
+            0,
+            256
+          ],
+          "ports": [
+            "17",
+            "00",
+            "00",
+            "00",
+            "00"
+          ],
+          "events": [
+            {
+              "player": [
+                128,
+                624
+              ],
+              "writers": [],
+              "ports": [
+                "17",
+                "00",
+                "00",
+                "00",
+                "00"
+              ]
+            }
+          ],
+          "steppedScroll": [
+            4,
+            516,
+            2,
+            260
+          ],
+          "steppedPorts": [
+            "17",
+            "00",
+            "00",
+            "00",
+            "00"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "0B",
+      "resource": "94",
+      "foreground": {
+        "changedCells": 0,
+        "transitions": {},
+        "surfaceCells": 8,
+        "interiorCells": 580,
+        "surfaceRuns": [
+          [
+            768,
+            1568,
+            1600
+          ],
+          [
+            768,
+            2640,
+            2736
+          ]
+        ],
+        "surfacePriorities": {
+          "low": 16
+        },
+        "excludedSurfaceCells": 0,
+        "excludedInteriorCells": 0
+      },
+      "script": {
+        "event": 41,
+        "selector": "15",
+        "placement": {
+          "bus": "85:A3F9",
+          "fileOffset": "02A3F9"
+        },
+        "header": {
+          "address": "85:80F8",
+          "fileOffset": "0280F8"
+        },
+        "playerX": [
+          1376,
+          2960
+        ],
+        "period": 24,
+        "changingSlots": [
+          "51",
+          "52",
+          "53"
+        ]
+      },
+      "crossings": [
+        {
+          "bus": "85:A486",
+          "fileOffset": "02A486",
+          "index": 59,
+          "x": 2816,
+          "parameter": "0B"
+        }
+      ],
+      "samples": [
+        {
+          "x": 1568,
+          "y": 768,
+          "bg2": {
+            "map": "15D",
+            "descriptor": {
+              "bus": "95:AE38",
+              "fileOffset": "0AAE38"
+            },
+            "word": "34A7",
+            "high": true,
+            "slot": "58"
+          },
+          "bg1": {
+            "map": "1BA",
+            "descriptor": {
+              "bus": "95:B120",
+              "fileOffset": "0AB120"
+            },
+            "word": "1491",
+            "high": false,
+            "slot": "5B"
+          },
+          "highOnly": [
+            "40C0",
+            "40C0",
+            "40C0"
+          ],
+          "lowOnly": [
+            "18C4",
+            "18C4",
+            "18C4"
+          ],
+          "combined": [
+            "2CC2",
+            "2CC2",
+            "2CC2"
+          ]
+        },
+        {
+          "x": 1575,
+          "y": 770,
+          "bg2": {
+            "map": "15D",
+            "descriptor": {
+              "bus": "95:AE38",
+              "fileOffset": "0AAE38"
+            },
+            "word": "34A7",
+            "high": true,
+            "slot": "54"
+          },
+          "bg1": {
+            "map": "1BA",
+            "descriptor": {
+              "bus": "95:B120",
+              "fileOffset": "0AB120"
+            },
+            "word": "1491",
+            "high": false,
+            "slot": "59"
+          },
+          "highOnly": [
+            "7357",
+            "7357",
+            "7357"
+          ],
+          "lowOnly": [
+            "0C80",
+            "0C80",
+            "0C80"
+          ],
+          "combined": [
+            "3DEB",
+            "3DEB",
+            "3DEB"
+          ]
+        },
+        {
+          "x": 1578,
+          "y": 859,
+          "bg2": {
+            "map": "161",
+            "descriptor": {
+              "bus": "95:AE5E",
+              "fileOffset": "0AAE5E"
+            },
+            "word": "34AF",
+            "high": true,
+            "slot": "53"
+          },
+          "bg1": {
+            "map": "1BB",
+            "descriptor": {
+              "bus": "95:B12E",
+              "fileOffset": "0AB12E"
+            },
+            "word": "1491",
+            "high": false,
+            "slot": "5A"
+          },
+          "highOnly": [
+            "4945",
+            "3CE2",
+            "59EA"
+          ],
+          "lowOnly": [
+            "10A2",
+            "10A2",
+            "10A2"
+          ],
+          "combined": [
+            "2CE3",
+            "24C2",
+            "3546"
+          ]
+        },
+        {
+          "x": 2656,
+          "y": 768,
+          "bg2": {
+            "map": "15D",
+            "descriptor": {
+              "bus": "95:AE38",
+              "fileOffset": "0AAE38"
+            },
+            "word": "34A7",
+            "high": true,
+            "slot": "58"
+          },
+          "bg1": {
+            "map": "1BA",
+            "descriptor": {
+              "bus": "95:B120",
+              "fileOffset": "0AB120"
+            },
+            "word": "1491",
+            "high": false,
+            "slot": "5B"
+          },
+          "highOnly": [
+            "40C0",
+            "40C0",
+            "40C0"
+          ],
+          "lowOnly": [
+            "18C4",
+            "18C4",
+            "18C4"
+          ],
+          "combined": [
+            "2CC2",
+            "2CC2",
+            "2CC2"
+          ]
+        },
+        {
+          "x": 2663,
+          "y": 770,
+          "bg2": {
+            "map": "15D",
+            "descriptor": {
+              "bus": "95:AE38",
+              "fileOffset": "0AAE38"
+            },
+            "word": "34A7",
+            "high": true,
+            "slot": "54"
+          },
+          "bg1": {
+            "map": "1BA",
+            "descriptor": {
+              "bus": "95:B120",
+              "fileOffset": "0AB120"
+            },
+            "word": "1491",
+            "high": false,
+            "slot": "59"
+          },
+          "highOnly": [
+            "7357",
+            "7357",
+            "7357"
+          ],
+          "lowOnly": [
+            "0C80",
+            "0C80",
+            "0C80"
+          ],
+          "combined": [
+            "3DEB",
+            "3DEB",
+            "3DEB"
+          ]
+        },
+        {
+          "x": 2700,
+          "y": 824,
+          "bg2": {
+            "map": "161",
+            "descriptor": {
+              "bus": "95:AE5E",
+              "fileOffset": "0AAE5E"
+            },
+            "word": "34AF",
+            "high": true,
+            "slot": "52"
+          },
+          "bg1": {
+            "map": "1BB",
+            "descriptor": {
+              "bus": "95:B12E",
+              "fileOffset": "0AB12E"
+            },
+            "word": "1491",
+            "high": false,
+            "slot": "5B"
+          },
+          "highOnly": [
+            "3CE2",
+            "59EA",
+            "4945"
+          ],
+          "lowOnly": [
+            "18C4",
+            "18C4",
+            "18C4"
+          ],
+          "combined": [
+            "28C3",
+            "3947",
+            "3104"
+          ]
+        }
+      ],
+      "band": {
+        "bounds": [
+          1024,
+          2816,
+          768,
+          1024
+        ],
+        "descriptors": 7168,
+        "flatTiles": 6678,
+        "pixels": 458752,
+        "animatedPixels": 539,
+        "animatedTiles": [
+          "AE",
+          "AF"
+        ]
+      },
+      "admissions": [
+        {
+          "checkpoint": 3,
+          "flag": "00",
+          "phase": "04",
+          "confirmed": [
+            41,
+            42
+          ],
+          "player": [
+            1600,
+            512
+          ],
+          "scroll": [
+            1536,
+            512,
+            1536,
+            512
+          ],
+          "ports": [
+            "17",
+            "00",
+            "00",
+            "00",
+            "00"
+          ],
+          "events": [
+            {
+              "player": [
+                1664,
+                655
+              ],
+              "writers": [],
+              "ports": [
+                "17",
+                "00",
+                "00",
+                "00",
+                "00"
+              ]
+            },
+            {
+              "player": [
+                1664,
+                656
+              ],
+              "writers": [
+                "81:F708",
+                "81:F708",
+                "81:F708",
+                "81:F708"
+              ],
+              "ports": [
+                "17",
+                "15",
+                "02",
+                "7F",
+                "00"
+              ]
+            },
+            {
+              "player": [
+                1688,
+                680
+              ],
+              "writers": [
+                "81:F708",
+                "81:F708",
+                "81:F708",
+                "81:F708"
+              ],
+              "ports": [
+                "17",
+                "15",
+                "02",
+                "7F",
+                "00"
+              ]
+            },
+            {
+              "player": [
+                1584,
+                780
+              ],
+              "writers": [],
+              "ports": [
+                "17",
+                "15",
+                "02",
+                "7F",
+                "00"
+              ]
+            }
+          ],
+          "steppedScroll": [
+            1540,
+            516,
+            1540,
+            516
+          ],
+          "steppedPorts": [
+            "17",
+            "15",
+            "02",
+            "7F",
+            "00"
+          ]
+        },
+        {
+          "checkpoint": 4,
+          "flag": "00",
+          "phase": "04",
+          "confirmed": [
+            58,
+            59
+          ],
+          "player": [
+            2832,
+            512
+          ],
+          "scroll": [
+            2704,
+            512,
+            2704,
+            512
+          ],
+          "ports": [
+            "17",
+            "00",
+            "00",
+            "00",
+            "00"
+          ],
+          "events": [
+            {
+              "player": [
+                2832,
+                624
+              ],
+              "writers": [],
+              "ports": [
+                "17",
+                "00",
+                "00",
+                "00",
+                "00"
+              ]
+            },
+            {
+              "player": [
+                2816,
+                624
+              ],
+              "writers": [],
+              "ports": [
+                "17",
+                "00",
+                "00",
+                "00",
+                "00"
+              ]
+            },
+            {
+              "player": [
+                2815,
+                624
+              ],
+              "writers": [
+                "81:FC24"
+              ],
+              "ports": [
+                "17",
+                "15",
+                "02",
+                "7F",
+                "00"
+              ]
+            },
+            {
+              "player": [
+                2816,
+                624
+              ],
+              "writers": [
+                "81:FC3B"
+              ],
+              "ports": [
+                "17",
+                "00",
+                "00",
+                "00",
+                "00"
+              ]
+            }
+          ],
+          "steppedScroll": [
+            2700,
+            516,
+            2700,
+            516
+          ],
+          "steppedPorts": [
+            "17",
+            "00",
+            "00",
+            "00",
+            "00"
+          ]
+        }
+      ],
+      "enable": {
+        "bus": "85:A400",
+        "fileOffset": "02A400",
+        "rect": {
+          "bus": "86:EC82",
+          "fileOffset": "036C82"
+        }
+      }
+    }
+  ]
+}

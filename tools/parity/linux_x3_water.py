@@ -454,7 +454,8 @@ def guide(data):
         "Two independent observers with D=`$1D78` record the same bus visits. Their "
         "images 4992–5000 and domain hashes match the respective observers without "
         "the execution and write callbacks. V and H are counters reported by this core. "
-        "The write callback sees the PC immediately after each three-byte instruction.", "",
+        "The write callback sees the advanced PC before the bus transfer completes. "
+        "The V/H columns identify that callback.", "",
         "| Image | Store site | PPU register | V | H |",
         "| ---: | --- | --- | ---: | ---: |",
     ]
@@ -466,9 +467,12 @@ def guide(data):
     lines += [
         "", "On the last update, `$39:B861` precedes the word increment. At `$39:B876` the "
         "height is `$05FF`. The TM store removes BG3 before `$39:B85D` clears the wet bit. "
-        "By the return at `$39:B860` the slot header, channel enable and wet bit are clear.", "",
-        f"On image {tm['image']} the first write is at V={tm['v']}, H={tm['h']}. "
-        "The only selected position on that scanline, X=0, has passed. "
+        "At `$39:B860` the descriptor `$08D1` and wet bit are clear. The slot still has "
+        "status `$41`. The jump at `$39:B84A` hands it to `$02:D917` for removal. "
+        "The computed mask `$C4` remains `$80` until the next NMI.", "",
+        f"On image {tm['image']} the first write callback is at V={tm['v']}, H={tm['h']}. "
+        "The bus transfer completes six master clocks later, at V=43, H=170. This core "
+        "uses FastPPU. Its line snapshot is already complete by this point. "
         f"Column zero changes on rows 0–{tm['v']-1} inclusive. There are no more changed "
         f"dots after that. Using the last window alone would include {lost:,} extra dots "
         "through image 5000. A whole-frame decision based only on the final TM would "

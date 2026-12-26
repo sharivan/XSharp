@@ -1,6 +1,6 @@
 # X1 — Small-effect $23 debris from highway collapses and Mole Borer
 
-All 13 X1 stage streams have zero type-1 $23 records. Two runtime emitters allocate from the same 31-slot pool. The highway routine attempts eight pieces from a reverse-indexed random row. Mole Borer attempts four high-bit variants around a single cell. On the first active visit the child chooses its script group, gravity and signed launch pair, then immediately runs the same step as older pieces. Movement is unconditional. Only a mismatch between the low bits of the variant and $0B9C runs the visibility check and allows release.
+All 13 X1 stage streams have zero type-1 $23 records. Two runtime emitters allocate from the same 31-slot pool. The highway routine attempts eight pieces from a reverse-indexed random row. Mole Borer attempts four high-bit variants around a single cell. On the first active visit the child chooses its script group, gravity and signed launch pair, then immediately runs the same step as older pieces. Movement is unconditional. Only a mismatch between the low bits of the variant and $0B9C runs the visibility check and allows release. The shared controller at $82:F637 (file $017637) enters with D at the small slot, DBR $86 and M8/X8. The two tested producers cover all 16 low launch indexes, with bit seven clear on the highway and set for the drill. Their repeated data reads span $86:DEB6..DF15 (file $035EB6..035F15). This is separate from the two random row directories at $86:DA5F and $86:CEBB. The latter comes from a distinct selector namespace, actor $2C in stage 03.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -57,6 +57,19 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `83:C1CA` | `16 C3` | `83` | `83:C316` | `83:C1C9` | Emit high-bit variants at the broken cell. |
 | `83:C31B` | `86 90 84` | encoded | `84:9086` | `83:C31A` | Draw once per broken cell. |
 | `83:C323` | `D3 82 82` | encoded | `82:82D3` | `83:C322` | Request a small-effect slot. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:CEBB` | `034EBB` | `83:C37A` | 64 | 1 | 1 | 64 | Sixteen groups of four variants with bit seven set. Test seeds 0,4,...,60 drive the real stage 03 emitter through each row. |
+| `86:DA4A` | `035A4A` | `82:EA55` | 3 | 1 | 1 | 3 | Side flag at each of three Y indexes passed by five single slabs. Bit six selects +16 instead of -16. |
+| `86:DEB6` | `035EB6` | `82:F653` | 16 | 1 | 1 | 16 | Pose selector per low index. Both caller families supply exactly 0 through 15 after masking. |
+| `86:DEC6` | `035EC6` | `82:F660` | 16 | 2 | 2 | 32 | Signed X impulse. The byte ASL doubles the original variant and discards bit seven before the M16 load. |
+| `86:DEE6` | `035EE6` | `82:F665` | 16 | 2 | 2 | 32 | Signed upward impulse before gravity. Indexed by the same even byte offsets. |
+| `86:DF06` | `035F06` | `82:F64E` | 16 | 1 | 1 | 16 | Unsigned gravity subtracted before the first translation, even when the camera check is skipped. |
 
 ## Annotated 65C816 instructions
 
@@ -370,7 +383,7 @@ Populate a highway piece in the record addressed by word X.
 82:EA84   8  16   INC $0000,X       ; Mark the free header active.
 82:EA87   8  16   LDA #$23
 82:EA89   8  16   STA $000A,X       ; Assign child ID $23.
-82:EA8C   8  16   LDA ($26),Y       ; Read the current column of the chosen row.
+82:EA8C   8  16   LDA ($26),Y       ; D+$26 points at $DA5F+8*(draw & 7) within DBR $86. Read successful allocations in descending Y order from 7 to 0.
 82:EA8E   8  16   STA $000B,X       ; Set the low variant without a group override.
 82:EA91   8  16   LDA $11
 82:EA93   8  16   STA $0011,X       ; Inherit parent byte $11.
@@ -443,7 +456,7 @@ Position and tag each piece, stopping on pool exhaustion.
 83:C374  16  16   AND #$00FF        ; Retain only the low byte in word Y.
 83:C377  16  16   TAY
 83:C378  16  16   SEP #$20
-83:C37A   8  16   LDA $CEBB,Y       ; Read a variant with bit seven set.
+83:C37A   8  16   LDA $CEBB,Y       ; Read a high-bit variant from the selected four-byte row. With the tested hit positions, one cut pass enters this producer three times.
 83:C37D   8  16   STA $000B,X       ; Set the child variant.
 83:C380   8  16   DEC $3B
 83:C382   8  16   BPL $83:C322      ; Stop after column zero, otherwise allocate again.
@@ -529,9 +542,16 @@ Return the current slot to the pool.
 - `XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseEffectMotion.cs`
 - `tools/parity/x1_highway_effects.py`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
+- `tools/parity/test_x1_highway_emitters.py`
+- `XSharp.Enemies.X1/Enemies/Functional/MoleBorerDebris.cs`
+- `XSharp.Enemies.X1/Enemies/Functional/MoleBorerTerrain.cs`
+- `tools/parity/test_x1_mole_borer.py`
+- `tools/parity/test_x1_bank82_successors.py`
 
 ## Open questions
 
 - This listing targets X1 USA 1.0. The Rev 1 entry $82:F63E in the highway research shifts to $82:F637 here. Compare by code and data before moving any individual address between revisions.
 - HighwayCollapseEffectMotion reproduces the reverse eight-byte row, the launch/gravity values, gravity before translation and the parity-dependent window check. The C# bounds check on the low seven bits is stronger than the native mask. Both documented emission tables stay in $00..$0F after masking. Other producers and malformed parameters remain untested.
-- Static paths and data were checked without a frame trace. Exact first-visit scheduling under slot pressure, status side effects of the shared presentation tail and pixel output remain unverified.
+- test_x1_highway_emitters.py holds the earlier slab children and follows stage 00 event 56 on release. Varying the generator seed covers all 64 indirect reads at $86:DA5F..DA9E. The indexed-read ledger omits that computed pointer. All five single slabs select their observed side. Stage 03 event 48, tick 17 reaches three four-piece bursts at X=2632, 2648 and 2664, Y=824. The test varies only the generator state for those sixteen rows. The seed controls are not movie observations.
+- With seed $45F1 the slab ends at $D1C2 even with no capacity. The three drill bursts end at $5F96 whether 0, 1 or 3 slots are free. A failed allocation stops that row before reading another variant. These are parent-only passes before individual child dispatch. Whole-room saturation and host scheduling remain unmeasured.
+- The near-window test retires variant $82 on its first update at clock 17 with camera Y=856 and initial Y=824. Variant $83 skips that check, moves on both visits and retires at clock 18. A separate controlled call to $83:C316 accepts negative X and Y offsets before snapping each coordinate to a tile center. The ordinary observed drill pass supplies positive X offsets. MoleBorerTerrain.Burst and HighwayCollapseEffectMotion use the same reverse order and gravity-first rule by inspection. None of the four complete coefficient arrays or two variant directories appears verbatim in X2 or X3. Similar effects there can use different representations.

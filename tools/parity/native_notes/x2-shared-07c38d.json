@@ -1,0 +1,144 @@
+{
+  "id": "x2-shared-07c38d",
+  "title": "Bubble Crab action draw and the right edge carry",
+  "game": "X2",
+  "summary": "Entry `$07:C38D` at file offset `$03C38D` in the unheadered image. X2 USA. D selects the type 3 ID $1E body, DBR=$06, M8 X8, decimal clear. Action 0 samples one draw for the next body visit. Relative to +$35, offsets 0..31 index 0..15, offsets 32..191 index 16..31 and the right edge indexes 1..16. A negative local offset of −1 also reaches 1..16. $08:CB42 restores the carry of the last 16-bit comparison, then ADC includes it.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-shared-07ca3d.md",
+    "docs/parity/native-code/x2/x2-shared-07c0bf.md",
+    "docs/bosses/review/X2-BubbleCrab.md",
+    "docs/bosses/review/bubble-crab/Contact.md",
+    "XSharp.Bosses.X2/BubbleCrab.cs",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Tests/X2BubbleCrabContactTests.cs",
+    "docs/parity/native-code/x2/x2-shared-07c34d.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank07_crab_dash.py"
+  ],
+  "gaps": [
+    "The CPU test exercises every index at the four class boundaries, plus offsets −1, 0 and 193. With local X=192 and low nibble 15 the result is WalkRight ($06), while local X=191 yields Special ($16). This matches the carry expression in BubbleCrabControl.ChooseAction by inspection. The sampled cases stay within normal room distances except for the forced negative control.",
+    "With body X=3968, +$35=3856 and player X=4096 the first body visit with $09D6=15 selects $16. Seed the next draw with 3 or 8 for long or short dash. Each is drawn even if $7F:CD92 is zero, in which case Raise supplants the selection. With $7F:CD92=2 the first translation follows on the third visit. The tests set individual seeds, excluding player and child RNG history.",
+    "The table belongs to this X2 revision. No equivalent actor table is assumed for X1 or X3. No observation here establishes a complete live battle."
+  ],
+  "blocks": [
+    {
+      "at": "07C2A3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing action dispatcher for this word",
+      "notes": {
+        "07C2A3": "Load the current even action selector.",
+        "07C2A5": "Use the byte displacement in bank $07. On RTS the caller samples water and tests guard range."
+      }
+    },
+    {
+      "at": "07C38D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Classify position and retain the last carry",
+      "notes": {
+        "07C38D": "Widen A only.",
+        "07C38F": "Default to edge window, one-byte index.",
+        "07C391": "Absolute DBR bank mirror of shared scratch at $0000, not D.",
+        "07C394": "Current whole-pixel X, ignoring +$04.",
+        "07C397": "Subtract the stored horizontal origin in 16 bits.",
+        "07C399": "CMP supplies both N and C. A wrapped negative dx can have C set.",
+        "07C39C": "N set skips the second comparison.",
+        "07C39E": "Compare with 192. C remains set on the ordinary right edge.",
+        "07C3A1": "Branch on N clear, including equality.",
+        "07C3A5": "Middle region adds 16 to the future index, leaving the last comparison carry clear.",
+        "07C3A8": "Keep X at eight bits.",
+        "07C3AA": "Advance $09D6 once. PHP and PLP preserve the caller carry across this draw.",
+        "07C3AE": "Extract the low nibble without changing C.",
+        "07C3B0": "Add the window and retained carry. Rightmost draw 15 reaches index 16.",
+        "07C3B4": "Read the even action selector from the 32-byte bank $06 vector.",
+        "07C3B7": "Publish action at +$02.",
+        "07C3B9": "Clear +$03 only. No selected action is executed in this routine.",
+        "07C3BB": "Return M8 X8 with X=index, low A=selector and N/Z from the table byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Next action and cleared step. The caller can still substitute Guard after sampling proximity.",
+      "refs": [
+        "07C2A3",
+        "07C3B7",
+        "07C3B9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer X, used in a wrapping word subtraction.",
+      "refs": [
+        "07C394"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E at D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Battle origin cached by the opening. Tests use camera X plus 16.",
+      "refs": [
+        "07C397"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Window offset 0 or 16. The adjacent byte remains unchanged.",
+      "refs": [
+        "07C391",
+        "07C3A5",
+        "07C3B0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Seed updated inside the single random call. Its status restore is essential.",
+      "refs": [
+        "07C3AA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07C373",
+      "width": 2,
+      "bank": "07",
+      "target": "07C38D",
+      "use": "07C2A5",
+      "meaning": "Action zero reaches this draw."
+    },
+    {
+      "at": "07C3AB",
+      "width": 3,
+      "target": "08CB42",
+      "use": "07C3AA",
+      "meaning": "Advance $09D6 once. PHP and PLP preserve the caller carry across this draw."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C658",
+      "use": "07C3B4",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Action byte indexed by region, low nibble and carry. All indices 0..31 exercised."
+    }
+  ]
+}

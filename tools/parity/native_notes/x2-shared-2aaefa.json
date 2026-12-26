@@ -1,0 +1,169 @@
+{
+  "id": "x2-shared-2aaefa",
+  "title": "Stage Select map, five palette bands and repeated endpoint transfers",
+  "game": "X2",
+  "summary": "Entry `$2A:AEFA` at file offset `$152EFA` in the unheadered image. After $00:BF1B calls $2A:ADF2, D=$1E98 and DBR=$06. A changed band at $2A:AEF7 selects this path with byte widths. It widens A and indices, masks the adjacent old band, and moves 64 bytes from bank $05 to low WRAM $03C0. Restoring DBR before the next lookup is essential. The five words at $06:9982 select six more bytes in bank $05 to overwrite $03D6..$03DB. Both moves use MVN with inclusive count minus one in A. The second PLB restores DBR and the code increments $00A1 once in byte mode. The outer routine subsequently mirrors only the low nine position bits to $00B7 and restores D.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-shared-2aaf38.md",
+    "docs/parity/native-code/x2/x2-shared-00bc9c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-25.md",
+    "tools/parity/test_x2_bank00_select.py",
+    "docs/native-pause-menus.md",
+    "tools/parity/test_x2_bank2a_map.py"
+  ],
+  "gaps": [
+    "For integer positions 256..319, 320..351, 352..383, 384..415 and 416..512, the computed bands are 4, 3, 2, 1 and 0. Bands zero and one use the first base, the rest use the second. At band zero the overlay source is exactly the overwritten portion of the base. The two moves are still performed. The regression checks every integer endpoint, including odd values as arithmetic controls, and the exact order and addresses of 70 writes per refresh against the revision without exporting palette data.",
+    "With all eight weapons and cursor offset 63, visits two and three both transfer band four. The forced endpoint sets +$2B=$FF every visit, defeating the equal-band early return. Left after visit three clears the latch. In the rising pass the four changes occur on visits 36, 52, 68 and 84. Right after visit 133 restarts the decreasing route, changing bands on 183, 199, 215 and 231. Forced refresh resumes on 264. The test runs the actual map wrapper and isolated direction and transition calls in this order, omitting unrelated marker updates and hardware consumption.",
+    "The byte counter wraps from $FF to zero. Its evolution here is before asynchronous consumption. Do not coalesce equal endpoint transfers in an engine comparison solely on the basis of equal final palette bytes. The existing pause-menu implementation does not verify this stage-selection sequence. Live CGRAM timing, concurrent transfers and displayed colors remain open."
+  ],
+  "blocks": [
+    {
+      "at": "2AAEFA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First two bands select the low base",
+      "notes": {
+        "2AAEFA": "Widen A and both indices.",
+        "2AAEFC": "Load current and preceding bands together.",
+        "2AAEFE": "Keep only the current band.",
+        "2AAF01": "Compare with two.",
+        "2AAF04": "Carry selects the upper source range.",
+        "2AAF06": "Load the source offset $D800.",
+        "2AAF09": "Load destination $03C0.",
+        "2AAF0C": "Join the first move."
+      }
+    },
+    {
+      "at": "2AAF0E",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Remaining bands and common base and overlay transfers",
+      "notes": {
+        "2AAF0E": "Use source offset $F042 instead.",
+        "2AAF11": "Use the same destination.",
+        "2AAF14": "Load 64 minus one.",
+        "2AAF17": "Save DBR across MVN.",
+        "2AAF18": "Copy 64 bytes from bank $05 into bank zero.",
+        "2AAF1B": "Restore DBR=$06 for the lookup.",
+        "2AAF1C": "Save it again.",
+        "2AAF1D": "Reload both band bytes.",
+        "2AAF1F": "Mask off the previous value.",
+        "2AAF22": "Convert the band to a word offset.",
+        "2AAF23": "Use X for the pointer selection.",
+        "2AAF24": "Load a source word from the five-entry table.",
+        "2AAF27": "Install the bank-$05 source offset.",
+        "2AAF28": "Move the destination to byte 22 of the base.",
+        "2AAF2B": "Load six minus one.",
+        "2AAF2E": "Overwrite three color words.",
+        "2AAF31": "Restore DBR=$06.",
+        "2AAF32": "Return to byte widths.",
+        "2AAF34": "Increment the publication byte after both transfers.",
+        "2AAF37": "Return to the shadow-scroll update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Map controller at D",
+      "offset": "+$2A",
+      "size": 2,
+      "meaning": "Current and previous bands. Both word loads discard the old high byte.",
+      "refs": [
+        "2AAEFC",
+        "2AAF1D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$03C0",
+      "size": 64,
+      "meaning": "Base destination.",
+      "refs": [
+        "2AAF09",
+        "2AAF11",
+        "2AAF18"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$03D6",
+      "size": 6,
+      "meaning": "Overlay destination within that base.",
+      "refs": [
+        "2AAF28",
+        "2AAF2E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Incremented once after the two moves, with byte wrap.",
+      "refs": [
+        "2AAF34"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AAF25",
+      "width": 2,
+      "bank": "06",
+      "target": "069982",
+      "use": "2AAF24",
+      "meaning": "Five near words selected by twice the current band."
+    },
+    {
+      "at": "069982",
+      "width": 2,
+      "bank": "05",
+      "target": "05D816",
+      "use": "2AAF24",
+      "meaning": "Overlay for band 0 read in bank $05 by the second MVN."
+    },
+    {
+      "at": "069984",
+      "width": 2,
+      "bank": "05",
+      "target": "05F082",
+      "use": "2AAF24",
+      "meaning": "Overlay for band 1 read in bank $05 by the second MVN."
+    },
+    {
+      "at": "069986",
+      "width": 2,
+      "bank": "05",
+      "target": "05F088",
+      "use": "2AAF24",
+      "meaning": "Overlay for band 2 read in bank $05 by the second MVN."
+    },
+    {
+      "at": "069988",
+      "width": 2,
+      "bank": "05",
+      "target": "05F08E",
+      "use": "2AAF24",
+      "meaning": "Overlay for band 3 read in bank $05 by the second MVN."
+    },
+    {
+      "at": "06998A",
+      "width": 2,
+      "bank": "05",
+      "target": "05F058",
+      "use": "2AAF24",
+      "meaning": "Overlay for band 4 read in bank $05 by the second MVN."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "069982",
+      "use": "2AAF24",
+      "count": 5,
+      "stride": 2,
+      "meaning": "Source offsets for the six-byte overlay. DBR is restored before the lookup."
+    }
+  ]
+}

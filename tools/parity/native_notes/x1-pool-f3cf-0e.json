@@ -2,13 +2,14 @@
   "id": "x1-pool-f3cf-0e",
   "game": "X1",
   "title": "Player death effect with two launch groups and progressively slower turns",
-  "summary": "In X1 USA 1.0 (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) the type 1 selector $0E has no static placement. The player death controller creates it through $81:8AD8. Subtypes 7 down to 0 select the first group and 15 down to 8 select subsequent groups. Both use the same 64-update lifetime because the unconditional branch at $81:F2EC skips the apparent 32-update alternative. The first displacement doubles only horizontal speed. Subsequent velocity changes double both components and advance by two direction units on active updates 1, 3, 6, 10, 15, 21, 28, 36, 45 and 55. Movement runs once and the script service runs twice per active update. Visibility can end the effect before timer expiry.",
+  "summary": "In X1 USA 1.0 (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) the type 1 selector $0E has no static placement. The player death controller creates it through $81:8AD8. Subtypes 7 down to 0 select the first group and 15 down to 8 select subsequent groups. Both use the same 64-update lifetime because the unconditional branch at $81:F2EC skips the apparent 32-update alternative. The first displacement doubles only horizontal speed. Subsequent velocity changes double both components and advance by two direction units on active updates 1, 3, 6, 10, 15, 21, 28, 36, 45 and 55. Movement runs once and the script service runs twice per active update. Visibility can end the effect before timer expiry. test_x1_effect_tables confirms both launch groups, reading $86:DC66..DC75 (file $035C66..035C75) at DBR $86 with short A and X. The first movement consumes the original velocity before the first turn. The slot at $1928 turns on active visits 1, 3, 6, 10, 15, 21, 28, 36, 45 and 55. A fixed-camera run at (128,100) calls the first emitter at age zero, then the counter logic before one ordinary effect pass at each age 1..160. It requests groups at 0, 1, 33, 65, 97 and 129. Peak occupancy reaches 24. At age 64 the queue contains 19 addresses but only 13 slots remain active. Six expired records passed the visibility test after release, including $1928. The next group reuses those same slots at age 65. Thirteen remain active when the player advances to phase six at age 160.",
   "sources": [
     "docs/parity/native-code/x1/x1-life-cycle.md",
     "docs/parity/native-code/x1/x1-actor-flame-pillar.md",
     "XSharpShared/Engine/Enemies/X1/X1JammingerData.g.cs",
     "XSharp/Engine/Entities/HUD/XDieExplosion.cs",
-    "XSharp/Engine/BaseEngine.cs"
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x1_effect_tables.py"
   ],
   "blocks": [
     {
@@ -547,8 +548,17 @@
     }
   ],
   "gaps": [
-    "Static timing counts active phase calls, excluding initialization and the restricted pass for positive status. Visibility, pool occupancy and player scheduling can change the actual number of live effects and visible frames.",
-    "The known player producer supplies only subtypes 0 through 15. No bounds check precedes the direction lookup and no other caller range is assumed. Table interpretations use the ordinary X1 DBR $86 convention. No live bank or execution trace was taken.",
+    "The counter fixture enters at $81:8B0D, skips the independent timer before it and supplies a fixed camera, no other live entries and no restricted passes. Natural scheduling, drawing after retirement and pressure from other effects can change the totals.",
+    "The known player producer supplies only subtypes 0 through 15. No bounds check precedes the direction lookup and no other caller range is assumed. Table interpretations use the ordinary X1 DBR $86 convention. DBR and state at entry are test inputs.",
     "BaseEngine invokes CreateXDieExplosionEffect. In XDieExplosion.cs the HUD computes geometric offsets from a shared frame counter, radius and phase, with default MaxFrames 68. The observed ROM advances independent type 1 records with explicit fixed-point velocities and visibility culling. The defaults do not establish effective runtime settings or a measured display difference."
+  ],
+  "dataReads": [
+    {
+      "at": "86DC66",
+      "use": "81F2F8",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Initial angles for two groups of eight children. The second starts two angular units past the first. Subsequent turns mask the direction at lookup time."
+    }
   ]
 }

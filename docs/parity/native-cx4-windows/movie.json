@@ -1,0 +1,95 @@
+{
+  "movieSha256": "936DC62DA8E1347C2027E780DF267169F19B6C1EEE2DC83CDF547EB203AC1795",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "core": "BSNESv115+",
+  "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+  "coreFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "frames": 661,
+  "modes": [
+    "normal",
+    "paused-a"
+  ],
+  "firstInput": 1,
+  "lastInput": 660,
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544",
+    "APURAM:65536"
+  ],
+  "commandTraceSha256": "FDDE956D07465C4C0C4829BC47CF7811AD7B66C0B42778CA14528A439B8F1025",
+  "hashes": {
+    "frames.csv": "9CD4FA4ED803F3B6207B7B7DF0A91D4062346FF6B174E91C5D4D28AEF611F11C",
+    "domains.csv": "8FE56DD666D2DA69395A7B3D800EBFEF31595B422D15A9C552EF22BA5A959B6F"
+  },
+  "pngListSha256": "b618fa5db20e06f484def8441370cdda039c0923f521eb859c491bcd35d05e76",
+  "firstCommandFrame": 220,
+  "lastCommandFrame": 660,
+  "counts": {
+    "039242": 207,
+    "039324": 163,
+    "039512": 63,
+    "03953E": 163
+  },
+  "first": {
+    "039242": [
+      220,
+      223,
+      [
+        272,
+        996,
+        176,
+        1224,
+        79,
+        111,
+        0
+      ]
+    ],
+    "039512": [
+      369,
+      79,
+      [
+        65519,
+        42
+      ]
+    ],
+    "039324": [
+      432,
+      222,
+      [
+        272,
+        1135,
+        359,
+        1224,
+        94,
+        94,
+        256
+      ]
+    ],
+    "03953E": [
+      432,
+      222,
+      [
+        46,
+        42
+      ]
+    ]
+  },
+  "copiedBytes": 167240,
+  "parity": [
+    0,
+    1
+  ],
+  "warnings": {
+    "normal": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    },
+    "paused-a": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    }
+  }
+}
