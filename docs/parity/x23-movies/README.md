@@ -67,7 +67,7 @@ composited pixels, all entities or complete movies.
 | --- | --- | --- |
 | Moth Stage (reaching the capsule) | 0–282 | Three task holds, three magnetic-field releases, weapon changes, charged Spin Wheel and all eight fragments |
 | Catfish Stage (heart tank) | 0–114 | Wall contact, release, air dash and steering before damage |
-| Catfish Stage (climbing to body armor) | 0–229 | Both airborne arm shots, dash, jump, slot reuse, lethal contacts at 172 and 222 and wall requests |
+| Catfish Stage (climbing to body armor) | 0–430 | Both airborne shots, slot reuse, lethal contacts at 172 and 222, offscreen retirement, three wall jumps and the apex |
 
 ### Weapon allocation after a saved start
 
@@ -202,8 +202,9 @@ The hit on enemy $16 at 222 changes the second shot to routine $06.
 At 223 X switches from $50/02 to $12/00 but keeps image $62 for this
 update. At 224 the slide selects $27 and requests a fall. X requests
 another slide at 226, this time retaining the ordinary air image $19.
-The last two satellites retire at 227. The next jump at 230 is outside
-this comparison.
+The last two satellites retire at 227. The second shot leaves the
+viewport at 244. The allocated slot keeps its script and collision
+metadata but loses its draw request until removal at 246.
 
 Both airborne arm controllers check the previous wall contact before
 advancing their animation. X2 jumps from $08:AEA0 and $08:AFF2 to
@@ -285,6 +286,54 @@ fall image $1A. At $3F:D020 the wall script uses three six-tick cells
 cell flips the body. The shared atlas already includes that turn.
 Use the wall side to mirror the base and all equipped layers together.
 Sample 75 requests $08/00 with image $28, then 76 enters $19.
+
+#### Wall jump and apex
+
+The X2 and X3 players use the same offsets relative to $09D8. The
+action and step are at +$02/+03, the remaining ticks at +$13,
+the little-endian script pointer at +$14 and the image at +$17.
+Elapsed steps below count player updates, skipping repeated $09CB.
+
+~~~asm
+; X2             X3              Both test the velocity before gravity
+08:9868 LDA $1D  04:84A0 LDA $1D ; high byte of signed vertical speed
+08:986A BPL +6   04:84A2 BPL +6  ; nonnegative can continue the ascent
+08:986C JSR $BA25 04:84A4 JSR $A75B ; otherwise request fall or wall
+08:986F JMP $98A2 04:84A7 JMP $84DA ; then apply motion
+
+; Action $10 starts with the previous pose. On the next update
+08:9AC4 LDA #$1B 04:8876 LDA #$22 ; wall jump row
+08:9AC6 CLC      04:8878 CLC
+08:9AC7 ADC $6F  04:8879 ADC $6F  ; arm state selects the variant
+08:9AC9 JSR $C65A 04:887B JSR $B8F4 ; set image and advance script
+
+08:9B70 DEC $4E  04:8922 DEC $4E ; movement lock
+08:9B72 BNE +26  04:8924 BNE +26
+08:9B74 LDA $37  04:8926 LDA $37
+08:9B76 BIT #$80 04:8928 BIT #$80 ; still holding jump
+08:9B78 BEQ +17  04:892A BEQ +17 ; release takes the fall path
+08:9B7A LDA #$06 04:892C LDA #$06 ; switch to rising action
+08:9B7C STA $02  04:892E STA $02
+08:9B7E LDA #$02 04:8930 LDA #$02
+08:9B80 STA $03  04:8932 STA $03
+08:9B82 LDA #$03 04:8934 LDA #$03 ; resume at the rise row
+~~~
+
+X2 $2F:A5EE and X3 $3F:D018 select $2A then $2B. The firing
+versions at $2F:A601 and $3F:D02B select $2F then $30. Both
+start with three ticks remaining, count down to one, then hold
+$FF across the impulse ($10/02 to $10/04) before decrementing.
+The held jump returns to $06/02 with four ticks on $19 or $22.
+`WallKickCaptureTests` checks 626 active image and timer pairs in
+53 requests across nine movies. One request is interrupted and
+another restarts. The other 51 reach the rising row.
+
+In Catfish climbing, the wall jump request at 230 still shows $27.
+The impulse retains $FF at 234 and 235 and the rise starts at 247.
+At 312 vertical speed changes from -19 to +45 subpixels in the
+engine's downward-positive coordinates. The player still rises on
+that update. Sample 313 requests $12/00 and 314 shows $27.
+Sample 319 requests another jump with $28 facing away from the wall.
 
 All twelve observed dash recovery exits into fall in the eleven X2/X3
 capture files set bit 2 of +$87. This selects the same final fall cell

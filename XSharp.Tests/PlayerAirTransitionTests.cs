@@ -11,6 +11,84 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    private Probe PrepareAirWall(bool x3, bool left)
+    {
+        for (int y = 128; y < 448; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 96 : 224, y), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(left ? 119 : 217, 300) });
+        player.Prepare(x3 ? PlayerPhysicsProfile.MegaManX3 : PlayerPhysicsProfile.MegaManX2);
+        return player;
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void WallSlideWaitsForTheFirstNonRisingUpdateAtTheApex(bool x3, bool left)
+    {
+        var player = PrepareAirWall(x3, left);
+        player.AscendingJump(16);
+        var input = (left ? Keys.LEFT : Keys.RIGHT) | Keys.JUMP;
+        player.PushKeys(input);
+        player.PushKeys(input);
+        player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, FixedSingle.FromSubpixels(-83));
+        player.Tick(input);
+        Assert.True(player.GoingUp);
+        Assert.Equal(FixedSingle.FromSubpixels(-19), player.Velocity.Y);
+        player.Tick(input);
+        Assert.True(player.GoingUp);
+        Assert.Equal(FixedSingle.FromSubpixels(45), player.Velocity.Y);
+        player.Tick(input);
+        Assert.True(player.WallSliding);
+        Assert.Equal(FixedSingle.FromSubpixels(64), player.Velocity.Y);
+        Assert.Equal(new Player.X1RequestPose(25, "GoingUp", 0), player.MovementRequestPresentation);
+        player.Tick(input);
+        Assert.True(player.WallSlidePresentation is { Image: 39, Index: 0 });
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    public void WallKickHoldsTheImpulseCellAndResumesTheRiseRow(bool x3, bool left, bool shot)
+    {
+        ObserveWeaponRequestsWithoutAllocatingEntities();
+        var player = PrepareAirWall(x3, left);
+        player.Fall();
+        var toward = left ? Keys.LEFT : Keys.RIGHT;
+        player.PushKeys(toward);
+        player.PushKeys(toward);
+        player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, 1);
+        for (int i = 0; i < 4; i++)
+            player.Tick(toward);
+        Assert.True(player.WallSliding);
+        var held = toward | (shot ? Keys.SHOT : Keys.NONE);
+        player.Tick(held);
+        player.Tick(held | Keys.JUMP);
+        Assert.Equal(1, player.WallJumpAge);
+        Assert.True(player.WallSlidePresentation.HasValue);
+        int[] expectedTicks = [3, 2, 1, 255, 255, 254, 253, 252, 251, 250, 249, 248];
+        for (int age = 2; age <= 13; age++)
+        {
+            player.Tick(Keys.JUMP);
+            Assert.Equal(age, player.WallJumpAge);
+            var pose = Assert.IsType<Player.X1AirPose>(player.AirPresentation);
+            Assert.Equal((shot ? 47 : 42) + (age >= 5 ? 1 : 0), pose.Image);
+            Assert.Equal(expectedTicks[age - 2], pose.Ticks);
+            Assert.Equal(shot ? "ShootWallJumping" : "WallJumping", pose.Sequence);
+            Assert.Equal(age >= 5 ? 3 : 0, pose.Index);
+        }
+        player.Tick(Keys.JUMP);
+        Assert.True(player.GoingUp);
+        Assert.True(player.AirPresentation is { Ticks: 4, Index: 0 });
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -80,10 +158,7 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(true, true)]
     public void WallContactAndReleaseKeepTheOutgoingImageForOneUpdate(bool x3, bool left)
     {
-        for (int y = 128; y < 448; y += 16)
-            engine.World.ForegroundLayout.AddMap((left ? 96 : 224, y), CollisionData.SOLID);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(left ? 119 : 217, 300) });
-        player.Prepare(x3 ? PlayerPhysicsProfile.MegaManX3 : PlayerPhysicsProfile.MegaManX2);
+        var player = PrepareAirWall(x3, left);
         player.Fall();
         var toward = left ? Keys.LEFT : Keys.RIGHT;
         player.PushKeys(toward);

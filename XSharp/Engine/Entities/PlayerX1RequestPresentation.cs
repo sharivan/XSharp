@@ -121,7 +121,8 @@ public partial class Player
 
     internal X1RequestPose? WallSlidePresentation =>
         Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && Engine.PlayerProfile.UsesLegacyVisualProjection &&
-        WallSliding && wallSlideFrameCounter > 0 ? WallSlideCell(wallSlideFrameCounter) : null;
+        WallSliding && WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
+            ? WallSlideCell(wallSlideFrameCounter + WallJumpAge) : null;
 
     private static X1RequestPose? RequestPose(byte image) => image switch
     {

@@ -2843,11 +2843,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             else if (Physics.UseOriginalWallJumpTiming && wallJumpFrameCounter == Physics.WallJumpDuration + 1)
                             {
                                 // The original changes $10/04 to $06/02 without moving on this update.
-                                if (Physics is StrictMegaManXPhysicsProfile && PressingJump)
+                                if (UsesOriginalAscentExit && PressingJump)
                                 {
-                                    // X1 $81:8806 enters the third jump cell directly.
-                                    // $84:8F07 loads its entire four-tick duration and
-                                    // returns before the regular script decrement.
+                                    // X1 $81:8806, X2 $08:9B7A and X3 $04:892C
+                                    // enter the third jump cell with all four ticks.
                                     immediateWalkingJump = false;
                                     jumpingFrames = 1 + X1RiseScriptAge;
                                 }
@@ -4001,9 +4000,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             : Direction.NONE;
         if (wall != Direction.NONE && GetWallJumpDir() != wall)
             wall = Direction.NONE;
-        // Strict X1 evaluates the apex before gravity. A sign change during
-        // integration alone cannot start a slide until the next update.
-        if (Physics is StrictMegaManXPhysicsProfile && wall != Direction.NONE && GoingUp)
+        // X2 $08:9868 and X3 $04:84A0 also test the sign before gravity.
+        // Crossing the apex during this step cannot start a slide yet.
+        if (UsesOriginalAscentExit && wall != Direction.NONE && GoingUp)
         {
             if (Velocity.Y < 0)
                 wall = Direction.NONE;

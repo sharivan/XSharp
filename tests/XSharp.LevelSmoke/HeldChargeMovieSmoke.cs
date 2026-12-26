@@ -77,7 +77,7 @@ internal static class HeldChargeMovieSmoke
         {
             0xA4D1 => 283, // Moth, through the first eight fragments and the following task hold
             0xCEC3 => 115, // Catfish, wall contact and air dash up to the damage request
-            0xCEBD => 230, // Catfish, both airborne shots through the next two wall contacts
+            0xCEBD => 431, // Catfish, both airborne shots, three complete wall jumps and the apex
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
         };
         if (start.Game == OriginalGame.X2)
@@ -135,12 +135,17 @@ internal static class HeldChargeMovieSmoke
                     // carrier's velocity until flight and its pattern until initialization.
                     if (sample[address + 2] == 2 && sample[address + 3] == 1)
                         Check(buster.Velocity == speed, "second arm speed", $"{buster.Velocity} vs {speed}");
-                    if ((sample[address + 14] & 128) != 0)
+                    bool visible = (sample[address + 14] & 128) != 0;
+                    Check(buster.Visible == visible, "second arm visibility", $"{address:X4} {buster.Visible} vs {visible}");
+                    // A flight leaving the viewport clears +0E on the last
+                    // visit but still has a live slot and a valid pattern.
+                    if (visible || sample[address + 1] == 8)
                         Check(shot.HitboxAddress == Word(address + 0x20) && shot.AnimationScript == Word(address + 0x14) &&
                             shot.AnimationRemaining == sample[address + 0x13] && shot.AnimationFlags == sample[address + 15] &&
                             shot.AnimationFrame == (sample[address + 0x17] & 127), "second arm pose", $"{shot}");
                     else
-                        Check(shot.AnimationScript == 0, "second arm reservation", $"{shot}");
+                        Check(shot.State == 0 && shot.Substate == 0 && shot.AnimationScript == 0,
+                            "second arm reservation", $"{shot}");
                     continue;
                 }
                 if (weapon is not X3ArmOrbWeapon orb)
@@ -299,6 +304,7 @@ internal static class HeldChargeMovieSmoke
                 4 => x.WalkingOnly,
                 6 => x.State is PlayerState.JUMP or PlayerState.GOING_UP,
                 8 => x.Falling,
+                0x10 => x.WallJumping && sample[0x9DB] == (x.WallJumpAge == 1 ? 0 : x.WallJumpAge < 6 ? 2 : 4),
                 0x12 => x.WallSliding && ((sample[0x9DB] == 0) == (Wall.GetValue(x) == null)),
                 0x14 => x.Dashing,
                 0x20 => x.PostDashing,
