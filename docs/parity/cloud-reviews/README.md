@@ -3,6 +3,10 @@
 The [review ledger](status.md) records the current result for every assignment.
 For the implementation handoff, see the [controlled XSharp comparisons](engine-findings.md)
 and [machine-readable cases](engine-findings.json).
+The Windows task owns [engine feedback](engine-feedback.md). Cloud records
+the last revision read and answers in [engine replies](engine-replies.md).
+The [DMA histories](../native-stage-tails/README.md) trace writes to the
+source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
 For subsequent work, consult the [additional probes](follow-ups.md), the
 [remaining direct transfers](frontier.md), the [per-bank audit](banks.md)
@@ -53,7 +57,7 @@ Start from the indicated caller, check the runtime bank, direct page and M/X wid
 
 ## Working independently
 
-- Record the base commit and game revision. See the [repository rules](../../../AGENTS.md).
+- Record the base commit and game revision. See the [XSharp repository rules](https://github.com/sharivan/XSharp/blob/research/snes-trilogy-native-routines/AGENTS.md).
 - For a review in isolation, use one report per game and address. Propose changes to the canonical notes separately. Do not hand-edit the generated call indexes, range catalogs or aggregate coverage.
 - With the three configured test images, run `python -B tools/parity/annotated_routines.py` and `python -B tools/parity/test_annotated_routines.py` from the repository root to check the base. An address with a listing can still lack a behavioral test.
 - Apply accepted findings to the local implementation with regression tests before claiming runtime equivalence. Sync the reviewed documentation to HunterBaseStudio after consolidation.
