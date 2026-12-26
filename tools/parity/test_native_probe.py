@@ -9,6 +9,47 @@ def sample(program, **kwargs):
 
 
 class ProbeTests(unittest.TestCase):
+    def test_same_address_decodes_with_both_widths_and_invalidates_on_new_image(self):
+        for op, field, mask in [("A9", "a", M), ("A2", "x", X)]:
+            cpu = sample(op + " 34 EA 60")
+            cpu.run(0x8000)
+            self.assertEqual(getattr(cpu, field), 0x34)
+            self.assertEqual(cpu.trace, [0x8000, 0x8002, 0x8003])
+            cpu.p &= ~mask
+            cpu.run(0x8000)
+            self.assertEqual(getattr(cpu, field), 0xEA34)
+            self.assertEqual(cpu.trace, [0x8000, 0x8003])
+            self.assertEqual(len(cpu.executed), 2)
+            cpu.image = bytes.fromhex(op + " 78 56 60")
+            cpu.run(0x8000)
+            self.assertEqual(getattr(cpu, field), 0x5678)
+            cpu.image = bytearray(cpu.image)
+            cpu.run(0x8000)
+            cpu.image[1] = 0xFF
+            cpu.run(0x8000)
+            self.assertEqual(getattr(cpu, field), 0x56FF)
+
+    def test_wram_never_uses_cached_decodes_and_hooks_cannot_swap_out_rom(self):
+        cpu = sample("20 05 80 60 EA 60")
+        cpu.put(0x7E2400, 0x6001A9, 3)
+        cpu.run(0x7E2400)
+        cpu.put(0x7E2401, 2)
+        cpu.run(0x7E2400)
+        self.assertEqual(cpu.a, 2)
+        with self.assertRaisesRegex(ValueError, "change probe image"):
+            cpu.run(0x8000, hooks={0x8005: lambda p: setattr(p, "image", b"")})
+
+    def test_conditional_result_counts_both_arms_and_resets_every_run(self):
+        cpu = sample("A2 02 CA D0 FD D0 00 60")
+        cpu.run(0x8000)
+        self.assertEqual(cpu.branch_results, {0x8003: 3, 0x8005: 1})
+        cpu.p &= ~Z
+        cpu.run(0x8005)
+        self.assertEqual(cpu.branch_results, {0x8005: 2})
+        self.assertEqual(cpu.trace, [0x8005, 0x8007])
+        cpu.run(0x8007)
+        self.assertEqual(cpu.branch_results, {})
+
     def test_width_changes_keep_hidden_b_and_zero_both_index_high_bytes(self):
         # Save word mode, narrow, exchange A and B, then widen through PLP.
         cpu = sample("08 E2 30 A9 89 EB A9 C9 28 85 02 60",

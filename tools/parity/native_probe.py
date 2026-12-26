@@ -30,6 +30,9 @@ class Probe:
         self._ports = {}
         self.trace, self.writes = [], []
         self.ram_code = {}
+        self.executed, self.branch_results = {}, {}
+        self._cached_image = None
+        self._instructions = {}
         self.pc = None
 
     @property
@@ -181,20 +184,35 @@ class Probe:
         self.trace.clear()
         self.writes.clear()
         self.ram_code.clear()
+        self.executed.clear()
+        self.branch_results.clear()
+        image = self.image
+        cacheable = type(image) is bytes
+        if self._cached_image is not image or not cacheable:
+            self._instructions.clear()
+            self._cached_image = image if cacheable else None
         calls = []
         initial_s = self.s
         while self.pc not in stop:
             if len(self.trace) >= limit:
                 raise ValueError(f"Instruction limit reached at {asm.label(self.pc)}")
             pc = self.pc
+            key = pc, self.p & (M | X)
             if pc >> 16 in (0x7E, 0x7F) or (pc >> 16 & 0x7F < 0x40 and pc & 0xFFFF < 0x2000):
                 item = asm.decode(self._ram, pc, self.m, self.ix, reader=self._wram_code)
                 # Keep the bytes fetched, even if the routine later overwrites them.
                 # Mark ambiguous visits so a test cannot credit changed code as ROM.
                 if self.ram_code.setdefault(pc, item.raw) != item.raw:
                     self.ram_code[pc] = None
+            elif cacheable:
+                # ROM is immutable, but bit 5 or 4 can change immediate length.
+                # Scope the cache to the probe, never to a global bus address.
+                item = self._instructions.get(key)
+                if item is None:
+                    item = self._instructions[key] = asm.decode(image, pc, self.m, self.ix)
             else:
-                item = asm.decode(self.image, pc, self.m, self.ix)
+                item = asm.decode(image, pc, self.m, self.ix)
+            self.executed[key] = item
             self.trace.append(pc)
             name = item.mnemonic
             mode = asm.OPCODES[item.raw[0]][1]
@@ -217,6 +235,8 @@ class Probe:
                 if name in ("JSR", "JSL"):
                     if target in hooks:
                         hooks[target](self)
+                        if self.image is not image:
+                            raise ValueError("Cannot change probe image during a call")
                         continue
                     if name == "JSL":
                         self._push(bank >> 16, 8)
@@ -232,7 +252,10 @@ class Probe:
                     self.pc = bank | dest
                 else:
                     flag, wanted = _BRANCH[name]
-                    if bool(self.p & flag) == wanted:
+                    taken = bool(self.p & flag) == wanted
+                    # Track the actual condition even when the displacement is zero.
+                    self.branch_results[pc] = self.branch_results.get(pc, 0) | (2 if taken else 1)
+                    if taken:
                         self.pc = bank | dest
             elif name in ("MVN", "MVP"):
                 self.db = arg & 255
