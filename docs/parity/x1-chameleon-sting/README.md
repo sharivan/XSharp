@@ -77,8 +77,11 @@ extractor fixtures exclude the old `ChameleonStingX1.png`.
 
 The `--chameleon-sting` level smoke reads back the nine indexed textures
 and ten palette rows, checks their SHA-256 values and follows the emitter,
-three rays, cloak and restoration. It checks the isolated DX9 rendering of
-all thirteen right-facing images against their source-derived signatures.
+three rays, cloak and restoration. It fires a volley in each direction and
+checks all 13 isolated DX9 images per volley. For a left-facing shot, it
+reads each scanline backwards and maps pixel X relative to the actor to
+`-x-1`. This preserves the original pivot and reuses the same 13 source
+signatures for both directions.
 A scene comparison with original video is still pending. Additional gaps
 include the global palette hold at `$1F1A`, queue
 saturation, interruptions, damage on the expiry boundary, and the

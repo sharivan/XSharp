@@ -72,7 +72,7 @@ internal static class ChameleonStingSmoke
         }
     }
 
-    // $8D:8645, groups 0..12 with the first OBJ winning at each overlap.
+    // $8D:8645 groups 0..12, right-facing. The first OBJ wins at each overlap.
     private static readonly string[] VisibleFrames =
     [
         "FE071815319343E1BBC31F9871A47B6829A2F1C0319B25C90E1A788ABDD0E0F1",
@@ -90,7 +90,7 @@ internal static class ChameleonStingSmoke
         "DAE2E522B917EA2A5F6CC06801750B45D5B953D9F031D7F100D1ACB94D888073",
     ];
 
-    internal static int Run(BaseEngine engine, Action<Keys> input, Action<XSharp.Engine.Entities.Sprite, string> checkProjectile)
+    internal static int Run(BaseEngine engine, Action<Keys> input, Action<XSharp.Engine.Entities.Sprite, string, bool> checkProjectile)
     {
         const string id = BaseEngine.ChameleonStingWeaponId;
         void Tick(Keys keys = Keys.NONE)
@@ -108,47 +108,60 @@ internal static class ChameleonStingSmoke
             Require(engine.TryUnlockWeapon(id), "Cannot unlock Sting.");
         Require(engine.TrySelectWeapon(id), "Cannot select Sting.");
         foreach (var enemy in engine.Entities.OfType<Enemy>().Where(e => e.Alive).ToArray()) enemy.Kill();
-        Tick(Keys.RIGHT);
-        Tick();
-        Tick(Keys.SHOT);
-        var emitter = Shots().Single();
-        var start = emitter.Origin;
-        Require(!emitter.Charged && !emitter.Visible, "Sting init must wait for the first camera request.");
-        int[] images = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 5, 5, 7, 7, 8, 8, 9, 9];
-        var verified = new HashSet<int>();
-        for (int i = 0; i < images.Length; i++)
+        void CheckVolley(Direction facing)
         {
-            Tick();
-            Require(emitter.Visible && emitter.CurrentAnimation.CurrentFrame == images[i] &&
-                emitter.Origin == start && emitter.PaletteName == Sheet, $"Sting emitter tick {i + 1}.");
-            if (verified.Add(images[i]))
-                checkProjectile(emitter, VisibleFrames[images[i]]);
-            if (i == 19)
-                Require(Shots().Skip(1).All(w => !w.Visible), "Rays became visible during setup.");
-        }
-        var rays = Shots().Where(w => w.FragmentNumber > 0).ToArray();
-        Require(rays.Length == 3, $"Expected three rays, got {rays.Length}.");
-        Vector[] offsets = [(40, -1), (34, -15), (34, 12)];
-        Vector[] velocities = [(6, 0), (6, -3), (6, 3)];
-        for (int tick = 0; tick <= 1; tick++)
-        {
-            if (tick != 0) Tick();
-            Require(emitter.Alive && !emitter.MarkedToRemove && emitter.Visible &&
-                emitter.CurrentAnimation.CurrentFrame == 9, "The terminal burst should still be queued.");
-            for (int i = 0; i < rays.Length; i++)
+            bool left = facing == Direction.LEFT;
+            int sign = left ? -1 : 1;
+            var verified = new HashSet<int>();
+            void CheckImage(X1ChameleonStingWeapon actor, int image)
             {
-                var ray = rays[i];
-                if (tick == 0) checkProjectile(ray, VisibleFrames[10 + i]);
-                var expected = start.RoundToFloor() + offsets[i] + (tick == 0 ? Vector.NULL_VECTOR : velocities[i]);
-                Require(ray.Visible && ray.CurrentAnimation.CurrentFrame == 10 + i && ray.PaletteName == Sheet &&
-                    ray.Origin.RoundToFloor() == expected && ray.Velocity == velocities[i],
-                    $"Sting ray {i + 1} tick {tick}, got {ray.Origin}, {ray.Velocity}, expected {expected}.");
+                Require(actor.Visible && actor.Direction == facing && actor.CurrentAnimation.CurrentFrame == image &&
+                    actor.PaletteName == Sheet, $"Sting image {image} facing {facing}.");
+                if (verified.Add(image))
+                    checkProjectile(actor, VisibleFrames[image], left);
             }
+
+            Tick(left ? Keys.LEFT : Keys.RIGHT);
+            Tick();
+            Tick(Keys.SHOT);
+            var emitter = Shots().Single();
+            var start = emitter.Origin;
+            Require(!emitter.Charged && !emitter.Visible, "Sting init must wait for the first camera request.");
+            int[] images = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 5, 5, 7, 7, 8, 8, 9, 9];
+            for (int i = 0; i < images.Length; i++)
+            {
+                Tick();
+                Require(emitter.Origin == start, $"Sting emitter moved on tick {i + 1}.");
+                CheckImage(emitter, images[i]);
+                if (i == 19)
+                    Require(Shots().Skip(1).All(w => !w.Visible), "Rays became visible during setup.");
+            }
+            var rays = Shots().Where(w => w.FragmentNumber > 0).ToArray();
+            Require(rays.Length == 3, $"Expected three rays, got {rays.Length}.");
+            Vector[] offsets = [(40 * sign, -1), (34 * sign, -15), (34 * sign, 12)];
+            Vector[] velocities = [(6 * sign, 0), (6 * sign, -3), (6 * sign, 3)];
+            for (int tick = 0; tick <= 1; tick++)
+            {
+                if (tick != 0) Tick();
+                Require(emitter.Alive && !emitter.MarkedToRemove, "The terminal burst should still be queued.");
+                CheckImage(emitter, 9);
+                for (int i = 0; i < rays.Length; i++)
+                {
+                    var ray = rays[i];
+                    CheckImage(ray, 10 + i);
+                    var expected = start.RoundToFloor() + offsets[i] + (tick == 0 ? Vector.NULL_VECTOR : velocities[i]);
+                    Require(ray.Origin.RoundToFloor() == expected && ray.Velocity == velocities[i],
+                        $"Sting ray {i + 1} tick {tick}, got {ray.Origin}, {ray.Velocity}, expected {expected}.");
+                }
+            }
+            Require(verified.Count == 13, $"Checked {verified.Count} Sting images facing {facing}.");
+            Tick();
+            Require(!Shots().Contains(emitter), "Sting emitter survived the release visit.");
+            for (int i = 0; i < 60; i++) Tick();
+            Require(Shots().Length == 0, "Sting rays leaked.");
         }
-        Tick();
-        Require(!Shots().Contains(emitter), "Sting emitter survived the release visit.");
-        for (int i = 0; i < 60; i++) Tick();
-        Require(Shots().Length == 0, "Sting rays leaked.");
+
+        CheckVolley(Direction.RIGHT);
         for (int i = 0; i < 190; i++) Tick(Keys.SHOT);
         Tick();
         var cloak = Shots().Single(w => w.Charged);
@@ -161,7 +174,13 @@ internal static class ChameleonStingSmoke
         }
         Require(Shots().Length == 0 && engine.Player.Palette == engine.GetPaletteByName(Sheet + " Player"),
             "Sting retirement must restore the ordinary palette.");
-        Console.WriteLine("PASS Chameleon Sting OBJ crops, emitter, three rays and cloak palette cycle.");
+
+        // Image 8 reaches 56 px left of the muzzle. Move clear of the left
+        // viewport edge before firing so the isolated draw includes every OBJ.
+        for (int i = 0; i < 90 && engine.WorldVectorToScreen(engine.Player.PixelOrigin, false).X < 100; i++)
+            Tick(Keys.RIGHT);
+        CheckVolley(Direction.LEFT);
+        Console.WriteLine("PASS Chameleon Sting OBJ crops, 13 DX9 images per facing, three rays and cloak palette cycle.");
         return 0;
     }
 }

@@ -1987,6 +1987,9 @@ internal static class Program
         }
 
         public void CheckRenderedSprite(XSharp.Engine.Entities.Sprite actor, string expected)
+            => CheckRenderedSprite(actor, expected, mirrorX: false);
+
+        public void CheckRenderedSprite(XSharp.Engine.Entities.Sprite actor, string expected, bool mirrorX)
         {
             var pixels = ReadSpritePixels(actor);
             // SHA-256 over visible pixels of a single actor in scanline
@@ -1998,11 +2001,15 @@ internal static class Program
                 throw new InvalidOperationException("Expected an integer-scaled native test surface.");
             var sample = new List<byte>();
             for (int y = 0; y < 224; y++)
-                for (int x = 0; x < 256; x++)
+                for (int column = 0; column < 256; column++)
                 {
+                    // $80:D7AF mirrors around a pixel boundary. Read the opposite
+                    // scanline order to compare both facings with one reference.
+                    int x = mirrorX ? 255 - column : column;
                     int rgb = pixels[(y * scale + scale / 2) * width + x * scale + scale / 2] & 0xFFFFFF;
                     if (rgb == 0x010203) continue;
-                    sample.Add(checked((byte)(x - (int)point.X + 128)));
+                    int dx = x - (int)point.X;
+                    sample.Add(checked((byte)((mirrorX ? -dx - 1 : dx) + 128)));
                     sample.Add(checked((byte)(y - (int)point.Y + 128)));
                     sample.Add((byte)(rgb >> 16));
                     sample.Add((byte)(rgb >> 8));
