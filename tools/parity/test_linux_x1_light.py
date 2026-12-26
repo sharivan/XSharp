@@ -80,6 +80,16 @@ class PublishedLights(unittest.TestCase):
         r = self.receipt
         self.assertEqual(light.guide(r), self.guide)
         self.assertEqual(r["romSha1"], light.series.audit.REVISIONS["X1"])
+        audit = r["characters"]
+        self.assertFalse(audit["stagePatternsVerified"])
+        self.assertEqual((audit["source"], audit["checks"], audit["byteStart"]), ("Intro", 112, 0x2200))
+        self.assertEqual([(k, d["resource"], d["bytes"]) for k, d in audit["jobs"].items()],
+                         [("0", "1B", 18432), ("1", "27", 24064), ("6", "60", 19456)])
+        self.assertEqual(audit["jobs"]["0"]["sha256"],
+                         "A0C15888917945CA9B8BCAAE4895832A95B0F3A3AD91D46B17D4F38D7BAFF65F")
+        self.assertIn("mixed-stage controls", self.guide)
+        with self.assertRaisesRegex(ValueError, "character set"):
+            light.retained_intro(bytes(65536), {int(k): v for k, v in audit["jobs"].items()}, 1)
         self.assertEqual(len(light.TRIALS), 17)
         self.assertEqual(set(r["warnings"]), set(light.TRIALS))
         self.assertEqual(r["routes"], {k: t.pilot_hash for k, t in light.TRIALS.items() if t.pilot_hash})

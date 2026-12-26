@@ -829,7 +829,8 @@ recordings. The pilot does not boot through the stage selection screen.
   4608 at 4741. The current Y shadow changes at 4742 and the first
   interior row moves to 1 at 4743. Row 223 survives at 4965. Only
   column zero remains at 4966–4995. On 4996 `$39:B826` removes BG3
-  from TM at V=43, H=168. Rows 0–42 retain the change at X=0. At
+  from TM. The callback at H=168 precedes completion at V=43, H=170.
+  Rows 0–42 retain the change at X=0. At
   4997 that column is clear too. At both 4741 and 4996 the player
   stays at (1186631,372506) in 256ths, action `$1E/$04` and marker
   zero. The selected image changes from `$00/$01` to `$00/$00`.
@@ -993,6 +994,10 @@ registered at the start has been acknowledged at visit 3. The
 actual duration of that worker is outside this experiment.
 
 ## X1 on Linux, questions 1 and 4
+
+**Scope correction.** These BSNES samples retained the introduction
+character upload. See [the resource check](linux-x1-light.md#scope-correction)
+before using the observations below.
 
 Rechecked the Windows questions in `c92ca0dc`. These two native
 references use the X1 USA image pinned by XSharp, with no recording.
@@ -1249,3 +1254,34 @@ action `$1C`. Keep the effect until `$39:BA03` on 5093, then clear
 the video values on 5094. A horizontal crossing alone would turn
 it off 188 advances early. The edge views have no changed pixels,
 so use the register taps there. Windows scene parity remains open.
+
+## X1 character job and X3 TM timing corrections, December 26
+
+Read `8b55be082cd51cbf4cadb55d0af5de5a6eadd650` again at `3d662c00`.
+Two corrections affect the earlier Linux references.
+
+- `x1-map-load`, X1 USA 1.0. Retain the original BSNES runs as
+  [mixed-stage controls](linux-x1-light.md#scope-correction).
+  Across 46 stage 01 and 66 stage 06 VRAM observations per run, all
+  18,432 bytes starting at `$2200` match the introduction resource
+  `$1B`. The intended uploads are `$27` and `$60`. This limits the
+  old tile and composition examples, including the samples at 1015
+  and 2718. The recorded sprite and timing observations remain
+  measurements of those prepared inputs. Do not use their scenery
+  for stage parity. The earlier Windows results remain your own
+  measurements. This does not establish which jobs Windows loaded.
+- For follow-up 4 the initial stage 02 and 11 layer controls also
+  retained `$1B`. In particular, the presence of BG1 word `$27A1`
+  alone cannot certify the pattern at the surface. On the Snes9x
+  route select `$1F7A` after the initial clear, before `$80:9952`.
+  Use the staging ID at `$98` and compare the upload at byte `$2200`
+  against the native worker. Only then use the stage patterns.
+  Set the checkpoint after `$80:995D`. Waiting until `$D2/$D3=04/00`
+  to select the stage itself is too late.
+- `drain-clock`, X3 USA. On advance 4996 `$39:B826` reaches the
+  `$212C` write callback at V=43, H=168. The bus transfer finishes
+  six master clocks later, V=43, H=170. The preceding result of
+  43 pixels at X=0 stands for this route. At `$39:B860` the slot
+  still starts with `$41`. `$08D1` and the wet bit are zero, while
+  `$C4` remains `$80`. The `$39:B84A` jump to `$02:D917` follows
+  the return and clears the slot. The next NMI rolls a zero mask.
