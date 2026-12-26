@@ -23,6 +23,7 @@ internal sealed class X1ShotgunIceControl
     private int entry;
     private byte remaining;
     private bool right;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool sledCoasting;
     public bool Charged { get; private set; }
     public bool Fragment { get; private set; }
     public bool Visible { get; private set; }
@@ -81,6 +82,7 @@ internal sealed class X1ShotgunIceControl
     {
         ResetRequests();
         right = facingRight;
+        sledCoasting = false;
         Charged = charged;
         Fragment = false;
         Origin = slot.ApplyFractions(origin);
@@ -171,8 +173,14 @@ internal sealed class X1ShotgunIceControl
             SupportsRider = true;
             return;
         }
-        // $83:A508 applies acceleration and moves before clamping stored speed.
-        var vx = Velocity.X + FixedSingle.FromSubpixels(Phase == 6 ? (right ? 16 : -16) : 0);
+        // $83:A508 moves first. The negative branch keeps acceleration at
+        // exactly -$400, while the positive branch clears it at +$400.
+        var vx = Velocity.X;
+        if (Phase == 6 && !sledCoasting)
+        {
+            vx += FixedSingle.FromSubpixels(right ? 16 : -16);
+            sledCoasting = right ? vx >= 4 : vx < -4;
+        }
         var vy = Velocity.Y + FixedSingle.FromSubpixels(Phase == 6 ? 0 : 64);
         var hit = resolve(Origin + new Vector(vx, vy), Hitbox);
         Origin = hit.Origin;
@@ -193,6 +201,7 @@ internal sealed class X1ShotgunIceControl
         else if (floor)
         {
             Phase = 6;
+            sledCoasting = false; // $83:A4E6 writes $10 again on landing.
             Select(1);
             Velocity = new(Velocity.X, 0);
         }

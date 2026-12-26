@@ -84,8 +84,14 @@ terrain test. Offscreen retirement does not request a fan.
 | 6 | $83:A4A7 | Animate and accelerate by 16/256 horizontally, switching to phase 8 at an edge. |
 | 8 | $83:A4CD | Preserve horizontal speed while falling and resume phase 6 on landing. |
 
-$83:A508 moves before limiting stored horizontal speed to four. Sustained
-ground displacement therefore reaches 4 + 16/256. Side contact schedules
+$83:A508 moves before limiting stored horizontal speed to four. The positive
+comparison clears +$1F on reaching +1024 subpixels. The negative comparison
+clears it only below -1024. Ground movement 65 therefore travels +1024 to
+the right or -1040 to the left. Both coast at magnitude 1024 from movement
+66 onward. $83:A4E6 restores acceleration on landing, so a sled already at
+the cap takes one 1040-subpixel step in either direction and then coasts.
+The regression checks displacement separately from stored speed and pose.
+Side contact schedules
 routine 4. $83:A4F5 requests sound $4C and six debris records. $82:806E
 allows a 64-pixel retirement margin. $82:80B4 has smaller draw margins
 of 32 horizontally and 16 vertically.

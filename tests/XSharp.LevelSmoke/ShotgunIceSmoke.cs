@@ -68,7 +68,9 @@ internal static class ShotgunIceSmoke
         var player = engine.Player;
         engine.PlayerGodMode = true;
         Require(engine.LevelAssetsPrecached && player.Landed, "Expected grounded startup.");
-        Require(engine.TryUnlockWeapon(id) && engine.TrySelectWeapon(id), "Missing Shotgun Ice.");
+        bool available = engine.UnlockedSpecialWeapons.Any(weapon => weapon.Id == id);
+        if (!available) Require(engine.TryUnlockWeapon(id), "Cannot unlock Shotgun Ice.");
+        Require(engine.TrySelectWeapon(id), "Cannot select Shotgun Ice.");
         foreach (var enemy in engine.Entities.OfType<Enemy>().Where(e => e.Alive).ToArray()) enemy.Kill();
         Tick(Keys.RIGHT);
         Tick();
@@ -108,7 +110,7 @@ internal static class ShotgunIceSmoke
         sled.Reflect();
         Tick();
         Require(engine.Entities.OfType<X1ShotgunIceEffect>().Count(p => p.DebrisIndex >= 0) == 6, "Missing debris.");
-        Console.WriteLine($"Shotgun Ice passed. Landing {wait}, rider travel {player.Origin.X - x}.");
+        Console.WriteLine($"Shotgun Ice passed. Already unlocked {available}, landing {wait}, rider travel {player.Origin.X - x}.");
         return 0;
     }
 }

@@ -38,6 +38,27 @@ public class BoomerangCutterTests
         Assert.True(blade.Velocity.Y < 0);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TrailUsesThePreviousMarkerButSubmitsTheAdvancedImage(bool right)
+    {
+        var blade = new X1BoomerangCutterControl();
+        var player = new Vector(128, 112);
+        blade.Begin(player, right, true, 0);
+        var history = new List<Vector> { player };
+        for (int move = 1; move <= 40; move++)
+        {
+            blade.Step(player);
+            int sample = System.Math.Max(0, move - (move % 2 == 0 ? 1 : 3));
+            Assert.Equal(8 + move % 8, blade.TrailImage);
+            Assert.Equal(history[sample], blade.TrailPosition);
+            if (move == 2) Assert.Equal(new Vector(right ? 136 : 120, 112), blade.TrailPosition);
+            if (move == 3) Assert.Equal(player, blade.TrailPosition);
+            history.Add(blade.Origin.RoundToFloor());
+        }
+    }
+
     [Fact]
     public void ChargedBladesTurnForTwentyEightTicksAndThenFlyStraight()
     {

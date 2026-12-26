@@ -19,12 +19,19 @@ from $85:ADA7 before decoding the projectile and player frames.
   speed is 4.5 pixels per update. The timer at $82:8456 prepares a turn
   before the new vector takes effect on update 19. Steering uses 32
   headings, the octant comparisons at $84:A07C and vectors at $86:EE37.
-* $82:84B1 checks the return. A clear +$39 allows the refund at $1F94.
+* The movement 17 dispatch ends at $82:8478. The first return dispatch at
+  $82:8479 checks HP and cargo at $82:84B0 and tests overlap at $82:84C0
+  after movement 18. A clear +$39 allows the refund at $1F94.
   $82:8538 scans item slots in reverse order. $84:AC63 lists ammo, health,
   extra lives, sub-tanks and hearts. The attached item follows the blade.
 * $83:A1DB starts four blades a quarter turn apart. They travel out for
   ten updates at eight pixels per update, rotate for 28 updates and then
-  leave along straight paths. $87:82CC draws the delayed trail.
+  leave along straight paths. $83:A2C6 shifts integer positions from before
+  movement. $87:82FE selects the oldest pair on an even image or the recent
+  pair on an odd image, before $87:8319 advances the submitted trail image.
+  From X=128, movement 2 shows image 10 at X=136 or X=120, and movement 3
+  shows image 11 back at X=128. Tests sample 40 visits per direction and
+  check the four effects in the dispatcher, including save restoration.
   $86:BF68 and $86:C01C supply collision half sizes of 7 and 16.
 
 ## Coverage
