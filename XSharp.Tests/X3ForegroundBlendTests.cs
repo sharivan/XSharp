@@ -92,17 +92,66 @@ public partial class CommonEnemyIntegrationTests
         FinishSpawn(blend);
         TickForegroundBlend(blend);
         Assert.True(blend.Active);
+        Assert.False(blend.DisplayedActive);
         Assert.False(blend.BlendUpperBackground);
 
         engine.Camera.SetOrigin(1920, 384, false);
         player.Origin = (2031, 384);
         TickForegroundBlend(blend);
         Assert.True(blend.Active);
+        Assert.True(blend.DisplayedActive);
         Assert.False(blend.MarkedToRemove);
         player.Origin = (2032, 384);
         TickForegroundBlend(blend);
         Assert.False(blend.Active);
         Assert.True(blend.MarkedToRemove && blend.KilledOnOffscreen);
+        Assert.True(blend.DisplayedActive);
+        FinishRemoval(blend);
+        Assert.False(blend.DisplayedActive);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3ForegroundBlendKeepsItsSlotAcrossTheRoomPanelUntilTheReleasePass(bool exported)
+    {
+        PrepareX3ForegroundBlend(exported);
+        var player = Target();
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        var blend = Assert.Single(engine.Entities.OfType<ForegroundBlend>());
+        player.Origin = (1025, 1919);
+        engine.Camera.SetOrigin(897 + 128, 1792 + 128, false);
+        scanner.OnCameraUpdated();
+        FinishSpawn(blend);
+        TickForegroundBlend(blend);
+        Assert.True(blend.Active);
+        Assert.Equal(0x1D28, blend.CameraEventSlotAddress);
+
+        // The player passes the right edge long before the panel finishes.
+        player.StartBossDoorCrossing(holdCameraTriggers: true);
+        foreach (int x in new[] { 2021, 2031, 2032 }.Concat(Enumerable.Repeat(2075, 187)))
+        {
+            player.Origin = (x, x < 2075 ? 623 : 687);
+            TickForegroundBlend(blend);
+            Assert.True(blend.Active && !blend.MarkedToRemove, $"Premature release at X={x}");
+            Assert.True(blend.DisplayedActive);
+            Assert.Equal(0x1D28, blend.CameraEventSlotAddress);
+        }
+
+        // Closing ends in the door sprite's post-think, before the late
+        // controllers. The player may remain locked past this point.
+        blend.PreThink();
+        if (!blend.UpdateAfterCamera) blend.DoFrame();
+        player.RestoreRoomExitSpeed(0);
+        Assert.True(player.CrossingBossDoor && !player.DoorHoldsCameraTriggers);
+        engine.AdvanceAfterCameraControllers(spritesFrozen: true);
+        blend.PostThink();
+        Assert.False(blend.Active);
+        Assert.True(blend.MarkedToRemove && blend.KilledOnOffscreen);
+        Assert.Equal(0, blend.CameraEventSlotAddress);
+        Assert.True(blend.DisplayedActive);
+        FinishRemoval(blend);
+        Assert.False(blend.DisplayedActive);
     }
 
     [Fact]
@@ -118,6 +167,7 @@ public partial class CommonEnemyIntegrationTests
         FinishSpawn(blend);
         TickForegroundBlend(blend);
         Assert.False(blend.Active);
+        Assert.False(blend.DisplayedActive);
         Assert.True(blend.MarkedToRemove && blend.KilledOnOffscreen);
         FinishRemoval(blend);
         player.Origin = (1024, 1920);
@@ -131,6 +181,11 @@ public partial class CommonEnemyIntegrationTests
         FinishSpawn(blend);
         TickForegroundBlend(blend);
         Assert.True(blend.Active);
+        Assert.False(blend.DisplayedActive);
+        TickForegroundBlend(blend);
+        Assert.True(blend.DisplayedActive);
+        blend.Kill();
+        Assert.False(blend.DisplayedActive);
     }
 
     [Theory]
@@ -161,9 +216,12 @@ public partial class CommonEnemyIntegrationTests
         blend.Spawn();
         FinishSpawn(blend);
         blend.StartBlend();
+        Assert.True(blend.DisplayedActive);
+        Assert.False(blend.UpdateAfterCamera);
         TickForegroundBlend(blend);
         Assert.True(blend.Active);
         blend.StopBlend();
+        Assert.False(blend.DisplayedActive);
         TickForegroundBlend(blend);
         Assert.False(blend.Active || blend.MarkedToRemove);
     }

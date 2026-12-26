@@ -29,10 +29,36 @@ public sealed class ForegroundBlend : LogicalEntity
 
     internal bool UsesPlayerBand => MaximumPlayerX > MinimumPlayerX;
 
+    // The panel releases the camera events in its sprite's post-think.
+    public override bool UpdateAfterCamera => UsesPlayerBand;
+
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool? displayedActive;
+
+    // A band visit updates the registers for the next image. Retiring the
+    // event frees its slot immediately, before those registers reach the PPU.
+    internal bool DisplayedActive => Alive && Enabled && (UsesPlayerBand
+        ? (displayedActive ?? Active) && (!MarkedToRemove || KilledOnOffscreen)
+        : Active && !MarkedToRemove);
+
+    protected override void OnSpawn()
+    {
+        displayedActive = null;
+        base.OnSpawn();
+    }
+
+    protected override bool OnPreThink()
+    {
+        if (!base.OnPreThink()) return false;
+        if (UsesPlayerBand) displayedActive = Enabled && Active;
+        return true;
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
-        if (!UsesPlayerBand || !Enabled || Engine.IsInterfaceEntity(this) || Engine.Player is not { } player ||
+        if (!UsesPlayerBand || !Enabled || Engine.IsInterfaceEntity(this) ||
+            Engine.Player is not { DoorHoldsCameraTriggers: false } player ||
             !ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(player))) return;
 
         // X3 $39:B9DF/$B9FD use the same unsigned $09DD test on entry and later ticks.
