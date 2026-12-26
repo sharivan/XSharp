@@ -107,7 +107,9 @@ public sealed class X3BusterControl
         routine = lethal ? (byte) 6 : (byte) 8;
         if (!lethal)
             state = substate = 0;
-        canDamage = false;
+        // X3 $04:CF5C leaves shot +$30 clear on a kill. The next receiver
+        // in the same collision pass can still accept the shot at $04:CB90.
+        canDamage = lethal;
         impact = contact;
     }
 

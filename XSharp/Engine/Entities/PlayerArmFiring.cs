@@ -106,6 +106,7 @@ public partial class Player
                 return;
             }
         }
+        byte outgoingImage = NativeArmFiring.Image;
         var action = NativeArmFiring.Step(!InputLocked && PressedShot, !InputLocked && PressedJump, Landed,
             HasX2ArmUpgrade ? Engine.CanAllocateX2ArmPart(this) : Engine.CanAllocateX3ArmPart(this),
             allowUnsupportedJump:Engine.IsNeonJumpEnabled(NativeArmFiring.Game,NativeArmFiring.UpwardDash));
@@ -135,6 +136,14 @@ public partial class Player
         {
             nativeArmMotion = Vector.NULL_VECTOR;
             SetState(Landed ? PlayerState.STAND : PlayerState.FALL, Direction, 0);
+            if (PreservingNativeArmFall)
+            {
+                // X2 $08:AED4/B014 and X3 $04:99CC/9B0F set +87 bit 2.
+                // Keep the arm image for the request. The next fall update
+                // enters $2F:A530 / $3F:CF2A directly, skipping two cells.
+                x1RequestImage = outgoingImage;
+                x1FallGunAge = X1RiseScriptAge;
+            }
             // X2 $08:ADF6 and X3 $04:98EE/$04:9A42 process direction and
             // jump release before branching to fall without another move.
             if (PreservingNativeArmFall && !PressingJump && Velocity.Y < 0)
@@ -150,6 +159,9 @@ public partial class Player
         }
         else
         {
+            // The airborne arm script replaces the regular jump controller.
+            // Keep its vertical speed, but do not resume the rise script on exit.
+            jumping = false;
             NativeArmFallRemainder = true;
             if (!PressingJump && Velocity.Y < 0)
                 Velocity = Velocity.XVector;

@@ -50,7 +50,7 @@ public abstract partial class BaseEngine
                 Origin = origin,
                 InitialDirection = direction
             });
-            core.Spawn();
+            core.SpawnFromArm(image);
         }
         else
         {
@@ -63,7 +63,7 @@ public abstract partial class BaseEngine
                 InitialDirection = direction,
                 OverrideProfile = BusterProfile.X3
             });
-            shot.Spawn();
+            shot.SpawnFromArm(image);
         }
         return true;
     }

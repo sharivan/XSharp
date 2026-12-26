@@ -67,7 +67,7 @@ composited pixels, all entities or complete movies.
 | --- | --- | --- |
 | Moth Stage (reaching the capsule) | 0–282 | Three task holds, three magnetic-field releases, weapon changes, charged Spin Wheel and all eight fragments |
 | Catfish Stage (heart tank) | 0–63 | Dash off the ledge and fall before wall contact |
-| Catfish Stage (climbing to body armor) | 0–99 | Second dash jump before the arm shot |
+| Catfish Stage (climbing to body armor) | 0–182 | Airborne arm shot, all four slots, first lethal contact and next jump |
 
 ### Weapon allocation after a saved start
 
@@ -108,6 +108,96 @@ and $98 in both of the Catfish recordings above. The new actors still
 have these values at samples 168, 276, 265 and 107 respectively. These
 observations concern allocation only. Partial import skips occupied source
 records and existing destination owners. It never reserves a phantom shot.
+
+### Arm emission and return to falling
+
+Catfish (climbing to body armor) requests the airborne first shot at
+sample 100. Player images $5B..$5E override the ordinary falling row.
+At 107, image $5D uses the left-facing offset (−24,−3). X has moved
+from (1098,1661) to (1095,1660) in integer pixels. The shot at $10D8
+therefore starts at (1071 + 152/256,1657). The three satellites are
+already present at $1118/$1158/$1198 in order 3,2,1. Each inherits its
+own record's fractions. The first motion step occurs at 108.
+
+~~~asm
+01:C124  JSL $018B99      ; resolve the gun using the integrated player coordinates
+01:C14B  LDY #$0003       ; first satellite number
+01:C14E  JSL $02D8C4      ; reserve from the same nine records
+01:C152  BNE $C17F        ; no room for another satellite
+01:C154  INC $0000,X
+01:C157  LDA #$1D         ; same weapon, variant at +$0B
+01:C15C  TYA
+01:C15D  STA $000B,X
+01:C16C  TDC
+01:C16D  STA $000C,X      ; link back to the core
+01:C170  LDA $05
+01:C172  STA $0005,X
+01:C175  LDA $08
+01:C177  STA $0008,X
+01:C17C  DEY
+01:C17D  BNE $C14E
+~~~
+
+The charged arm's end flag arrives with the final image. The next
+update requests fall without integrating movement. The subsequent
+fall entry consumes bit 2 of player +$87 and starts the last falling
+cell directly. Both arm shots take this path. Samples 245–247 of
+the X2 and X3 Neon Jump fixtures show image $5E, then $5E with
+action $08/00, then $1B with three ticks remaining. Catfish repeats
+this sequence at samples 120–122. The falling loop takes four ticks.
+
+~~~asm
+04:99CC  LDA #$04         ; X3 first shot, also $04:9B0F for second
+04:99CE  TSB $87
+04:99D0  JSR $9CF7        ; clear the action lock at +$7E
+04:99D3  JMP $A75B        ; request $08, leave the outgoing image
+04:84EA  LDA #$04
+04:84EC  BIT $87
+04:84EE  BNE $84F5        ; bypass normal fall speed initialization
+04:84F5  LDA #$04
+04:84F7  TRB $87
+04:84F9  LDA #$57
+04:84FB  JSR $B8F4        ; $3F:CF2A, four ticks, image $1B
+08:AED4  LDA #$04         ; X2 first shot, also $08:B014 for second
+08:AED6  TSB $87
+08:AED8  JSR $B0A7
+08:AEDB  JMP $BA25        ; request $08
+08:98BA  LDA #$04
+08:98BC  TRB $87
+08:98BE  LDA #$4F
+08:98C0  JSR $C65A        ; $2F:A530, four ticks, image $1B
+~~~
+
+### X3 common impact against successive receivers
+
+In Catfish (climbing to body armor) at sample 172, the $1D core hits
+enemy $0B (receiver $05, 5 HP). The enemy enters its death routine.
+Shot +$01 changes to $06 while +$30 stays zero. The common routine
+distinguishes a kill from a hit on a surviving target. The former
+allows further receivers in this collision pass. The latter consumes
+the contact immediately. Each shot still runs its own $06 handler
+on its next update.
+
+~~~asm
+04:CB90  LDA $0030,X     ; weapon slot selected in the receiver scan
+04:CB93  BNE $CBB3       ; skip a consumed shot
+04:CF38  LDA $27         ; receiver HP
+04:CF3A  AND #$7F
+04:CF3C  SEC
+04:CF3D  SBC $E4A5,Y     ; damage column
+04:CF40  BMI $CF5C       ; overkill
+04:CF42  BEQ $CF5C       ; exact kill
+04:CF44  STA $27
+04:CF4C  LDA #$08        ; surviving receiver
+04:CF4E  STA $0001,X
+04:CF51  STZ $0002,X
+04:CF54  STZ $0003,X
+04:CF57  INC $0030,X     ; suppress another hit
+04:CF5A  BRA $CF6A
+04:CF5C  STZ $27
+04:CF5E  LDA #$06
+04:CF60  STA $0001,X     ; leave +$30 unchanged
+~~~
 
 ### X2 jump release under the magnetic field
 

@@ -67,15 +67,17 @@ public partial class Player
     }
     // X3 $01:8BA0 reads the player image and coordinates in the weapon pass.
     // Only the integer bytes are written. The slot keeps both subpixels.
-    internal (Vector Origin, Direction Facing) X3WeaponLaunch(Vector reserved, Direction direction)
+    internal (Vector Origin, Direction Facing) X3WeaponLaunch(Vector reserved, Direction direction, byte? storedArmImage = null)
     {
         if (!armMotionIntegrated || !Engine.UpdatePlayerPhysicsBeforeActors ||
-            Engine.PlayerProfile.SourceGame != OriginalGame.X3)
+            storedArmImage == null && Engine.PlayerProfile.SourceGame != OriginalGame.X3)
             return (reserved, direction);
 
-        var contact = X3ContactShot;
+        // An equipped arm keeps the accepted image and direction even when
+        // the player enters a wall slide between reservation and dispatch.
+        var contact = storedArmImage == null ? X3ContactShot : null;
         direction = contact?.Facing ?? direction;
-        byte image = contact?.Image ?? X3WalkOrDashGunImage ?? (Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
+        byte image = storedArmImage ?? contact?.Image ?? X3WalkOrDashGunImage ?? (Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
             ? air.Image : X3ArmGunPose);
         return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, image, direction == Direction.RIGHT, out var gun)
             ? (gun + (reserved - reserved.RoundToFloor()), direction)

@@ -89,6 +89,11 @@ public partial class Player
             pose = new(nativeArmFiring.Game, false, nativeArmFiring.Image);
             return true;
         }
+        if (PreservingNativeArmFall && x1RequestImage is byte outgoing && HasNativeArmUpgrade)
+        {
+            pose = new(NativeChargeGame, false, outgoing);
+            return true;
+        }
         if (armorAirDashControl?.UsesUpwardPose == true)
         {
             pose = new(OriginalGame.X3, true, armorAirDashControl.UpwardImage);

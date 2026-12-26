@@ -195,7 +195,8 @@ public sealed class NativeX3Buster : X3BusterWeapon
         // Native integer overlap contact, with projectile fractions retained by the model.
         Vector contact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
         control.Hit(enemy.Health <= damage, contact);
-        Damage = 0;
+        if (!control.CanDamage)
+            Damage = 0;
     }
     internal void ConsumeForArmFusion()
     {

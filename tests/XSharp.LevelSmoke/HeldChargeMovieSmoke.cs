@@ -5,7 +5,6 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
-using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -22,11 +21,20 @@ internal static class HeldChargeMovieSmoke
     private static readonly PropertyInfo Air = PlayerProperty("AirPresentation");
     private static readonly PropertyInfo Walk = PlayerProperty("WalkingPresentationIndex");
     private static readonly PropertyInfo WalkTimer = PlayerProperty("WalkingPresentationTicks");
-    private static readonly PropertyInfo WheelSlot = typeof(X2SpecialWeapon)
-        .GetProperty("WeaponSlot", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    private static readonly PropertyInfo Arm = PlayerProperty("NativeArmFiringState");
+    private static readonly MethodInfo ArmorPose = typeof(Player)
+        .GetMethod("TryGetNativeArmorPose", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    private static readonly PropertyInfo ArmorImage = ArmorPose.GetParameters()[0].ParameterType
+        .GetElementType()!.GetProperty("Image")!;
 
     private static (int Image, int? Ticks) MovementPose(Player x)
     {
+        object?[] args = [null];
+        if ((bool)ArmorPose.Invoke(x, args)!)
+        {
+            var firing = (SnesArmFiringControl.State)Arm.GetValue(x)!;
+            return ((byte)ArmorImage.GetValue(args[0])!, firing.Active ? firing.Remaining : null);
+        }
         if (Dash.GetValue(x) is ValueTuple<OriginalGame, byte, string> dash)
             return (dash.Item2, null);
         if (x.MovementRequestPresentation is { } request)
@@ -65,7 +73,7 @@ internal static class HeldChargeMovieSmoke
         {
             0xA4D1 => 283, // Moth, through the first eight fragments and the following task hold
             0xCEC3 => 64,  // Catfish, heart tank through the first airborne descent
-            0xCEBD => 100, // Catfish, climb to body armor up to the arm shot
+            0xCEBD => 183, // Catfish, airborne arm shot, recovery, dash jump and next ascent
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
         };
         if (start.Game == OriginalGame.X2)
@@ -89,6 +97,54 @@ internal static class HeldChargeMovieSmoke
                 mismatches.TryAdd(field, $"{field} at {frame}: {detail}");
         }
 
+        int ShotAddress(Weapon weapon)
+        {
+            foreach (var controller in engine.Entities.OfType<SnesObjectPoolController>())
+                if (controller.StartAddress == 0x10D8 && controller.Pool.TryGetOwnedSlot(weapon.Index, out var slot))
+                    return slot.Address;
+            throw new InvalidDataException($"Missing weapon slot for {weapon.Index} at {frame}.");
+        }
+
+        void CheckArmOrbs(Weapon[] active)
+        {
+            int count = frame < 107 ? 0 : 4;
+            Check(active.Length == count && sample[0xA0D] == count && sample[0xA55] == count,
+                "arm count", $"{active.Length} vs {count}");
+            var seen = new HashSet<int>();
+            foreach (var weapon in active)
+            {
+                if (weapon is not X3ArmOrbWeapon orb)
+                {
+                    Check(false, "arm actor", weapon.GetType().Name);
+                    continue;
+                }
+                int address = ShotAddress(orb);
+                var state = orb.OriginalState;
+                int variant = state.Variant;
+                Check(seen.Add(address) && address == 0x10D8 + (variant == 0 ? 0 : 4 - variant) * 64 &&
+                    sample[address] == 1 && sample[address + 10] == 0x1D && sample[address + 11] == variant,
+                    "arm slot", $"{address:X4} variant {variant}");
+                var origin = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(address + 5), sample[address + 4]),
+                    FixedSingle.FromPixelsAndSubPixels(Word(address + 8), sample[address + 7]));
+                var speed = new Vector(FixedSingle.FromSubpixels((short)Word(address + 26)),
+                    FixedSingle.FromSubpixels(-(short)Word(address + 28)));
+                Check(orb.Origin == origin, "arm position", $"{address:X4} {orb.Origin} vs {origin}");
+                Check(orb.Velocity == speed, "arm speed", $"{address:X4} {orb.Velocity} vs {speed}");
+                Check(state.Routine == sample[address + 1] && state.State == sample[address + 2] &&
+                    state.Substate == sample[address + 3] && state.RenderClass == sample[address + 0x12] &&
+                    state.Sheet == sample[address + 0x16] && (state.DamageFlags == 0) == (sample[address + 0x30] == 0),
+                    "arm state", $"{address:X4} {state}");
+                // The carrier supplies collision and acceleration. Only its orbiters advance a pattern.
+                if (variant == 0)
+                    Check(state.AccelerationTimer == sample[address + 0x38], "core timer", $"{state.AccelerationTimer}");
+                else
+                    Check(state.PatternIndex == sample[address + 0x37] && state.PatternTimer == sample[address + 0x38] &&
+                        state.AnimationRemaining == sample[address + 0x13] && state.AnimationScript == Word(address + 0x14) &&
+                        state.AnimationFrame == (sample[address + 0x17] & 127) && state.AnimationFlags == sample[address + 15],
+                        "orb pose", $"{address:X4} {state}");
+            }
+        }
+
         void CheckWheel(Weapon[] active)
         {
             int count = sample[0xA0D];
@@ -101,8 +157,7 @@ internal static class HeldChargeMovieSmoke
                     Check(false, "weapon actor", weapon.GetType().Name);
                     continue;
                 }
-                var slot = (SnesObjectSlot)WheelSlot.GetValue(wheel)!;
-                int address = slot.Address;
+                int address = ShotAddress(wheel);
                 int fragment = wheel.FragmentNumber;
                 var actual = wheel.ChargedState;
                 if (!seen.Add(address) || address != 0x10D8 + (fragment == 0 ? 0 : 9 - fragment) * 64 ||
@@ -134,7 +189,7 @@ internal static class HeldChargeMovieSmoke
         {
             byte previousTask = sample[0x9CB];
             scene.ReadExactly(sample);
-            bool released = start.Game == OriginalGame.X2 && frame >= 267;
+            bool released = frame >= (start.Game == OriginalGame.X2 ? 267 : 100);
             Check(((Word(0xA0E) & 0x4000) != 0) == !released, "fire input", $"{Word(0xA0E):X4}");
             if (frame > 0)
             {
@@ -167,15 +222,26 @@ internal static class HeldChargeMovieSmoke
             Check(engine.SelectedSpecialWeapon?.Id == weapon, "weapon", $"{engine.SelectedSpecialWeapon?.Id} vs {weapon}");
             Check(state == expected, "charge", $"{state} vs {expected}");
             var active = engine.Entities.OfType<Weapon>().Where(w => w.Alive && !w.MarkedToRemove).ToArray();
-            Check(x.Shooting == (sample[0xA55] != 0) && x.Shooting == released && (active.Length != 0) == released,
-                "shot", $"shooting={x.Shooting}, {active.Length} active");
+            if (start.Game == OriginalGame.X3 && released)
+            {
+                var firing = (SnesArmFiringControl.State)Arm.GetValue(x)!;
+                if (sample[0x9DA] == 0x4E)
+                    Check(firing is { Active: true, Air: true, Second: false } && firing.Script == Word(0x9EC) &&
+                        firing.Emitted == (sample[0xA66] == 0), "arm script", $"{firing}");
+                else
+                    Check(!firing.Active, "arm recovery", $"{firing}");
+                CheckArmOrbs(active);
+            }
+            else
+                Check(x.Shooting == released && (active.Length != 0) == released && (sample[0xA55] != 0) == released,
+                    "shot", $"shooting={x.Shooting}, {active.Length} active");
             if (start.Game == OriginalGame.X2 && engine.SelectedSpecialWeapon is { Id: BaseEngine.SpinWheelWeaponId } spin)
             {
                 int energy = engine.GetWeaponEnergy(spin.Id);
                 int expectedEnergy = (Word(0x1FC0) & 0x3FFF) * spin.EnergyUnitsPerPoint / 256;
                 Check(energy == expectedEnergy, "energy", $"{energy} vs {expectedEnergy}");
             }
-            if (released)
+            if (start.Game == OriginalGame.X2 && released)
                 CheckWheel(active);
             Check(x.Origin == position, "position", $"{x.Origin} vs {position}");
             Check(x.Velocity == velocity, "velocity", $"{x.Velocity} vs {velocity}");
@@ -191,6 +257,7 @@ internal static class HeldChargeMovieSmoke
                 8 => x.Falling,
                 0x14 => x.Dashing,
                 0x20 => x.PostDashing,
+                0x4E => x.Falling && sample[0x9DB] == 2 && ((SnesArmFiringControl.State)Arm.GetValue(x)!).Active,
                 _ => false
             };
             Check(controller, "controller", $"{x.State} vs {sample[0x9DA]:X2}/{sample[0x9DB]:X2}");

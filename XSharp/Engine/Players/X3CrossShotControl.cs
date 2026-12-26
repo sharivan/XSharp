@@ -71,10 +71,12 @@ public sealed class X3CrossShotControl
         if (!CanDamage)
             return;
         routine = lethal ? (byte) 6 : (byte) 8;
-        damageFlags = 1;
         impact = contact;
         if (!lethal)
+        {
+            damageFlags = 1;
             state = 0;
+        }
     }
     public void Reflect()
     {

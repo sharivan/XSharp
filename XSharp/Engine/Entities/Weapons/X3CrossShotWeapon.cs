@@ -137,7 +137,8 @@ public sealed class X3CrossShotWeapon : X3BusterWeapon
             return;
         base.OnHit(enemy, damage);
         control.Hit(enemy.Health <= damage, X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin));
-        Damage = 0;
+        if (!control.CanDamage)
+            Damage = 0;
     }
     protected override void OnDeath()
     {
