@@ -81,8 +81,13 @@ internal sealed partial class MapCanvas
     private void MovePreview(Point world)
     {
         if (Document == null) return;
-        Preview.MoveTarget(Document.Project, world.X, world.Y);
-        Images?.SelectResources(PreviewCamera ? Preview.Resources : null);
+        if (PreviewCamera && Images != null)
+            Images.MoveTarget(Preview, world.X, world.Y);
+        else
+        {
+            Preview.MoveTarget(Document.Project, world.X, world.Y);
+            Images?.SelectResources(null);
+        }
         PreviewChanged?.Invoke();
         Invalidate();
     }

@@ -28,6 +28,11 @@ public class LevelReaderTests : IDisposable
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine.Object, world);
         SetField("precachedPalettes", new List<Palette>());
         SetField("precachedPalettesByName", new Dictionary<string, int>());
+        PrepareMemoryGraphics(engine, textures);
+    }
+
+    internal static void PrepareMemoryGraphics(Mock<BaseEngine> engine, List<MemoryTexture> textures)
+    {
         engine.Setup(value => value.CreateEmptyTexture(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<Format>()))
             .Returns((int width, int height, Format format) =>
             {

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
 using Xunit;
 
@@ -369,6 +370,113 @@ public sealed class PalettePreviewTests : IDisposable
         Assert.Equal(1, preview.Advance(camera));
         Assert.Equal(Blue, preview.Foreground[2]);
         Assert.Equal(Blue, preview.Background[2]);
+    }
+
+    [Fact]
+    public void ImportedHornetPreviewKeepsTheWrittenPaletteOnTheReturnTrip()
+    {
+        static string Hornet([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
+            Path.Combine(Path.GetDirectoryName(source)!, "..", "XSharp.LevelSandbox", "Assets", "Levels", "X3", "01.xlevel");
+        Directory.CreateDirectory(root);
+        string path = Path.Combine(root, "hornet.xproject");
+        ProjectStorage.Import(Hornet(), path);
+        var doc = MapDocument.Open(path);
+        var camera = new CameraPreview();
+        camera.Reset(doc.Project, 1);
+        Assert.Equal(new LevelResourceState(5, 0, 2), camera.Resources);
+        var preview = new PalettePreview(doc);
+        var masks = new List<byte>();
+        var package = LevelPackage.Read(Hornet());
+        var previous = new Dictionary<string, TilemapPreview>();
+        foreach (string layer in new[] { "Foreground", "Background" })
+        {
+            var colors = package.ForResources(camera.Resources).Resources("palettes")
+                .Single(p => p.GetProperty("name").GetString() == layer + "Palette").GetProperty("colors");
+            var map = TilemapPreview.Empty(layer + "Tilemap");
+            map.Palette["colors"] = System.Text.Json.Nodes.JsonNode.Parse(colors.GetRawText());
+            previous[map.Name] = map;
+        }
+        void Step(int x) => preview.MoveTarget(camera, x, 1408, (_, rows) =>
+        {
+            if (rows is not byte mask) return;
+            masks.Add(mask);
+            preview.RetainRows(previous, mask);
+        });
+        Step(2944);
+        Assert.Empty(masks);
+        Step(2943);
+        Assert.Equal(1, camera.Resources.Palette);
+        var reverse = package.ForResources(camera.Resources);
+        foreach (var (layer, live) in new[] { ("Foreground", preview.Foreground), ("Background", preview.Background) })
+        {
+            var selected = reverse.Resources("palettes").Single(p => p.GetProperty("name").GetString() == layer + "Palette")
+                .GetProperty("colors");
+            var incoming = previous[layer + "Tilemap"].Palette["colors"]!;
+            int differences = 0;
+            for (int i = 0; i < 128; i++)
+            {
+                string color = incoming[i]!.ToString();
+                if (selected[i].GetString() != color) differences++;
+                if (i / 16 is 5 or 7 || i % 16 == 0) Assert.Null(live[i]);
+                else
+                {
+                    uint packed = Convert.ToUInt32(color[1..], 16);
+                    Assert.Equal((packed & 0xFF00FF00u) | ((packed & 255) << 16) | ((packed >> 16) & 255), live[i]);
+                }
+            }
+            Assert.Equal(30, differences);
+        }
+        Step(2879); // The object selector requests 5 again.
+        Step(2944); // Cross both object and palette in a single movement.
+        Assert.Equal(new byte[] { 0xA0, 0, 0, 0xFE }, masks);
+        Assert.Equal(2, camera.Resources.Palette);
+        Assert.Null(preview.Foreground[65]);
+        Assert.Null(preview.Background[65]);
+        Assert.False(doc.Dirty);
+    }
+
+    [Fact]
+    public void RepeatedNativeSelectorOverwritesOnlyItsRowsUntilTheNextAnimationFrame()
+    {
+        var doc = Create();
+        var project = doc.Project;
+        project.Metadata["game"] = "X3";
+        project.Metadata["stageId"] = 1;
+        project.Metadata["id"] = "X3/01";
+        project.Metadata["sourceSha1"] = "B226F7EC59283B05C1E276E2F433893F45027CAC";
+        project.Metadata["nativeControllers"] = true;
+        doc.Assets["events/native.json"] = "[]"u8.ToArray();
+        project.Checkpoints[0]!["palette"] = 1;
+        project.Entities.Add(new()
+        {
+            ClassName = "trigger_change_dynamic_property", X = 201, Y = 90,
+            Properties = new() { ["prop"] = "palette", ["forward"] = 1, ["backward"] = 1 }
+        });
+        doc.Assets["animations/test.json"] = JsonSerializer.SerializeToUtf8Bytes(new PaletteAnimationData
+        {
+            FirstColor = 79, LoopFrame = 0,
+            Frames = [new() { Duration = 2, Colors = [31, 0, 31] },
+                      new() { Duration = 1, Colors = [0x7C00, 0, 0x7C00] }]
+        });
+        var previous = new Dictionary<string, TilemapPreview> { ["ForegroundTilemap"] = new(doc.Assets, "ForegroundTilemap") };
+        var camera = new CameraPreview();
+        camera.Reset(project);
+        camera.MoveTarget(project, 200, 90);
+        var preview = new PalettePreview(doc);
+        preview.Advance(camera);
+        Assert.Equal(Red, preview.Foreground[81]);
+        preview.MoveTarget(camera, 201, 90, (_, rows) =>
+        {
+            if (rows is byte mask) preview.RetainRows(previous, mask);
+        });
+        Assert.Equal(Red, preview.Foreground[79]);
+        Assert.Null(preview.Foreground[81]);
+        Assert.Equal(0, preview.Advance(camera));
+        Assert.Null(preview.Foreground[81]);
+        Assert.Equal(0x30, preview.Advance(camera));
+        Assert.Equal(Blue, preview.Foreground[79]);
+        Assert.Equal(Blue, preview.Foreground[81]);
+        Assert.Null(preview.Background[81]);
     }
 
     [Fact]

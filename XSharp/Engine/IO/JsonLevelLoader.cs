@@ -7,6 +7,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
 using XSharp.Graphics;
@@ -41,6 +43,29 @@ internal sealed class JsonLevelLoader
     internal Dictionary<Vector, Demos.X1PlacementState.Placement> ConsumedX1Enemies(Demos.BizHawkStart start) =>
         Demos.X1PlacementState.ConsumedEnemies(package, start.LowRam.Span, start.X1EventTable.Span);
     internal ushort Stage => package.Stage;
+    internal Color? NativeBackdrop { get; }
+    private readonly StagePaletteWrites paletteWrites;
+    internal bool NativePaletteWrites => paletteWrites.Enabled;
+
+    // A tile's zero index is transparent. The PPU also uses CGRAM[0] as
+    // the opaque backdrop, a separate value missing from exported tile palettes.
+    internal static Color? ReadNativeBackdrop(LevelPackage root)
+    {
+        var level = root.Entries["level.json"];
+        int stage = root.Stage;
+        if (root.Game != Content.OriginalGame.X1 || !root.NativeControllersEnabled ||
+            stage >= X1StageBackdropData.CgramZero.Length || !root.Entries.ContainsKey("events/native.json") ||
+            !level.TryGetProperty("sourceSha1", out var source) || source.ValueKind != JsonValueKind.String ||
+            source.GetString() != X1StageBackdropData.SourceSha1 ||
+            !level.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || id.GetString() != $"X1/{stage:00}")
+            return null;
+
+        int last = X1StageBackdropData.LastSelector[stage];
+        if (root.AvailableResourceStates.Any(state => (uint)state.Palette > last)) return null;
+        int raw = X1StageBackdropData.CgramZero[stage];
+        return new Color((raw & 31) << 3, (raw >> 5 & 31) << 3, (raw >> 10 & 31) << 3);
+    }
+
     internal Map ResolveMap(BaseEngine engine, string tilemap, int mapId, bool background)
     {
         string layoutName = background ? "BackgroundLayout" : "ForegroundLayout";
@@ -77,6 +102,31 @@ internal sealed class JsonLevelLoader
                 palette.RestoreLevelColors(colors, count);
             bound = true;
         }
+
+        internal void WriteRows(Palette previous, Palette target, byte rows)
+        {
+            // The selected snapshot supplies the final value for each written row,
+            // including the second write to row two in X2 stage $0B, group two.
+            if (previous == target)
+            {
+                // One texture lock per contiguous span, including the seven-row
+                // replacement at Hornet's first checkpoint. Avoid a GPU readback.
+                for (int row = 0; row < 8;)
+                {
+                    int first = row++;
+                    if ((rows & (1 << first)) == 0) continue;
+                    while (row < 8 && (rows & (1 << row)) != 0) row++;
+                    target.SetColors(16 * first, colors.AsSpan(16 * first, 16 * (row - first)));
+                }
+                return;
+            }
+            Span<Color> live = stackalloc Color[256];
+            previous.CopyColors(live);
+            for (int row = 0; row < 8; row++)
+                if ((rows & (1 << row)) != 0)
+                    colors.AsSpan(16 * row, 16).CopyTo(live[(16 * row)..]);
+            target.SetColors(0, live);
+        }
     }
 
     private readonly Dictionary<Palette, PaletteSource> paletteSources = [];
@@ -92,6 +142,9 @@ internal sealed class JsonLevelLoader
     {
         this.resourceRoot = resourceRoot;
         this.package = package;
+        var root = resourceRoot ?? package;
+        NativeBackdrop = ReadNativeBackdrop(root);
+        paletteWrites = StagePaletteWrites.Read(root.Entries["level.json"], root.Entries.ContainsKey("events/native.json"));
         if (package.Entries.TryGetValue("layouts/palette-variant.json", out var variant))
         {
             paletteWeapon = variant.GetProperty("weapon").GetString();
@@ -544,13 +597,47 @@ internal sealed class JsonLevelLoader
             SelectGraphics(engine, engine.CurrentResourceState);
     }
 
-    internal void SelectGraphics(BaseEngine engine, LevelResourceState state)
+    internal void SelectGraphics(BaseEngine engine, LevelResourceState state, DynamicProperty? request = null)
     {
         if (!graphics.TryGetValue(state, out var layers))
             throw new System.IO.InvalidDataException($"Unknown level resource state {state.Key}.");
-        if (paletteWeapon != null && engine.HasStageWeapon(paletteWeapon))
+        bool alternate = paletteWeapon != null && engine.HasStageWeapon(paletteWeapon);
+        if (alternate)
             layers = alternateGraphics[layers];
+
+        // A direct load, retry or restore binds the prepared snapshot. Only a running
+        // stage carries its map colors through dynamic graphics changes.
+        var front = engine.ForegroundPalette;
+        var back = engine.BackgroundPalette;
+        if (request == null || !NativePaletteWrites || activeGraphics == null ||
+            front?.Capacity != 256 || back?.Capacity != 256 ||
+            !paletteWrites.TryGetRows(state.Palette, alternate, out byte rows))
+        {
+            BindGraphics(engine, layers);
+            return;
+        }
+
+        // X1 $80:B4F3, X2 $00:B1A8 and X3 $00:B67A copy 16 words per list entry.
+        // Tile changes do not call the palette service. Its input is live WRAM,
+        // including colors left by earlier animations and opposite-side crossings.
+        if (request != DynamicProperty.PALETTE) rows = 0;
         BindGraphics(engine, layers);
+        var nextFront = engine.ForegroundPalette;
+        var nextBack = engine.BackgroundPalette;
+        paletteSources[nextFront].WriteRows(front, nextFront, rows);
+        if (nextBack != nextFront)
+            paletteSources[nextBack].WriteRows(back, nextBack, rows);
+
+        // A new cached bank represents the same live buffer. A held animation must
+        // wait for its next actual frame before it can overwrite a later writer.
+        if (engine.Entities == null || front == nextFront && back == nextBack) return;
+        foreach (var animation in engine.Entities.OfType<PaletteAnimation>())
+        {
+            if (animation.IsPaletteCurrent(front, false))
+                animation.BindRestoredPalette(nextFront, false);
+            if (animation.IsPaletteCurrent(back, true))
+                animation.BindRestoredPalette(nextBack, true);
+        }
     }
 
     internal void RestoreInventoryPalette(BaseEngine engine, LevelPaletteSnapshot snapshot)

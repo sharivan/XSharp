@@ -40,14 +40,21 @@ internal sealed class MapImages : IDisposable
             try { previews[name] = new(document.Assets, name); }
             catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error)) { Report(name, error); previews[name] = TilemapPreview.Empty(name); }
     }
-    internal void SelectResources(LevelResourceState? state)
+    internal void MoveTarget(CameraPreview camera, double x, double y)
+    {
+        animation ??= new PalettePreview(document, report);
+        animation.MoveTarget(camera, x, y, (state, rows) => SelectResources(state, rows));
+    }
+
+    internal void SelectResources(LevelResourceState? state, byte? writtenRows = null)
     {
         string? snapshot = null; PreviewWarning = null;
         var metadata = document.Project.Metadata;
         var defaults = new LevelResourceState((int)LevelSettingsEditor.Number(metadata["objectTile"]), (int)LevelSettingsEditor.Number(metadata["backgroundTile"]), (int)LevelSettingsEditor.Number(metadata["palette"]));
         if (state.HasValue && state.Value != defaults && !resourceIndex.TryGetValue(state.Value, out snapshot))
             PreviewWarning = $"Resource state {state.Value.Key} is not included in this project; showing base graphics.";
-        if (snapshot == currentSnapshot) return;
+        // Aliased snapshots and repeated selectors can still overwrite live animation colors.
+        if (snapshot == currentSnapshot && writtenRows.GetValueOrDefault() == 0) return;
         var assets = new Dictionary<string, byte[]>(document.Assets);
         if (snapshot != null)
         {
@@ -71,8 +78,17 @@ internal sealed class MapImages : IDisposable
         foreach (var image in images.Values) image.Dispose(); images.Clear();
         foreach (var entry in animated.Values) entry.Image.Dispose();
         animated.Clear();
+        if (animation != null)
+        {
+            if (writtenRows is byte rows && PreviewWarning == null)
+            {
+                try { animation.RetainRows(previews, rows); }
+                catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
+                { Report("palettes", error); animation.RebindPalettes(); }
+            }
+            else animation.RebindPalettes();
+        }
         previews.Clear(); foreach (var pair in next) previews.Add(pair.Key, pair.Value);
-        animation?.RebindPalettes();
         currentSnapshot = snapshot;
         Generation++;
     }
@@ -116,7 +132,7 @@ internal sealed class MapImages : IDisposable
         var preview = Preview(tilemap);
         if (id < 0 || id >= preview.Count)
             return null;
-        bool animate = background.HasValue && animation?.HasTracks == true;
+        bool animate = background.HasValue && animation?.HasOverrides == true;
         var key = (tilemap, id, down, up, background.GetValueOrDefault());
         if (animate && animated.TryGetValue(key, out var cached)) return cached.Image;
         if (animate || !images.TryGetValue((tilemap, id, down, up), out var bitmap))

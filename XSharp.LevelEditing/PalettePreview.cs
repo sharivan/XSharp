@@ -1,5 +1,6 @@
 using System.Text.Json;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
 
@@ -28,6 +29,9 @@ public sealed class PalettePreview
         }
     }
 
+    private readonly LevelProject project;
+    private readonly StagePaletteWrites writes;
+    private bool retained;
     private readonly List<Track> tracks = [];
     private readonly HashSet<string> active = new(StringComparer.Ordinal);
     private CameraEventScanner scanner = new();
@@ -37,12 +41,15 @@ public sealed class PalettePreview
     public IReadOnlyList<uint?> Foreground => foreground;
     public IReadOnlyList<uint?> Background => background;
     public bool HasTracks => tracks.Count != 0;
+    public bool HasOverrides => HasTracks || retained;
 
     public PalettePreview(MapDocument document, Action<ProjectDiagnostic>? report = null)
     {
-        Enum.TryParse<OriginalGame>(document.Project.Metadata["game"]?.ToString(), true, out var game);
+        project = document.Project;
+        Enum.TryParse<OriginalGame>(project.Metadata["game"]?.ToString(), true, out var game);
         HashSet<NativePalettePlacement>? delayedPalettes = null;
         const string eventsPath = "events/native.json";
+        writes = StagePaletteWrites.Read(JsonSerializer.SerializeToElement(project.Metadata), document.Assets.ContainsKey(eventsPath));
         if (game == OriginalGame.X3 && document.Assets.TryGetValue(eventsPath, out var events))
         {
             try
@@ -117,9 +124,52 @@ public sealed class PalettePreview
         return false;
     }
 
+    /// <summary>Bind the incoming snapshot before the first hit. A null mask requests a whole
+    /// snapshot. Native hits can replace the same rows twice in one pointer movement.</summary>
+    public void MoveTarget(CameraPreview preview, double x, double y, Action<LevelResourceState, byte?> select)
+    {
+        if (!writes.Enabled)
+        {
+            preview.MoveTarget(project, x, y);
+            select(preview.Resources, null);
+            return;
+        }
+
+        select(preview.Resources, null);
+        preview.MoveTarget(project, x, y, (state, property) =>
+        {
+            if (!writes.TryGetRows(state.Palette, false, out byte rows))
+                select(state, null);
+            else
+                select(state, property == DynamicProperty.PALETTE ? rows : (byte)0);
+        });
+    }
+
+    // Keep a live overlay separate from the editable snapshot. An animation that loses
+    // a row to the selector must wait for its next write, even if its clock is running.
+    public void RetainRows(IReadOnlyDictionary<string, TilemapPreview> previous, byte written)
+    {
+        void Carry(string layout, uint?[] live)
+        {
+            var layer = project.Layers.FirstOrDefault(l => l.Name == layout);
+            if (layer == null || !previous.TryGetValue(layer.Tilemap, out var map)) return;
+            var colors = map.Palette["colors"]!.AsArray();
+            for (int i = 0; i < live.Length; i++)
+            {
+                if ((written & (1 << (i / 16))) != 0) live[i] = null;
+                else if ((i & 15) != 0 && i < colors.Count && colors[i] is { } color)
+                    live[i] ??= TilemapPreview.ToArgb(color);
+            }
+        }
+        Carry("ForegroundLayout", foreground);
+        Carry("BackgroundLayout", background);
+        retained = true;
+    }
+
     // The caller discards its cached bitmaps when replacing the underlying level resources.
     public void RebindPalettes()
     {
+        retained = false;
         Array.Clear(foreground);
         Array.Clear(background);
         // The pointer can cross a resource line before the next animation tick.

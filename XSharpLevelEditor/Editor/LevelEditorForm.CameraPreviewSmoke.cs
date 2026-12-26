@@ -6,8 +6,94 @@ namespace XSharp.Editor;
 
 public partial class LevelEditorForm
 {
+    private static void RunNativePalettePreviewSmoke(string root)
+    {
+        string path = Path.Combine(root, "PaletteCrossing.xproject");
+        ProjectTemplate.Create(path, "Palette crossing", 208, 96, "X3");
+        var doc = MapDocument.Open(path);
+        var project = doc.Project;
+        var level = project.Metadata;
+        level["stageId"] = 1;
+        level["id"] = "X3/01";
+        level["sourceSha1"] = "B226F7EC59283B05C1E276E2F433893F45027CAC";
+        level["nativeControllers"] = true;
+        doc.Assets["events/native.json"] = "[]"u8.ToArray();
+        var cp = project.Checkpoints[0]!;
+        cp["objectTile"] = 5;
+        cp["palette"] = 2;
+        void Marker(int x, string property, int forward, int backward) => project.Entities.Add(new()
+        {
+            ClassName = "trigger_change_dynamic_property", X = x, Y = 1408,
+            Properties = new() { ["prop"] = property, ["forward"] = forward, ["backward"] = backward }
+        });
+        Marker(2880, "objectTile", 5, 4);
+        Marker(2944, "palette", 2, 1);
+        Marker(3000, "palette", 1, 2);
+
+        // Distinguishable colors for the top two cells, even when the requested
+        // state aliases a previous snapshot. No animation is needed for retention.
+        const string mapEntry = "tilemaps/terrain.json";
+        var map = ProjectStorage.ReadJsonAsset(doc.Assets[mapEntry]);
+        var row = map["maps"]![1]!["cells"]![0]!;
+        row[0]!["palette"] = 4;
+        row[1]!["palette"] = 5;
+        doc.Assets[mapEntry] = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(map);
+        var index = new JsonArray();
+        void Snapshot(int obj, int selector, int red)
+        {
+            string entry = $"resources/snapshots/{obj}-{selector}.xlevel";
+            index.Add(new JsonObject { ["objectTile"] = obj, ["backgroundTile"] = 0, ["palette"] = selector, ["path"] = entry });
+            var colors = new JsonArray();
+            for (int i = 0; i < 256; i++) colors.Add($"#FF0000{red:X2}");
+            using var bytes = new MemoryStream();
+            using (var archive = new System.IO.Compression.ZipArchive(bytes, System.IO.Compression.ZipArchiveMode.Create, true))
+            using (var output = archive.CreateEntry("palettes/terrain.json").Open())
+                System.Text.Json.JsonSerializer.Serialize(output, new { name = "TerrainPalette", colors });
+            doc.Assets[entry] = bytes.ToArray();
+        }
+        Snapshot(5, 2, 20);
+        Snapshot(5, 1, 10);
+        Snapshot(4, 1, 40);
+        doc.Assets["resources/index.json"] = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(index);
+        using var images = new MapImages(doc);
+        using var canvas = new MapCanvas { Document = doc, Images = images, PreviewCamera = true };
+        var move = typeof(MapCanvas).GetMethod("MovePreview", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        void Step(int x, int retained, int written)
+        {
+            move.Invoke(canvas, [new Point(x, 1408)]);
+            foreach (bool back in new[] { false, true })
+            {
+                var image = images.Get("ForegroundTilemap", 1, background: back)!;
+                if (image.GetPixel(0, 0).R != retained || image.GetPixel(8, 0).R != written)
+                    throw new InvalidOperationException($"Wrong retained row 4 or written row 5 at X={x}, background={back}.");
+            }
+        }
+        canvas.ResetPreview();
+        Step(2944, 20, 20);
+        Step(2943, 20, 10);
+        Step(2879, 20, 10);
+        Step(2880, 20, 10);
+        Step(2944, 20, 20);
+        Step(2943, 20, 10);
+        canvas.ResetPreview();
+        Step(2943, 20, 20);
+        cp["palette"] = 1;
+        canvas.ResetPreview();
+        Step(2943, 10, 10);
+        Step(3000, 20, 10); // Two events in a single move end on the incoming selector.
+        canvas.ResetPreview();
+        Step(2943, 10, 10); // The snapshot path did not change.
+        level["nativeControllers"] = false;
+        canvas.ResetPreview();
+        Step(2943, 10, 10);
+        Step(2944, 20, 20);
+        Step(2943, 10, 10);
+        if (doc.Dirty) throw new InvalidOperationException("Preview changed the authored project.");
+    }
+
     private static void RunCameraPreviewSmoke(string root)
     {
+        RunNativePalettePreviewSmoke(root);
         void Need(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
         string path = Path.Combine(root, "Camera.xproject");
         ProjectTemplate.Create(path, "Camera preview", 64, 32);

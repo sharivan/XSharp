@@ -608,10 +608,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (customLevel != null)
             {
-                SetPackageResources(CurrentResourceState with
-                {
-                    ObjectTile = value
-                });
+                ApplyPackageResources(CurrentResourceState with { ObjectTile = value }, DynamicProperty.OBJECT_TILE);
                 return;
             }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, value, mmx.TileLoad, mmx.PalLoad);
@@ -631,10 +628,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (customLevel != null)
             {
-                SetPackageResources(CurrentResourceState with
-                {
-                    BackgroundTile = value
-                });
+                ApplyPackageResources(CurrentResourceState with { BackgroundTile = value }, DynamicProperty.BACKGROUND_TILE);
                 return;
             }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, value, mmx.PalLoad);
@@ -654,10 +648,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (customLevel != null)
             {
-                SetPackageResources(CurrentResourceState with
-                {
-                    Palette = value
-                });
+                ApplyPackageResources(CurrentResourceState with { Palette = value }, DynamicProperty.PALETTE);
                 return;
             }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, mmx.TileLoad, value);
@@ -2754,11 +2745,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal void RestoreInventoryPalette(LevelPaletteSnapshot snapshot) =>
         customLevel?.RestoreInventoryPalette(this, snapshot);
 
-    private void SetPackageResources(LevelResourceState state)
+    private void SetPackageResources(LevelResourceState state) => ApplyPackageResources(state, null);
+
+    private void ApplyPackageResources(LevelResourceState state, DynamicProperty? request)
     {
-        if (state == CurrentResourceState)
+        // A native selector is a copy command, including when another event requests the same group.
+        if (state == CurrentResourceState && !(request == DynamicProperty.PALETTE && customLevel.NativePaletteWrites))
             return;
-        customLevel.SelectGraphics(this, state);
+        customLevel.SelectGraphics(this, state, request);
         CurrentResourceState = state;
     }
 
