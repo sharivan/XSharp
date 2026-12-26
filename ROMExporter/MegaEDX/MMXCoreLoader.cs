@@ -824,6 +824,27 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 break;
                             }
 
+                            case 0x08 when Type == 2 && Level == 4 && info.eventSubId == 0x80:
+                            {
+                                // X3 $39:B6C4 sends the high bit to $B9D4, outside the BG3 water path.
+                                // $B9DF selects the X1 foreground/object half-add. $BA6D compares player X.
+                                int range = (int)Snes2pc(0x39BA6D);
+                                var setup = rom.AsSpan((int)Snes2pc(0x39B9E4), 20);
+                                if (setup[1] != 0x13 || setup[6] != 0x10 || setup[11] != 0x02 || setup[16] != 0x4B ||
+                                    rom[range + 5] != 0xC9 || rom[range + 8] != 0x90 ||
+                                    rom[range + 10] != 0xC9 || rom[range + 13] != 0xB0)
+                                    throw new InvalidDataException("Unexpected X3 foreground blend program.");
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.MinimumPlayerX = (int)ReadWord(range + 6);
+                                props.MaximumPlayerX = (int)ReadWord(range + 11);
+                                props.SpawnOnNear = true;
+                                props.SpawnOnCameraColumn = true;
+                                props.Respawnable = true;
+                                props.KillOnOffscreen = false;
+                                writer.AddEntity("env_foreground_blend", props);
+                                break;
+                            }
+
                             case 0x04 when Type == 0 && info.eventSubId is 1 or 2:
                             {
                                 int index = info.eventSubId;

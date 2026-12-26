@@ -248,7 +248,9 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame is Content.OriginalGame.X2 or Content.OriginalGame.X3 &&
                     (entity is Logical.CameraGroup or Triggers.CameraLockTrigger or Triggers.ChangeDynamicPropertyTrigger
                         or Triggers.CheckpointTriggerOnce or Triggers.PlayerCrossingTrigger or Logical.BackgroundTransition ||
-                        Engine.CurrentGame == Content.OriginalGame.X3 && entity is Logical.ScrollingOverlay { Snowfall: true, SpawnOnCameraColumn: true }))
+                        Engine.CurrentGame == Content.OriginalGame.X3 && entity is
+                            (Logical.ScrollingOverlay { Snowfall: true, SpawnOnCameraColumn: true } or
+                             Logical.ForegroundBlend { UsesPlayerBand: true })))
             {
                 // Type 2 uses a separate bank of 16 controllers in both games.
                 var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, Engine.CurrentGame);

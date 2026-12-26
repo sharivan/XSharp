@@ -11,6 +11,37 @@ public sealed class ForegroundBlend : LogicalEntity
     /// <summary>Use high-priority background tiles over the lower foreground and actors.</summary>
     [Property] public bool BlendUpperBackground { get; set; }
 
+    /// <summary>Optional player interval, inclusive on the left and exclusive on the right.
+    /// With no interval, crossing inputs alone control the blend as in X1.</summary>
+    [Property]
+    public int MinimumPlayerX
+    {
+        get => GetConfigurationValue(nameof(MinimumPlayerX), 0);
+        set => SetConfigurationValue(nameof(MinimumPlayerX), value);
+    }
+
+    [Property]
+    public int MaximumPlayerX
+    {
+        get => GetConfigurationValue(nameof(MaximumPlayerX), 0);
+        set => SetConfigurationValue(nameof(MaximumPlayerX), value);
+    }
+
+    internal bool UsesPlayerBand => MaximumPlayerX > MinimumPlayerX;
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!UsesPlayerBand || !Enabled || Engine.IsInterfaceEntity(this) || Engine.Player is not { } player ||
+            !ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(player))) return;
+
+        // X3 $39:B9DF/$B9FD use the same unsigned $09DD test on entry and later ticks.
+        // No further camera or Y check. $BA03 restores normal layers and rearms the event.
+        int x = unchecked((ushort)player.Origin.X.Floor());
+        Active = x >= MinimumPlayerX && x < MaximumPlayerX;
+        if (!Active) RetireForProximity();
+    }
+
     [Input] public void StartBlend() => Active = true;
     [Input] public void StopBlend() => Active = false;
 
