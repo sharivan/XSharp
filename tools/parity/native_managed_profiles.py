@@ -116,32 +116,100 @@ def read(tag, suffix=""):
 CONTACT = ("arm_kick", "arm_shaft", "frost_rotor", "buffer_turn", "launch_controllers")
 
 
-def check_unchanged(prefix, names, series):
+SECONDARY = ("zero_admission", "wall_water", "frost_float", "arm_secondary")
+
+
+def shot_changes(observed, measured):
+    """Keep a field-level audit of the second shot without duplicating both launch histories."""
+    import native_arm_secondary as arm
+    changes = []
+    for key in arm.CASES:
+        for left, right in zip(observed[key], measured[key], strict=True):
+            if left[0] != right[0] or type(right[0]) is not int:
+                raise ValueError("Different arm control timeline")
+            for field, a, b in zip(arm.MANAGED, left, right, strict=True):
+                if type(b) is not int:
+                    raise ValueError("Invalid arm observation")
+                if a != b:
+                    changes.append([key, left[0], field, a, b])
+    return changes
+
+
+def changed_shots(observed, changes):
+    """Verify the previous value before applying a second-build observation to an in-memory copy."""
+    from copy import deepcopy
+    import native_arm_secondary as arm
+    updated = deepcopy(observed)
+    for key, tick, field, old, new in changes:
+        if (key not in arm.CASES or type(tick) is not int or not 1 <= tick <= len(updated[key])
+                or field not in arm.MANAGED[1:] or type(old) is not int or type(new) is not int or old == new):
+            raise ValueError("Invalid arm change")
+        at = arm.MANAGED.index(field)
+        row = updated[key][tick-1]
+        if row[0] != tick or row[at] != old:
+            raise ValueError("Arm change at the wrong visit")
+        row[at] = new
+    if changes != shot_changes(observed, updated):
+        raise ValueError("Reordered or repeated arm changes")
+    return updated
+
+
+def check_additional(prefix, names, series, changes=None):
     groups = [replay.load(k) for k in names]
-    observed = {k: rows for family in groups for k, rows in family.recorded.items()}
-    expected = replay.compare(groups, observed)
-    for row in expected["families"].values():
-        row.pop("fixtureSha256")
+    original = {k: rows for family in groups for k, rows in family.recorded.items()}
     for tag in REVISIONS:
+        observed = changed_shots(original, changes) if changes is not None and tag == "current" else original
+        expected = replay.compare(groups, observed)
         actual = read(prefix+"-"+tag)
         if actual.pop("inputs") != series[tag]["inputs"]:
             raise ValueError(f"Wrong managed engine inputs for {prefix}/{tag}")
         if set(actual["families"]) != set(names):
             raise ValueError(f"Wrong control families for {prefix}/{tag}")
         for name in names:
-            # Published source hashes describe the experiment when collected.
             # A fresh live --check also examines the current fixture source hash.
             actual["families"][name].pop("fixtureSha256")
+            expected["families"][name].pop("fixtureSha256")
         if replay.digest(actual) != replay.digest(expected):
             raise ValueError(f"Review changed control observations for {prefix}/{tag}")
-    return expected["cases"]
+    return expected
+
+
+def shot_table(series):
+    changes = read("secondary-changes")
+    latest = check_additional("secondary", SECONDARY, series, changes)
+    from native_arm_secondary import DEST as shot_folder, MANAGED
+    data = json.loads((shot_folder/"comparison.json").read_text(encoding="utf-8"))["outcomes"]
+    original = replay.load("arm_secondary").recorded
+    current = changed_shots(original, changes)
+    lines = ["", "## Zero, the water gates and the second airborne shot", "",
+             f'The [historical](secondary-historical.json) and [current](secondary-current.json) builds '
+             f'differed in {latest["changed"]} of {latest["cases"]} outputs. '
+             "The same inputs reproduced the [Zero registration](../native-zero-admission/README.md), "
+             "[wall-slide dust](../native-wall-water/README.md) and [floating Frost Shield](../native-frost-float/README.md) "
+             "observations. For the [second airborne shot](../native-arm-secondary/README.md) the "
+             "tunnel reservation retains Y=1428. After the spawn callbacks the launch Y agrees with the original. "
+             "The tunnel and open launches each remain one visit early. "
+             "The harness observes the stored origin after the callbacks without advancing the projectile independently.", "",
+             "| Case | CPU visit / Y | Initial reservation Y | Historical visit / Y | Current visit / Y |",
+             "| --- | ---: | ---: | ---: | ---: |"]
+    for key, observation in data.items():
+        cpu = observation["cpuLaunch"]
+        previous = observation["managedLaunch"]
+        launch, = (dict(zip(MANAGED, r, strict=True)) for r in current[key] if r[MANAGED.index("emitted")])
+        lines.append(f'| {key} | {cpu["t"]} / {cpu["y"]} | {launch["reservedY"]} | '
+                     f'{previous["t"]} / {previous["y"]} | {launch["t"]} / {launch["shotY"]} |')
+    lines.extend(["", f'The [change list](secondary-changes.json) contains {len(changes)} field observations. '
+                  "Each row gives case, local visit, field, historical value and current value. "
+                  "Reapplying the changes to the historical traces recovers the full measured digest. "
+                  "A stored coordinate can be sampled on several visits after one launch."])
+    return lines
 
 
 def guide():
     series = {tag: read(tag) for tag in REVISIONS}
     paired = {tag: read(tag, "-cpu") for tag in REVISIONS}
     check_receipts(series, paired)
-    contact = check_unchanged("contact", CONTACT, series)
+    contact = check_additional("contact", CONTACT, series)["cases"]
     latest = series["current"]
     lines = [
         "# Replaying the managed controls against two engine revisions", "",
@@ -160,6 +228,7 @@ def guide():
                   "reports cover stored shots, the wall kick, the shaft, launch angles and the rotor. "
                   "Both builds can reproduce the same [differences from the SNES](../cloud-reviews/engine-replies.md). "
                   "The table below counts only the first group of studies."])
+    lines.extend(shot_table(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "
                   "visibility argument of `Touches` to the two signatures. Its results stayed equal. "
@@ -213,9 +282,11 @@ def guide():
         "d=docs/parity/native-managed-replay",
         "python -B tools/parity/native_managed_replay.py --check $d/historical.json --check-cpu $d/historical-cpu.json",
         "python -B tools/parity/native_managed_replay.py --check $d/contact-historical.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/secondary-historical.json",
         "# In the second worktree",
         "python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json",
         "python -B tools/parity/native_managed_replay.py --check $d/contact-current.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/secondary-current.json",
         "```", "",
         "The stored reference selects the original set of families even if new ones have been added. "
         "To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names "

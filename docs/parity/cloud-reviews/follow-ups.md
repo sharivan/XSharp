@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 2094 additional test methods exercise the 3016 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 2129 additional test methods exercise the 3063 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -3950,8 +3950,8 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`01:BB0C`](../native-code/x3/x3-shared-01bad9.md) | `01:BB0C` | `00BB0C` | 8/8 | 2 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
 | X3 | [`01:BB25`](../native-code/x3/x3-shared-01bad9.md) | `01:BB25` | `00BB25` | 8/8 | 4 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
 | X3 | [`01:BB5B`](../native-code/x3/x3-shared-01bad9.md) | `01:BB5B` | `00BB5B` | 8/8 | 7 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
-| X3 | [`01:BB6E`](../native-code/x3/x3-shared-01bad9.md) | `01:BB6E` | `00BB6E` | 8/8 | 2 | 01:BBB5 | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
-| X3 | [`01:BB7A`](../native-code/x3/x3-shared-01bad9.md) | `01:BB7A` | `00BB7A` | 8/8 | 2 | 01:BBB5 | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB6E`](../native-code/x3/x3-shared-01bad9.md) | `01:BB6E` | `00BB6E` | 8/8 | 2 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB7A`](../native-code/x3/x3-shared-01bad9.md) | `01:BB7A` | `00BB7A` | 8/8 | 2 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
 | X3 | [`01:BB9B`](../native-code/x3/x3-shared-01bad9.md) | `01:BB9B` | `00BB9B` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
 | X3 | [`01:BBDB`](../native-code/x3/x3-shared-01bad9.md) | `01:BBDB` | `00BBDB` | 8/8 | 2 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
 | X3 | [`01:BBDF`](../native-code/x3/x3-shared-01bad9.md) | `01:BBDF` | `00BBDF` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
@@ -4029,5 +4029,87 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X1 | [`84:92AC`](../native-code/x1/x1-terrain-motion.md) | `84:92AC` | `0212AC` | 8/16 | 4 | — | Conveyor floor correction and horizontal collision recheck |
 | X1 | [`84:9242`](../native-code/x1/x1-terrain-slopes.md) | `84:9242` | `021242` | 16/16 | 4 | — | Floor sampling, slope resolution and center resampling |
 | X1 | [`88:A5AC`](../native-code/x1/x1-shared-88a708.md) | `88:A5AC` | `0425AC` | 8/8 | 2 | — | Intro ally, impact acknowledgment, two distinct holds and exhaustion |
+
+## Stage 09 Zero entry and reserved actors
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`88:A40B`](../native-code/x1/x1-shared-88a40b.md) | `88:A40B` | `04240B` | 8/8 | 4 | — | Zero in stage 09, the two dialogue windows and opposite exits |
+| X1 | [`88:A543`](../native-code/x1/x1-shared-88a40b.md) | `88:A543` | `042543` | 8/8 | 4 | — | Zero in stage 09, the two dialogue windows and opposite exits |
+
+## Factory and explicit slots for Zero
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`88:A382`](../native-code/x1/x1-actor-scrap-robo.md) | `88:A382` | `042382` | 8/8 | 3 | — | Passenger stun round and rescue actor allocation |
+| X1 | [`82:D1DE`](../native-code/x1/x1-actor-27.md) | `82:D1DE` | `0151DE` | 8/8 | 3 | — | Ball de Voux placement, release limit and movement timing |
+
+## Stage 07 checkpoint 4, action 64 window, message gates and exit
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:AB24`](../native-code/x2/x2-shared-08ab24.md) | `08:AB24` | `042B24` | 16/16 | 5 | — | Stage 07 checkpoint 4 • action $64 window, message gates and exit |
+| X2 | [`08:AB68`](../native-code/x2/x2-shared-08ab24.md) | `08:AB68` | `042B68` | 8/8 | 3 | — | Stage 07 checkpoint 4 • action $64 window, message gates and exit |
+| X2 | [`08:AB8F`](../native-code/x2/x2-shared-08ab24.md) | `08:AB8F` | `042B8F` | 8/8 | 2 | — | Stage 07 checkpoint 4 • action $64 window, message gates and exit |
+| X2 | [`08:ABA5`](../native-code/x2/x2-shared-08ab24.md) | `08:ABA5` | `042BA5` | 8/8 | 3 | — | Stage 07 checkpoint 4 • action $64 window, message gates and exit |
+| X2 | [`08:ABBE`](../native-code/x2/x2-shared-08ab24.md) | `08:ABBE` | `042BBE` | 8/8 | 2 | — | Stage 07 checkpoint 4 • action $64 window, message gates and exit |
+| X2 | [`08:ABCA`](../native-code/x2/x2-shared-08ab24.md) | `08:ABCA` | `042BCA` | 8/8 | 2 | — | Stage 07 checkpoint 4 • action $64 window, message gates and exit |
+| X2 | [`08:ABEA`](../native-code/x2/x2-shared-08ab24.md) | `08:ABEA` | `042BEA` | 8/8 | 1 | — | Stage 07 checkpoint 4 • action $64 window, message gates and exit |
+
+## Wall slide effects and retained water speed
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:C182`](../native-code/x2/x2-shared-08c182.md) | `08:C182` | `044182` | 8/8 | 3 | — | Wall-slide dust • independent water gates, pool timing and particle origin |
+| X2 | [`08:C1CD`](../native-code/x2/x2-shared-08c182.md) | `08:C1CD` | `0441CD` | 16/16 | 3 | — | Wall-slide dust • independent water gates, pool timing and particle origin |
+| X2 | [`08:D0C4`](../native-code/x2/x2-shared-08d0f1.md) | `08:D0C4` | `0450C4` | 8/16 | 2 | — | Vertical probes • static water on the upper and lower faces |
+| X2 | [`08:D0F1`](../native-code/x2/x2-shared-08d0f1.md) | `08:D0F1` | `0450F1` | 8/16 | 2 | — | Vertical probes • static water on the upper and lower faces |
+| X2 | [`08:D4EB`](../native-code/x2/x2-shared-08d0f1.md) | `08:D4EB` | `0454EB` | 8/16 | 4 | — | Vertical probes • static water on the upper and lower faces |
+
+## Frost Shield submerged damage gate, rise and float
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`01:BBB5`](../native-code/x3/x3-shared-01bbb5.md) | `01:BBB5` | `00BBB5` | 8/8 | 6 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BC2F`](../native-code/x3/x3-shared-01bbb5.md) | `01:BC2F` | `00BC2F` | 8/8 | 6 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BC45`](../native-code/x3/x3-shared-01bbb5.md) | `01:BC45` | `00BC45` | 8/8 | 6 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BC5F`](../native-code/x3/x3-shared-01bbb5.md) | `01:BC5F` | `00BC5F` | 8/8 | 4 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BC63`](../native-code/x3/x3-shared-01bbb5.md) | `01:BC63` | `00BC63` | 8/8 | 2 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BC6D`](../native-code/x3/x3-shared-01bbb5.md) | `01:BC6D` | `00BC6D` | 8/8 | 4 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BE34`](../native-code/x3/x3-shared-01bbb5.md) | `01:BE34` | `00BE34` | 8/8 | 7 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BE4C`](../native-code/x3/x3-shared-01bbb5.md) | `01:BE4C` | `00BE4C` | 8/8 | 5 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BE50`](../native-code/x3/x3-shared-01bbb5.md) | `01:BE50` | `00BE50` | 8/8 | 7 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BE51`](../native-code/x3/x3-shared-01bbb5.md) | `01:BE51` | `00BE51` | 8/8 | 7 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BE54`](../native-code/x3/x3-shared-01bbb5.md) | `01:BE54` | `00BE54` | 8/8 | 2 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+| X3 | [`01:BE55`](../native-code/x3/x3-shared-01bbb5.md) | `01:BE55` | `00BE55` | 8/8 | 2 | — | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan |
+
+## Second airborne shot, blocked allocations and later rearming
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:9B0B`](../native-code/x3/x3-shared-049b0b.md) | `04:9B0B` | `021B0B` | 8/8 | 2 | — | Airborne second arm shot after the emission check |
+| X3 | [`04:9B19`](../native-code/x3/x3-shared-049b0b.md) | `04:9B19` | `021B19` | 8/8 | 2 | — | Airborne second arm shot after the emission check |
+| X3 | [`04:9B2E`](../native-code/x3/x3-shared-049b0b.md) | `04:9B2E` | `021B2E` | 8/8 | 1 | — | Airborne second arm shot after the emission check |
+| X3 | [`04:99F6`](../native-code/x3/x3-shared-049b0b.md) | `04:99F6` | `0219F6` | 8/8 | 2 | — | Airborne second arm shot after the emission check |
+
+## Stage Select preview normalization and retained cursor fractions
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:827C`](../native-code/x3/x3-shared-03822d.md) | `03:827C` | `01827C` | 8/8 | 3 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:8291`](../native-code/x3/x3-shared-03822d.md) | `03:8291` | `018291` | 8/8 | 3 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:829D`](../native-code/x3/x3-shared-03822d.md) | `03:829D` | `01829D` | 8/8 | 3 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:8315`](../native-code/x3/x3-shared-03822d.md) | `03:8315` | `018315` | 8/8 | 3 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:834B`](../native-code/x3/x3-shared-03822d.md) | `03:834B` | `01834B` | 8/8 | 3 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:837E`](../native-code/x3/x3-shared-03822d.md) | `03:837E` | `01837E` | 8/8 | 2 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:8387`](../native-code/x3/x3-shared-03822d.md) | `03:8387` | `018387` | 8/8 | 2 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:83A4`](../native-code/x3/x3-shared-03822d.md) | `03:83A4` | `0183A4` | 8/8 | 2 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:840F`](../native-code/x3/x3-shared-03822d.md) | `03:840F` | `01840F` | 8/8 | 2 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:8420`](../native-code/x3/x3-shared-03822d.md) | `03:8420` | `018420` | 16/8 | 2 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:83D1`](../native-code/x3/x3-shared-03822d.md) | `03:83D1` | `0183D1` | 8/8 | 2 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:83EB`](../native-code/x3/x3-shared-03822d.md) | `03:83EB` | `0183EB` | 8/8 | 1 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:83F8`](../native-code/x3/x3-shared-03822d.md) | `03:83F8` | `0183F8` | 8/8 | 1 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:843A`](../native-code/x3/x3-shared-03822d.md) | `03:843A` | `01843A` | 8/8 | 1 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
+| X3 | [`03:84AE`](../native-code/x3/x3-shared-03822d.md) | `03:84AE` | `0184AE` | 8/8 | 1 | — | Stage Select preview, cursor changes, arrival test and three-part transfer |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

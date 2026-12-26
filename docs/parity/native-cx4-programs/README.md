@@ -1,6 +1,6 @@
 # HG51B programs in X2 and X3
 
-[Commented assembly](program.md) · [X2 spans](x2.json) · [X3 spans](x3.json) · [Command 08 execution](segments.md) · [Input directories](../native-cx4-inputs/README.md)
+[Commented assembly](program.md) · [X2 spans](x2.json) · [X3 spans](x3.json) · [X2 polar commands](../native-cx4-polar/README.md) · [X3 preview](../native-cx4-preview/README.md) · [Command 08 execution](segments.md) · [Input directories](../native-cx4-inputs/README.md)
 
 The two cartridges contain 3,051 decoded words each (6,102 bytes). Exactly 2 words differ in the surveyed window. Both differences select the bank for point reads. The CPU supplies the list address separately. X1 has no corresponding CX4 in the project revision.
 

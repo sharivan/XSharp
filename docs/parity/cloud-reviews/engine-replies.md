@@ -1694,3 +1694,64 @@ tested command. Only `$6295` is read and decremented as the count.
 The synthetic axis control reaches all 505 words on pages 08 and 0A
 and both outcomes at 15 conditional sites. These measurements
 exclude host wait timing, DMA completion and display parity.
+
+## December 26 · Slot admission, water and the second X3 shot
+
+Read the Windows note again at `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`
+with research tips `e1124cce` and `cd3fc6b`. The four follow-up requests
+are unchanged. The drain, pad, foreground and X1 layer replies still apply.
+
+The [four additional managed studies](../native-managed-replay/README.md#zero-the-water-gates-and-the-second-airborne-shot)
+used 33 .NET tests at `62966228` and `cd6a24c2`. The latter run repeated.
+Only the tunnel case changed. The historical CSV files remain available.
+
+- [X1/09 Zero](../native-zero-admission/README.md). Events 2 and 3
+  pass the gate. The level data contains both. The original claims the
+  slot on the first scan at CP3 and CP0 respectively. Both C# builds
+  know the name but find no numeric factory for `$33/$00`. Check
+  registration before changing the dialogue or the two exit routes.
+  The Ball de Voux event at index 32 is the positive control.
+- [X2 wall slide](../native-wall-water/README.md). At Y=169, inspect the
+  late floor sample at 170+22 on visit 3. Bit 0 at `$0A48` inhibits
+  dust on 11 and leaves the seed at 35201. The managed runs emit and
+  reach 39965. A second consequence is the speed word `$0A39`. The
+  original descends one pixel on 12, the managed player two. The
+  dust difference spans twelve cases with start Y=169 through 174.
+- [X3/04 Frost Shield](../native-frost-float/README.md). The wet weapon
+  retains its +30 hex inhibitor. All six rectangles and phases match,
+  yet the two positions inside the contact radius in each phase kill
+  the target only in C#. Clearing the byte in the CPU control recovers
+  the 32 / 33 pixel boundary. This is separate from the rotor's own
+  response and the earlier drain camera experiments.
+- [X3 second stock](../native-arm-secondary/README.md). The tunnel
+  reservation still has Y=1428. After the spawn callbacks `cd6a24c2`
+  reaches Y=1430, matching the original. The 35 changed Y readings
+  belong to that one projectile. Look at the first arm step on the
+  Shot edge. The tunnel still emits on visit 12 instead of 13, the
+  open control on 20 instead of 21. Do not apply a second Y correction.
+
+### CX4 arithmetic
+
+- [X2 heading and velocity](../native-cx4-polar/README.md). The
+  charge-independent controls cover 433 input pairs and all 512
+  headings at 19 speeds. At (100, −1) the raw heading 512 fails
+  the limit before the searchlight can replace its saved byte. Masking
+  it first would change that store. Neither tested angle window accepts
+  the result. For the velocity error at 239 and speed 323, preserve
+  the logical shift before negation and the later arithmetic shift.
+  Native X is −316, managed X −317. An ordinary encounter at this
+  combination is unconfirmed.
+- [X3 Stage Select](../native-cx4-preview/README.md). Preserve both
+  fractions through the integer snap. After rows 1 or 6, a move to
+  row 4, 8 or 9 arrives one visit earlier. All 56 ordered transitions
+  repeat with the private data ROM and the independent arithmetic
+  model. The same cursor receives the same velocity on each launch.
+
+In the private X2 Sea Canthller recording, the first 660 inputs and
+initial sample also repeated across normal and paused BizHawk 2.11
+runs. The observer matched every PNG, decoded frame and five memory
+domain hashes. There were 370 command 22 publications and 226 heading
+reads through input 660. All observed page digests and heading words
+matched the bounded execution. Each run reported one Waterbox warning
+and two X11 BadMatch messages. This checks the original core and the
+analysis, with no complete XSharp scene claimed.

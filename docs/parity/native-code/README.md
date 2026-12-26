@@ -16,7 +16,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X1
 
-[Call index](x1-calls.md). 84,815 distinct instruction addresses covering 191,804 bytes, 11,097 pointer locations and 10,926 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x1-calls.md). 84,938 distinct instruction addresses covering 192,090 bytes, 11,107 pointer locations and 10,938 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -499,10 +499,11 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [X1 type 1 ID $18 water-surface follower and periodic child](x1/x1-pool-f3cf-18.md) | 183 | 25 | 16 |
 | [X1 type 1 ID $24 nine-member fragment burst](x1/x1-pool-f3cf-24.md) | 228 | 28 | 21 |
 | [X1 upgraded Arm Buster waves, slot order and history readers](x1/x1-pool-f6a5-02.md) | 935 | 38 | 78 |
+| [Zero in stage 09, the two dialogue windows and opposite exits](x1/x1-shared-88a40b.md) | 130 | 12 | 12 |
 
 ## X2
 
-[Call index](x2-calls.md). 98,827 distinct instruction addresses covering 224,579 bytes, 13,011 pointer locations and 11,720 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 98,974 distinct instruction addresses covering 224,924 bytes, 13,034 pointer locations and 11,751 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1000,6 +1001,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Stage 05/7 role two uses three position requests before one spatial request](x2/x2-shared-2ff991.md) | 66 | 12 | 12 |
 | [Stage 06 fixed-color cycle and duplicate suppression](x2/x2-pool-f653-27.md) | 189 | 14 | 14 |
 | [Stage 07 alternating scroll bands](x2/x2-pool-f653-28.md) | 196 | 16 | 13 |
+| [Stage 07 checkpoint 4 • action $64 window, message gates and exit](x2/x2-shared-08ab24.md) | 82 | 15 | 11 |
 | [Stage 07 overlay admission, scroll and retirement](x2/x2-pool-f653-32.md) | 197 | 24 | 11 |
 | [Stage 07 scene scroll bands and duplicate admission](x2/x2-pool-f653-2f.md) | 167 | 11 | 10 |
 | [Stage 07 segmented surface and contact checks](x2/x2-actor-48.md) | 475 | 26 | 29 |
@@ -1087,6 +1089,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Vehicle reverse input, turn admission and same-call overrides](x2/x2-shared-02a5e3.md) | 88 | 9 | 20 |
 | [Vehicle shot that inherits its launch frame motion](x2/x2-pool-f90d-24.md) | 495 | 23 | 34 |
 | [Vertical doors, hunter admission and the Wheel Gator handoff](x2/x2-pool-f59a-07.md) | 522 | 29 | 83 |
+| [Vertical probes • static water on the upper and lower faces](x2/x2-shared-08d0f1.md) | 36 | 5 | 9 |
 | [Victory admission, player departure and stage routing](x2/x2-boss-victory.md) | 747 | 32 | 64 |
 | [Violen family 1 ID $34 and the seven links between body and weapon](x2/x2-pool-f653-34.md) | 400 | 32 | 42 |
 | [Violen pre-volley effect in the forty-slot pool](x2/x2-shared-29ae23.md) | 19 | 7 | 3 |
@@ -1095,6 +1098,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Violen weapon attachment refresh from the linked body](x2/x2-shared-29ae4b.md) | 18 | 5 | 6 |
 | [Wall kick and death requests for type-one effect $10](x2/x2-shared-08c375.md) | 62 | 8 | 4 |
 | [Wall slide admission, kick priority and jump release](x2/x2-wall-contact.md) | 435 | 19 | 25 |
+| [Wall-slide dust • independent water gates, pool timing and particle origin](x2/x2-shared-08c182.md) | 32 | 11 | 3 |
 | [Wall-slide point geometry and exact terrain codes](x2/x2-shared-08c2a6.md) | 27 | 4 | 2 |
 | [Weapon and effect reset with an ID $01 exception](x2/x2-shared-08df21.md) | 595 | 22 | 35 |
 | [Weapon collision, resistance lookup and Wire Sponge defeat](x2/x2-boss-damage.md) | 605 | 40 | 43 |
@@ -1130,7 +1134,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 98,613 distinct instruction addresses covering 221,748 bytes, 12,953 pointer locations and 10,799 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 98,713 distinct instruction addresses covering 221,966 bytes, 12,974 pointer locations and 10,814 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1144,6 +1148,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Actor $64 dialogue requests with a higher, wider window](x3/x3-shared-03afba.md) | 100 | 10 | 7 |
 | [Actor overlap search with an explicit self exclusion](x3/x3-shared-04cbc4.md) | 34 | 7 | 1 |
 | [Air punch preserves facing and can keep a live weapon on landing](x3/x3-shared-039ada.md) | 75 | 10 | 8 |
+| [Airborne second arm shot after the emission check](x3/x3-shared-049b0b.md) | 17 | 4 | 6 |
 | [Alternate saber owner palette pair before refresh key reset](x3/x3-shared-03ba9d.md) | 77 | 7 | 8 |
 | [Alternate saber owner, marker timing and the two-byte refresh test](x3/x3-shared-03bb11.md) | 510 | 18 | 72 |
 | [Alternating camera-scroll tables for HDMA channel five](x3/x3-pool-f527-03.md) | 258 | 20 | 13 |
@@ -1202,6 +1207,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Charged Acid Burst arcs, splashes and submerged countdown](x3/x3-pool-f7a8-10.md) | 893 | 25 | 47 |
 | [Charged and combined buster trail slot lifecycle](x3/x3-pool-f527-34.md) | 179 | 19 | 14 |
 | [Charged drill admission, first-free debris and command order](x3/x3-shared-01af4a.md) | 68 | 11 | 7 |
+| [Charged Frost Shield in water, rise, surface timer and inhibited weapon scan](x3/x3-shared-01bbb5.md) | 84 | 11 | 15 |
 | [Charged Frost Shield projectile scan, response codes and reused rotor slot](x3/x3-shared-04cc0e.md) | 36 | 7 | 1 |
 | [Charged Gravity Well platform in Catfish](x3/x3-actor-37.md) | 333 | 26 | 33 |
 | [Charged Gravity Well weapon $15 in the $F7A8 pool](x3/x3-pool-f7a8-15.md) | 465 | 47 | 40 |

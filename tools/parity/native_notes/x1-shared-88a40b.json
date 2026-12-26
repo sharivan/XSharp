@@ -1,0 +1,495 @@
+{
+  "id": "x1-shared-88a40b",
+  "game": "X1",
+  "title": "Zero in stage 09, the two dialogue windows and opposite exits",
+  "summary": "X1 USA v1.0. Regular actor $33 reaches $88:A40B at file offset $04240B after landing in action $0C. Stage 09 has two such placements. Checkpoint 0 claims $85:9CFF on the first camera scan at (160,2320). The victory setup uses checkpoint 3 and claims $85:9CF8 at (160,1296). With D at the actor, DBR $86 and M8/X8, the action dispatcher calls through a program-bank word using the even +$02 byte as its offset. A second table indexes +$03. Each local RTS returns to $88:A3F2 for center submission and then terrain. The ordinary route walks right and releases the player. The victory route writes a departure request and ascends. The choice is sampled from $00D3 on multiple visits. It is not derived from the placement argument, which is zero in both records.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-actor-3c.md",
+    "docs/parity/native-code/x1/x1-shared-88a626.md",
+    "docs/parity/native-code/x1/x1-shared-88a708.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-809a07.md",
+    "docs/parity/native-code/x1/x1-shared-80e9d8.md",
+    "docs/parity/native-placements/x1.md",
+    "docs/parity/native-dialogue-programs/x1.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-dispatch/x3.md",
+    "tools/parity/test_x1_zero_stage09.py",
+    "tools/parity/test_x1_intro_successors.py",
+    "tools/parity/native_zero_admission.py",
+    "XSharp.Enemies.X1/NPCs/Zero.cs",
+    "XSharp.Enemies.X1/Module.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "88A3ED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared caller, also used by the highway rescue. This short excerpt binds the two stage-09 action words to their actual indirect call.",
+      "notes": {
+        "88A3ED": "X is a byte offset, already twice the action index.",
+        "88A3EF": "JSR takes the target word from bank $88. All following indirect JMP steps inherit this return.",
+        "88A3F2": "Present the post-action center. The +$0E result is consumed on a later visit.",
+        "88A3F6": "Apply the $D01A terrain shape after presentation.",
+        "88A3FA": "Return to the actor wrapper in bank $88."
+      }
+    },
+    {
+      "at": "88A51C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C, local step dispatcher. x1-actor-scrap-robo covers the initializer and first step.",
+      "notes": {
+        "88A51C": "Even step in byte X.",
+        "88A51E": "Step zero loads upward speed $F800, sets player X to 96 and starts program $0E. It sets +$03 to two without moving."
+      }
+    },
+    {
+      "at": "88A543",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C step two. Integrate an eight-pixel downward rate even when the previous terrain pass already found the floor.",
+      "notes": {
+        "88A543": "The contact byte comes from the preceding visit.",
+        "88A545": "Test bit two. A zero result skips the transition.",
+        "88A54B": "Advance to step four before the final movement.",
+        "88A54F": "Set program $0D.",
+        "88A553": "Subtract the signed vertical rate. The center may pass the floor before the shared correction."
+      }
+    },
+    {
+      "at": "88A558",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C step four. The sign test precedes the animation update.",
+      "notes": {
+        "88A558": "N comes from the old marker at +$0F.",
+        "88A55A": "A nonnegative marker keeps the landing step.",
+        "88A55E": "Select action $0E.",
+        "88A560": "Enter its first step next visit.",
+        "88A562": "Advance the landing animation on both paths."
+      }
+    },
+    {
+      "at": "88A40B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0E. The player check runs before every step, including the final movement.",
+      "notes": {
+        "88A40B": "Read the player action in low WRAM.",
+        "88A40E": "A nonzero action skips the lock request.",
+        "88A410": "Subphase must also be zero.",
+        "88A415": "Set $0BAA and $0C16 to $1E and clear $0BAB. A nonzero lock is not reapplied here.",
+        "88A419": "X holds the even step byte.",
+        "88A41B": "Select one of seven words at $88:A41E."
+      }
+    },
+    {
+      "at": "88A42C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero sets the delay before the existing portrait allocator tail.",
+      "notes": {
+        "88A42E": "Commit step two first.",
+        "88A432": "Load 60. The adjacent code at $88:A434 starts program two and tail-jumps to $88:A778 in x1-actor-3c. That allocator requests $3C variant three and returns to the shared caller even if full."
+      }
+    },
+    {
+      "at": "88A43D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Step two waits for 60 decrements, then prepares the short-window parameters in absolute low WRAM. D still points at Zero.",
+      "notes": {
+        "88A43D": "Byte countdown. An unexpected initial zero wraps to 255.",
+        "88A43F": "Z clear returns immediately.",
+        "88A443": "Change step before attempting allocation. No retry follows an exhausted short pool.",
+        "88A445": "Capture the current mouth byte.",
+        "88A448": "Save it in the actor for change detection.",
+        "88A44C": "Window argument +4 receives $80.",
+        "88A451": "Argument +5 receives $50.",
+        "88A456": "Argument +7 receives $58.",
+        "88A45B": "Argument +8 receives $30.",
+        "88A45E": "Default selector $17.",
+        "88A463": "Check the outer stage phase. X is eight bits.",
+        "88A467": "Only phase $0A increments to $18.",
+        "88A468": "The last scratch byte becomes argument +6.",
+        "88A46B": "Allocate kind $2A at $83:F74A. Success sets bit seven of $1F2C. The callee restores byte indexes.",
+        "88A46F": "RTS regardless of allocation result."
+      }
+    },
+    {
+      "at": "88A470",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Step four consumes dialogue progress. The actor pass sees the preceding task result.",
+      "notes": {
+        "88A470": "A zero progress byte branches directly to the mouth snapshot.",
+        "88A475": "Only two ends this step.",
+        "88A47B": "Select step six.",
+        "88A47F": "Switch to program one, without the ordinary tick or a new mouth snapshot."
+      }
+    },
+    {
+      "at": "88A484",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Other nonzero progress animates the mouth. Program choice depends on the previous mouth byte, including noncanonical changes between two nonzero values.",
+      "notes": {
+        "88A487": "Compare the live byte with the previous snapshot.",
+        "88A489": "Equal values still advance the existing sequence.",
+        "88A48B": "Branch on the saved value.",
+        "88A491": "Previous zero selects program one."
+      }
+    },
+    {
+      "at": "88A497",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step four. Merge the reselected program and the unchanged pose before the snapshot.",
+      "notes": {
+        "88A499": "Previous nonzero selects program two.",
+        "88A49D": "Tick the active sequence whether reselected or unchanged.",
+        "88A4A1": "Progress zero joins here without ticking.",
+        "88A4A4": "Save the current byte for the next visit."
+      }
+    },
+    {
+      "at": "88A4A7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Step six waits on window ownership. The exit route is sampled again after that wait.",
+      "notes": {
+        "88A4A7": "Test N, ignoring all lower bits.",
+        "88A4AA": "Stay while the window owns bit seven.",
+        "88A4AC": "Read the current outer stage phase independently of the message selection.",
+        "88A4B1": "All values other than $0A walk right.",
+        "88A4B5": "Victory route selects step $0A.",
+        "88A4B7": "Write the same positive value to the player departure request. $80:9D2F still waits for bit seven.",
+        "88A4BC": "Low byte of the upward rate is zero.",
+        "88A4C0": "High byte eight gives +2048 subpixels upward per visit.",
+        "88A4C4": "Start program four. No movement on this visit."
+      }
+    },
+    {
+      "at": "88A4C9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary release, also the common wait return.",
+      "notes": {
+        "88A4CB": "Select step eight.",
+        "88A4CF": "Face right.",
+        "88A4D3": "Clear the low byte of horizontal speed.",
+        "88A4D7": "High byte four yields +1024 subpixels per visit.",
+        "88A4DB": "Submit CPU command eight.",
+        "88A4E1": "Start program zero. Walking begins on the next visit.",
+        "88A4E5": "Return directly here while the window is busy."
+      }
+    },
+    {
+      "at": "88A4E6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step eight uses the previous visibility result. The disappearing walk has no extra movement.",
+      "notes": {
+        "88A4E6": "Any nonzero +$0E continues.",
+        "88A4EC": "With the previous center outside the window, select primary phase six.",
+        "88A4EE": "Clear $0BAA, $0BAB and $0C16."
+      }
+    },
+    {
+      "at": "88A4F3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Step eight. The previous center was still visible.",
+      "notes": {
+        "88A4F3": "Move horizontally by four pixels in the ordinary case.",
+        "88A4F7": "Tick the walk sequence only after that movement."
+      }
+    },
+    {
+      "at": "88A4FC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step $0A waits on the old animation marker.",
+      "notes": {
+        "88A4FC": "A nonnegative previous marker goes directly to the tick.",
+        "88A502": "Select step $0C after a negative marker.",
+        "88A506": "Submit CPU command $0F.",
+        "88A50A": "Advance the sequence even on the transition. No vertical displacement yet."
+      }
+    },
+    {
+      "at": "88A50F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step $0C. Unlike the walk, movement still executes when the phase changes.",
+      "notes": {
+        "88A50F": "Test the previous center visibility byte.",
+        "88A515": "A zero byte requests primary phase four.",
+        "88A517": "Move upward on both branches, including the retiring visit.",
+        "88A51B": "Return through $88:A3F2. The next actor dispatch clears this slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular actor $33, D=$0E68 in both preload tests",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Primary phase, action and step. Phase two dispatches action $0C then $0E. The retirement phases are six on foot and four during ascent.",
+      "refs": [
+        "88A3ED",
+        "88A419",
+        "88A55E",
+        "88A4EC",
+        "88A515"
+      ]
+    },
+    {
+      "base": "Regular actor $33, D=$0E68 in both preload tests",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Previous submission visibility and animation marker. Walk and ascent read visibility before resubmitting. Landing and takeoff read the marker sign before the tick.",
+      "refs": [
+        "88A558",
+        "88A4E6",
+        "88A4FC",
+        "88A50F"
+      ]
+    },
+    {
+      "base": "Regular actor $33, D=$0E68 in both preload tests",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward rates in 1/256 pixel units. The horizontal exit uses +1024. The vertical exit uses +2048.",
+      "refs": [
+        "88A4D3",
+        "88A4D7",
+        "88A4BC",
+        "88A4C0"
+      ]
+    },
+    {
+      "base": "Regular actor $33, D=$0E68 in both preload tests",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Floor bit $04 is available to the next step-two landing check.",
+      "refs": [
+        "88A545",
+        "88A3F6"
+      ]
+    },
+    {
+      "base": "Regular actor $33, D=$0E68 in both preload tests",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Byte delay loaded on the portrait visit. The window request occurs 60 actor visits later.",
+      "refs": [
+        "88A432",
+        "88A43D"
+      ]
+    },
+    {
+      "base": "Regular actor $33, D=$0E68 in both preload tests",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Snapshot of $1F3D. A step-four read of progress two bypasses the snapshot update.",
+      "refs": [
+        "88A448",
+        "88A487",
+        "88A4A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000, $0002, $0004, $0006, $0008",
+      "size": 5,
+      "meaning": "Five noncontiguous byte arguments, transferred in order to +4, +5, +7, +8 and +6 of short effect $2A. The last argument selects a text program.",
+      "refs": [
+        "88A44C",
+        "88A451",
+        "88A456",
+        "88A45B",
+        "88A468"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Stage phase. Equality to $0A bypasses the stage-nine bit-seven replay latch at $88:A3D7. It also chooses $18 at the window request and the rising exit after release.",
+      "refs": [
+        "88A460",
+        "88A4AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 2,
+      "meaning": "Player action and subphase. Two zero bytes request $1E. The ordinary exit releases this pair and $0C16.",
+      "refs": [
+        "88A40B",
+        "88A410",
+        "88A415",
+        "88A4EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Victory exit posts $0A. The next qualifying player visit reaches $81:96DC and selects action $1A. The separate stage gate still requires a negative byte.",
+      "refs": [
+        "88A4B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Window ownership in bit seven. The lower bits do not prevent departure.",
+      "refs": [
+        "88A4A7",
+        "88A4AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3C",
+      "size": 2,
+      "meaning": "Global progress and mouth bytes. The actor has no stored link to a particular window or portrait.",
+      "refs": [
+        "88A470",
+        "88A484",
+        "88A4A1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88A407",
+      "width": 2,
+      "bank": "88",
+      "target": "88A51C",
+      "use": "88A3EF",
+      "meaning": "Action $0C. Fall, land and wait on the animation marker."
+    },
+    {
+      "at": "88A409",
+      "width": 2,
+      "bank": "88",
+      "target": "88A40B",
+      "use": "88A3EF",
+      "meaning": "Action $0E. Dialogue and departure."
+    },
+    {
+      "at": "88A521",
+      "width": 2,
+      "bank": "88",
+      "target": "88A527",
+      "use": "88A51E",
+      "meaning": "Action $0C, step $00. Initialize the fall."
+    },
+    {
+      "at": "88A523",
+      "width": 2,
+      "bank": "88",
+      "target": "88A543",
+      "use": "88A51E",
+      "meaning": "Action $0C, step $02. Integrate and consume the previous floor bit."
+    },
+    {
+      "at": "88A525",
+      "width": 2,
+      "bank": "88",
+      "target": "88A558",
+      "use": "88A51E",
+      "meaning": "Action $0C, step $04. Landing marker."
+    },
+    {
+      "at": "88A41E",
+      "width": 2,
+      "bank": "88",
+      "target": "88A42C",
+      "use": "88A41B",
+      "meaning": "Action $0E, step $00. Request the portrait."
+    },
+    {
+      "at": "88A420",
+      "width": 2,
+      "bank": "88",
+      "target": "88A43D",
+      "use": "88A41B",
+      "meaning": "Action $0E, step $02. Count down to the window request."
+    },
+    {
+      "at": "88A422",
+      "width": 2,
+      "bank": "88",
+      "target": "88A470",
+      "use": "88A41B",
+      "meaning": "Action $0E, step $04. Read progress and animate."
+    },
+    {
+      "at": "88A424",
+      "width": 2,
+      "bank": "88",
+      "target": "88A4A7",
+      "use": "88A41B",
+      "meaning": "Action $0E, step $06. Wait for window release."
+    },
+    {
+      "at": "88A426",
+      "width": 2,
+      "bank": "88",
+      "target": "88A4E6",
+      "use": "88A41B",
+      "meaning": "Action $0E, step $08. Walk out."
+    },
+    {
+      "at": "88A428",
+      "width": 2,
+      "bank": "88",
+      "target": "88A4FC",
+      "use": "88A41B",
+      "meaning": "Action $0E, step $0A. Wait for the takeoff marker."
+    },
+    {
+      "at": "88A42A",
+      "width": 2,
+      "bank": "88",
+      "target": "88A50F",
+      "use": "88A41B",
+      "meaning": "Action $0E, step $0C. Ascend and retire."
+    }
+  ],
+  "gaps": [
+    "The loader trials use the original stage-nine foreground and events, checkpoint records $86:AB1E and $86:AB75, and the ordinary or victory camera steps through player installation. The two cameras settle at (0,2304) and (0,1280). CP0 supplies the subsequent play phase after omitting READY. CP3 keeps phase $0A. Both tests start the isolated actor with idle player action and subphase. They omit player entry, unrelated slots, video output and interrupt scheduling. An active player action or subphase prevents the lock write.",
+    "Count t0 as actor initialization. In CP0 a set $1F7C bit seven selects cleanup instead of replay. A fresh slot sets the bit. CP3 ignores and preserves it. At t1 player integer X becomes 96. Both land at t18, Y=2455 or 1431. The next visit changes landing step. At t26 action $0E is selected. At t27 the ally requests a $3C/03 portrait and loads 60. At t87 the $2A window occupies $1948 in CP0 or $1928 in CP3. The first short slot in CP0 already belongs to event $85:9CE9.",
+    "The test visits Zero, then the portrait, then the window and finally applies the status sampled from the text worker. The task starts at t177. Let W be the number of suspension units. Holding Start gives 31 and 39 for $17 and $18. Holding advance gives 113 and 119. Pulsing only at a page wait gives 425 in both. The actor reads progress two at t177+W. The window releases its bit 90 visits later. The following visit, t268+W, chooses the exit. With Start this is t299 in CP0 or t307 in CP3.",
+    "On the ordinary route, the next 32 visits move X from 160 to 288. One visit later Zero releases the player without another move. With Start this is t332, and the slot clears at t333. On the victory route the marker changes six visits after the request. Step $0C starts one visit later. The next 22 visits move Y from 1431 to 1255, including the movement after a previous center of 1263 left the visibility window. With Start the slot clears at t337. The player response and the sign gate were tested independently, without interleaving a full player loop.",
+    "An exhausted regular pool suppresses the portrait and still permits the same victory request. An exhausted short pool leaves step four waiting for global progress. Freeing a slot one visit later produced no retry in 100 visits. Artificially supplying progress two advances this step even with no window. The test also changes $00D3 between selection and release to demonstrate the independent reads. Such injected states are controls only.",
+    "The original X1/09 package contains both numeric rows. In the recorded .NET 9 admission comparison, the stage gate accepts both and the named npc_zero_x1 factory exists, yet neither numeric row creates an actor. A same-stage $27/80 control reaches Ball de Voux. Test registration separately from this timeline. X2 and X3 type 3 selector $33 instead reaches Raider Killer at $03:9E84 and the rolling rock at $02:E28B respectively. The X1 protocol is specific to this actor."
+  ]
+}

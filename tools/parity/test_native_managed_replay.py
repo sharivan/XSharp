@@ -43,6 +43,14 @@ class ManagedBatch(unittest.TestCase):
         self.assertEqual(len(keys), len(set(k.lower() for k in keys)))
         measured = {k: rows for f in groups for k, rows in f.recorded.items()}
         self.assertEqual(replay.compare(groups, measured)["changed"], 0)
+        changes = profiles.read("secondary-changes")
+        self.assertEqual(changes, [["tunnel", k, "shotY", 1428, 1430] for k in range(12, 47)])
+        self.assertEqual(profiles.shot_changes(measured, profiles.changed_shots(measured, changes)), changes)
+        self.assertEqual(measured["tunnel"][11][12], 1428)
+        for invalid in (changes[::-1], changes+changes[:1], [["tunnel", 0, "shotY", 1428, 1430]],
+                        [["open", 20, "shotY", 1428, 1430]], [["tunnel", 12, "shotY", 1428, True]]):
+            with self.subTest(change=invalid[0]), self.assertRaises(ValueError):
+                profiles.changed_shots(measured, invalid)
 
     def test_types_missing_keys_and_changed_lengths_are_separate(self):
         first = replay.first_change

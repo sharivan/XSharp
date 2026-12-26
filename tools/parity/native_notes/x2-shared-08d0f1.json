@@ -1,0 +1,232 @@
+{
+  "id": "x2-shared-08d0f1",
+  "title": "Vertical probes • static water on the upper and lower faces",
+  "game": "X2",
+  "summary": "Entry `$08:D0F1` at file offset `$0450F1` in the unheadered image. X2 USA. The late player pass at $00:CF10 sets $1F2E=$80 around $08:C314. Its terrain routines dispatch in bank $08 with D=0, DBR=$06, M8/X16 and a doubled low-six-bit index in X. Classes $0D and $0E set bit 0 of $0A48 and update three player parameters. Classes 0, $0F and $10 clear that bit, reset two parameters and leave $0A39 intact. The lower clear is already listed at $08:D22A. All four paths return A low zero with Z set and N clear. This lets the sampler continue. The last sample can reverse the latch written by a preceding one in the same pass.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/parity/native-code/x2/x2-shared-08d509.md",
+    "docs/parity/native-code/x2/x2-actor-disk-boy08.md",
+    "docs/parity/native-code/x2/x2-shared-08c00b.md",
+    "tools/parity/test_x2_bank08_spikes.py",
+    "tools/parity/test_x2_bank08_player.py",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp/Engine/Collision/SpriteCollider.cs",
+    "XSharp.Gameplay.X2/PlayerWeaponController.cs",
+    "XSharp.Gameplay.X2/X2WallSlideDustControl.cs",
+    "tools/parity/test_x3_collision_dynamic.py",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "tools/parity/test_x2_bank08_slide_water.py"
+  ],
+  "gaps": [
+    "At X=3182 in stage 03 the unmodified foreground surface starts at Y=704. With the $A153 shape, neutral X and $1F40=0, a stationary or descending center is wet from integer Y=682. An ascending center becomes wet at 722. At (3182,706) the two directions therefore disagree. All three probes in each tested pass gave the same result and no block. At (397,882) the lower reads are class $0D even with zero shared line. This is a terrain test independent of displayed layer timing.",
+    "A lone $0E cell at (128,192) and a descending player at Y=172 give [14,0,14] at X=128, [14,14,14] at 136, [14,14,0] at 138 and [0,14,0] at 144. The last two end dry with $0A37=$FA80 and still have $0A39=$FF00. With $1F2E=0 the table calls preserve all player fields. With $1F2E=$80 they preserve the high byte at $09F7 and unrelated bits of $0A48.",
+    "The slide initializer saves speed in $0A39 at $08:9BCB. A later wet write can replace it while the eight-visit hold is active. Probe a wall at X=144 next to a surface at Y=192 with the player falling from (136,169). The third $00:CE73 call marks the player wet. With Right held, visit 11 suppresses dust and visit 12 moves down one pixel.",
+    "The historical X2 player reads Underwater via the world collision mask and any dynamic source. In the matched stationary-wall sample from Y=169 the static flag first differs at visit 3. The C# player remains dry on visit 11 and takes a two-pixel step on 12. The native-wall-water comparison uses a synthetic wall and a real Player.Tick. CPU-only controls repeat the emission threshold on original stage 03 and 10 foregrounds. These tests do not establish ordinary access to each starting coordinate.",
+    "X3 $04:C496 and $04:C8BA have the same wet parameter results in test_x3_collision_dynamic. X1 and other hitbox shapes are outside the comparison."
+  ],
+  "blocks": [
+    {
+      "at": "08D02B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Reuse the upward table call for five material entries. X is twice the low six bits.",
+      "notes": {
+        "08D02B": "JSR through the bank $08 table. $08:D02E branches on Z."
+      }
+    },
+    {
+      "at": "08D18E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "The lower probes use a separate directory.",
+      "notes": {
+        "08D18E": "Choose the matching lower material routine in bank $08."
+      }
+    },
+    {
+      "at": "08D0C4",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Upper dry response. The lower counterpart is at $08:D22A.",
+      "notes": {
+        "08D0C4": "Require the player context.",
+        "08D0C7": "Skip the stores for nonplayer calls.",
+        "08D0CB": "Clear only bit zero. TRB also replaces Z before the final LDA.",
+        "08D0D0": "Store the low byte of the falling acceleration.",
+        "08D0D6": "Store the 16-bit dry fall limit. Leave the saved slide velocity alone.",
+        "08D0D9": "Force Z set to continue the probes.",
+        "08D0DB": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "08D0F1",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Upper wet response for material $0D or $0E.",
+      "notes": {
+        "08D0F1": "Player context is a byte.",
+        "08D0F4": "Other actors return zero without touching the player.",
+        "08D0F8": "Set bit zero, preserving the other seven bits.",
+        "08D0FD": "Gravity magnitude becomes 33 subpixels per update squared.",
+        "08D103": "Y is 16-bit. Store minus 704 in the native upward-positive convention.",
+        "08D109": "Saved wall descent rate becomes minus 256.",
+        "08D10C": "The return does not depend on the old bit tested by TSB.",
+        "08D10E": "Return Z set. The sampler may continue to a different cell."
+      }
+    },
+    {
+      "at": "08D4EB",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Lower wet response for material $0D or $0E.",
+      "notes": {
+        "08D4EB": "Player context is a byte.",
+        "08D4EE": "Other actors return zero without touching the player.",
+        "08D4F2": "Set bit zero, preserving the other seven bits.",
+        "08D4F7": "Gravity magnitude becomes 33 subpixels per update squared.",
+        "08D4FD": "Y is 16-bit. Store minus 704 in the native upward-positive convention.",
+        "08D503": "Saved wall descent rate becomes minus 256.",
+        "08D506": "The return does not depend on the old bit tested by TSB.",
+        "08D508": "Return Z set. The sampler may continue to a different cell."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "Nonzero for the player probes tested here.",
+      "refs": [
+        "08D0C4",
+        "08D0F1",
+        "08D4EB"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "Bit 0 is the static wet latch used by the dust gate at $08:C171.",
+      "refs": [
+        "08D0CB",
+        "08D0F8",
+        "08D4F2"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Acceleration magnitude 64 dry or 33 wet.",
+      "refs": [
+        "08D0D0",
+        "08D0FD",
+        "08D4F7"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Signed fall limit in 1/256 pixels per update.",
+      "refs": [
+        "08D0D6",
+        "08D103",
+        "08D4FD"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$61",
+      "size": 2,
+      "meaning": "Overlaid rate restored at $08:9C58 before the hold test. Only the wet handlers write it here.",
+      "refs": [
+        "08D109",
+        "08D503"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08D044",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0C4",
+      "use": "08D02B",
+      "meaning": "Material $00. Clear the wet bit in player context."
+    },
+    {
+      "at": "08D05E",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0F1",
+      "use": "08D02B",
+      "meaning": "Material $0D. Set the wet bit in player context."
+    },
+    {
+      "at": "08D060",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0F1",
+      "use": "08D02B",
+      "meaning": "Material $0E. Set the wet bit in player context."
+    },
+    {
+      "at": "08D062",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0C4",
+      "use": "08D02B",
+      "meaning": "Material $0F. Clear the wet bit in player context."
+    },
+    {
+      "at": "08D064",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0C4",
+      "use": "08D02B",
+      "meaning": "Material $10. Clear the wet bit in player context."
+    },
+    {
+      "at": "08D1C4",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4EB",
+      "use": "08D18E",
+      "meaning": "Material $0D. Set the wet bit in player context."
+    },
+    {
+      "at": "08D1C6",
+      "width": 2,
+      "bank": "08",
+      "target": "08D4EB",
+      "use": "08D18E",
+      "meaning": "Material $0E. Set the wet bit in player context."
+    },
+    {
+      "at": "08D1C8",
+      "width": 2,
+      "bank": "08",
+      "target": "08D22A",
+      "use": "08D18E",
+      "meaning": "Material $0F. Clear the wet bit in player context."
+    },
+    {
+      "at": "08D1CA",
+      "width": 2,
+      "bank": "08",
+      "target": "08D22A",
+      "use": "08D18E",
+      "meaning": "Material $10. Clear the wet bit in player context."
+    }
+  ]
+}

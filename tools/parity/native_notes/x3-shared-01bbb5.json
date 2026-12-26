@@ -1,0 +1,411 @@
+{
+  "id": "x3-shared-01bbb5",
+  "game": "X3",
+  "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+  "summary": "$01:BBB5 (headerless file offset $00BBB5). X3 $01:BB99 takes carry after the arm attachment and selector $0A marker. D points at the weapon slot ($10D8 in the tests), DBR $06 selects descriptors and the bob table. M/X 8/8 at the wet entry. Use x3-shared-01bad9 for the ordinary $16 dispatcher, phase $06 marker wait, common submit, reaction and removal. This note follows phases $08 and $0A. The water response does not pass through the dry scan or its clear of +$30.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-01bad9.md",
+    "docs/parity/native-code/x3/x3-shared-39b89f.md",
+    "docs/parity/native-code/x3/x3-actor-earth-commander.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/x3-frost-shield/README.md",
+    "XSharp/Engine/Entities/Weapons/X3FrostShieldWeapon.cs",
+    "XSharp/Engine/Players/X3ChargedFrostShieldControl.cs",
+    "XSharp.Tests/X3ChargedFrostShieldTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01BBB5",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Install the wet form on the selector visit. Fall through into $01:BBDB.",
+      "notes": {
+        "01BBB5": "Clear the two 16-bit velocities byte by byte.",
+        "01BBBD": "The byte $F0 means signed -16 at +$1E. The partner byte at +$1F is zero.",
+        "01BBC3": "Increment the variant byte. The observed allocation starts at zero.",
+        "01BBC5": "State $06 shares $01:BBDF with dry $02. Both advance by two when the previous marker was negative.",
+        "01BBC9": "Install $06:BACE with centered half sizes 16 by 24.",
+        "01BBD1": "Pose $0D. Advance once immediately, then submit through $02:D636."
+      }
+    },
+    {
+      "at": "01BC2F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Phase $08. Distinguish a failed center from the upper sample crossing the surface.",
+      "notes": {
+        "01BC2F": "Set bit 7 by replacement in +$2C, a different byte from the +$30 scan inhibitor.",
+        "01BC33": "Two samples at most. Read Z before interpreting C.",
+        "01BC36": "Center dry, water disabled or stage unsupported. Break up before velocity integration.",
+        "01BC38": "Center and upper sample both wet. Rise.",
+        "01BC3A": "Only the center is wet. Increment twice to $0A.",
+        "01BC40": "Replace just the low byte. $0168 becomes $01F0. This visit skips bob motion and timer decrement.",
+        "01BC42": "Common submit and previous-status test. The Y fraction survives the phase change."
+      }
+    },
+    {
+      "at": "01BC45",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Rise before the surface transition. A widens while the index registers stay narrow.",
+      "notes": {
+        "01BC47": "N from $0100 minus the current vertical word selects the cap. The test includes the wrap at $8000.",
+        "01BC4E": "Clamp before the signed acceleration update. $02:D7C2 subtracts $FFF0, so the upward speed can reach $0110.",
+        "01BC50": "Integrate into the fixed-point position. Positive vertical speed decreases Y.",
+        "01BC54": "Resolve contact against X. This is separate from an enemy scanning the weapon list.",
+        "01BC58": "Second player check may update $0A04 via the comparator at $04:CC5C.",
+        "01BC5C": "$01:BCE9 narrows both widths before submission."
+      }
+    },
+    {
+      "at": "01BC5F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Phase $0A. Count down one byte, without checking whether water is still enabled.",
+      "notes": {
+        "01BC5F": "Low byte $01 reaches zero on visit 240. The old high byte is not a second countdown.",
+        "01BC61": "Ordinary bob visits branch past the common break."
+      }
+    },
+    {
+      "at": "01BC63",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Shared break on a dry center or a timed-out float.",
+      "notes": {
+        "01BC63": "Request the wet variant of the four debris effects at $01:BD9E. No child $21 here.",
+        "01BC66": "Switch primary mode to $0A. The next visit checks the outstanding count at $0A82.",
+        "01BC6A": "Clear the secondary phase. This does not by itself release the weapon slot."
+      }
+    },
+    {
+      "at": "01BC6D",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Nonzero float timer. Widen both registers for the global bob table.",
+      "notes": {
+        "01BC6D": "Reapply $80 to +$2C for the moving surface form.",
+        "01BC73": "Read a word but keep only bits 5 and 6 of the low byte.",
+        "01BC7E": "Word stride. Byte indices 0, 2, 4 and 6 select 0, -32, 0 and +32 subpixels.",
+        "01BC83": "Replace velocity every float visit. No rise acceleration in this branch.",
+        "01BC85": "Vertical integration only.",
+        "01BC8B": "Skip the extra contact call unless the velocity is negative.",
+        "01BC91": "Repeat the two player checks used during ascent.",
+        "01BC99": "Return to the common submit. No reload of the arm socket."
+      }
+    },
+    {
+      "at": "01BE34",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Classify a center Y against the same reference as the selector. The top sample uses a 16-pixel offset.",
+      "notes": {
+        "01BE34": "Retain N/V and the original widths on all three exits. C remains caller-dependent when the center fails.",
+        "01BE39": "$02:DF16 tests $1F53 bit 0. Stage $04 uses 960, $0B uses 2096 below camera X $1000 or 512 otherwise.",
+        "01BE3D": "A failed center leads to Z clear. $02:DF5C checks N from the wrapped 16-bit difference.",
+        "01BE42": "Form (Y - 16) modulo 65536 with carry cleared.",
+        "01BE45": "Classify again. Equality still counts as wet.",
+        "01BE4B": "Restore P before setting the surface result."
+      }
+    },
+    {
+      "at": "01BE4C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Surface result. Return Z set and C clear.",
+      "notes": {
+        "01BE4C": "A 960..975 center selects this exit in stage $04 with water enabled."
+      }
+    },
+    {
+      "at": "01BE50",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Both samples are wet. Restore status.",
+      "notes": {
+        "01BE50": "Undo the REP and comparison flags."
+      }
+    },
+    {
+      "at": "01BE51",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Return Z and C set.",
+      "notes": {
+        "01BE51": "The ascent branch uses this carry."
+      }
+    },
+    {
+      "at": "01BE54",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "First sample failed. Restore status.",
+      "notes": {
+        "01BE54": "The upper sample did not run."
+      }
+    },
+    {
+      "at": "01BE55",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Return Z clear.",
+      "notes": {
+        "01BE55": "Deliberately leave incoming C intact. $01:BC36 consumes Z first."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary phase. $06 waits, $08 rises, $0A floats.",
+      "refs": [
+        "01BBC7",
+        "01BC3A",
+        "01BC3C",
+        "01BC6A"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary mode. Write $0A to start removal after the break.",
+      "refs": [
+        "01BC68"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The paired fractional byte remains at +$07.",
+      "refs": [
+        "01BE37",
+        "01BE43"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity cleared on installation.",
+      "refs": [
+        "01BBB5",
+        "01BBB7"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units.",
+      "refs": [
+        "01BBB9",
+        "01BBBB",
+        "01BC4A",
+        "01BC4E",
+        "01BC83",
+        "01BC89"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two signed acceleration bytes for $02:D7C2. Vertical then horizontal.",
+      "refs": [
+        "01BBBF",
+        "01BBC1"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative weapon descriptor. Low then high byte.",
+      "refs": [
+        "01BBCB",
+        "01BBCF"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Write $80 on every rise test and live float update.",
+      "refs": [
+        "01BC31",
+        "01BC6F"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wet form index. Used again by the reaction and debris handlers.",
+      "refs": [
+        "01BBC3"
+      ]
+    },
+    {
+      "base": "Weapon at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Low byte of the initial word countdown. Only the byte changes on float transition and expiry.",
+      "refs": [
+        "01BC40",
+        "01BC5F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 2,
+      "meaning": "Global clock read. The masked result depends on the low byte only.",
+      "refs": [
+        "01BC73"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01BBD4",
+      "width": 3,
+      "target": "04B967",
+      "use": "01BBD3",
+      "meaning": "Set the wet pose."
+    },
+    {
+      "at": "01BBD8",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "01BBD7",
+      "meaning": "Advance the pose."
+    },
+    {
+      "at": "01BC34",
+      "width": 2,
+      "bank": "01",
+      "target": "01BE34",
+      "use": "01BC33",
+      "meaning": "Check center and upper point."
+    },
+    {
+      "at": "01BC43",
+      "width": 2,
+      "bank": "01",
+      "target": "01BCE9",
+      "use": "01BC42",
+      "meaning": "Submit without surface motion."
+    },
+    {
+      "at": "01BC51",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "01BC50",
+      "meaning": "Signed acceleration and displacement."
+    },
+    {
+      "at": "01BC55",
+      "width": 3,
+      "target": "04BFAE",
+      "use": "01BC54",
+      "meaning": "Rise contact with player."
+    },
+    {
+      "at": "01BC59",
+      "width": 3,
+      "target": "04CA30",
+      "use": "01BC58",
+      "meaning": "Player status check."
+    },
+    {
+      "at": "01BC5D",
+      "width": 2,
+      "bank": "01",
+      "target": "01BCE9",
+      "use": "01BC5C",
+      "meaning": "Submit after the ascent."
+    },
+    {
+      "at": "01BC64",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD9E",
+      "use": "01BC63",
+      "meaning": "Debris requests for either break cause."
+    },
+    {
+      "at": "01BC86",
+      "width": 3,
+      "target": "02D812",
+      "use": "01BC85",
+      "meaning": "Integrate vertical motion."
+    },
+    {
+      "at": "01BC8E",
+      "width": 3,
+      "target": "04C07F",
+      "use": "01BC8D",
+      "meaning": "Additional check for downward motion."
+    },
+    {
+      "at": "01BC92",
+      "width": 3,
+      "target": "04BFAE",
+      "use": "01BC91",
+      "meaning": "Float contact with player."
+    },
+    {
+      "at": "01BC96",
+      "width": 3,
+      "target": "04CA30",
+      "use": "01BC95",
+      "meaning": "Player status check."
+    },
+    {
+      "at": "01BE3A",
+      "width": 3,
+      "target": "02DF16",
+      "use": "01BE39",
+      "meaning": "Classify center."
+    },
+    {
+      "at": "01BE46",
+      "width": 3,
+      "target": "02DF16",
+      "use": "01BE45",
+      "meaning": "Classify center minus 16."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_frost_water starts a supplied stage $04 release in the shaft at (2681,966) with a fixed camera (2560,896). t0 is the charge visit. X falls while the arm stays attached. The wet pose starts at t10, phase $08 at t43, and separate ascent at t44. The surface transition at t123 retains Y 975+144/256. The timer expires at t363. Four debris retire in pairs or singly at t433,441,444 before the parent slot clears at t446. This is a controlled CPU schedule without room or camera updates.",
+    "The arm sample decides the form. Starting at Y 960 or 961 gives a t10 center of 959 or 960. The first shield stays dry despite later submersion. Clearing water enable before t123 forces a break. Clearing it after t123 does not interrupt the existing float in the measured interval.",
+    "Enemy contact. $04:CB90 reads +$30 of the candidate weapon. The wet parent retains 1 and $04:CB93 skips it before checking geometry. Body #06 inserted after t44 or t123 retains 5 HP at t47 or t126. Clearing only the weapon inhibitor after the first body pass admits a hit at center separations 10 and 32 but misses at 33. The artificial hit leaves primary 6 and repeatedly reloads the surface timer in the tested near-surface case. No ordinary wet path to that hit is established.",
+    "XSharp X3ChargedFrostShieldControl.CanDamage permits phases 8 and 10. X3FrostShieldWeapon.Sync uses it when assigning damage. Compare those two wet phases separately from the dry projectile interception and the artificial post-hit re-entry. Independent event admission and rendered damage remain unverified."
+  ],
+  "dataReads": [
+    {
+      "at": "06BAE6",
+      "use": "01BC80",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four little-endian bob speeds, indexed by two global clock bits."
+    }
+  ]
+}

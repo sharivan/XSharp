@@ -24,6 +24,7 @@ STANDARD = (
     "searchlight_bounds", "spike_profiles", "triad_clock", "wire_handoff",
     "snail_slide", "surface_jump", "crawfish_capture", "wall_admission", "floor_gun",
     "buffer_turn", "launch_controllers", "arm_kick", "arm_shaft", "frost_rotor",
+    "zero_admission", "wall_water", "frost_float", "arm_secondary",
 )
 ADAPTERS = ("x1_armor_choice", "door_geometry", "x1_platform_comparison", "x1_effect_comparison")
 FAMILIES = ADAPTERS + STANDARD

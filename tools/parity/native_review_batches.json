@@ -4226,5 +4226,94 @@
       "X1 84:9242": "x1-terrain-slopes",
       "X1 88:A5AC": "x1-shared-88a708"
     }
+  },
+  {
+    "title": "Stage 09 Zero entry and reserved actors",
+    "tests": "test_x1_zero_stage09",
+    "targets": {
+      "X1 88:A40B": "x1-shared-88a40b",
+      "X1 88:A543": "x1-shared-88a40b"
+    }
+  },
+  {
+    "title": "Factory and explicit slots for Zero",
+    "tests": "test_native_zero_admission",
+    "targets": {
+      "X1 88:A382": "x1-actor-scrap-robo",
+      "X1 82:D1DE": "x1-actor-27"
+    }
+  },
+  {
+    "title": "Stage 07 checkpoint 4, action 64 window, message gates and exit",
+    "tests": "test_x2_bank08_window",
+    "targets": {
+      "X2 08:AB24": "x2-shared-08ab24",
+      "X2 08:AB68": "x2-shared-08ab24",
+      "X2 08:AB8F": "x2-shared-08ab24",
+      "X2 08:ABA5": "x2-shared-08ab24",
+      "X2 08:ABBE": "x2-shared-08ab24",
+      "X2 08:ABCA": "x2-shared-08ab24",
+      "X2 08:ABEA": "x2-shared-08ab24"
+    }
+  },
+  {
+    "title": "Wall slide effects and retained water speed",
+    "tests": "test_x2_bank08_slide_water",
+    "targets": {
+      "X2 08:C182": "x2-shared-08c182",
+      "X2 08:C1CD": "x2-shared-08c182",
+      "X2 08:D0C4": "x2-shared-08d0f1",
+      "X2 08:D0F1": "x2-shared-08d0f1",
+      "X2 08:D4EB": "x2-shared-08d0f1"
+    }
+  },
+  {
+    "title": "Frost Shield submerged damage gate, rise and float",
+    "tests": "test_x3_frost_water",
+    "targets": {
+      "X3 01:BBB5": "x3-shared-01bbb5",
+      "X3 01:BC2F": "x3-shared-01bbb5",
+      "X3 01:BC45": "x3-shared-01bbb5",
+      "X3 01:BC5F": "x3-shared-01bbb5",
+      "X3 01:BC63": "x3-shared-01bbb5",
+      "X3 01:BC6D": "x3-shared-01bbb5",
+      "X3 01:BE34": "x3-shared-01bbb5",
+      "X3 01:BE4C": "x3-shared-01bbb5",
+      "X3 01:BE50": "x3-shared-01bbb5",
+      "X3 01:BE51": "x3-shared-01bbb5",
+      "X3 01:BE54": "x3-shared-01bbb5",
+      "X3 01:BE55": "x3-shared-01bbb5"
+    }
+  },
+  {
+    "title": "Second airborne shot, blocked allocations and later rearming",
+    "tests": "test_x3_arm_secondary",
+    "targets": {
+      "X3 04:9B0B": "x3-shared-049b0b",
+      "X3 04:9B19": "x3-shared-049b0b",
+      "X3 04:9B2E": "x3-shared-049b0b",
+      "X3 04:99F6": "x3-shared-049b0b"
+    }
+  },
+  {
+    "title": "Stage Select preview normalization and retained cursor fractions",
+    "tests": "test_x3_cx4_preview",
+    "targets": {
+      "X3 03:827C": "x3-shared-03822d",
+      "X3 03:8291": "x3-shared-03822d",
+      "X3 03:829D": "x3-shared-03822d",
+      "X3 03:8315": "x3-shared-03822d",
+      "X3 03:834B": "x3-shared-03822d",
+      "X3 03:837E": "x3-shared-03822d",
+      "X3 03:8387": "x3-shared-03822d",
+      "X3 03:83A4": "x3-shared-03822d",
+      "X3 03:840F": "x3-shared-03822d",
+      "X3 03:8420": "x3-shared-03822d",
+      "X3 03:83D1": "x3-shared-03822d",
+      "X3 03:83EB": "x3-shared-03822d",
+      "X3 03:83F8": "x3-shared-03822d",
+      "X3 03:843A": "x3-shared-03822d",
+      "X3 03:84AE": "x3-shared-03822d"
+    }
   }
 ]

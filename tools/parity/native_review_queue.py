@@ -332,6 +332,7 @@ def coverage(games):
         "readers to their inputs and waits. "
         "See the [linked group comparison](parity/native-linked-roles/README.md) for the X2 CF-0 "
         "caller schedule and isolated X3 reader. "
+        "The [X3 cursor transitions](parity/native-cx4-preview/README.md) cover two consecutive launches through the CX4. "
         "The [X1 contact rectangles](parity/native-x1-contact-boxes/README.md) link actor stores to the comparator. "
         "The [CX4 input directories](parity/native-cx4-inputs/README.md) connect X2 and X3 queue "
         "writers to CPU port writes and referenced records. "

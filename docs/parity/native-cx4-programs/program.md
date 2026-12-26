@@ -451,15 +451,15 @@ CX4    SNES    File    Instruction              Effect
 02:0A  02:8414 010414  LD A, R0                 Copy without changing flags.
 02:0B  02:8416 010416  JSR $B9                  Save return and branch within page.
 02:0C  02:8418 010418  JMP $30                  Branch within page.
-02:0D  02:841A 01041A  LD P, #$09               Load next far page.
+02:0D  02:841A 01041A  LD P, #$09               Command 0D. Use page 09 to scale two signed words by R2 over their length.
 02:0E  02:841C 01041C  JSR P:$00                Save return and branch via P.
 02:0F  02:841E 01041E  HALT                     Halt until next request.
-02:10  02:8420 010420  LD P, #$09               Load next far page.
+02:10  02:8420 010420  LD P, #$09               Command 10. Convert an angle and a signed word speed to two components.
 02:11  02:8422 010422  JSR P:$3C                Save return and branch via P.
 02:12  02:8424 010424  HALT                     Halt until next request.
-02:13  02:8426 010426  LD P, #$03               Load next far page.
+02:13  02:8426 010426  LD P, #$03               Command 13. Use the full speed in R1. Return products shifted by eight.
 02:14  02:8428 010428  JMP P:$DB                Branch via P.
-02:15  02:842A 01042A  LD P, #$09               Load next far page.
+02:15  02:842A 01042A  LD P, #$09               Command 15. Extend both low input words before computing the length.
 02:16  02:842C 01042C  LD A, R0                 Copy without changing flags.
 02:17  02:842E 01042E  SXW A                    Sign extend 16 bits. Set NZ.
 02:18  02:8430 010430  ST R0, A                 Copy without changing flags.
@@ -467,9 +467,9 @@ CX4    SNES    File    Instruction              Effect
 02:1A  02:8434 010434  SXW A                    Sign extend 16 bits. Set NZ.
 02:1B  02:8436 010436  ST R1, A                 Copy without changing flags.
 02:1C  02:8438 010438  JSR P:$8E                Save return and branch via P.
-02:1D  02:843A 01043A  SHR A, #12               Shift or rotate A. Set NZ.
+02:1D  02:843A 01043A  SHR A, #12               Discard twelve fractional bits of the root. Return the integer in R0.
 02:1E  02:843C 01043C  JMP $30                  Branch within page.
-02:1F  02:843E 01043E  LD P, #$09               Load next far page.
+02:1F  02:843E 01043E  LD P, #$09               Command 1F. Heading in R2 from the signed words in R0 and R1.
 02:20  02:8440 010440  JSR P:$5B                Save return and branch via P.
 02:21  02:8442 010442  HALT                     Halt until next request.
 02:22  02:8444 010444  LD P, #$04               Load next far page.
@@ -488,20 +488,20 @@ CX4    SNES    File    Instruction              Effect
 02:2F  02:845E 01045E  HALT                     Halt until next request.
 02:30  02:8460 010460  ST R0, A                 Copy without changing flags.
 02:31  02:8462 010462  HALT                     Halt until next request.
-02:32  02:8464 010464  ST R0, A                 Copy without changing flags.
+02:32  02:8464 010464  ST R0, A                 Save the low 24 bits of the square sum for a fixed-point square root.
 02:33  02:8466 010466  CMP A, K$000000          Test left minus right. Set NZCV.
-02:34  02:8468 010468  JMP.Z $69                Branch if Z is set within page.
+02:34  02:8468 010468  JMP.Z $69                Zero returns immediately. Do not enter the leading-zero loop.
 02:35  02:846A 01046A  CMP A, K$010000          Test left minus right. Set NZCV.
 02:36  02:846C 01046C  JMP.C $39                Branch if C is set within page.
 02:37  02:846E 01046E  AND A, #$FF              Logical result in A. Set NZ.
-02:38  02:8470 010470  JMP.Z $6B                Branch if Z is set within page.
+02:38  02:8470 010470  JMP.Z $6B                Use the data ROM shortcut for multiples of 256 below 65536.
 02:39  02:8472 010472  LD A, K$000000           Copy without changing flags.
 02:3A  02:8474 010474  ST R2, A                 Copy without changing flags.
 02:3B  02:8476 010476  LD A, R0                 Copy without changing flags.
 02:3C  02:8478 010478  ST R3, A                 Copy without changing flags.
 02:3D  02:847A 01047A  LD A, #$18               Copy without changing flags.
-02:3E  02:847C 01047C  ST R5, A                 Copy without changing flags.
-02:3F  02:847E 01047E  JSR $6F                  Save return and branch within page.
+02:3E  02:847C 01047C  ST R5, A                 At most 24 bit pairs, including twelve fractional result bits.
+02:3F  02:847E 01047E  JSR $6F                  Feed two high bits at a time from R3 into R2.
 02:40  02:8480 010480  LD A, R2                 Copy without changing flags.
 02:41  02:8482 010482  CMP A, K$000000          Test left minus right. Set NZCV.
 02:42  02:8484 010484  SKIP Z=1                 Skip one word on equality.
@@ -509,11 +509,11 @@ CX4    SNES    File    Instruction              Effect
 02:44  02:8488 010488  LD A, R5                 Copy without changing flags.
 02:45  02:848A 01048A  SUB A, #$01              Subtract right from left into A. Set NZCV.
 02:46  02:848C 01048C  ST R5, A                 Copy without changing flags.
-02:47  02:848E 01048E  JMP $3F                  Branch within page.
+02:47  02:848E 01048E  JMP $3F                  Skip a leading zero pair without appending a root bit.
 02:48  02:8490 010490  LD A, K$000000           Copy without changing flags.
 02:49  02:8492 010492  ST R1, A                 Copy without changing flags.
 02:4A  02:8494 010494  ST R4, A                 Copy without changing flags.
-02:4B  02:8496 010496  LD A, R1                 Copy without changing flags.
+02:4B  02:8496 010496  LD A, R1                 Open one bit in the partial root R1.
 02:4C  02:8498 010498  SHL A, #1                Shift or rotate A. Set NZ.
 02:4D  02:849A 01049A  ST R1, A                 Copy without changing flags.
 02:4E  02:849C 01049C  LD A, R4                 Copy without changing flags.
@@ -521,13 +521,13 @@ CX4    SNES    File    Instruction              Effect
 02:50  02:84A0 0104A0  ADD A, #$01              Add into A. Set NZCV.
 02:51  02:84A2 0104A2  ST R4, A                 Copy without changing flags.
 02:52  02:84A4 0104A4  LD A, R2                 Copy without changing flags.
-02:53  02:84A6 0104A6  SUB A, R4                Subtract right from left into A. Set NZCV.
-02:54  02:84A8 0104A8  JMP.C $59                Branch if C is set within page.
+02:53  02:84A6 0104A6  SUB A, R4                Trial subtraction of four times the previous root plus one.
+02:54  02:84A8 0104A8  JMP.C $59                C set accepts the subtraction. Otherwise keep the previous remainder.
 02:55  02:84AA 0104AA  LD A, R4                 Copy without changing flags.
 02:56  02:84AC 0104AC  SUB A, #$01              Subtract right from left into A. Set NZCV.
 02:57  02:84AE 0104AE  ST R4, A                 Copy without changing flags.
 02:58  02:84B0 0104B0  JMP $60                  Branch within page.
-02:59  02:84B2 0104B2  ST R2, A                 Copy without changing flags.
+02:59  02:84B2 0104B2  ST R2, A                 Save the smaller remainder and set the low root bit.
 02:5A  02:84B4 0104B4  LD A, R1                 Copy without changing flags.
 02:5B  02:84B6 0104B6  ADD A, #$01              Add into A. Set NZCV.
 02:5C  02:84B8 0104B8  ST R1, A                 Copy without changing flags.
@@ -541,15 +541,15 @@ CX4    SNES    File    Instruction              Effect
 02:64  02:84C8 0104C8  CMP A, K$000000          Test left minus right. Set NZCV.
 02:65  02:84CA 0104CA  SKIP Z=1                 Skip one word on equality.
 02:66  02:84CC 0104CC  JMP $4B                  Branch within page.
-02:67  02:84CE 0104CE  LD A, R1                 Copy without changing flags.
+02:67  02:84CE 0104CE  LD A, R1                 Return the fixed-point root. Command 15 keeps its integer part.
 02:68  02:84D0 0104D0  RTS                      Restore page and PC from stack.
 02:69  02:84D2 0104D2  LD A, K$000000           Copy without changing flags.
 02:6A  02:84D4 0104D4  RTS                      Restore page and PC from stack.
 02:6B  02:84D6 0104D6  LD A, R0                 Copy without changing flags.
-02:6C  02:84D8 0104D8  SHR A, #8                Shift or rotate A. Set NZ.
+02:6C  02:84D8 0104D8  SHR A, #8                High byte of a nonzero 16-bit radicand divisible by 256.
 02:6D  02:84DA 0104DA  ST R0, A                 Copy without changing flags.
 02:6E  02:84DC 0104DC  JMP $86                  Branch within page.
-02:6F  02:84DE 0104DE  LD A, R2                 Copy without changing flags.
+02:6F  02:84DE 0104DE  LD A, R2                 Shift the 48-bit R2:R3 pair twice. R2 receives the next two bits.
 02:70  02:84E0 0104E0  SHL A, #1                Shift or rotate A. Set NZ.
 02:71  02:84E2 0104E2  ST R2, A                 Copy without changing flags.
 02:72  02:84E4 0104E4  LD A, R3                 Copy without changing flags.
@@ -568,17 +568,17 @@ CX4    SNES    File    Instruction              Effect
 02:7F  02:84FE 0104FE  SHL A, #1                Shift or rotate A. Set NZ.
 02:80  02:8500 010500  ST R3, A                 Copy without changing flags.
 02:81  02:8502 010502  RTS                      Restore page and PC from stack.
-02:82  02:8504 010504  LD A, R2                 Copy without changing flags.
+02:82  02:8504 010504  LD A, R2                 Insert a one from the outgoing high bit of R3.
 02:83  02:8506 010506  ADD A, #$01              Add into A. Set NZCV.
 02:84  02:8508 010508  ST R2, A                 Copy without changing flags.
 02:85  02:850A 01050A  RTS                      Restore page and PC from stack.
 02:86  02:850C 01050C  LD A, #$01               Copy without changing flags.
 02:87  02:850E 01050E  ADD A<<8, R0             Add into A. Set NZCV.
-02:88  02:8510 010510  RDROM A                  Select a 24-bit data ROM word.
+02:88  02:8510 010510  RDROM A                  Read square root word at $100 plus the reduced radicand.
 02:89  02:8512 010512  LD A, ROM                Copy without changing flags.
 02:8A  02:8514 010514  SHR A, #4                Shift or rotate A. Set NZ.
 02:8B  02:8516 010516  RTS                      Restore page and PC from stack.
-02:8C  02:8518 010518  LD A, R0                 Copy without changing flags.
+02:8C  02:8518 010518  LD A, R0                 Signed division. R3 and R4 receive magnitudes of numerator and divisor.
 02:8D  02:851A 01051A  CMP A, K$000000          Test left minus right. Set NZCV.
 02:8E  02:851C 01051C  JSR.N $E8                Save return and branch if N is set within page.
 02:8F  02:851E 01051E  ST R3, A                 Copy without changing flags.
@@ -587,10 +587,10 @@ CX4    SNES    File    Instruction              Effect
 02:92  02:8524 010524  JSR.N $E8                Save return and branch if N is set within page.
 02:93  02:8526 010526  ST R4, A                 Copy without changing flags.
 02:94  02:8528 010528  LD A, K$000000           Copy without changing flags.
-02:95  02:852A 01052A  ST R2, A                 Copy without changing flags.
+02:95  02:852A 01052A  ST R2, A                 Initial remainder zero. R3 doubles as the quotient shift register.
 02:96  02:852C 01052C  LD A, #$18               Copy without changing flags.
 02:97  02:852E 01052E  ST R5, A                 Copy without changing flags.
-02:98  02:8530 010530  LD A, R2                 Copy without changing flags.
+02:98  02:8530 010530  LD A, R2                 Process one of 24 numerator bits, starting at bit 23.
 02:99  02:8532 010532  SHL A, #1                Shift or rotate A. Set NZ.
 02:9A  02:8534 010534  ST R2, A                 Copy without changing flags.
 02:9B  02:8536 010536  LD A, R3                 Copy without changing flags.
@@ -604,12 +604,12 @@ CX4    SNES    File    Instruction              Effect
 02:A3  02:8546 010546  SHL A, #1                Shift or rotate A. Set NZ.
 02:A4  02:8548 010548  ST R3, A                 Copy without changing flags.
 02:A5  02:854A 01054A  LD A, R2                 Copy without changing flags.
-02:A6  02:854C 01054C  SUB A, R4                Subtract right from left into A. Set NZCV.
+02:A6  02:854C 01054C  SUB A, R4                Subtract the divisor. C means no borrow and accepts equality.
 02:A7  02:854E 01054E  SKIP C=1                 Skip one word on equality.
 02:A8  02:8550 010550  JMP $AD                  Branch within page.
 02:A9  02:8552 010552  ST R2, A                 Copy without changing flags.
 02:AA  02:8554 010554  LD A, R3                 Copy without changing flags.
-02:AB  02:8556 010556  ADD A, #$01              Add into A. Set NZCV.
+02:AB  02:8556 010556  ADD A, #$01              Set the low quotient bit after accepting the subtraction.
 02:AC  02:8558 010558  ST R3, A                 Copy without changing flags.
 02:AD  02:855A 01055A  LD A, R5                 Copy without changing flags.
 02:AE  02:855C 01055C  SUB A, #$01              Subtract right from left into A. Set NZCV.
@@ -617,17 +617,17 @@ CX4    SNES    File    Instruction              Effect
 02:B0  02:8560 010560  SKIP Z=1                 Skip one word on equality.
 02:B1  02:8562 010562  JMP $98                  Branch within page.
 02:B2  02:8564 010564  LD A, R0                 Copy without changing flags.
-02:B3  02:8566 010566  XOR A, R1                Logical result in A. Set NZ.
+02:B3  02:8566 010566  XOR A, R1                Opposite signs require a negative quotient. R0 and R1 retain the signs.
 02:B4  02:8568 010568  AND A, K$800000          Logical result in A. Set NZ.
 02:B5  02:856A 01056A  LD A, R3                 Copy without changing flags.
-02:B6  02:856C 01056C  SKIP Z=1                 Skip one word on equality.
+02:B6  02:856C 01056C  SKIP Z=1                 Z from the sign mask survives the load of the quotient.
 02:B7  02:856E 01056E  JSR $E8                  Save return and branch within page.
 02:B8  02:8570 010570  RTS                      Restore page and PC from stack.
-02:B9  02:8572 010572  ADD A, #$80              Add into A. Set NZCV.
-02:BA  02:8574 010574  ST R0, A                 Copy without changing flags.
+02:B9  02:8572 010572  ADD A, #$80              Advance by a quarter turn for the X component.
+02:BA  02:8574 010574  ST R0, A                 Vertical component enters here without the quarter turn.
 02:BB  02:8576 010576  LD A, #$01               Copy without changing flags.
 02:BC  02:8578 010578  ADD A<<8, #$FF           Add into A. Set NZCV.
-02:BD  02:857A 01057A  AND A, R0                Logical result in A. Set NZ.
+02:BD  02:857A 01057A  AND A, R0                One full turn is 512 units. Keep nine bits.
 02:BE  02:857C 01057C  CMP A, K$000100          Test left minus right. Set NZCV.
 02:BF  02:857E 01057E  JMP.C $C3                Branch if C is set within page.
 02:C0  02:8580 010580  CMP A, #$80              Test left minus right. Set NZCV.
@@ -639,21 +639,21 @@ CX4    SNES    File    Instruction              Effect
 02:C6  02:858C 01058C  JMP $CC                  Branch within page.
 02:C7  02:858E 01058E  ST R0, A                 Copy without changing flags.
 02:C8  02:8590 010590  JMP $D3                  Branch within page.
-02:C9  02:8592 010592  SUBR A, #$FF             Subtract left from right into A. Set NZCV.
+02:C9  02:8592 010592  SUBR A, #$FF             Mirror the second quadrant across index 127.
 02:CA  02:8594 010594  ST R0, A                 Copy without changing flags.
 02:CB  02:8596 010596  JMP $D3                  Branch within page.
 02:CC  02:8598 010598  ST R0, A                 Copy without changing flags.
 02:CD  02:859A 01059A  JSR $D3                  Save return and branch within page.
 02:CE  02:859C 01059C  JMP $E8                  Branch within page.
-02:CF  02:859E 01059E  SUBR A, #$FF             Subtract left from right into A. Set NZCV.
+02:CF  02:859E 01059E  SUBR A, #$FF             Mirror the fourth quadrant before the lookup and negation.
 02:D0  02:85A0 0105A0  ST R0, A                 Copy without changing flags.
 02:D1  02:85A2 0105A2  JSR $D3                  Save return and branch within page.
 02:D2  02:85A4 0105A4  JMP $E8                  Branch within page.
 02:D3  02:85A6 0105A6  LD A, #$02               Copy without changing flags.
 02:D4  02:85A8 0105A8  ADD A<<8, R0             Add into A. Set NZCV.
-02:D5  02:85AA 0105AA  RDROM A                  Select a 24-bit data ROM word.
+02:D5  02:85AA 0105AA  RDROM A                  Read a positive quarter wave coefficient at $200 plus the folded index.
 02:D6  02:85AC 0105AC  LD A, ROM                Copy without changing flags.
-02:D7  02:85AE 0105AE  SHR A, #1                Shift or rotate A. Set NZ.
+02:D7  02:85AE 0105AE  SHR A, #1                Logical right shift precedes any negation. Index 111 has low byte 1.
 02:D8  02:85B0 0105B0  RTS                      Restore page and PC from stack.
 02:D9  02:85B2 0105B2  AND A, #$FF              Logical result in A. Set NZ.
 02:DA  02:85B4 0105B4  ST R0, A                 Copy without changing flags.
@@ -670,7 +670,7 @@ CX4    SNES    File    Instruction              Effect
 02:E5  02:85CA 0105CA  RDROM A                  Select a 24-bit data ROM word.
 02:E6  02:85CC 0105CC  LD A, ROM                Copy without changing flags.
 02:E7  02:85CE 0105CE  RTS                      Restore page and PC from stack.
-02:E8  02:85D0 0105D0  SUBR A, K$000000         Subtract left from right into A. Set NZCV.
+02:E8  02:85D0 0105D0  SUBR A, K$000000         Negate A in 24 bits. Also used to take magnitudes during division.
 02:E9  02:85D2 0105D2  RTS                      Restore page and PC from stack.
 ```
 
@@ -897,21 +897,21 @@ CX4    SNES    File    Instruction              Effect
 03:D8  02:87B0 0107B0  ST RAM, A                Copy without changing flags.
 03:D9  02:87B2 0107B2  WRRAM [DPR+$00], RAM.0   Write internal byte from latch.
 03:DA  02:87B4 0107B4  RTS                      Restore page and PC from stack.
-03:DB  02:87B6 0107B6  LD P, #$02               Load next far page.
+03:DB  02:87B6 0107B6  LD P, #$02               Command 13 retains all 24 speed bits in R1.
 03:DC  02:87B8 0107B8  LD A, #$01               Copy without changing flags.
 03:DD  02:87BA 0107BA  ADD A<<8, #$FF           Add into A. Set NZCV.
 03:DE  02:87BC 0107BC  AND A, R0                Logical result in A. Set NZ.
 03:DF  02:87BE 0107BE  ST R4, A                 Copy without changing flags.
 03:E0  02:87C0 0107C0  JSR P:$B9                Save return and branch via P.
 03:E1  02:87C2 0107C2  ASR A, #7                Shift or rotate A. Set NZ.
-03:E2  02:87C4 0107C4  MUL A, R1                Signed product into MULH:MULL.
+03:E2  02:87C4 0107C4  MUL A, R1                Multiply the signed reduced X coefficient by R1.
 03:E3  02:87C6 0107C6  NOP                      No register change.
 03:E4  02:87C8 0107C8  LD A, MULL               Copy without changing flags.
 03:E5  02:87CA 0107CA  SHR A, #8                Shift or rotate A. Set NZ.
 03:E6  02:87CC 0107CC  ST R5, A                 Copy without changing flags.
 03:E7  02:87CE 0107CE  LD A, MULH               Copy without changing flags.
 03:E8  02:87D0 0107D0  ADD A<<16, R5            Add into A. Set NZCV.
-03:E9  02:87D2 0107D2  ST R2, A                 Copy without changing flags.
+03:E9  02:87D2 0107D2  ST R2, A                 R2 receives product bits 8 through 31. The host reads its upper word.
 03:EA  02:87D4 0107D4  LD A, R4                 Copy without changing flags.
 03:EB  02:87D6 0107D6  JSR P:$BA                Save return and branch via P.
 03:EC  02:87D8 0107D8  ASR A, #7                Shift or rotate A. Set NZ.
@@ -922,7 +922,7 @@ CX4    SNES    File    Instruction              Effect
 03:F1  02:87E2 0107E2  ST R5, A                 Copy without changing flags.
 03:F2  02:87E4 0107E4  LD A, MULH               Copy without changing flags.
 03:F3  02:87E6 0107E6  ADD A<<16, R5            Add into A. Set NZCV.
-03:F4  02:87E8 0107E8  ST R3, A                 Copy without changing flags.
+03:F4  02:87E8 0107E8  ST R3, A                 R3 receives the corresponding vertical component.
 03:F5  02:87EA 0107EA  HALT                     Halt until next request.
 ```
 
@@ -2039,7 +2039,7 @@ CX4    SNES    File    Instruction              Effect
 
 ```asm
 CX4    SNES    File    Instruction              Effect
-09:00  02:9200 011200  LD P, #$02               Load next far page.
+09:00  02:9200 011200  LD P, #$02               Command 0D. Preserve sign-extended components in R8 and R9.
 09:01  02:9202 011202  LD A, R0                 Copy without changing flags.
 09:02  02:9204 011204  SXW A                    Sign extend 16 bits. Set NZ.
 09:03  02:9206 011206  ST R8, A                 Copy without changing flags.
@@ -2056,7 +2056,7 @@ CX4    SNES    File    Instruction              Effect
 09:0E  02:921C 01121C  LD A, MULH               Copy without changing flags.
 09:0F  02:921E 01121E  SHL A, #20               Shift or rotate A. Set NZ.
 09:10  02:9220 011220  ADD A, R11               Add into A. Set NZCV.
-09:11  02:9222 011222  ST R11, A                Copy without changing flags.
+09:11  02:9222 011222  ST R11, A                R11 receives bits 4 through 27 of X times the input scale.
 09:12  02:9224 011224  LD A, R9                 Copy without changing flags.
 09:13  02:9226 011226  MUL A, R10               Signed product into MULH:MULL.
 09:14  02:9228 011228  NOP                      No register change.
@@ -2066,22 +2066,22 @@ CX4    SNES    File    Instruction              Effect
 09:18  02:9230 011230  LD A, MULH               Copy without changing flags.
 09:19  02:9232 011232  SHL A, #20               Shift or rotate A. Set NZ.
 09:1A  02:9234 011234  ADD A, R12               Add into A. Set NZCV.
-09:1B  02:9236 011236  ST R12, A                Copy without changing flags.
+09:1B  02:9236 011236  ST R12, A                R12 receives the second product reduced in the same way.
 09:1C  02:9238 011238  LD A, R8                 Copy without changing flags.
 09:1D  02:923A 01123A  ST R0, A                 Copy without changing flags.
 09:1E  02:923C 01123C  LD A, R9                 Copy without changing flags.
 09:1F  02:923E 01123E  ST R1, A                 Copy without changing flags.
-09:20  02:9240 011240  JSR $8E                  Save return and branch within page.
+09:20  02:9240 011240  JSR $8E                  Recompute the fixed-point length from the two input words.
 09:21  02:9242 011242  ST R13, A                Copy without changing flags.
 09:22  02:9244 011244  CMP A, K$010000          Test left minus right. Set NZCV.
-09:23  02:9246 011246  JMP.Z $37                Branch if Z is set within page.
+09:23  02:9246 011246  JMP.Z $37                A length of exactly 16 uses the products already shifted by four.
 09:24  02:9248 011248  LD A, R11                Copy without changing flags.
 09:25  02:924A 01124A  SHL A, #4                Shift or rotate A. Set NZ.
 09:26  02:924C 01124C  ST R0, A                 Copy without changing flags.
 09:27  02:924E 01124E  LD A, R13                Copy without changing flags.
 09:28  02:9250 011250  ASR A, #12               Shift or rotate A. Set NZ.
 09:29  02:9252 011252  ST R1, A                 Copy without changing flags.
-09:2A  02:9254 011254  JSR P:$8C                Save return and branch via P.
+09:2A  02:9254 011254  JSR P:$8C                First scaled component divided by the integer length.
 09:2B  02:9256 011256  ST R11, A                Copy without changing flags.
 09:2C  02:9258 011258  LD A, R12                Copy without changing flags.
 09:2D  02:925A 01125A  SHL A, #4                Shift or rotate A. Set NZ.
@@ -2090,7 +2090,7 @@ CX4    SNES    File    Instruction              Effect
 09:30  02:9260 011260  ASR A, #12               Shift or rotate A. Set NZ.
 09:31  02:9262 011262  ST R1, A                 Copy without changing flags.
 09:32  02:9264 011264  JSR P:$8C                Save return and branch via P.
-09:33  02:9266 011266  ST R4, A                 Copy without changing flags.
+09:33  02:9266 011266  ST R4, A                 Return second component in R4 and the saved first component in R3.
 09:34  02:9268 011268  LD A, R11                Copy without changing flags.
 09:35  02:926A 01126A  ST R3, A                 Copy without changing flags.
 09:36  02:926C 01126C  JMP $3B                  Branch within page.
@@ -2099,7 +2099,7 @@ CX4    SNES    File    Instruction              Effect
 09:39  02:9272 011272  LD A, R12                Copy without changing flags.
 09:3A  02:9274 011274  ST R4, A                 Copy without changing flags.
 09:3B  02:9276 011276  RTS                      Restore page and PC from stack.
-09:3C  02:9278 011278  LD P, #$02               Load next far page.
+09:3C  02:9278 011278  LD P, #$02               Command 10 treats the speed as a signed 16-bit word.
 09:3D  02:927A 01127A  LD A, R1                 Copy without changing flags.
 09:3E  02:927C 01127C  AND A, K$00FFFF          Logical result in A. Set NZ.
 09:3F  02:927E 01127E  SXW A                    Sign extend 16 bits. Set NZ.
@@ -2109,7 +2109,7 @@ CX4    SNES    File    Instruction              Effect
 09:43  02:9286 011286  AND A, R0                Logical result in A. Set NZ.
 09:44  02:9288 011288  ST R4, A                 Copy without changing flags.
 09:45  02:928A 01128A  JSR P:$B9                Save return and branch via P.
-09:46  02:928C 01128C  ASR A, #7                Shift or rotate A. Set NZ.
+09:46  02:928C 01128C  ASR A, #7                Arithmetic shift after the X coefficient has acquired its sign.
 09:47  02:928E 01128E  MUL A, R1                Signed product into MULH:MULL.
 09:48  02:9290 011290  NOP                      No register change.
 09:49  02:9292 011292  LD A, MULL               Copy without changing flags.
@@ -2117,7 +2117,7 @@ CX4    SNES    File    Instruction              Effect
 09:4B  02:9296 011296  ST R5, A                 Copy without changing flags.
 09:4C  02:9298 011298  LD A, MULH               Copy without changing flags.
 09:4D  02:929A 01129A  ADD A<<8, R5             Add into A. Set NZCV.
-09:4E  02:929C 01129C  ST R2, A                 Copy without changing flags.
+09:4E  02:929C 01129C  ST R2, A                 R2 receives bits 16 through 39 of the signed X product.
 09:4F  02:929E 01129E  LD A, R4                 Copy without changing flags.
 09:50  02:92A0 0112A0  JSR P:$BA                Save return and branch via P.
 09:51  02:92A2 0112A2  ASR A, #7                Shift or rotate A. Set NZ.
@@ -2128,9 +2128,9 @@ CX4    SNES    File    Instruction              Effect
 09:56  02:92AC 0112AC  ST R5, A                 Copy without changing flags.
 09:57  02:92AE 0112AE  LD A, MULH               Copy without changing flags.
 09:58  02:92B0 0112B0  ADD A<<8, R5             Add into A. Set NZCV.
-09:59  02:92B2 0112B2  ST R3, A                 Copy without changing flags.
+09:59  02:92B2 0112B2  ST R3, A                 R3 receives bits 16 through 39 of the signed up product.
 09:5A  02:92B4 0112B4  RTS                      Restore page and PC from stack.
-09:5B  02:92B6 0112B6  LD P, #$02               Load next far page.
+09:5B  02:92B6 0112B6  LD P, #$02               Command 1F preserves signs in R8 and R9 for quadrant selection.
 09:5C  02:92B8 0112B8  LD A, R0                 Copy without changing flags.
 09:5D  02:92BA 0112BA  SXW A                    Sign extend 16 bits. Set NZ.
 09:5E  02:92BC 0112BC  ST R0, A                 Copy without changing flags.
@@ -2141,23 +2141,23 @@ CX4    SNES    File    Instruction              Effect
 09:63  02:92C6 0112C6  ST R9, A                 Copy without changing flags.
 09:64  02:92C8 0112C8  JSR $8E                  Save return and branch within page.
 09:65  02:92CA 0112CA  SHR A, #12               Shift or rotate A. Set NZ.
-09:66  02:92CC 0112CC  ST R1, A                 Copy without changing flags.
+09:66  02:92CC 0112CC  ST R1, A                 Use the truncated nonnegative length as divisor.
 09:67  02:92CE 0112CE  LD A, R9                 Copy without changing flags.
 09:68  02:92D0 0112D0  CMP A, K$000000          Test left minus right. Set NZCV.
 09:69  02:92D2 0112D2  SKIP N=1                 Skip one word on equality.
 09:6A  02:92D4 0112D4  JMP $6C                  Branch within page.
 09:6B  02:92D6 0112D6  SUBR A, K$000000         Subtract left from right into A. Set NZCV.
 09:6C  02:92D8 0112D8  SHL A, #7                Shift or rotate A. Set NZ.
-09:6D  02:92DA 0112DA  SUB A, #$01              Subtract right from left into A. Set NZCV.
+09:6D  02:92DA 0112DA  SUB A, #$01              Subtract one even when up is zero. At radius one the quotient is -1.
 09:6E  02:92DC 0112DC  ST R0, A                 Copy without changing flags.
 09:6F  02:92DE 0112DE  JSR P:$8C                Save return and branch via P.
 09:70  02:92E0 0112E0  ADD A, #$80              Add into A. Set NZCV.
 09:71  02:92E2 0112E2  ST R0, A                 Copy without changing flags.
 09:72  02:92E4 0112E4  LD A, #$02               Copy without changing flags.
 09:73  02:92E6 0112E6  ADD A<<8, R0             Add into A. Set NZCV.
-09:74  02:92E8 0112E8  RDROM A                  Select a 24-bit data ROM word.
+09:74  02:92E8 0112E8  RDROM A                  Read the low ten address bits of $280 plus the signed quotient.
 09:75  02:92EA 0112EA  LD A, ROM                Copy without changing flags.
-09:76  02:92EC 0112EC  SHR A, #16               Shift or rotate A. Set NZ.
+09:76  02:92EC 0112EC  SHR A, #16               The high byte supplies the first-quadrant angle.
 09:77  02:92EE 0112EE  ST R0, A                 Copy without changing flags.
 09:78  02:92F0 0112F0  LD A, R9                 Copy without changing flags.
 09:79  02:92F2 0112F2  CMP A, K$000000          Test left minus right. Set NZCV.
@@ -2169,19 +2169,19 @@ CX4    SNES    File    Instruction              Effect
 09:7F  02:92FE 0112FE  ST R2, A                 Copy without changing flags.
 09:80  02:9300 011300  JMP $8C                  Branch within page.
 09:81  02:9302 011302  LD A, K$000100           Copy without changing flags.
-09:82  02:9304 011304  SUB A, R0                Subtract right from left into A. Set NZCV.
+09:82  02:9304 011304  SUB A, R0                Negative X with nonnegative up selects 256 minus the angle.
 09:83  02:9306 011306  JMP $8C                  Branch within page.
 09:84  02:9308 011308  LD A, R8                 Copy without changing flags.
 09:85  02:930A 01130A  CMP A, K$000000          Test left minus right. Set NZCV.
 09:86  02:930C 01130C  JMP.N $8A                Branch if N is set within page.
 09:87  02:930E 01130E  LD A, K$000100           Copy without changing flags.
-09:88  02:9310 011310  SUB A<<1, R0             Subtract right from left into A. Set NZCV.
+09:88  02:9310 011310  SUB A<<1, R0             Nonnegative X with negative up selects 512 minus the angle.
 09:89  02:9312 011312  JMP $8C                  Branch within page.
 09:8A  02:9314 011314  LD A, R0                 Copy without changing flags.
 09:8B  02:9316 011316  ADD A, K$000100          Add into A. Set NZCV.
-09:8C  02:9318 011318  ST R2, A                 Copy without changing flags.
+09:8C  02:9318 011318  ST R2, A                 Return the raw heading. 512 remains distinct from zero for the host.
 09:8D  02:931A 01131A  RTS                      Restore page and PC from stack.
-09:8E  02:931C 01131C  LD P, #$02               Load next far page.
+09:8E  02:931C 01131C  LD P, #$02               Sum of the two low 24-bit squares. The caller chooses the output scale.
 09:8F  02:931E 01131E  LD A, R0                 Copy without changing flags.
 09:90  02:9320 011320  MUL A, R0                Signed product into MULH:MULL.
 09:91  02:9322 011322  NOP                      No register change.
@@ -2191,7 +2191,7 @@ CX4    SNES    File    Instruction              Effect
 09:95  02:932A 01132A  MUL A, R1                Signed product into MULH:MULL.
 09:96  02:932C 01132C  NOP                      No register change.
 09:97  02:932E 01132E  LD A, MULL               Copy without changing flags.
-09:98  02:9330 011330  ADD A, R0                Add into A. Set NZCV.
+09:98  02:9330 011330  ADD A, R0                The sum wraps here before taking the square root.
 09:99  02:9332 011332  JSR P:$32                Save return and branch via P.
 09:9A  02:9334 011334  RTS                      Restore page and PC from stack.
 ```

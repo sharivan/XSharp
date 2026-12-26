@@ -32,6 +32,12 @@ The [X3 Frost Shield scan](../native-code/x3/x3-shared-04cc0e.md) follows real p
 Compare the [rotor's response](../native-frost-rotor/README.md) with two test projectiles of identical geometry.
 Check the [isolated X2 wall kick](../native-arm-kick/README.md) and [fortress pad controls](../native-arm-shaft/README.md) for the aerial charge handoff.
 The [HG51B listing](../native-cx4-programs/README.md) and [command 08 controls](../native-cx4-programs/segments.md) follow the CX4 after host publication.
+
+For the [Stage Select preview](../native-cx4-preview/README.md) test two successive cursors before comparing arrival time.
+Check [Zero's slot admission](../native-zero-admission/README.md), [sliding on a submerged wall](../native-wall-water/README.md)
+and the [charged shield's water transition](../native-frost-float/README.md) for tests of the first differing visit.
+See the [CX4 heading and velocity controls](../native-cx4-polar/README.md) for the saved angle and signed product checks.
+See the [second airborne shot](../native-arm-secondary/README.md) for the X3 gate before the first firing step.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

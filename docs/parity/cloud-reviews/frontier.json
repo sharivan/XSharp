@@ -5,10 +5,10 @@
       "sha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 191804,
-        "otherDocumented": 1291417,
+        "instructions": 192090,
+        "otherDocumented": 1291437,
         "localOnly": 2219,
-        "unaccounted": 87424
+        "unaccounted": 87118
       },
       "banks": [
         {
@@ -367,15 +367,11 @@
         {
           "bank": "88",
           "fileOffset": "040000",
-          "instructions": 25347,
-          "otherDocumented": 1120,
+          "instructions": 25633,
+          "otherDocumented": 1140,
           "localOnly": 1032,
-          "unaccounted": 5269,
+          "unaccounted": 4963,
           "unaccountedFileRanges": [
-            "042409..042433",
-            "04243D..04251B",
-            "042523..042526",
-            "042543..042566",
             "045DF6..045DF8",
             "046CA0..047FFF"
           ]
@@ -1354,7 +1350,7 @@
       "possibleSuccessors": [],
       "gapSurvey": {
         "uniformBytes": 70473,
-        "remainingBytes": 16951,
+        "remainingBytes": 16645,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -1828,12 +1824,6 @@
             "targets": []
           },
           {
-            "fileOffset": "04243D",
-            "highMirror": "88:A43D",
-            "size": 223,
-            "targets": []
-          },
-          {
             "fileOffset": "033BBF",
             "highMirror": "86:BBBF",
             "size": 216,
@@ -2278,12 +2268,6 @@
             "targets": []
           },
           {
-            "fileOffset": "042409",
-            "highMirror": "88:A409",
-            "size": 43,
-            "targets": []
-          },
-          {
             "fileOffset": "035DD9",
             "highMirror": "86:DDD9",
             "size": 42,
@@ -2328,12 +2312,6 @@
           {
             "fileOffset": "035D4D",
             "highMirror": "86:DD4D",
-            "size": 36,
-            "targets": []
-          },
-          {
-            "fileOffset": "042543",
-            "highMirror": "88:A543",
             "size": 36,
             "targets": []
           },
@@ -4474,12 +4452,6 @@
             "targets": []
           },
           {
-            "fileOffset": "042523",
-            "highMirror": "88:A523",
-            "size": 4,
-            "targets": []
-          },
-          {
             "fileOffset": "0ADA8D",
             "highMirror": "95:DA8D",
             "size": 4,
@@ -6611,10 +6583,10 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 224579,
-        "otherDocumented": 1247073,
+        "instructions": 224924,
+        "otherDocumented": 1247061,
         "localOnly": 4844,
-        "unaccounted": 96368
+        "unaccounted": 96035
       },
       "banks": [
         {
@@ -7013,17 +6985,14 @@
         {
           "bank": "88",
           "fileOffset": "040000",
-          "instructions": 25556,
-          "otherDocumented": 4700,
+          "instructions": 25901,
+          "otherDocumented": 4688,
           "localOnly": 820,
-          "unaccounted": 1692,
+          "unaccounted": 1359,
           "unaccountedFileRanges": [
             "0402CF..0402DF",
             "0405DC..0405DC",
             "041A1A..041A79",
-            "042AB8..042AC3",
-            "042B24..042B57",
-            "042B68..042BEA",
             "043142..04315A",
             "043192..043197",
             "0433A4..0433B5",
@@ -7033,13 +7002,11 @@
             "043A3E..043A46",
             "043F56..043F69",
             "043F86..043FA8",
-            "044182..0441CF",
             "0442A1..0442A5",
             "044310..044313",
             "0445E7..0445F9",
             "044C00..044C27",
-            "0450F1..045115",
-            "0454EB..045508",
+            "04510F..045115",
             "045BDA..045BDE",
             "0460A1..0460BD",
             "04629C..0462B9",
@@ -7900,18 +7867,6 @@
           }
         },
         {
-          "target": "08:AB24",
-          "fileOffset": "042B24",
-          "edges": {
-            "branch": [
-              "08:AB0C"
-            ],
-            "fallthrough": [
-              "08:AB21"
-            ]
-          }
-        },
-        {
           "target": "08:BF56",
           "fileOffset": "043F56",
           "edges": {
@@ -7930,26 +7885,6 @@
           "edges": {
             "fallthrough": [
               "08:BF84"
-            ]
-          }
-        },
-        {
-          "target": "08:C182",
-          "fileOffset": "044182",
-          "edges": {
-            "fallthrough": [
-              "08:C180"
-            ]
-          }
-        },
-        {
-          "target": "08:C1CD",
-          "fileOffset": "0441CD",
-          "edges": {
-            "branch": [
-              "08:C175",
-              "08:C179",
-              "08:C180"
             ]
           }
         },
@@ -8295,7 +8230,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 65537,
-        "remainingBytes": 30831,
+        "remainingBytes": 30498,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -9344,12 +9279,6 @@
             "targets": []
           },
           {
-            "fileOffset": "042B68",
-            "highMirror": "88:AB68",
-            "size": 131,
-            "targets": []
-          },
-          {
             "fileOffset": "14BD94",
             "highMirror": "A9:BD94",
             "size": 131,
@@ -9575,15 +9504,6 @@
             "highMirror": "86:DB53",
             "size": 79,
             "targets": []
-          },
-          {
-            "fileOffset": "044182",
-            "highMirror": "88:C182",
-            "size": 78,
-            "targets": [
-              "08:C182",
-              "08:C1CD"
-            ]
           },
           {
             "fileOffset": "006E9A",
@@ -9870,14 +9790,6 @@
             "targets": []
           },
           {
-            "fileOffset": "042B24",
-            "highMirror": "88:AB24",
-            "size": 52,
-            "targets": [
-              "08:AB24"
-            ]
-          },
-          {
             "fileOffset": "007567",
             "highMirror": "80:F567",
             "size": 51,
@@ -10098,12 +10010,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0450F1",
-            "highMirror": "88:D0F1",
-            "size": 37,
-            "targets": []
-          },
-          {
             "fileOffset": "14BFB9",
             "highMirror": "A9:BFB9",
             "size": 37,
@@ -10250,12 +10156,6 @@
           {
             "fileOffset": "0373AE",
             "highMirror": "86:F3AE",
-            "size": 30,
-            "targets": []
-          },
-          {
-            "fileOffset": "0454EB",
-            "highMirror": "88:D4EB",
             "size": 30,
             "targets": []
           },
@@ -10991,12 +10891,6 @@
           {
             "fileOffset": "036B58",
             "highMirror": "86:EB58",
-            "size": 12,
-            "targets": []
-          },
-          {
-            "fileOffset": "042AB8",
-            "highMirror": "88:AAB8",
             "size": 12,
             "targets": []
           },
@@ -11759,6 +11653,12 @@
           {
             "fileOffset": "032346",
             "highMirror": "86:A346",
+            "size": 7,
+            "targets": []
+          },
+          {
+            "fileOffset": "04510F",
+            "highMirror": "88:D10F",
             "size": 7,
             "targets": []
           },
@@ -13390,8 +13290,8 @@
       "sha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "romBytes": 2097152,
       "totals": {
-        "instructions": 221748,
-        "otherDocumented": 1706585,
+        "instructions": 221966,
+        "otherDocumented": 1706367,
         "localOnly": 2121,
         "unaccounted": 166698
       },
@@ -13498,8 +13398,8 @@
         {
           "bank": "81",
           "fileOffset": "008000",
-          "instructions": 28373,
-          "otherDocumented": 1659,
+          "instructions": 28555,
+          "otherDocumented": 1477,
           "localOnly": 0,
           "unaccounted": 2736,
           "unaccountedFileRanges": [
@@ -13640,8 +13540,8 @@
         {
           "bank": "84",
           "fileOffset": "020000",
-          "instructions": 29402,
-          "otherDocumented": 1376,
+          "instructions": 29438,
+          "otherDocumented": 1340,
           "localOnly": 0,
           "unaccounted": 1990,
           "unaccountedFileRanges": [
@@ -15527,15 +15427,6 @@
           }
         },
         {
-          "target": "01:BBB5",
-          "fileOffset": "00BBB5",
-          "edges": {
-            "branch": [
-              "01:BB99"
-            ]
-          }
-        },
-        {
           "target": "01:BEFE",
           "fileOffset": "00BEFE",
           "edges": {
@@ -15752,19 +15643,6 @@
             ],
             "return site": [
               "04:96D9"
-            ]
-          }
-        },
-        {
-          "target": "04:9B0B",
-          "fileOffset": "021B0B",
-          "edges": {
-            "branch": [
-              "04:9AF2",
-              "04:9AF8"
-            ],
-            "fallthrough": [
-              "04:9B09"
             ]
           }
         },
@@ -23258,7 +23136,7 @@
       }
     }
   },
-  "probeTests": 2094,
+  "probeTests": 2129,
   "followUps": [
     {
       "game": "X2",
@@ -95167,10 +95045,8 @@
         "test_x3_frost_scan.ChargedScans.test_missing_socket_scan_and_expiry_priority",
         "test_x3_frost_scan.ChargedScans.test_ordinary_dry_pass_from_charge_release_through_both_retirements"
       ],
-      "localInstructions": 30,
-      "missing": [
-        "01:BBB5"
-      ],
+      "localInstructions": 47,
+      "missing": [],
       "exits": [
         "JML 02:D636",
         "RTL 01:BB79"
@@ -95197,10 +95073,8 @@
         "test_x3_frost_scan.ChargedScans.test_missing_socket_scan_and_expiry_priority",
         "test_x3_frost_scan.ChargedScans.test_ordinary_dry_pass_from_charge_release_through_both_retirements"
       ],
-      "localInstructions": 24,
-      "missing": [
-        "01:BBB5"
-      ],
+      "localInstructions": 41,
+      "missing": [],
       "exits": [
         "JML 02:D636"
       ],
@@ -96724,6 +96598,1152 @@
       "missing": [],
       "exits": [
         "JMP ($A5B1,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "88:A40B",
+      "source": "88:A40B",
+      "fileOffset": "04240B",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-88a40b",
+      "group": "Stage 09 Zero entry and reserved actors",
+      "title": "Zero in stage 09, the two dialogue windows and opposite exits",
+      "tests": [
+        "test_x1_zero_stage09.ZeroStage09.test_dialogue_and_both_exit_paths_for_three_input_patterns",
+        "test_x1_zero_stage09.ZeroStage09.test_old_mouth_controls_pose_and_route_is_sampled_again_at_window_retirement",
+        "test_x1_zero_stage09.ZeroStage09.test_player_lock_checks_both_bytes_and_window_exhaustion_has_no_retry",
+        "test_x1_zero_stage09.ZeroStage09.test_portrait_exhaustion_preserves_victory_request_and_player_guard"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JMP ($A41E,X)"
+      ],
+      "calls": [
+        "JSL 84:9FE6"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "88:A543",
+      "source": "88:A543",
+      "fileOffset": "042543",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-88a40b",
+      "group": "Stage 09 Zero entry and reserved actors",
+      "title": "Zero in stage 09, the two dialogue windows and opposite exits",
+      "tests": [
+        "test_x1_zero_stage09.ZeroStage09.test_dialogue_and_both_exit_paths_for_three_input_patterns",
+        "test_x1_zero_stage09.ZeroStage09.test_old_mouth_controls_pose_and_route_is_sampled_again_at_window_retirement",
+        "test_x1_zero_stage09.ZeroStage09.test_player_lock_checks_both_bytes_and_window_exhaustion_has_no_retry",
+        "test_x1_zero_stage09.ZeroStage09.test_portrait_exhaustion_preserves_victory_request_and_player_guard"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 88:A557"
+      ],
+      "calls": [
+        "JSL 82:825D",
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "88:A382",
+      "source": "88:A382",
+      "fileOffset": "042382",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-scrap-robo",
+      "group": "Factory and explicit slots for Zero",
+      "title": "Passenger stun round and rescue actor allocation",
+      "tests": [
+        "test_native_zero_admission.ZeroAdmission.test_disallow_swapped_rows_missing_control_and_invalid_outcomes",
+        "test_native_zero_admission.ZeroAdmission.test_historical_registration_control_distinguishes_the_named_factory",
+        "test_native_zero_admission.ZeroAdmission.test_two_first_scan_claims_and_one_explicit_slot_rebuild_the_packet"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTL 88:A393"
+      ],
+      "calls": [
+        "JSL 84:8FCA",
+        "JSR ($A394,X)"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:D1DE",
+      "source": "82:D1DE",
+      "fileOffset": "0151DE",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-27",
+      "group": "Factory and explicit slots for Zero",
+      "title": "Ball de Voux placement, release limit and movement timing",
+      "tests": [
+        "test_native_zero_admission.ZeroAdmission.test_disallow_swapped_rows_missing_control_and_invalid_outcomes",
+        "test_native_zero_admission.ZeroAdmission.test_historical_registration_control_distinguishes_the_named_factory",
+        "test_native_zero_admission.ZeroAdmission.test_two_first_scan_claims_and_one_explicit_slot_rebuild_the_packet"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4",
+        "JML 82:8387",
+        "JML 82:8398"
+      ],
+      "calls": [
+        "JSL 82:806E",
+        "JSL 84:9B03",
+        "JSL 84:9B43",
+        "JSL 84:A37F",
+        "JSL 84:A4AB",
+        "JSR ($D223,X)"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:AB24",
+      "source": "08:AB24",
+      "fileOffset": "042B24",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-08ab24",
+      "group": "Stage 07 checkpoint 4, action 64 window, message gates and exit",
+      "title": "Stage 07 checkpoint 4 • action $64 window, message gates and exit",
+      "tests": [
+        "test_x2_bank08_window.X2Bank08Window.test_allocations_and_entry_widths",
+        "test_x2_bank08_window.X2Bank08Window.test_injected_selector_and_ownership_controls",
+        "test_x2_bank08_window.X2Bank08Window.test_register_order_gates_and_final_motion",
+        "test_x2_bank08_window.X2Bank08Window.test_slow_worker_and_selected_object_passes",
+        "test_x2_bank08_window.X2Bank08Window.test_stage_assignment_survives_player_startup"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "JMP 08:C65A"
+      ],
+      "calls": [
+        "JSL 00:EA07"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:AB68",
+      "source": "08:AB68",
+      "fileOffset": "042B68",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08ab24",
+      "group": "Stage 07 checkpoint 4, action 64 window, message gates and exit",
+      "title": "Stage 07 checkpoint 4 • action $64 window, message gates and exit",
+      "tests": [
+        "test_x2_bank08_window.X2Bank08Window.test_exact_compares_and_vertical_phase",
+        "test_x2_bank08_window.X2Bank08Window.test_register_order_gates_and_final_motion",
+        "test_x2_bank08_window.X2Bank08Window.test_slow_worker_and_selected_object_passes"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "JMP 08:A9D9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:AB8F",
+      "source": "08:AB8F",
+      "fileOffset": "042B8F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08ab24",
+      "group": "Stage 07 checkpoint 4, action 64 window, message gates and exit",
+      "title": "Stage 07 checkpoint 4 • action $64 window, message gates and exit",
+      "tests": [
+        "test_x2_bank08_window.X2Bank08Window.test_register_order_gates_and_final_motion",
+        "test_x2_bank08_window.X2Bank08Window.test_slow_worker_and_selected_object_passes"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "JMP 08:A9D9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:ABA5",
+      "source": "08:ABA5",
+      "fileOffset": "042BA5",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08ab24",
+      "group": "Stage 07 checkpoint 4, action 64 window, message gates and exit",
+      "title": "Stage 07 checkpoint 4 • action $64 window, message gates and exit",
+      "tests": [
+        "test_x2_bank08_window.X2Bank08Window.test_exact_compares_and_vertical_phase",
+        "test_x2_bank08_window.X2Bank08Window.test_register_order_gates_and_final_motion",
+        "test_x2_bank08_window.X2Bank08Window.test_slow_worker_and_selected_object_passes"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 08:A9D9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:ABBE",
+      "source": "08:ABBE",
+      "fileOffset": "042BBE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08ab24",
+      "group": "Stage 07 checkpoint 4, action 64 window, message gates and exit",
+      "title": "Stage 07 checkpoint 4 • action $64 window, message gates and exit",
+      "tests": [
+        "test_x2_bank08_window.X2Bank08Window.test_register_order_gates_and_final_motion",
+        "test_x2_bank08_window.X2Bank08Window.test_slow_worker_and_selected_object_passes"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JMP 08:A9D9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:ABCA",
+      "source": "08:ABCA",
+      "fileOffset": "042BCA",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08ab24",
+      "group": "Stage 07 checkpoint 4, action 64 window, message gates and exit",
+      "title": "Stage 07 checkpoint 4 • action $64 window, message gates and exit",
+      "tests": [
+        "test_x2_bank08_window.X2Bank08Window.test_register_order_gates_and_final_motion",
+        "test_x2_bank08_window.X2Bank08Window.test_slow_worker_and_selected_object_passes"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP 08:A9D9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:ABEA",
+      "source": "08:ABEA",
+      "fileOffset": "042BEA",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08ab24",
+      "group": "Stage 07 checkpoint 4, action 64 window, message gates and exit",
+      "title": "Stage 07 checkpoint 4 • action $64 window, message gates and exit",
+      "tests": [
+        "test_x2_bank08_window.X2Bank08Window.test_register_order_gates_and_final_motion"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 08:ABEA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:C182",
+      "source": "08:C182",
+      "fileOffset": "044182",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08c182",
+      "group": "Wall slide effects and retained water speed",
+      "title": "Wall-slide dust • independent water gates, pool timing and particle origin",
+      "tests": [
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_exhaustion_precedes_rng_and_the_two_water_gates_are_independent",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_stag_sample_and_first_inactive_visit",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_static_foregrounds_and_synthetic_wall_have_the_same_threshold"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "RTS 08:C1CF"
+      ],
+      "calls": [
+        "JSL 00:DA97",
+        "JSL 08:CB42",
+        "JSR 08:C01D"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:C1CD",
+      "source": "08:C1CD",
+      "fileOffset": "0441CD",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-08c182",
+      "group": "Wall slide effects and retained water speed",
+      "title": "Wall-slide dust • independent water gates, pool timing and particle origin",
+      "tests": [
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_exhaustion_precedes_rng_and_the_two_water_gates_are_independent",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_stag_sample_and_first_inactive_visit",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_static_foregrounds_and_synthetic_wall_have_the_same_threshold"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 08:C1CF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:D0C4",
+      "source": "08:D0C4",
+      "fileOffset": "0450C4",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d0f1",
+      "group": "Wall slide effects and retained water speed",
+      "title": "Vertical probes • static water on the upper and lower faces",
+      "tests": [
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_real_map_fluid_boundaries_by_vertical_direction",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_upper_and_lower_dispatch_and_preserved_bits"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 08:D0DB"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:D0F1",
+      "source": "08:D0F1",
+      "fileOffset": "0450F1",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d0f1",
+      "group": "Wall slide effects and retained water speed",
+      "title": "Vertical probes • static water on the upper and lower faces",
+      "tests": [
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_real_map_fluid_boundaries_by_vertical_direction",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_upper_and_lower_dispatch_and_preserved_bits"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 08:D10E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:D4EB",
+      "source": "08:D4EB",
+      "fileOffset": "0454EB",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d0f1",
+      "group": "Wall slide effects and retained water speed",
+      "title": "Vertical probes • static water on the upper and lower faces",
+      "tests": [
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_ordered_mixed_floor_samples",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_real_map_fluid_boundaries_by_vertical_direction",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_static_foregrounds_and_synthetic_wall_have_the_same_threshold",
+        "test_x2_bank08_slide_water.X2Bank08SlideWater.test_upper_and_lower_dispatch_and_preserved_bits"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 08:D508"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "01:BBB5",
+      "source": "01:BBB5",
+      "fileOffset": "00BBB5",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_arm_attachment_classifies_the_selector_visit",
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_clamp_precedes_acceleration_and_branches_on_negative_subtraction",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 04:BCA2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:BC2F",
+      "source": "01:BC2F",
+      "fileOffset": "00BC2F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_arm_attachment_classifies_the_selector_visit",
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_clamp_precedes_acceleration_and_branches_on_negative_subtraction",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "JMP 01:BCE9",
+        "RTL 01:BC6C"
+      ],
+      "calls": [
+        "JSL 02:D7C2",
+        "JSL 04:BFAE",
+        "JSL 04:CA30",
+        "JSR 01:BD9E",
+        "JSR 01:BE34"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:BC45",
+      "source": "01:BC45",
+      "fileOffset": "00BC45",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_arm_attachment_classifies_the_selector_visit",
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_clamp_precedes_acceleration_and_branches_on_negative_subtraction",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "JMP 01:BCE9"
+      ],
+      "calls": [
+        "JSL 02:D7C2",
+        "JSL 04:BFAE",
+        "JSL 04:CA30"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:BC5F",
+      "source": "01:BC5F",
+      "fileOffset": "00BC5F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTL 01:BC6C",
+        "RTL 01:BCFD"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 02:D812",
+        "JSL 04:BFAE",
+        "JSL 04:C07F",
+        "JSL 04:CA30",
+        "JSR 01:BD9E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:BC63",
+      "source": "01:BC63",
+      "fileOffset": "00BC63",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 01:BC6C"
+      ],
+      "calls": [
+        "JSR 01:BD9E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:BC6D",
+      "source": "01:BC6D",
+      "fileOffset": "00BC6D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 31,
+      "missing": [],
+      "exits": [
+        "RTL 01:BCFD"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 02:D812",
+        "JSL 04:BFAE",
+        "JSL 04:C07F",
+        "JSL 04:CA30"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:BE34",
+      "source": "01:BE34",
+      "fileOffset": "00BE34",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_arm_attachment_classifies_the_selector_visit",
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_clamp_precedes_acceleration_and_branches_on_negative_subtraction",
+        "test_x3_frost_water.FrostWater.test_classifier_preserves_carry_only_when_the_center_fails",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 01:BE4F",
+        "RTS 01:BE53",
+        "RTS 01:BE57"
+      ],
+      "calls": [
+        "JSL 02:DF16"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:BE4C",
+      "source": "01:BE4C",
+      "fileOffset": "00BE4C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_classifier_preserves_carry_only_when_the_center_fails",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 01:BE4F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "01:BE50",
+      "source": "01:BE50",
+      "fileOffset": "00BE50",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_arm_attachment_classifies_the_selector_visit",
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_clamp_precedes_acceleration_and_branches_on_negative_subtraction",
+        "test_x3_frost_water.FrostWater.test_classifier_preserves_carry_only_when_the_center_fails",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 01:BE53"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "01:BE51",
+      "source": "01:BE51",
+      "fileOffset": "00BE51",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_arm_attachment_classifies_the_selector_visit",
+        "test_x3_frost_water.FrostWater.test_charge_to_bob_and_all_debris_retirements",
+        "test_x3_frost_water.FrostWater.test_clamp_precedes_acceleration_and_branches_on_negative_subtraction",
+        "test_x3_frost_water.FrostWater.test_classifier_preserves_carry_only_when_the_center_fails",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float",
+        "test_x3_frost_water.FrostWater.test_enable_only_the_weapon_for_an_edge_and_an_outside_control",
+        "test_x3_frost_water.FrostWater.test_unmodified_weapon_skip_at_both_heights"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:BE53"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "01:BE54",
+      "source": "01:BE54",
+      "fileOffset": "00BE54",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_classifier_preserves_carry_only_when_the_center_fails",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 01:BE57"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "01:BE55",
+      "source": "01:BE55",
+      "fileOffset": "00BE55",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01bbb5",
+      "group": "Frost Shield submerged damage gate, rise and float",
+      "title": "Charged Frost Shield in water, rise, surface timer and inhibited weapon scan",
+      "tests": [
+        "test_x3_frost_water.FrostWater.test_classifier_preserves_carry_only_when_the_center_fails",
+        "test_x3_frost_water.FrostWater.test_disabling_water_affects_rise_but_not_an_existing_float"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:BE57"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:9B0B",
+      "source": "04:9B0B",
+      "fileOffset": "021B0B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-049b0b",
+      "group": "Second airborne shot, blocked allocations and later rearming",
+      "title": "Airborne second arm shot after the emission check",
+      "tests": [
+        "test_x3_arm_secondary.SecondaryAirShot.test_charge_to_second_marker_landing_or_air_exit_and_capacity_forks",
+        "test_x3_arm_secondary.SecondaryAirShot.test_motion_and_terminal_paths_at_both_index_widths"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JMP 04:A75B",
+        "JMP 04:B540"
+      ],
+      "calls": [
+        "JSR 04:9CF7",
+        "JSR 04:B86C",
+        "JSR 04:B8FB"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:9B19",
+      "source": "04:9B19",
+      "fileOffset": "021B19",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-049b0b",
+      "group": "Second airborne shot, blocked allocations and later rearming",
+      "title": "Airborne second arm shot after the emission check",
+      "tests": [
+        "test_x3_arm_secondary.SecondaryAirShot.test_charge_to_second_marker_landing_or_air_exit_and_capacity_forks",
+        "test_x3_arm_secondary.SecondaryAirShot.test_motion_and_terminal_paths_at_both_index_widths"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "JMP 04:B540"
+      ],
+      "calls": [
+        "JSR 04:B86C",
+        "JSR 04:B8FB"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:9B2E",
+      "source": "04:9B2E",
+      "fileOffset": "021B2E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-049b0b",
+      "group": "Second airborne shot, blocked allocations and later rearming",
+      "title": "Airborne second arm shot after the emission check",
+      "tests": [
+        "test_x3_arm_secondary.SecondaryAirShot.test_table_offset_four_is_an_immediate_return"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 04:9B2E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:99F6",
+      "source": "04:99F6",
+      "fileOffset": "0219F6",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-049b0b",
+      "group": "Second airborne shot, blocked allocations and later rearming",
+      "title": "Airborne second arm shot after the emission check",
+      "tests": [
+        "test_x3_arm_secondary.SecondaryAirShot.test_charge_to_second_marker_landing_or_air_exit_and_capacity_forks",
+        "test_x3_arm_secondary.SecondaryAirShot.test_table_offset_four_is_an_immediate_return"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JMP ($99F9,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:827C",
+      "source": "03:827C",
+      "fileOffset": "01827C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_all_rows_submit_zero_or_two_math_commands",
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 116,
+      "missing": [],
+      "exits": [
+        "RTS 03:8290",
+        "RTS 03:829C",
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8291",
+      "source": "03:8291",
+      "fileOffset": "018291",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_all_rows_submit_zero_or_two_math_commands",
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 105,
+      "missing": [],
+      "exits": [
+        "RTS 03:829C",
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:829D",
+      "source": "03:829D",
+      "fileOffset": "01829D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_all_rows_submit_zero_or_two_math_commands",
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 99,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8315",
+      "source": "03:8315",
+      "fileOffset": "018315",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_all_rows_submit_zero_or_two_math_commands",
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:834B",
+      "source": "03:834B",
+      "fileOffset": "01834B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_all_rows_submit_zero_or_two_math_commands",
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:837E",
+      "source": "03:837E",
+      "fileOffset": "01837E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "RTS 03:83A3",
+        "RTS 03:83D0",
+        "RTS 03:83EA"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 02:D78E",
+        "JSL 04:B94A",
+        "JSR 03:840F"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8387",
+      "source": "03:8387",
+      "fileOffset": "018387",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "RTS 03:83A3",
+        "RTS 03:83D0",
+        "RTS 03:83EA"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 02:D78E",
+        "JSL 04:B94A",
+        "JSR 03:840F"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:83A4",
+      "source": "03:83A4",
+      "fileOffset": "0183A4",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTS 03:83D0",
+        "RTS 03:83EA"
+      ],
+      "calls": [
+        "JSL 04:B94A",
+        "JSR 03:840F"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:840F",
+      "source": "03:840F",
+      "fileOffset": "01840F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTS 03:8433",
+        "RTS 03:8436"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:8420",
+      "source": "03:8420",
+      "fileOffset": "018420",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 03:8433",
+        "RTS 03:8436"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:83D1",
+      "source": "03:83D1",
+      "fileOffset": "0183D1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps",
+        "test_x3_cx4_preview.PreviewFlight.test_vertical_thresholds_are_asymmetric_and_x_fraction_is_not_cleared"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 03:83EA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:83EB",
+      "source": "03:83EB",
+      "fileOffset": "0183EB",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 03:840E"
+      ],
+      "calls": [
+        "JSL 02:D636"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:83F8",
+      "source": "03:83F8",
+      "fileOffset": "0183F8",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 03:840E"
+      ],
+      "calls": [
+        "JSL 02:D636"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:843A",
+      "source": "03:843A",
+      "fileOffset": "01843A",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "RTS 03:84AD",
+        "RTS 03:84B0"
+      ],
+      "calls": [
+        "JSL 04:BD4F",
+        "JSL 04:D8F3",
+        "JSL 04:D98B",
+        "JSL 7E:26A0"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:84AE",
+      "source": "03:84AE",
+      "fileOffset": "0184AE",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "Stage Select preview normalization and retained cursor fractions",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cx4_preview.PreviewFlight.test_fraction_is_retained_across_two_submissions_and_both_snaps"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 03:84B0"
       ],
       "calls": []
     }
