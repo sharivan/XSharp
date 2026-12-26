@@ -10,6 +10,7 @@ See the [full recording checks](engine-replies.md#full-length-linux-recordings-d
 See the [X2 water comparison](engine-replies.md#x2-stage-03-water-in-the-recorded-scene) and its [layer controls](linux-x2-water.json) for the HUD and world-sprite colors.
 See the [two transfers to Bubble Crab](linux-x2-rematch.md) for the rematch latch, reader delay and the first image with the settled water line.
 See [the X1 Chameleon and fortress pools](linux-x1-pools.md) for the surface tiles, contact sprites, BG2 blend and the Linux Snes9x green conversion.
+See [the X1 water and Hotarion rerun](linux-x1-glow.md) for stage-specific tile checks, first HDMA timing and the last visible window.
 Use the [original X1 water and light controls](linux-x1-light.md#scope-correction) only within their mixed-stage limits.
 Compare [X3 stage 01 after the second door and after a life](linux-x3-checkpoint.md) for the palette, checkpoint and visible layer timing.
 For X3, the [stage 04 layer probes](linux-x3-water.md) trace the first interior line, the drain and the last TM write.

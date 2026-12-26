@@ -120,7 +120,9 @@ def validate_job(rows, stage, before):
     require([r[0] for r in load] == list(range(905, 1021)) and all(len(r) == 9 for r in load),
             "Incomplete worker log")
     states = {n: values for n, *values in load}
-    resource, size = (13, 29696) if stage == 2 else (148, 7488)
+    jobs = {1: (0x27, 24064), 2: (0x0D, 29696), 6: (0x60, 19456), 11: (0x94, 7488)}
+    require(stage in jobs, "Unreviewed stage worker")
+    resource, size = jobs[stage]
     require(states[908][:3] == [0, 2, 0] and states[909][:3] == [stage, 2, 22]
             and all(states[i][0] == stage for i in range(909, 1021)), "Stage latch")
     require(states[916][3:5] == [resource, 1] and states[before-1][3:5] == [resource, 0]

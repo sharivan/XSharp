@@ -1518,3 +1518,39 @@ executed instructions in controlled calls and give no estimate of
 whole-game semantic coverage. The new door, X1 armor and X3 Triad
 comparisons also reproduced their saved managed results in a fresh
 .NET 9 run of those six test cases.
+
+## X1 stage 01 water and stage 06 Hotarion
+
+Read [the local feedback](engine-feedback.md) again after updating
+both research branches. The last Windows message is still
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. The existing stage
+02 and 11 controls answer item 4. These adjacent cases use
+[Snes9x with the verified stage jobs](linux-x1-glow.md) on
+X1 USA 1.0. The full [observations](linux-x1-glow.json) include
+image hashes, actor position, animation and controller fields.
+
+- `octopus-characters`. Write the stage at 909 before `$80:9952`.
+  Stage 01 selects `$27`. The first water blend is at 1020, y=128.
+  At (128,153) on 1214 the isolated object is white. BG1 covers
+  it, with `$28A6` visible after blending. The old unblended band
+  used the introduction tiles. Keep the earlier empty-backdrop
+  control separate from this stage-specific case.
+- `octopus-channel5`. Start `$80:F50E` with D `$1948` after
+  1018. On 1020 channel 5 becomes active. The first 14 rows are
+  black and 30,563 other BG2 pixels differ from a plain camera read.
+  Delaying enable by one visit leaves 11 black rows and makes the
+  rest of this plane agree. See the [timing limit](linux-x1-glow.md#controller-and-first-hdma-transfer).
+  The arithmetic checks use the observed isolated plane on 1020.
+- `hotarion-reuse`. For stage 06 with `$60` loaded, publish via
+  `$80:83D9` before `$80:D546`. At 2824, camera X=1249,
+  relative X=−65 and group/frame `56/81` hex, `$87:A4A7` and
+  `$87:A4BC` publish twice. The actor moves only once. Reading
+  the new edge bytes for this same image misclassifies 1,610 pixels.
+  On 2841 the slot is free and a 40-pixel window remains at y=42.
+  On 2842 the last span disappears. The adjacent camera control
+  moves the double publication one visit later.
+
+These are render and timing checks for the Windows changes in
+`07188ea8` and `03428b5f`. No XSharp GPU trace was collected here.
+The earlier mixed-stage captures and the 21 new private recipes are
+kept separate.
