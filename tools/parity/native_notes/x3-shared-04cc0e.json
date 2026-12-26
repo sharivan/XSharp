@@ -1,0 +1,182 @@
+{
+  "id": "x3-shared-04cc0e",
+  "game": "X3",
+  "title": "Charged Frost Shield projectile scan, response codes and reused rotor slot",
+  "summary": "$04:CC0E (headerless file offset $024C0E). The held shield calls with M8, DBR=$06 and D at the weapon after decrementing the timer. The first overlapping eligible slot can stop the search, be skipped, or lose four words. No owner backlink is cleared. The active Earth Commander scenario shows that a newly allocated arc can still present its predecessor's bounds before its first projectile visit.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/x3-frost-shield/README.md",
+    "docs/parity/x3-frost-shield/native/charged.asm",
+    "XSharp/Engine/Players/X3ChargedFrostShieldControl.cs",
+    "XSharp.Tests/X3ChargedFrostShieldTests.cs",
+    "XSharp/Engine/Entities/Weapons/X3FrostShieldWeapon.cs",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-actor-earth-commander.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-03.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-04.md",
+    "docs/parity/native-code/x1/x1-rolling-shield.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-16.md",
+    "docs/parity/x23-movies/shield-scan.csv",
+    "tools/parity/extract_x23_movie_checks.py",
+    "XSharp/Engine/Entities/INativeProjectileContact.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommanderParts.cs",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04CC0E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Gate on the weapon's receiver lock and previous submission.",
+      "notes": {
+        "04CC0E": "Called by $01:BC29 for a dry held parent. Only X and Y widen. This path leaves +$27 untouched.",
+        "04CC12": "A nonzero +$30 returns zero without examining a projectile.",
+        "04CC16": "Check the entire +$0E byte after the weapon walker clears its high bit. The new pose has not been sampled yet.",
+        "04CC18": "First of eight hostile projectile slots."
+      }
+    },
+    {
+      "at": "04CC1B",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Classify live slots in address order.",
+      "notes": {
+        "04CC1E": "Skip a zero active byte regardless of +$01.",
+        "04CC22": "Skip bit 6. Bit 7 alone is eligible.",
+        "04CC24": "The existing $04:CC5C listing covers the geometry. Both descriptor pointers must be nonzero. Neither the projectile lock nor its prior submission byte gates this call.",
+        "04CC2A": "Read +$28 after contact. Zero stops without clearing anything.",
+        "04CC31": "$0D continues to later slots. Any other nonzero byte clears the matching slot."
+      }
+    },
+    {
+      "at": "04CC33",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Clear only four words and return A=1.",
+      "notes": {
+        "04CC35": "Zero activity and primary mode.",
+        "04CC38": "Clear the substate pair.",
+        "04CC3B": "Clear submission and marker.",
+        "04CC3E": "Clear +$2C..2D. Position, ID, descriptor, response and owner fields survive.",
+        "04CC43": "Return A=1 with N=Z=0. C still reflects the response comparison against $0D, so it cannot serve as a success bit."
+      }
+    },
+    {
+      "at": "04CC46",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Return zero with both N and Z set.",
+      "notes": {
+        "04CC46": "A=0 from the response load, Z set. SEP forces N as well as byte widths. The next slot is untouched."
+      }
+    },
+    {
+      "at": "04CC49",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Advance by 64 through $14D8.",
+      "notes": {
+        "04CC49": "Clear carry while widening A.",
+        "04CC50": "Compare against the exclusive boundary $1518.",
+        "04CC53": "Restore byte A without disturbing carry."
+      }
+    },
+    {
+      "at": "04CC57",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Return zero without the blocked-contact sign flag.",
+      "notes": {
+        "04CC57": "Gate failure or exhaustion returns A=0, Z=1 and N=0. The Frost Shield caller does not branch on the result."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Held parent at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero suppresses the search.",
+      "refs": [
+        "04CC10"
+      ]
+    },
+    {
+      "base": "Held parent at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero previous status permits the search.",
+      "refs": [
+        "04CC14"
+      ]
+    },
+    {
+      "base": "Projectile at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Live byte and mode. Skip slots with active bit 6 set. Preserve other eligible flag combinations until interception.",
+      "refs": [
+        "04CC1B",
+        "04CC35"
+      ]
+    },
+    {
+      "base": "Projectile at X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Substate and adjacent state byte.",
+      "refs": [
+        "04CC38"
+      ]
+    },
+    {
+      "base": "Projectile at X",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Submission and marker cleared together.",
+      "refs": [
+        "04CC3B"
+      ]
+    },
+    {
+      "base": "Projectile at X",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Contact response, independent of the damage byte at +$26.",
+      "refs": [
+        "04CC2A"
+      ]
+    },
+    {
+      "base": "Projectile at X",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Only the first two bytes of this area are reset.",
+      "refs": [
+        "04CC3E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04CC25",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CC24",
+      "meaning": "Shared primary overlap comparator, signed offsets and inclusive edges."
+    }
+  ],
+  "gaps": [
+    "Regression in test_x3_frost_scan.py. Reverse a held shield after two shots touch the old corner. The first is cleared before $01:8C24 moves the shield. The second survives the next scan. Nine independent reconstructions of the 29 center-offset records in shield-scan.csv reproduce clears at (frame,slot) (2972,0), (2973,5), (3137,4). The CSV describes centers. The tests invert the unflipped bank-$06 offsets and establish geometry at the supplied sample, without replaying the movie.",
+    "The X1 $84:9BC8 and X2 $08:D81F controls also stop on response zero. Both clear the first colliding slot for response $0D or live flag $41, where X3 skips that slot and clears the next.",
+    "Timed CPU case. Use stage 01 footing (2495,1439), a formed left-facing shield at (2481,1435), and admit Earth Commander at (2481,1469) on visit 45. On 46 the projectile pass installs $D14D, then the body copies Y=1468 to the rotor. Its center is now 21 pixels below the shield, an inclusive hit. Starting one pixel farther delays removal to 47. The body keeps writing to the released slot through its +$3C link.",
+    "On 54 the regular volley reuses $1318 for $04/00. The weapon scan still sees the old $D14D and clears the new slot. The second arc at $1358 has no initial descriptor. Clearing just $1318+$20 before allocation lets both reach $04:EC1E on 55. This is a controlled placement with the real enemy, projectile and delayed weapon walkers. It makes no claim about spawn coordinates in the movie.",
+    "XSharp. The historical EarthCommanderRotor sets ContactDamage to zero. Native initialization $04:EB42..46 separately sets +$26=0 and +$28=3. X3FrostShieldWeapon.Intercept falls back to ContactDamage for a null ShieldResponse. The existing FrostShieldIntegrationTests use a synthetic projectile with the response as damage. Exercise the real rotor, then test stale descriptor reuse separately before asserting parity."
+  ]
+}

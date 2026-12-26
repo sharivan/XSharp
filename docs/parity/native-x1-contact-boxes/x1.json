@@ -1,0 +1,1921 @@
+{
+  "game": "X1",
+  "tests": 19,
+  "hashes": {
+    "native_probe.py": "4c15e4e3576f8c63b3aff53cc537f7e239fbeb787c44084cf0accbfbbe70fa60",
+    "test_x1_bank81_actors.py": "60d066c67f7b76e5bb848da7605b70a77851d905cf6a8fef1ea05da3e06a7669",
+    "test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "test_x1_bank82_successors.py": "144d1914b66ca872d3e4c699b328558d594f0695920c3c36506a5eb5d80bb908",
+    "test_x1_bank83_riders.py": "67a5cf2929de3770570288beff1cd14766a58b29f500bc2bf73b2abbbbed8420",
+    "test_x1_bank83_weapons.py": "f7a3c23ab811f0ae6fc4c65d144a2e726610741c52413d66840f53797e787a9e",
+    "test_x1_banks07_08.py": "d5b23ec4f27b6545f6a9161477475972fa636241999f281b218148c6c1dd34ef",
+    "test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
+    "test_x1_bosspider.py": "d474e7b48dffe9740a89596ccd6d4f53fe70cf87404d81eef5e455c490e8067b",
+    "test_x1_control_transfers.py": "c17b68cb936c3321ba71a838bd8b0ef56530ee2820cec3d757002cb4461d3bfc",
+    "test_x1_fortress_69.py": "d93f5dd99615dc60d88bb9b101b510b6fca10e8fc43a43bd0bc0f49097f55492",
+    "test_x1_fortress_victory.py": "4dd921fdd420ab9b2170b2ee3928f25ed39876f2bc12e09cca6a4fe4c5b35320",
+    "test_x1_mandrill_rush.py": "361388722e2a5952458a0065a5b455d4465543f0952dcc0d2be5f413cbefb4be",
+    "test_x1_mole_borer.py": "1ff803924301a9335eee52ffc0bc5f49c1e32e6d79040b98e5ffaacbd646601e",
+    "test_x1_rt55j.py": "cd6e518bad0bdcf493c281b3aaf4ad4a4d6cacdea6d41e5df004a0c8d68f0944",
+    "test_x1_sigma_handoff.py": "b3d6ac7e12a0590cf85883e5597113b7bacba513ee13fa60059f1c4a8cf1d5d2",
+    "native_x1_contact_boxes.py": "b0d2c9428b69a6d68eebd9858b9c36416b5eb2a7d3e1872cbf989a4ad38ea479"
+  },
+  "distinctBytes": 148,
+  "descriptorCount": 37,
+  "producerCount": 37,
+  "controls": [
+    1,
+    6,
+    10,
+    13,
+    14,
+    15,
+    17,
+    19,
+    25,
+    28,
+    30,
+    31,
+    33,
+    34,
+    36,
+    40,
+    47,
+    49,
+    52,
+    54,
+    56,
+    60,
+    62,
+    65,
+    68,
+    72,
+    73
+  ],
+  "ranges": [
+    {
+      "address": "86:BE1D",
+      "length": 4,
+      "sha256": "9946464b03d51db6e7a95709da7c6b903eb5cdd722394381aedb4cb386e9edc8",
+      "fileOffset": "033E1D",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:BE7D",
+      "length": 4,
+      "sha256": "56cf70819935eabc5f44056e2faabed27bb9c57aee97d194bea348263c9414f2",
+      "fileOffset": "033E7D",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:BF68",
+      "length": 4,
+      "sha256": "93321724060b485f9547047746f0e05b89f845d46a63a2e3347ca22625abc0c3",
+      "fileOffset": "033F68",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C03A",
+      "length": 4,
+      "sha256": "90df525aaebddf785047f392b5133e8365e333c688347f3559c3f6724dbc1a9e",
+      "fileOffset": "03403A",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C046",
+      "length": 4,
+      "sha256": "16ebf1c3a923fcc220aa500ebd118dfee01f22a5b89de343ae7ad86eb14cf83c",
+      "fileOffset": "034046",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C2D1",
+      "length": 4,
+      "sha256": "968dd7ad5ce71a152c7a640895992363d414a93e80d24f8fa04b3b16eaeab427",
+      "fileOffset": "0342D1",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C3D7",
+      "length": 4,
+      "sha256": "8c74d8acb3e8f47c0f29c8e7f96e17c309a2874816f235c380d1e5448e529937",
+      "fileOffset": "0343D7",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C437",
+      "length": 4,
+      "sha256": "5929433d796aa40ec4b4ee09021b5a28d2e1e94574a92ab8aeb3fda53c725a58",
+      "fileOffset": "034437",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C701",
+      "length": 4,
+      "sha256": "f2639e7bf513ac2db61463ca456babbb51d69910c9bad554176193ed8f3feb1c",
+      "fileOffset": "034701",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C70B",
+      "length": 4,
+      "sha256": "1c1c8a739eeef18f6b6b15f3b5230e1ecca56fb4b66e71a3cac8e37916385ad8",
+      "fileOffset": "03470B",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C751",
+      "length": 4,
+      "sha256": "5ce39b75657219383d1e7b0032de11f6730b315974f4f60b8f6a86754f8027e9",
+      "fileOffset": "034751",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C77B",
+      "length": 4,
+      "sha256": "0caac5ff4e624cd0839c9569ade40342cd54dce74ed2dc565f9ab89d0ad5d338",
+      "fileOffset": "03477B",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C79F",
+      "length": 4,
+      "sha256": "33bde77aaadcdaa17dd9fe351e38dd1a6b225f92ac3f2337e774d564cdcc8be1",
+      "fileOffset": "03479F",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C7A3",
+      "length": 4,
+      "sha256": "93b007a565d7ba78be769390e83845d69735313d3ac867dd155e2f988327cf5d",
+      "fileOffset": "0347A3",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C7A7",
+      "length": 4,
+      "sha256": "312960e75c48be9e0d83e13e1961c0453aa117cdae1110067b34e6423cc94023",
+      "fileOffset": "0347A7",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:C7AB",
+      "length": 4,
+      "sha256": "21285019b152de5b38da4933518c200e360df1f4c191c624c61c49ed9a26d766",
+      "fileOffset": "0347AB",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CC2C",
+      "length": 4,
+      "sha256": "eccd0a79abe84fcf1fb6eb3547a240dbfb124d3a070546b75d659828a878be00",
+      "fileOffset": "034C2C",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CCCC",
+      "length": 4,
+      "sha256": "a7e3092c1f781a8aeb2e5560f42eefb0cff490377983f3a008a3c7a11c81aad4",
+      "fileOffset": "034CCC",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CE16",
+      "length": 4,
+      "sha256": "4de1f0eb074d9c8772f16e3ee56a1b17cd4424b696325afc3670470b6ea98c0e",
+      "fileOffset": "034E16",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CE2A",
+      "length": 4,
+      "sha256": "1e10cc4a4549b03aae67c967e60ae23a78536d60a9721f2f5f7eae1d62bdeb95",
+      "fileOffset": "034E2A",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CE79",
+      "length": 4,
+      "sha256": "e0f7d5afcf6623359efef37f066a212ddaaa6fcd8301ad014977f20c53728704",
+      "fileOffset": "034E79",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CE83",
+      "length": 4,
+      "sha256": "a07810be5fd076cad225be2cb7058a769f15959cc1f5d3433bffa27aa4f6f923",
+      "fileOffset": "034E83",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CF3B",
+      "length": 4,
+      "sha256": "101111b2ba3b89a19bcf3b0e5ba875a337be8168d06afdab1cae7e82915ab37c",
+      "fileOffset": "034F3B",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CF94",
+      "length": 4,
+      "sha256": "d2de52e027487ca50d8f7f030e1d995724895f1cd81b780d6fe672ff40d0e0d5",
+      "fileOffset": "034F94",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:CFD6",
+      "length": 4,
+      "sha256": "9ba7729a858b06a19fc48dc779d2784df05bce77e18ba79e24e93d365ec77b1c",
+      "fileOffset": "034FD6",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D579",
+      "length": 4,
+      "sha256": "d9994e5825d84e268149ec73bd065250bb1f8be5566b603bda98599c5aa6caa9",
+      "fileOffset": "035579",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D643",
+      "length": 4,
+      "sha256": "7cc59995823fa359b4853636a9c83a7b2c9ed4d0764ecc0136f018534f2fe937",
+      "fileOffset": "035643",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D64D",
+      "length": 4,
+      "sha256": "4cb0fd7be128f8b99701535e7f8be1e4543dec3c138d81922d600cc87682e175",
+      "fileOffset": "03564D",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D652",
+      "length": 4,
+      "sha256": "2dc86584e30f9bbdee224eaf48c63228bcc1d75caccf657cd34b06c85461b2e6",
+      "fileOffset": "035652",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D79D",
+      "length": 4,
+      "sha256": "9a4651707cad693d247ba4f5c482785dc0df716dab363aba19e39cf898280b8f",
+      "fileOffset": "03579D",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D820",
+      "length": 4,
+      "sha256": "82497162d9d75da9fb7d0a1f04845fa12941f3aa4c1118648d845e245df9d818",
+      "fileOffset": "035820",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D89B",
+      "length": 4,
+      "sha256": "9946464b03d51db6e7a95709da7c6b903eb5cdd722394381aedb4cb386e9edc8",
+      "fileOffset": "03589B",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D8A5",
+      "length": 4,
+      "sha256": "382d6fa4468ae8f3e9ebfc8e68f42ce241ebd38c6a6b8ff65f7f129f86995e5f",
+      "fileOffset": "0358A5",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:D8BD",
+      "length": 4,
+      "sha256": "6a30b7e41345f09bd9ad25bc7fe9ea548af4444fd9ea56c0bb872cd8032dbd24",
+      "fileOffset": "0358BD",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:DA55",
+      "length": 4,
+      "sha256": "adf9ad2346feaf4064fd45c169c22ab8f0910d82ebcac068460251494bbf8774",
+      "fileOffset": "035A55",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:DA5A",
+      "length": 4,
+      "sha256": "4c21465f38a6e9bb0b2e3c90d25137a5ccb9a7455d51fe0e03dfdd23df6c84c6",
+      "fileOffset": "035A5A",
+      "kind": "contactBox"
+    },
+    {
+      "address": "86:DAA3",
+      "length": 4,
+      "sha256": "6a30b7e41345f09bd9ad25bc7fe9ea548af4444fd9ea56c0bb872cd8032dbd24",
+      "fileOffset": "035AA3",
+      "kind": "contactBox"
+    }
+  ],
+  "boxes": [
+    {
+      "at": "86BE1D",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 4,
+      "halfHeight": 4,
+      "calls": 31,
+      "vertical": 27,
+      "owner": "x1-pool-f6a5-00",
+      "witnesses": [
+        37,
+        39,
+        45,
+        51,
+        57,
+        70
+      ]
+    },
+    {
+      "at": "86BE7D",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 9,
+      "halfHeight": 9,
+      "calls": 3,
+      "vertical": 2,
+      "owner": "x1-pool-f6a5-02",
+      "witnesses": [
+        71
+      ]
+    },
+    {
+      "at": "86BF68",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 7,
+      "halfHeight": 7,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-boomerang-cutter",
+      "witnesses": [
+        18
+      ]
+    },
+    {
+      "at": "86C03A",
+      "x": 0,
+      "y": 5,
+      "halfWidth": 9,
+      "halfHeight": 9,
+      "calls": 1,
+      "vertical": 0,
+      "owner": "x1-actor-scrap-robo",
+      "witnesses": [
+        12
+      ]
+    },
+    {
+      "at": "86C046",
+      "x": -6,
+      "y": 0,
+      "halfWidth": 19,
+      "halfHeight": 9,
+      "calls": 34,
+      "vertical": 2,
+      "owner": "x1-shared-81a60e",
+      "witnesses": [
+        16
+      ]
+    },
+    {
+      "at": "86C2D1",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 8,
+      "halfHeight": 8,
+      "calls": 50,
+      "vertical": 36,
+      "owner": "x1-shared-81b3f9",
+      "witnesses": [
+        0
+      ]
+    },
+    {
+      "at": "86C3D7",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 8,
+      "halfHeight": 7,
+      "calls": 4,
+      "vertical": 1,
+      "owner": "x1-bosspider",
+      "witnesses": [
+        41,
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "at": "86C437",
+      "x": 0,
+      "y": 2,
+      "halfWidth": 10,
+      "halfHeight": 15,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-chill-penguin",
+      "witnesses": [
+        29
+      ]
+    },
+    {
+      "at": "86C701",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 18,
+      "halfHeight": 27,
+      "calls": 10,
+      "vertical": 10,
+      "owner": "x1-shared-81cc0c",
+      "witnesses": [
+        66
+      ]
+    },
+    {
+      "at": "86C70B",
+      "x": -3,
+      "y": 9,
+      "halfWidth": 35,
+      "halfHeight": 13,
+      "calls": 11,
+      "vertical": 11,
+      "owner": "x1-shared-81cc0c",
+      "witnesses": [
+        67
+      ]
+    },
+    {
+      "at": "86C751",
+      "x": 0,
+      "y": 1,
+      "halfWidth": 11,
+      "halfHeight": 14,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-sting-chameleon",
+      "witnesses": [
+        32
+      ]
+    },
+    {
+      "at": "86C77B",
+      "x": -46,
+      "y": -2,
+      "halfWidth": 33,
+      "halfHeight": 4,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-shared-888ea4",
+      "witnesses": [
+        20
+      ]
+    },
+    {
+      "at": "86C79F",
+      "x": -29,
+      "y": 32,
+      "halfWidth": 10,
+      "halfHeight": 22,
+      "calls": 8,
+      "vertical": 2,
+      "owner": "x1-shared-888e4f",
+      "witnesses": [
+        21
+      ]
+    },
+    {
+      "at": "86C7A3",
+      "x": -43,
+      "y": 24,
+      "halfWidth": 18,
+      "halfHeight": 14,
+      "calls": 6,
+      "vertical": 2,
+      "owner": "x1-shared-888e4f",
+      "witnesses": [
+        22
+      ]
+    },
+    {
+      "at": "86C7A7",
+      "x": -52,
+      "y": 11,
+      "halfWidth": 30,
+      "halfHeight": 10,
+      "calls": 4,
+      "vertical": 4,
+      "owner": "x1-shared-888e4f",
+      "witnesses": [
+        23
+      ]
+    },
+    {
+      "at": "86C7AB",
+      "x": -52,
+      "y": -12,
+      "halfWidth": 30,
+      "halfHeight": 8,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-shared-888e4f",
+      "witnesses": [
+        24
+      ]
+    },
+    {
+      "at": "86CC2C",
+      "x": 0,
+      "y": 10,
+      "halfWidth": 40,
+      "halfHeight": 8,
+      "calls": 6,
+      "vertical": 4,
+      "owner": "x1-shared-82bca9",
+      "witnesses": [
+        46
+      ]
+    },
+    {
+      "at": "86CCCC",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 16,
+      "halfHeight": 19,
+      "calls": 3,
+      "vertical": 3,
+      "owner": "x1-shared-82c533",
+      "witnesses": [
+        48
+      ]
+    },
+    {
+      "at": "86CE16",
+      "x": 0,
+      "y": 4,
+      "halfWidth": 12,
+      "halfHeight": 13,
+      "calls": 3,
+      "vertical": 3,
+      "owner": "x1-event-1c",
+      "witnesses": [
+        26
+      ]
+    },
+    {
+      "at": "86CE2A",
+      "x": 0,
+      "y": 3,
+      "halfWidth": 16,
+      "halfHeight": 19,
+      "calls": 3,
+      "vertical": 3,
+      "owner": "x1-event-1c",
+      "witnesses": [
+        27
+      ]
+    },
+    {
+      "at": "86CE79",
+      "x": 0,
+      "y": 5,
+      "halfWidth": 27,
+      "halfHeight": 14,
+      "calls": 1,
+      "vertical": 0,
+      "owner": "x1-actor-mole-borer",
+      "witnesses": [
+        63
+      ]
+    },
+    {
+      "at": "86CE83",
+      "x": -44,
+      "y": 12,
+      "halfWidth": 23,
+      "halfHeight": 9,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-actor-mole-borer",
+      "witnesses": [
+        64
+      ]
+    },
+    {
+      "at": "86CF3B",
+      "x": 1,
+      "y": -2,
+      "halfWidth": 8,
+      "halfHeight": 36,
+      "calls": 44,
+      "vertical": 2,
+      "owner": "x1-actor-scrap-robo",
+      "witnesses": [
+        11
+      ]
+    },
+    {
+      "at": "86CF94",
+      "x": -3,
+      "y": 3,
+      "halfWidth": 15,
+      "halfHeight": 23,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-spark-mandrill",
+      "witnesses": [
+        35
+      ]
+    },
+    {
+      "at": "86CFD6",
+      "x": -24,
+      "y": -4,
+      "halfWidth": 24,
+      "halfHeight": 7,
+      "calls": 50,
+      "vertical": 30,
+      "owner": "x1-shared-88a068",
+      "witnesses": [
+        61
+      ]
+    },
+    {
+      "at": "86D579",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 22,
+      "halfHeight": 88,
+      "calls": 48,
+      "vertical": 24,
+      "owner": "x1-rangda-bangda",
+      "witnesses": [
+        58,
+        59
+      ]
+    },
+    {
+      "at": "86D643",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 38,
+      "halfHeight": 16,
+      "calls": 1,
+      "vertical": 0,
+      "owner": "x1-actor-62",
+      "witnesses": [
+        53
+      ]
+    },
+    {
+      "at": "86D64D",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 46,
+      "halfHeight": 16,
+      "calls": 211,
+      "vertical": 0,
+      "owner": "x1-actor-62",
+      "witnesses": [
+        55
+      ]
+    },
+    {
+      "at": "86D652",
+      "x": 0,
+      "y": -10,
+      "halfWidth": 26,
+      "halfHeight": 19,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-shared-82de86",
+      "witnesses": [
+        38
+      ]
+    },
+    {
+      "at": "86D79D",
+      "x": 0,
+      "y": -23,
+      "halfWidth": 10,
+      "halfHeight": 9,
+      "calls": 12,
+      "vertical": 8,
+      "owner": "x1-actor-65",
+      "witnesses": [
+        69
+      ]
+    },
+    {
+      "at": "86D820",
+      "x": 0,
+      "y": -2,
+      "halfWidth": 14,
+      "halfHeight": 22,
+      "calls": 2,
+      "vertical": 2,
+      "owner": "x1-pool-f793-2e",
+      "witnesses": [
+        50
+      ]
+    },
+    {
+      "at": "86D89B",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 4,
+      "halfHeight": 4,
+      "calls": 4,
+      "vertical": 3,
+      "owner": "x1-shared-82e3ff",
+      "witnesses": [
+        2
+      ]
+    },
+    {
+      "at": "86D8A5",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 6,
+      "halfHeight": 6,
+      "calls": 4,
+      "vertical": 3,
+      "owner": "x1-shared-82e3ff",
+      "witnesses": [
+        3
+      ]
+    },
+    {
+      "at": "86D8BD",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 6,
+      "halfHeight": 8,
+      "calls": 4,
+      "vertical": 3,
+      "owner": "x1-shared-81e4cd",
+      "witnesses": [
+        4
+      ]
+    },
+    {
+      "at": "86DA55",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 12,
+      "halfHeight": 28,
+      "calls": 10,
+      "vertical": 10,
+      "owner": "x1-pool-f336-09",
+      "witnesses": [
+        7,
+        8
+      ]
+    },
+    {
+      "at": "86DA5A",
+      "x": 0,
+      "y": 2,
+      "halfWidth": 20,
+      "halfHeight": 26,
+      "calls": 5,
+      "vertical": 5,
+      "owner": "x1-pool-f336-09",
+      "witnesses": [
+        9
+      ]
+    },
+    {
+      "at": "86DAA3",
+      "x": 0,
+      "y": 0,
+      "halfWidth": 6,
+      "halfHeight": 8,
+      "calls": 6,
+      "vertical": 5,
+      "owner": "x1-shared-81e998",
+      "witnesses": [
+        5
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "test": "test_x1_bank81_actors.Bank81Actors.test_stun_inclusive_edges_before_device_boundary_and_previous_visibility",
+      "index": "X",
+      "slot": "1428",
+      "at": "86C2D1",
+      "origin": "immediate",
+      "source": "81B41F",
+      "store": "81B422",
+      "reads": {
+        "849C4E": 50,
+        "849C59": 50,
+        "849C80": 50,
+        "849CCE": 36
+      }
+    },
+    {
+      "test": "test_x1_bank81_actors.Bank81Actors.test_stun_inclusive_edges_before_device_boundary_and_previous_visibility",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 50,
+        "849C5D": 50,
+        "849C66": 50,
+        "849CBC": 36
+      }
+    },
+    {
+      "test": "test_x1_bank81_effects.PickupTests.test_inclusive_contact_and_heart_reward_begin_on_the_same_visit",
+      "index": "X",
+      "slot": "1628",
+      "at": "86D89B",
+      "origin": "immediate",
+      "source": "82E36B",
+      "store": "82E36E",
+      "reads": {
+        "849C4E": 4,
+        "849C59": 4,
+        "849C80": 4,
+        "849CCE": 3
+      }
+    },
+    {
+      "test": "test_x1_bank81_effects.PickupTests.test_inclusive_contact_and_heart_reward_begin_on_the_same_visit",
+      "index": "X",
+      "slot": "1628",
+      "at": "86D8A5",
+      "origin": "branch",
+      "source": "82E362",
+      "store": "82E36E",
+      "reads": {
+        "849C4E": 4,
+        "849C59": 4,
+        "849C80": 4,
+        "849CCE": 3
+      }
+    },
+    {
+      "test": "test_x1_bank81_effects.PickupTests.test_inclusive_contact_and_heart_reward_begin_on_the_same_visit",
+      "index": "X",
+      "slot": "1628",
+      "at": "86D8BD",
+      "origin": "immediate",
+      "source": "81E4EC",
+      "store": "81E4EF",
+      "reads": {
+        "849C4E": 4,
+        "849C59": 4,
+        "849C80": 4,
+        "849CCE": 3
+      }
+    },
+    {
+      "test": "test_x1_bank81_effects.PickupTests.test_inclusive_contact_and_heart_reward_begin_on_the_same_visit",
+      "index": "X",
+      "slot": "1628",
+      "at": "86DAA3",
+      "origin": "immediate",
+      "source": "81E9BB",
+      "store": "81E9BE",
+      "reads": {
+        "849C4E": 6,
+        "849C59": 6,
+        "849C80": 6,
+        "849CCE": 5
+      }
+    },
+    {
+      "test": "test_x1_bank81_effects.PickupTests.test_inclusive_contact_and_heart_reward_begin_on_the_same_visit",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 18,
+        "849C5D": 18,
+        "849C66": 18,
+        "849CBC": 14
+      }
+    },
+    {
+      "test": "test_x1_bank82_successors.Bank82Tests.test_all_five_single_slabs_release_with_byte_indexes",
+      "index": "X",
+      "slot": "1628",
+      "at": "86DA55",
+      "origin": "immediate",
+      "source": "82E762",
+      "store": "82E765",
+      "reads": {
+        "849C4E": 5,
+        "849C59": 5,
+        "849C80": 5,
+        "849CCE": 5
+      }
+    },
+    {
+      "test": "test_x1_bank82_successors.Bank82Tests.test_all_five_single_slabs_release_with_byte_indexes",
+      "index": "X",
+      "slot": "1628",
+      "at": "86DA55",
+      "origin": "immediate",
+      "source": "82E799",
+      "store": "82E79C",
+      "reads": {
+        "849C4E": 5,
+        "849C59": 5,
+        "849C80": 5,
+        "849CCE": 5
+      }
+    },
+    {
+      "test": "test_x1_bank82_successors.Bank82Tests.test_all_five_single_slabs_release_with_byte_indexes",
+      "index": "X",
+      "slot": "1628",
+      "at": "86DA5A",
+      "origin": "immediate",
+      "source": "82E7A2",
+      "store": "82E7A5",
+      "reads": {
+        "849C4E": 5,
+        "849C59": 5,
+        "849C80": 5,
+        "849CCE": 5
+      }
+    },
+    {
+      "test": "test_x1_bank82_successors.Bank82Tests.test_all_five_single_slabs_release_with_byte_indexes",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 15,
+        "849C5D": 15,
+        "849C66": 15,
+        "849CBC": 15
+      }
+    },
+    {
+      "test": "test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding",
+      "index": "X",
+      "slot": "0EA8",
+      "at": "86CF3B",
+      "origin": "immediate",
+      "source": "83CF9B",
+      "store": "83CF9E",
+      "reads": {
+        "849C4E": 44,
+        "849C59": 44,
+        "849C80": 44,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86C03A",
+      "origin": "immediate",
+      "source": "81A5E1",
+      "store": "81A5E4",
+      "reads": {
+        "849C52": 1,
+        "849C5D": 1,
+        "849C66": 1,
+        "849CBC": 0
+      }
+    },
+    {
+      "test": "test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86C03A",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 1,
+        "849C5D": 1,
+        "849C66": 1,
+        "849CBC": 0
+      }
+    },
+    {
+      "test": "test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86C03E",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 2,
+        "849C5D": 2,
+        "849C66": 2,
+        "849CBC": 0
+      }
+    },
+    {
+      "test": "test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86C042",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 2,
+        "849C5D": 2,
+        "849C66": 2,
+        "849CBC": 0
+      }
+    },
+    {
+      "test": "test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86C046",
+      "origin": "immediate",
+      "source": "81A656",
+      "store": "81A659",
+      "reads": {
+        "849C52": 34,
+        "849C5D": 34,
+        "849C66": 34,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86C046",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 4,
+        "849C5D": 4,
+        "849C66": 4,
+        "849CBC": 0
+      }
+    },
+    {
+      "test": "test_x1_bank83_weapons.WeaponVisits.test_ordinary_overlap_on_17_only_reaches_catch_on_18",
+      "index": "X",
+      "slot": "1228",
+      "at": "86BF68",
+      "origin": "immediate",
+      "source": "8283F1",
+      "store": "8283F4",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_bank83_weapons.WeaponVisits.test_ordinary_overlap_on_17_only_reaches_catch_on_18",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 2,
+        "849C5D": 2,
+        "849C66": 2,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_8e4f_markers_select_actual_contact_shapes_and_third_attempt_skips_aim",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C77B",
+      "origin": "immediate",
+      "source": "888EAA",
+      "store": "888EAD",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_8e4f_markers_select_actual_contact_shapes_and_third_attempt_skips_aim",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C79F",
+      "origin": "immediate",
+      "source": "888E55",
+      "store": "888E58",
+      "reads": {
+        "849C4E": 8,
+        "849C59": 8,
+        "849C80": 8,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_8e4f_markers_select_actual_contact_shapes_and_third_attempt_skips_aim",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C7A3",
+      "origin": "immediate",
+      "source": "888E68",
+      "store": "888E6B",
+      "reads": {
+        "849C4E": 6,
+        "849C59": 6,
+        "849C80": 6,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_8e4f_markers_select_actual_contact_shapes_and_third_attempt_skips_aim",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C7A7",
+      "origin": "immediate",
+      "source": "888E7B",
+      "store": "888E7E",
+      "reads": {
+        "849C4E": 4,
+        "849C59": 4,
+        "849C80": 4,
+        "849CCE": 4
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_8e4f_markers_select_actual_contact_shapes_and_third_attempt_skips_aim",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C7AB",
+      "origin": "immediate",
+      "source": "888E8E",
+      "store": "888E91",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_8e4f_markers_select_actual_contact_shapes_and_third_attempt_skips_aim",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 22,
+        "849C5D": 22,
+        "849C66": 22,
+        "849CBC": 12
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_9e3f_conversion_skips_one_tick_only_and_requires_first_matching_contact",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CE16",
+      "origin": "immediate",
+      "source": "879C46",
+      "store": "879C49",
+      "reads": {
+        "849C4E": 3,
+        "849C59": 3,
+        "849C80": 3,
+        "849CCE": 3
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_9e3f_conversion_skips_one_tick_only_and_requires_first_matching_contact",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CE2A",
+      "origin": "immediate",
+      "source": "879C50",
+      "store": "879C53",
+      "reads": {
+        "849C4E": 3,
+        "849C59": 3,
+        "849C80": 3,
+        "849CCE": 3
+      }
+    },
+    {
+      "test": "test_x1_banks07_08.X1Banks07And08.test_9e3f_conversion_skips_one_tick_only_and_requires_first_matching_contact",
+      "index": "Y",
+      "slot": "0EA8",
+      "at": "86CE16",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 6,
+        "849C5D": 6,
+        "849C66": 6,
+        "849CBC": 6
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C437",
+      "origin": "sum",
+      "source": "81B651",
+      "store": "81B654",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C58D",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C607",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C751",
+      "origin": "sum",
+      "source": "88872A",
+      "store": "88872D",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C839",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C94F",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CF94",
+      "origin": "sum",
+      "source": "889D9E",
+      "store": "889DA1",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86D407",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_boss_victory.BossVictory.test_all_rematch_commands_and_distinct_releases",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BE1D",
+      "origin": "immediate",
+      "source": "81A241",
+      "store": "81A244",
+      "reads": {
+        "849C52": 16,
+        "849C5D": 16,
+        "849C66": 16,
+        "849CBC": 16
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderHit.test_color_expansion_publisher_and_terminal_player_order",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86D652",
+      "origin": "immediate",
+      "source": "82DBC1",
+      "store": "82DBC4",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderHit.test_color_expansion_publisher_and_terminal_player_order",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BE1D",
+      "origin": "immediate",
+      "source": "81A241",
+      "store": "81A244",
+      "reads": {
+        "849C52": 2,
+        "849C5D": 2,
+        "849C66": 2,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86D652",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "index": "X",
+      "slot": "1428",
+      "at": "86C3D7",
+      "origin": "immediate",
+      "source": "8881B9",
+      "store": "8881BC",
+      "reads": {
+        "849C4E": 1,
+        "849C59": 1,
+        "849C80": 1,
+        "849CCE": 0
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "index": "X",
+      "slot": "1468",
+      "at": "86C3D7",
+      "origin": "immediate",
+      "source": "8881B9",
+      "store": "8881BC",
+      "reads": {
+        "849C4E": 1,
+        "849C59": 1,
+        "849C80": 1,
+        "849CCE": 0
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "index": "X",
+      "slot": "14A8",
+      "at": "86C3D7",
+      "origin": "immediate",
+      "source": "8881B9",
+      "store": "8881BC",
+      "reads": {
+        "849C4E": 1,
+        "849C59": 1,
+        "849C80": 1,
+        "849CCE": 0
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "index": "X",
+      "slot": "14E8",
+      "at": "86C3D7",
+      "origin": "immediate",
+      "source": "8881B9",
+      "store": "8881BC",
+      "reads": {
+        "849C4E": 1,
+        "849C59": 1,
+        "849C80": 1,
+        "849CCE": 1
+      }
+    },
+    {
+      "test": "test_x1_bosspider.BosspiderRoute.test_each_child_moves_after_the_hold_before_owner_cleanup",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BE1D",
+      "origin": "immediate",
+      "source": "81A241",
+      "store": "81A244",
+      "reads": {
+        "849C52": 6,
+        "849C5D": 6,
+        "849C66": 6,
+        "849CBC": 3
+      }
+    },
+    {
+      "test": "test_x1_control_transfers.X1ControlTransfers.test_bccd_restores_hitbox_on_both_inclusive_boundary_paths",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CC2C",
+      "origin": "immediate",
+      "source": "82BCE0",
+      "store": "82BCE3",
+      "reads": {
+        "849C4E": 6,
+        "849C59": 6,
+        "849C80": 6,
+        "849CCE": 4
+      }
+    },
+    {
+      "test": "test_x1_control_transfers.X1ControlTransfers.test_bccd_restores_hitbox_on_both_inclusive_boundary_paths",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 6,
+        "849C5D": 6,
+        "849C66": 6,
+        "849CBC": 4
+      }
+    },
+    {
+      "test": "test_x1_control_transfers.X1ControlTransfers.test_c533_old_position_contact_precedes_history_and_transport",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CCCC",
+      "origin": "immediate",
+      "source": "82C3D4",
+      "store": "82C3D7",
+      "reads": {
+        "849C4E": 3,
+        "849C59": 3,
+        "849C80": 3,
+        "849CCE": 3
+      }
+    },
+    {
+      "test": "test_x1_control_transfers.X1ControlTransfers.test_c533_old_position_contact_precedes_history_and_transport",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 3,
+        "849C5D": 3,
+        "849C66": 3,
+        "849CBC": 3
+      }
+    },
+    {
+      "test": "test_x1_fortress_69.Fortress69.test_actor_handoff_and_hud_release_without_a_stage_clear",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86D820",
+      "origin": "immediate",
+      "source": "88DB02",
+      "store": "88DB05",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_fortress_69.Fortress69.test_actor_handoff_and_hud_release_without_a_stage_clear",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BE1D",
+      "origin": "immediate",
+      "source": "81A241",
+      "store": "81A244",
+      "reads": {
+        "849C52": 2,
+        "849C5D": 2,
+        "849C66": 2,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_drex_leading_child_advances_owner_on_the_hit_scan",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86D59D",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C4E": 213,
+        "849C59": 213,
+        "849C80": 213,
+        "849CCE": 3
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_drex_leading_child_advances_owner_on_the_hit_scan",
+      "index": "X",
+      "slot": "0EA8",
+      "at": "86D643",
+      "origin": "immediate",
+      "source": "88BF80",
+      "store": "88BF83",
+      "reads": {
+        "849C4E": 1,
+        "849C59": 1,
+        "849C80": 1,
+        "849CCE": 0
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_drex_leading_child_advances_owner_on_the_hit_scan",
+      "index": "X",
+      "slot": "0EA8",
+      "at": "86D643",
+      "origin": "unresolved",
+      "source": null,
+      "store": "88C35B",
+      "reads": {
+        "849C4E": 210,
+        "849C59": 210,
+        "849C80": 210,
+        "849CCE": 0
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_drex_leading_child_advances_owner_on_the_hit_scan",
+      "index": "X",
+      "slot": "0EA8",
+      "at": "86D64D",
+      "origin": "immediate",
+      "source": "88C338",
+      "store": "88C33B",
+      "reads": {
+        "849C4E": 211,
+        "849C59": 211,
+        "849C80": 211,
+        "849CCE": 0
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_drex_leading_child_advances_owner_on_the_hit_scan",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 633,
+        "849C5D": 633,
+        "849C66": 633,
+        "849CBC": 1
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_drex_leading_child_advances_owner_on_the_hit_scan",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BE1D",
+      "origin": "immediate",
+      "source": "81A241",
+      "store": "81A244",
+      "reads": {
+        "849C52": 2,
+        "849C5D": 2,
+        "849C66": 2,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_wall_clamp_equality_and_independent_wide_contact",
+      "index": "X",
+      "slot": "0EA8",
+      "at": "86D579",
+      "origin": "immediate",
+      "source": "88B5AE",
+      "store": "88B5B1",
+      "reads": {
+        "849C4E": 24,
+        "849C59": 24,
+        "849C80": 24,
+        "849CCE": 12
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_wall_clamp_equality_and_independent_wide_contact",
+      "index": "X",
+      "slot": "0EE8",
+      "at": "86D579",
+      "origin": "immediate",
+      "source": "88B5AE",
+      "store": "88B5B1",
+      "reads": {
+        "849C4E": 24,
+        "849C59": 24,
+        "849C80": 24,
+        "849CCE": 12
+      }
+    },
+    {
+      "test": "test_x1_fortress_victory.FortressVictory.test_wall_clamp_equality_and_independent_wide_contact",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 48,
+        "849C5D": 48,
+        "849C66": 48,
+        "849CBC": 24
+      }
+    },
+    {
+      "test": "test_x1_mandrill_rush.RunningPunch.test_punch_box_edges_with_mirrored_offsets",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CFD6",
+      "origin": "immediate",
+      "source": "88A124",
+      "store": "88A127",
+      "reads": {
+        "849C4E": 50,
+        "849C59": 50,
+        "849C80": 50,
+        "849CCE": 30
+      }
+    },
+    {
+      "test": "test_x1_mandrill_rush.RunningPunch.test_punch_box_edges_with_mirrored_offsets",
+      "index": "Y",
+      "slot": "0BA8",
+      "at": "86A552",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 50,
+        "849C5D": 50,
+        "849C66": 50,
+        "849CBC": 30
+      }
+    },
+    {
+      "test": "test_x1_mole_borer.MoleBorerVisits.test_idle_drill_only_lethal_hit_selects_ordinary_fall",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CE79",
+      "origin": "immediate",
+      "source": "83BFFA",
+      "store": "83BFFD",
+      "reads": {
+        "849C4E": 1,
+        "849C59": 1,
+        "849C80": 1,
+        "849CCE": 0
+      }
+    },
+    {
+      "test": "test_x1_mole_borer.MoleBorerVisits.test_idle_drill_only_lethal_hit_selects_ordinary_fall",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86CE83",
+      "origin": "sum",
+      "source": "83BF8C",
+      "store": "83BF8F",
+      "reads": {
+        "849C4E": 2,
+        "849C59": 2,
+        "849C80": 2,
+        "849CCE": 2
+      }
+    },
+    {
+      "test": "test_x1_mole_borer.MoleBorerVisits.test_idle_drill_only_lethal_hit_selects_ordinary_fall",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86C036",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 3,
+        "849C5D": 3,
+        "849C66": 3,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_rt55j.RT55JTests.test_both_guard_and_body_sweeps_with_inclusive_descriptor_edges",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C701",
+      "origin": "immediate",
+      "source": "81CC25",
+      "store": "81CC28",
+      "reads": {
+        "849C4E": 10,
+        "849C59": 10,
+        "849C80": 10,
+        "849CCE": 10
+      }
+    },
+    {
+      "test": "test_x1_rt55j.RT55JTests.test_both_guard_and_body_sweeps_with_inclusive_descriptor_edges",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86C70B",
+      "origin": "immediate",
+      "source": "81CC14",
+      "store": "81CC17",
+      "reads": {
+        "849C4E": 11,
+        "849C59": 11,
+        "849C80": 11,
+        "849CCE": 11
+      }
+    },
+    {
+      "test": "test_x1_rt55j.RT55JTests.test_both_guard_and_body_sweeps_with_inclusive_descriptor_edges",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86C0BC",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 21,
+        "849C5D": 21,
+        "849C66": 21,
+        "849CBC": 21
+      }
+    },
+    {
+      "test": "test_x1_sigma_handoff.SigmaHandoff.test_weapon_row_and_launch_contact_gate",
+      "index": "X",
+      "slot": "0E68",
+      "at": "86D79D",
+      "origin": "immediate",
+      "source": "88CBD3",
+      "store": "88CBD6",
+      "reads": {
+        "849C4E": 12,
+        "849C59": 12,
+        "849C80": 12,
+        "849CCE": 8
+      }
+    },
+    {
+      "test": "test_x1_sigma_handoff.SigmaHandoff.test_weapon_row_and_launch_contact_gate",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BE1D",
+      "origin": "immediate",
+      "source": "81A241",
+      "store": "81A244",
+      "reads": {
+        "849C52": 3,
+        "849C5D": 3,
+        "849C66": 3,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_sigma_handoff.SigmaHandoff.test_weapon_row_and_launch_contact_gate",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BE7D",
+      "origin": "immediate",
+      "source": "8389E8",
+      "store": "8389EB",
+      "reads": {
+        "849C52": 3,
+        "849C5D": 3,
+        "849C66": 3,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_sigma_handoff.SigmaHandoff.test_weapon_row_and_launch_contact_gate",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BF02",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 3,
+        "849C5D": 3,
+        "849C66": 3,
+        "849CBC": 2
+      }
+    },
+    {
+      "test": "test_x1_sigma_handoff.SigmaHandoff.test_weapon_row_and_launch_contact_gate",
+      "index": "Y",
+      "slot": "1228",
+      "at": "86BFAE",
+      "origin": "input",
+      "source": null,
+      "store": null,
+      "reads": {
+        "849C52": 3,
+        "849C5D": 3,
+        "849C66": 3,
+        "849CBC": 2
+      }
+    }
+  ]
+}

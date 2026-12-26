@@ -4037,5 +4037,194 @@
       "X3 04:DE1E": "x3-shared-04dd88",
       "X3 04:DE21": "x3-shared-04dd88"
     }
+  },
+  {
+    "title": "Shared launch solver with the original arithmetic ports",
+    "tests": "test_x3_launch_solver",
+    "targets": {
+      "X3 04:DE22": "x3-shared-04de22",
+      "X3 04:DE40": "x3-shared-04de22",
+      "X3 04:DE68": "x3-shared-04de22",
+      "X3 04:DE79": "x3-shared-04de22",
+      "X3 04:DE97": "x3-shared-04de22",
+      "X3 04:DEA7": "x3-shared-04de22",
+      "X3 04:DEB5": "x3-shared-04de22",
+      "X3 04:DEB7": "x3-shared-04de22",
+      "X3 04:DEB8": "x3-shared-04de22",
+      "X3 04:DED9": "x3-shared-04de22",
+      "X3 04:DF09": "x3-shared-04de22",
+      "X3 04:DF16": "x3-shared-04de22",
+      "X3 04:DF19": "x3-shared-04de22",
+      "X3 04:DF39": "x3-shared-04de22",
+      "X3 04:DF3A": "x3-shared-04de22",
+      "X3 04:DF40": "x3-shared-04de22",
+      "X3 04:DF41": "x3-shared-04de22",
+      "X3 04:DF6F": "x3-shared-04de22",
+      "X1 83:CEE4": "x1-actor-30",
+      "X1 83:CF55": "x1-actor-30",
+      "X1 84:ACB4": "x1-actor-30",
+      "X1 84:ADEB": "x1-actor-30",
+      "X2 02:B2FC": "x2-shared-0481c1",
+      "X2 02:B33E": "x2-shared-0481c1",
+      "X2 03:DA5F": "x2-shared-0481c1",
+      "X2 03:DAA6": "x2-shared-0481c1",
+      "X2 29:B29D": "x2-shared-0481c1",
+      "X2 04:81C1": "x2-shared-0481c1",
+      "X2 04:82E0": "x2-shared-0481c1"
+    }
+  },
+  {
+    "title": "Contact rectangles of moving platforms and mounted Flamer",
+    "tests": "test_x1_platform_contacts",
+    "targets": {
+      "X1 83:F11B": "x1-pool-f336-0e",
+      "X1 83:F186": "x1-actor-flamer",
+      "X1 83:F2D3": "x1-pool-f336-13",
+      "X1 83:F33E": "x1-pool-f336-13",
+      "X1 83:F3F7": "x1-pool-f336-14"
+    }
+  },
+  {
+    "title": "Extra lives, original map and pickup contact",
+    "tests": "test_x1_extra_life",
+    "targets": {
+      "X1 84:A37F": "x1-drop-motion",
+      "X1 81:E32A": "x1-drop-motion",
+      "X1 81:E3A4": "x1-drop-motion",
+      "X1 81:E3DF": "x1-drop-motion",
+      "X1 81:E439": "x1-drop-motion",
+      "X1 81:E44C": "x1-drop-motion",
+      "X1 81:E46F": "x1-drop-motion"
+    }
+  },
+  {
+    "title": "Contact comparator and vertical flip across revisions",
+    "tests": "test_x1_contact_comparator",
+    "targets": {
+      "X1 84:9C0E": "x1-drop-motion",
+      "X2 08:D865": "x2-actor-tiranos",
+      "X3 04:CC5C": "x3-pool-f49b-0a"
+    }
+  },
+  {
+    "title": "Stored shot turn on the ground",
+    "tests": "test_x2_bank08_stored_ground",
+    "targets": {
+      "X2 08:A7CF": "x2-shared-08a7cf",
+      "X2 08:A7E1": "x2-shared-08a7cf",
+      "X2 08:A814": "x2-shared-08a7cf",
+      "X2 08:A826": "x2-shared-08a7cf",
+      "X2 08:A83F": "x2-shared-08a7cf",
+      "X2 08:A85C": "x2-shared-08a7cf",
+      "X2 08:A88F": "x2-shared-08a7cf",
+      "X2 08:AD75": "x2-shared-08a7cf"
+    }
+  },
+  {
+    "title": "Scrambler and Wire Sponge first projectile visits",
+    "tests": "test_x2_launch_controllers",
+    "targets": {
+      "X2 00:D1C1": "x2-actor-scrambler",
+      "X2 02:B19F": "x2-actor-scrambler",
+      "X2 02:B1E8": "x2-actor-scrambler",
+      "X2 02:B2F4": "x2-actor-scrambler",
+      "X2 03:D5C9": "x2-pool-fa37-10",
+      "X2 03:DA27": "x2-pool-fa37-10",
+      "X2 03:DA3B": "x2-pool-fa37-10"
+    }
+  },
+  {
+    "title": "Charged Frost Shield first scan, rotor and reused projectile slot",
+    "tests": "test_x3_frost_scan",
+    "targets": {
+      "X3 01:BAC8": "x3-shared-01bad9",
+      "X3 01:BAD9": "x3-shared-01bad9",
+      "X3 01:BB0C": "x3-shared-01bad9",
+      "X3 01:BB25": "x3-shared-01bad9",
+      "X3 01:BB5B": "x3-shared-01bad9",
+      "X3 01:BB6E": "x3-shared-01bad9",
+      "X3 01:BB7A": "x3-shared-01bad9",
+      "X3 01:BB9B": "x3-shared-01bad9",
+      "X3 01:BBDB": "x3-shared-01bad9",
+      "X3 01:BBDF": "x3-shared-01bad9",
+      "X3 01:BBED": "x3-shared-01bad9",
+      "X3 01:BBFD": "x3-shared-01bad9",
+      "X3 01:BC07": "x3-shared-01bad9",
+      "X3 01:BC24": "x3-shared-01bad9",
+      "X3 01:BC25": "x3-shared-01bad9",
+      "X3 01:BC9B": "x3-shared-01bad9",
+      "X3 01:BCBE": "x3-shared-01bad9",
+      "X3 01:BCCE": "x3-shared-01bad9",
+      "X3 01:BCDD": "x3-shared-01bad9",
+      "X3 01:BCE9": "x3-shared-01bad9",
+      "X3 01:BCFE": "x3-shared-01bad9",
+      "X3 01:BD14": "x3-shared-01bad9",
+      "X3 01:BD2A": "x3-shared-01bad9",
+      "X3 01:BD36": "x3-shared-01bad9",
+      "X3 01:BD43": "x3-shared-01bad9",
+      "X3 01:BD47": "x3-shared-01bad9",
+      "X3 01:BD65": "x3-shared-01bad9",
+      "X3 01:BD6C": "x3-shared-01bad9",
+      "X3 01:BD9E": "x3-shared-01bad9",
+      "X3 01:BDC7": "x3-shared-01bad9",
+      "X3 04:CBC4": "x3-shared-04cbc4",
+      "X3 04:CBD9": "x3-shared-04cbc4",
+      "X3 04:CBFF": "x3-shared-04cbc4",
+      "X3 04:CC0B": "x3-shared-04cbc4",
+      "X3 04:CC0E": "x3-shared-04cc0e",
+      "X3 04:CC1B": "x3-shared-04cc0e",
+      "X3 04:CC33": "x3-shared-04cc0e",
+      "X3 04:CC46": "x3-shared-04cc0e",
+      "X3 04:CC49": "x3-shared-04cc0e",
+      "X3 04:CC57": "x3-shared-04cc0e",
+      "X1 84:9B7E": "x1-actor-compressor",
+      "X1 84:9BC8": "x1-rolling-shield",
+      "X2 08:D7D5": "x2-actor-gas-pipe",
+      "X2 08:D81F": "x2-pool-f90d-16"
+    }
+  },
+  {
+    "title": "Observed rectangle stores and reads before the contact comparison",
+    "tests": "test_native_x1_contact_boxes",
+    "targets": {
+      "X1 81:A241": "x1-pool-f6a5-00"
+    }
+  },
+  {
+    "title": "Aerial arm release and wall kick arbitration",
+    "tests": "test_x2_bank08_stored_air",
+    "targets": {
+      "X2 08:AE2B": "x2-shared-08ae2b",
+      "X2 08:AE3F": "x2-shared-08ae2b",
+      "X2 08:AE5E": "x2-shared-08ae2b",
+      "X2 08:AE6D": "x2-shared-08ae2b",
+      "X2 08:AE77": "x2-shared-08ae2b",
+      "X2 08:AE81": "x2-shared-08ae2b",
+      "X2 08:AF7D": "x2-shared-08ae2b",
+      "X2 08:AF91": "x2-shared-08ae2b",
+      "X2 08:AFB0": "x2-shared-08ae2b",
+      "X2 08:AFBF": "x2-shared-08ae2b",
+      "X2 08:AFC9": "x2-shared-08ae2b",
+      "X2 08:AFD3": "x2-shared-08ae2b"
+    }
+  },
+  {
+    "title": "Stored arm release in the fortress shaft with real pad input",
+    "tests": "test_x2_bank08_arm_shaft",
+    "targets": {
+      "X2 08:AE55": "x2-shared-08ae2b",
+      "X2 08:AFA7": "x2-shared-08ae2b",
+      "X2 08:AE9A": "x2-buster-storage",
+      "X2 08:AFEC": "x2-buster-storage"
+    }
+  },
+  {
+    "title": "Observed terrain probes before and after the X1 rescue target",
+    "tests": "test_x1_actor_terrain",
+    "targets": {
+      "X1 84:92AC": "x1-terrain-motion",
+      "X1 84:9242": "x1-terrain-slopes",
+      "X1 88:A5AC": "x1-shared-88a708"
+    }
   }
 ]

@@ -24,6 +24,14 @@ For X1 see the [moving platforms and Flamer](../native-x1-platforms/README.md) a
 Check [X2 gun poses on landing](../native-floor-gun/README.md) before comparing the first projectile position.
 Compare the [end of the ice slope in X2](../native-snail-slide/README.md) with the [X3 ice handoff](../native-ice-handoff/README.md).
 In X3, [surface jumps](../native-surface-jump/README.md) and [Crush Crawfish capture](../native-crawfish-capture/README.md) expose differences in contact ordering. The [stage 10 wall](../native-wall-admission/README.md) tests actor registration separately.
+
+See the [controlled X2 stored-shot turn](../native-buffer-turn/README.md) and the
+[Scrambler and Wire Sponge launch velocities](../native-launch-controllers/README.md) for checks of the first weapon visit.
+For X1 see [the observed rectangle stores](../native-x1-contact-boxes/README.md).
+The [X3 Frost Shield scan](../native-code/x3/x3-shared-04cc0e.md) follows real projectiles through slot reuse.
+Compare the [rotor's response](../native-frost-rotor/README.md) with two test projectiles of identical geometry.
+Check the [isolated X2 wall kick](../native-arm-kick/README.md) and [fortress pad controls](../native-arm-shaft/README.md) for the aerial charge handoff.
+The [HG51B listing](../native-cx4-programs/README.md) and [command 08 controls](../native-cx4-programs/segments.md) follow the CX4 after host publication.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

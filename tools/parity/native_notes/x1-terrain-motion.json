@@ -2,7 +2,7 @@
   "id": "x1-terrain-motion",
   "game": "X1",
   "title": "Conveyor floor correction and horizontal collision recheck",
-  "summary": "X1 USA v1.0. The floor dispatcher at $84:9600 uses byte A and 16-bit indexes, as established by the $9242 probe setup, the byte mask at $95D7 and the word index at $95FE. Entries $37 and $38 snap integer Y, then subtract or add 128 subpixels to the 24-bit X coordinate. Base entries $39 and $3A can reach the same paths from an edge probe using bit 6 of the original material. The recheck compares updated integer X with the previous integer X. XSharpShared X1EnemyTerrain.Flow and Horizontal model this distinction. I checked all 24 retained flat-belt floor trials against the signed half-step, contact, airborne state and subsequent side sample count and X positions. Trial 57 moves from 408 to 408.5 without a side sample. Trial 1081 moves from 384.25 to 384.75 on a rightward belt yet samples the left side at X=366 because previous X was 385.",
+  "summary": "X1 USA v1.0. The floor dispatcher at $84:9600 uses byte A and 16-bit indexes, as established by the $9242 probe setup, the byte mask at $95D7 and the word index at $95FE. Entries $37 and $38 snap integer Y, then subtract or add 128 subpixels to the 24-bit X coordinate. Base entries $39 and $3A can reach the same paths from an edge probe using bit 6 of the original material. The recheck compares updated integer X with the previous integer X. XSharpShared X1EnemyTerrain.Flow and Horizontal model this distinction. I checked all 24 retained flat-belt floor trials against the signed half-step, contact, airborne state and subsequent side sample count and X positions. Trial 57 moves from 408 to 408.5 without a side sample. Trial 1081 moves from 384.25 to 384.75 on a rightward belt yet samples the left side at X=366 because previous X was 385. The side samples use the signed center at +5 and +6, half extents at +7 and +8, and the inset at +9. For each observed profile, the first sample uses center Y. A miss permits center Y minus half height plus inset, then the symmetric point. Horizontal displacement zero skips the sequence. A displacement of +256 still checks the right side and +128 checks the left. The difference is tested as a word for zero and as a low byte for direction. Facing bit six independently reflects center X.",
   "sources": [
     "MegaEDXCore/Research/mmx1-flame-mammoth.json",
     "MegaEDXCore/Research/mmx1-slope-contact.json",
@@ -12,7 +12,9 @@
     "XSharp.Tests/X1EnemyTerrainTests.cs",
     "docs/enemies/native/captures/amenhopper-terrain-branches-inputs.csv",
     "docs/enemies/native/captures/amenhopper-terrain-branches-probes.csv",
-    "docs/enemies/native/captures/amenhopper-terrain-branches-results.csv"
+    "docs/enemies/native/captures/amenhopper-terrain-branches-results.csv",
+    "tools/parity/test_x1_actor_terrain.py",
+    "XSharp.Bosses.X1/Armadillo.cs"
   ],
   "blocks": [
     {
@@ -745,6 +747,122 @@
   "gaps": [
     "Static review and checks of retained non-player capture rows only. No new emulator run or live player comparison was made.",
     "The retained center samples do not test the off-center flagged base transitions. The center branch at $84:9874 and the wider floor dispatcher are covered separately.",
-    "The calling context selects the data bank and the position-restore flag. Other material-specific side effects, level ice and stage strip changes are outside this review."
+    "The calling context selects the data bank and the position-restore flag. Other material-specific side effects, level ice and stage strip changes are outside this review.",
+    "The command python -B tools/parity/test_x1_actor_terrain.py --replay runs ten controller cases. Each row requires a ROM-selected word store at +$20 and all listed byte reads through Y in one scenario and slot, possibly over multiple visits. Writes by test setup or a restored pointer invalidate the source. The fast empty-cell controls supply the pointer explicitly and add no bytes to the intervals. Reach in a controller test does not establish natural occurrence at a particular clock.",
+    "X1EnemyTerrain.Horizontal uses the same signed displacement and inset formulas. Armadillo.cs selects (0, 0, 15, 13, 5) when round and (0, -1, 16, 19, 5) otherwise, matching the two observed shapes. Matching these constants does not establish transition or collision parity."
+  ],
+  "dataReads": [
+    {
+      "at": "860005",
+      "uses": [
+        "8492BB",
+        "8492D5",
+        "8492CA",
+        "8492E5",
+        "8492E9"
+      ],
+      "firstIndex": 49340,
+      "count": 1,
+      "stride": 5,
+      "meaning": "RT-55J claw. x1-pool-f3cf-0d loads $C0BC at $81:AECA and stores it at $81:AECD. Center (0, 0), half extents (8, 12), inset 5."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "8492BB",
+        "8492D5",
+        "8492D0",
+        "8492E5",
+        "8492E9"
+      ],
+      "firstIndex": 50945,
+      "count": 1,
+      "stride": 5,
+      "meaning": "RT-55J body. x1-shared-81cc0c loads $C701 at $81:CC25 and stores it at $81:CC28. Center (0, 2), half extents (25, 30), inset 16."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "8492BB",
+        "8492D5",
+        "8492CA",
+        "8492E5",
+        "8492E9"
+      ],
+      "firstIndex": 51525,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Armadillo round. x1-armored-armadillo loads $C945 at $83:B439 and stores it at $83:B43C. Center (0, 0), half extents (15, 13), inset 5."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "8492BB",
+        "8492D5",
+        "8492D0",
+        "8492E5",
+        "8492E9"
+      ],
+      "firstIndex": 51535,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Armadillo upright. x1-service-83b9c8 loads $C94F at $83:B5AB and stores it at $83:B5AE. Center (0, -1), half extents (16, 19), inset 5."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "8492BB",
+        "8492D5",
+        "8492D0",
+        "8492E5",
+        "8492E9"
+      ],
+      "firstIndex": 52272,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Segmented enemy, stage one. x1-event-14 loads $CC30 at $82:BDEB and stores it at $82:BDEE. Center (-1, 5), half extents (17, 15), inset 6."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "8492BB",
+        "8492D5",
+        "8492D0",
+        "8492E5",
+        "8492E9"
+      ],
+      "firstIndex": 52857,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Mole Borer. x1-actor-mole-borer loads $CE79 at $83:BFC6 and stores it at $83:BFC9. Center (0, 5), half extents (27, 14), inset 3."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "8492BB",
+        "8492D5",
+        "8492D0",
+        "8492E5",
+        "8492E9"
+      ],
+      "firstIndex": 53051,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Intro armor. x1-actor-scrap-robo loads $CF3B at $83:CF9B and stores it at $83:CF9E. Center (0, 1), half extents (15, 32), inset 10."
+    },
+    {
+      "at": "860005",
+      "uses": [
+        "8492BB",
+        "8492D5",
+        "8492D0",
+        "8492E5",
+        "8492E9"
+      ],
+      "firstIndex": 53274,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Zero during the rescue. x1-actor-scrap-robo loads $D01A at $88:A3BA and stores it at $88:A3BD. Center (2, 4), half extents (6, 20), inset 8."
+    }
   ]
 }

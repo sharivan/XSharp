@@ -13,7 +13,9 @@ The producer writes one or two records at `$1E28`. Each is eight bytes long, sta
 
 With D zero the consumer uses byte indexes even during REP #20. The selected little-endian word goes to `$7F80` and the fixed bank to `$7F82`. The word at offset seven writes the count and the following byte to `$6295..96`. That high byte is the next header or an untouched sentinel (CD here). Command 08 uses X=1 and Y=1 on the first row, Y=0 thereafter. The closing call at the service plus six uses A=2, X=0 and Y equal to the queue size. The CPU then clears `$1F69` and increments `$1F67`. Both relocated calls are intercepted. An additional test changes the live count before consumption to distinguish the two sources of data.
 
-## Inferred list layout
+The separate [HG51B command study](../native-cx4-programs/segments.md) runs the relocated service and verifies the count, continuation markers, point fetches and low attribute bits on all sixteen lists. It also checks a change to the adjacent byte at `$6296` for each submission.
+
+## List layout
 
 These inputs are consistent with five-byte segment records. The first two words are big-endian near references in the selected bank. FFFF occurs only at the first endpoint after the first record, consistent with continuing the preceding segment. The fifth byte is an attribute. Its visible effect is unverified. Non-sentinel references point to six-byte records and may be shared. All ranges below exclude unreferenced bytes. The final byte of each directory row is zero. The tested producers read only the preceding count byte.
 

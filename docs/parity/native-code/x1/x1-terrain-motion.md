@@ -1,6 +1,6 @@
 # X1 — Conveyor floor correction and horizontal collision recheck
 
-X1 USA v1.0. The floor dispatcher at $84:9600 uses byte A and 16-bit indexes, as established by the $9242 probe setup, the byte mask at $95D7 and the word index at $95FE. Entries $37 and $38 snap integer Y, then subtract or add 128 subpixels to the 24-bit X coordinate. Base entries $39 and $3A can reach the same paths from an edge probe using bit 6 of the original material. The recheck compares updated integer X with the previous integer X. XSharpShared X1EnemyTerrain.Flow and Horizontal model this distinction. I checked all 24 retained flat-belt floor trials against the signed half-step, contact, airborne state and subsequent side sample count and X positions. Trial 57 moves from 408 to 408.5 without a side sample. Trial 1081 moves from 384.25 to 384.75 on a rightward belt yet samples the left side at X=366 because previous X was 385.
+X1 USA v1.0. The floor dispatcher at $84:9600 uses byte A and 16-bit indexes, as established by the $9242 probe setup, the byte mask at $95D7 and the word index at $95FE. Entries $37 and $38 snap integer Y, then subtract or add 128 subpixels to the 24-bit X coordinate. Base entries $39 and $3A can reach the same paths from an edge probe using bit 6 of the original material. The recheck compares updated integer X with the previous integer X. XSharpShared X1EnemyTerrain.Flow and Horizontal model this distinction. I checked all 24 retained flat-belt floor trials against the signed half-step, contact, airborne state and subsequent side sample count and X positions. Trial 57 moves from 408 to 408.5 without a side sample. Trial 1081 moves from 384.25 to 384.75 on a rightward belt yet samples the left side at X=366 because previous X was 385. The side samples use the signed center at +5 and +6, half extents at +7 and +8, and the inset at +9. For each observed profile, the first sample uses center Y. A miss permits center Y minus half height plus inset, then the symmetric point. Horizontal displacement zero skips the sequence. A displacement of +256 still checks the right side and +128 checks the left. The difference is tested as a word for zero and as a low byte for direction. Facing bit six independently reflects center X.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -59,6 +59,21 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `84:93CD` | `DD 93` | `84` | `84:93DD` | `84:932C` | Side table entry $38 shares the solid handler. Its floor direction has no effect on this choice. |
 | `84:93CF` | `DD 93` | `84` | `84:93DD` | `84:932C` | Side table entry $39 for one of the base materials. |
 | `84:93D1` | `DD 93` | `84` | `84:93DD` | `84:932C` | Side table entry $3A for the other base material. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:C0C1` | `0340C1` | `84:92BB`, `84:92D5`, `84:92CA`, `84:92E5`, `84:92E9` | 1 | 5 | 1 + 1 + 1 + 1 + 1 | 5 | Operand `86:0005`, first byte index 49340. RT-55J claw. x1-pool-f3cf-0d loads $C0BC at $81:AECA and stores it at $81:AECD. Center (0, 0), half extents (8, 12), inset 5. |
+| `86:C706` | `034706` | `84:92BB`, `84:92D5`, `84:92D0`, `84:92E5`, `84:92E9` | 1 | 5 | 1 + 1 + 1 + 1 + 1 | 5 | Operand `86:0005`, first byte index 50945. RT-55J body. x1-shared-81cc0c loads $C701 at $81:CC25 and stores it at $81:CC28. Center (0, 2), half extents (25, 30), inset 16. |
+| `86:C94A` | `03494A` | `84:92BB`, `84:92D5`, `84:92CA`, `84:92E5`, `84:92E9` | 1 | 5 | 1 + 1 + 1 + 1 + 1 | 5 | Operand `86:0005`, first byte index 51525. Armadillo round. x1-armored-armadillo loads $C945 at $83:B439 and stores it at $83:B43C. Center (0, 0), half extents (15, 13), inset 5. |
+| `86:C954` | `034954` | `84:92BB`, `84:92D5`, `84:92D0`, `84:92E5`, `84:92E9` | 1 | 5 | 1 + 1 + 1 + 1 + 1 | 5 | Operand `86:0005`, first byte index 51535. Armadillo upright. x1-service-83b9c8 loads $C94F at $83:B5AB and stores it at $83:B5AE. Center (0, -1), half extents (16, 19), inset 5. |
+| `86:CC35` | `034C35` | `84:92BB`, `84:92D5`, `84:92D0`, `84:92E5`, `84:92E9` | 1 | 5 | 1 + 1 + 1 + 1 + 1 | 5 | Operand `86:0005`, first byte index 52272. Segmented enemy, stage one. x1-event-14 loads $CC30 at $82:BDEB and stores it at $82:BDEE. Center (-1, 5), half extents (17, 15), inset 6. |
+| `86:CE7E` | `034E7E` | `84:92BB`, `84:92D5`, `84:92D0`, `84:92E5`, `84:92E9` | 1 | 5 | 1 + 1 + 1 + 1 + 1 | 5 | Operand `86:0005`, first byte index 52857. Mole Borer. x1-actor-mole-borer loads $CE79 at $83:BFC6 and stores it at $83:BFC9. Center (0, 5), half extents (27, 14), inset 3. |
+| `86:CF40` | `034F40` | `84:92BB`, `84:92D5`, `84:92D0`, `84:92E5`, `84:92E9` | 1 | 5 | 1 + 1 + 1 + 1 + 1 | 5 | Operand `86:0005`, first byte index 53051. Intro armor. x1-actor-scrap-robo loads $CF3B at $83:CF9B and stores it at $83:CF9E. Center (0, 1), half extents (15, 32), inset 10. |
+| `86:D01F` | `03501F` | `84:92BB`, `84:92D5`, `84:92D0`, `84:92E5`, `84:92E9` | 1 | 5 | 1 + 1 + 1 + 1 + 1 | 5 | Operand `86:0005`, first byte index 53274. Zero during the rescue. x1-actor-scrap-robo loads $D01A at $88:A3BA and stores it at $88:A3BD. Center (2, 4), half extents (6, 20), inset 8. |
 
 ## Annotated 65C816 instructions
 
@@ -427,9 +442,13 @@ Side index $11 illustrates the negative return that stops the search without set
 - `docs/enemies/native/captures/amenhopper-terrain-branches-inputs.csv`
 - `docs/enemies/native/captures/amenhopper-terrain-branches-probes.csv`
 - `docs/enemies/native/captures/amenhopper-terrain-branches-results.csv`
+- `tools/parity/test_x1_actor_terrain.py`
+- `XSharp.Bosses.X1/Armadillo.cs`
 
 ## Open questions
 
 - Static review and checks of retained non-player capture rows only. No new emulator run or live player comparison was made.
 - The retained center samples do not test the off-center flagged base transitions. The center branch at $84:9874 and the wider floor dispatcher are covered separately.
 - The calling context selects the data bank and the position-restore flag. Other material-specific side effects, level ice and stage strip changes are outside this review.
+- The command python -B tools/parity/test_x1_actor_terrain.py --replay runs ten controller cases. Each row requires a ROM-selected word store at +$20 and all listed byte reads through Y in one scenario and slot, possibly over multiple visits. Writes by test setup or a restored pointer invalidate the source. The fast empty-cell controls supply the pointer explicitly and add no bytes to the intervals. Reach in a controller test does not establish natural occurrence at a particular clock.
+- X1EnemyTerrain.Horizontal uses the same signed displacement and inset formulas. Armadillo.cs selects (0, 0, 15, 13, 5) when round and (0, -1, 16, 19, 5) otherwise, matching the two observed shapes. Matching these constants does not establish transition or collision parity.

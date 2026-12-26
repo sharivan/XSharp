@@ -65,6 +65,7 @@ def matching_spans(game, image, pos, paths=None):
                         f"docs/parity/native-dialogue-programs/{game.lower()}.json",
                         f"docs/parity/native-linked-roles/{game.lower()}.json",
                         f"docs/parity/native-cx4-inputs/{game.lower()}.json",
+                        f"docs/parity/native-cx4-programs/{game.lower()}.json",
                         f"docs/parity/native-pose-programs/{game.lower()}.json",
                         f"docs/parity/native-screen-transfers/{game.lower()}.json",
                         f"docs/parity/native-sprite-assemblies/{game.lower()}.json"):
@@ -84,6 +85,8 @@ def matching_spans(game, image, pos, paths=None):
                     import native_dialogue_programs as directory
                 elif "/native-cx4-inputs/" in name:
                     import native_cx4_inputs as directory
+                elif "/native-cx4-programs/" in name:
+                    import native_cx4_programs as directory
                 elif "/native-linked-roles/" in name:
                     import native_linked_roles as directory
                 elif "/native-pose-programs/" in name:

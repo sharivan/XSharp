@@ -1,0 +1,669 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs": "287e5797d43f3a333ce904f10ac6af80501e040fc08cdb7894e7e327209fb04d",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs": "7dbfdd4556e64deccd4b604fbdb4981c1d22c7a31dd7c92e8d4f6fb2a78a827d",
+    "XSharp/Engine/PlayerX2ArmBuster.cs": "ac2cec76eeeb5bae379825f783f7cd09cc43b9bfdf9488d42df15336ea3b9781",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs": "251ce164d208dc918de0b5b917f4bd1524bc063960f8a732bdcca541e9d1d61a",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs": "9d8951c989d6abdceca9b81cc80cceac3f53a022d100d2c391dc94c4e888bffc",
+    "XSharp/Engine/Players/X3ArmFiringControl.cs": "731e6bedf61c2d17233c236484a2c9e5eb3def8208c0132738b11ee025811608",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharp/Engine/Entities/Weapons/X2StoredBuster.cs": "5ebe11ccca9ee3c7c746cc19b85ac05bc5030e997c541ac0fced9f26ebb07575",
+    "XSharp/Engine/Entities/Weapons/X2PurpleBuster.cs": "0447010ccd077d53af1c2e168bd2a178f3f37b1356a67622cf672d227c48937c",
+    "XSharp/Engine/Entities/Weapons/BusterWeapon.cs": "18dff3ee64e63fc5aca337ee573c2c617e091f82637308fc5cf9308cd9626ae3",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs": "45d5609e030c55389f2861abadbaf702c0d2318e8ba95e5faf31e86b5b6d22b2",
+    "XSharpShared/Engine/MegaManX2PhysicsProfile.cs": "96bc23902a4e2fc1bb6acde7ad3c2d704dd4487437734aca1708ccf2f15aed5a",
+    "XSharpShared/Engine/Players/X2/X2ArmBusterControl.cs": "6c0d666728cb9c2d6e5b20c091d450c3d1e5cdef57d137a894b1d9ecc1eae4bb",
+    "XSharpShared/Engine/Players/X2/X2ArmBusterData.g.cs": "72f301b886acca0fa8fc423869ccfdf6c785f10380f28edc77866764cc00b19b",
+    "XSharp.Tests/PlayerArmFiringTests.cs": "70c72d45d501799d94592703016e1730024abbf6204e227f29e04234d15cad92",
+    "XSharp.Tests/PlayerCaptureTests.cs": "4b4819faf2567386cd7ed2783c3182637df214df8d15d49c90bc9b46da38cfdd",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/ArmorAirDashTests.cs": "bb5d5fc91228792a5381d6d38a7a5f7adfa8e9dee40332002ff7fdd43e461fcc",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank01_buster.py": "f4a38d041de1e64070c529a5f7cb47fa771d90ae0bd73ec070c41f31899722c6",
+    "tools/parity/test_x2_crab_rematch.py": "8c41e795090993f7c3987951f35af416de48f77da7fbe7fe845bda8d9db28562",
+    "tools/parity/test_x2_bank08_stored_air.py": "2db742286b12e4b83c634c0cc2731afc8281307d69f9604181448cda3b153c53",
+    "tools/parity/test_x2_bank08_arm_shaft.py": "4cb90dfb0cb5d5daaad2ea6585291ac97f973da4e2c2e71b24d3140c0a3abc0f",
+    "tools/parity/native_arm_shaft.py": "d9e5c7042f79b5e30a7388da49e4a5163c1ae62f7f27436e4a5c4e4ab699cc02",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "armshaft-0-0-0": {
+      "stock": 1,
+      "side": "right",
+      "input": "short jump",
+      "cpu": {
+        "t": 7,
+        "weapon": 1,
+        "pose": 120,
+        "shotFacing": 64,
+        "rootX": 168,
+        "rootY": 911
+      },
+      "managed": {
+        "t": 7,
+        "weapon": 1,
+        "pose": 120,
+        "shotFacing": 64,
+        "rootX": 168,
+        "rootY": 911
+      },
+      "changedLaunch": [],
+      "request": [],
+      "differentVisits": {}
+    },
+    "armshaft-0-0-1": {
+      "stock": 1,
+      "side": "right",
+      "input": "wall jump",
+      "cpu": {
+        "t": 2,
+        "weapon": 3,
+        "pose": 54,
+        "shotFacing": 64,
+        "rootX": 162,
+        "rootY": 894
+      },
+      "managed": {
+        "t": 7,
+        "weapon": 1,
+        "pose": 120,
+        "shotFacing": 64,
+        "rootX": 171,
+        "rootY": 906
+      },
+      "changedLaunch": [
+        "t",
+        "weapon",
+        "pose",
+        "rootX",
+        "rootY"
+      ],
+      "request": [
+        [
+          1,
+          8
+        ]
+      ],
+      "differentVisits": {
+        "y": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "vy": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "first": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "state": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "vx": [
+          6,
+          7,
+          8
+        ],
+        "x": [
+          7,
+          8
+        ]
+      }
+    },
+    "armshaft-0-0-2": {
+      "stock": 1,
+      "side": "right",
+      "input": "hold side",
+      "cpu": {
+        "t": 6,
+        "weapon": 3,
+        "pose": 48,
+        "shotFacing": 64,
+        "rootX": 171,
+        "rootY": 894
+      },
+      "managed": {
+        "t": 5,
+        "weapon": 1,
+        "pose": 120,
+        "shotFacing": 64,
+        "rootX": 177,
+        "rootY": 900
+      },
+      "changedLaunch": [
+        "t",
+        "weapon",
+        "pose",
+        "rootX",
+        "rootY"
+      ],
+      "request": [
+        [
+          5,
+          8
+        ]
+      ],
+      "differentVisits": {
+        "vx": [
+          6
+        ],
+        "vy": [
+          6
+        ]
+      }
+    },
+    "armshaft-0-1-0": {
+      "stock": 1,
+      "side": "left",
+      "input": "short jump",
+      "cpu": {
+        "t": 7,
+        "weapon": 1,
+        "pose": 120,
+        "shotFacing": 0,
+        "rootX": 87,
+        "rootY": 911
+      },
+      "managed": {
+        "t": 7,
+        "weapon": 1,
+        "pose": 120,
+        "shotFacing": 0,
+        "rootX": 87,
+        "rootY": 911
+      },
+      "changedLaunch": [],
+      "request": [],
+      "differentVisits": {
+        "facing": [
+          -12
+        ]
+      }
+    },
+    "armshaft-0-1-1": {
+      "stock": 1,
+      "side": "left",
+      "input": "wall jump",
+      "cpu": {
+        "t": 2,
+        "weapon": 3,
+        "pose": 54,
+        "shotFacing": 0,
+        "rootX": 93,
+        "rootY": 894
+      },
+      "managed": {
+        "t": 7,
+        "weapon": 1,
+        "pose": 120,
+        "shotFacing": 0,
+        "rootX": 84,
+        "rootY": 906
+      },
+      "changedLaunch": [
+        "t",
+        "weapon",
+        "pose",
+        "rootX",
+        "rootY"
+      ],
+      "request": [
+        [
+          1,
+          8
+        ]
+      ],
+      "differentVisits": {
+        "facing": [
+          -14
+        ],
+        "y": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "vy": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "first": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "state": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "vx": [
+          6,
+          7,
+          8
+        ],
+        "x": [
+          7,
+          8
+        ]
+      }
+    },
+    "armshaft-0-1-2": {
+      "stock": 1,
+      "side": "left",
+      "input": "hold side",
+      "cpu": {
+        "t": 6,
+        "weapon": 3,
+        "pose": 48,
+        "shotFacing": 0,
+        "rootX": 84,
+        "rootY": 894
+      },
+      "managed": {
+        "t": 5,
+        "weapon": 1,
+        "pose": 120,
+        "shotFacing": 0,
+        "rootX": 78,
+        "rootY": 900
+      },
+      "changedLaunch": [
+        "t",
+        "weapon",
+        "pose",
+        "rootX",
+        "rootY"
+      ],
+      "request": [
+        [
+          5,
+          8
+        ]
+      ],
+      "differentVisits": {
+        "facing": [
+          -14
+        ],
+        "vx": [
+          6
+        ],
+        "vy": [
+          6
+        ]
+      }
+    },
+    "armshaft-1-0-0": {
+      "stock": 2,
+      "side": "right",
+      "input": "short jump",
+      "cpu": {
+        "t": 8,
+        "weapon": 29,
+        "pose": 132,
+        "shotFacing": 64,
+        "rootX": 168,
+        "rootY": 911
+      },
+      "managed": {
+        "t": 8,
+        "weapon": 29,
+        "pose": 132,
+        "shotFacing": 64,
+        "rootX": 168,
+        "rootY": 911
+      },
+      "changedLaunch": [],
+      "request": [],
+      "differentVisits": {
+        "vx": [
+          0
+        ]
+      }
+    },
+    "armshaft-1-0-1": {
+      "stock": 2,
+      "side": "right",
+      "input": "wall jump",
+      "cpu": {
+        "t": 2,
+        "weapon": 29,
+        "pose": 54,
+        "shotFacing": 64,
+        "rootX": 162,
+        "rootY": 893
+      },
+      "managed": {
+        "t": 8,
+        "weapon": 29,
+        "pose": 132,
+        "shotFacing": 64,
+        "rootX": 171,
+        "rootY": 906
+      },
+      "changedLaunch": [
+        "t",
+        "pose",
+        "rootX",
+        "rootY"
+      ],
+      "request": [
+        [
+          1,
+          6
+        ]
+      ],
+      "differentVisits": {
+        "vx": [
+          0,
+          6,
+          7,
+          8
+        ],
+        "y": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "vy": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "second": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "state": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "x": [
+          7,
+          8
+        ]
+      }
+    },
+    "armshaft-1-0-2": {
+      "stock": 2,
+      "side": "right",
+      "input": "hold side",
+      "cpu": {
+        "t": 7,
+        "weapon": 29,
+        "pose": 48,
+        "shotFacing": 64,
+        "rootX": 171,
+        "rootY": 894
+      },
+      "managed": {
+        "t": 6,
+        "weapon": 29,
+        "pose": 132,
+        "shotFacing": 64,
+        "rootX": 177,
+        "rootY": 900
+      },
+      "changedLaunch": [
+        "t",
+        "pose",
+        "rootX",
+        "rootY"
+      ],
+      "request": [
+        [
+          6,
+          6
+        ]
+      ],
+      "differentVisits": {
+        "vx": [
+          7
+        ],
+        "vy": [
+          7
+        ]
+      }
+    },
+    "armshaft-1-1-0": {
+      "stock": 2,
+      "side": "left",
+      "input": "short jump",
+      "cpu": {
+        "t": 8,
+        "weapon": 29,
+        "pose": 132,
+        "shotFacing": 0,
+        "rootX": 87,
+        "rootY": 911
+      },
+      "managed": {
+        "t": 8,
+        "weapon": 29,
+        "pose": 132,
+        "shotFacing": 0,
+        "rootX": 87,
+        "rootY": 911
+      },
+      "changedLaunch": [],
+      "request": [],
+      "differentVisits": {
+        "facing": [
+          -12
+        ],
+        "vx": [
+          0
+        ]
+      }
+    },
+    "armshaft-1-1-1": {
+      "stock": 2,
+      "side": "left",
+      "input": "wall jump",
+      "cpu": {
+        "t": 2,
+        "weapon": 29,
+        "pose": 54,
+        "shotFacing": 64,
+        "rootX": 123,
+        "rootY": 893
+      },
+      "managed": {
+        "t": 8,
+        "weapon": 29,
+        "pose": 132,
+        "shotFacing": 0,
+        "rootX": 84,
+        "rootY": 906
+      },
+      "changedLaunch": [
+        "t",
+        "pose",
+        "shotFacing",
+        "rootX",
+        "rootY"
+      ],
+      "request": [
+        [
+          1,
+          6
+        ]
+      ],
+      "differentVisits": {
+        "facing": [
+          -14,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "vx": [
+          0,
+          6,
+          7,
+          8
+        ],
+        "y": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "vy": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "second": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "state": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "x": [
+          7,
+          8
+        ]
+      }
+    },
+    "armshaft-1-1-2": {
+      "stock": 2,
+      "side": "left",
+      "input": "hold side",
+      "cpu": {
+        "t": 7,
+        "weapon": 29,
+        "pose": 48,
+        "shotFacing": 0,
+        "rootX": 84,
+        "rootY": 894
+      },
+      "managed": {
+        "t": 6,
+        "weapon": 29,
+        "pose": 132,
+        "shotFacing": 0,
+        "rootX": 78,
+        "rootY": 900
+      },
+      "changedLaunch": [
+        "t",
+        "pose",
+        "rootX",
+        "rootY"
+      ],
+      "request": [
+        [
+          6,
+          6
+        ]
+      ],
+      "differentVisits": {
+        "facing": [
+          -14
+        ],
+        "vx": [
+          7
+        ],
+        "vy": [
+          7
+        ]
+      }
+    }
+  }
+}

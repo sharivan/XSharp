@@ -1,6 +1,6 @@
 # X1 — Flamer from the stage 05 crossing to the fourth link
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Static analysis connects the stage 05 type 2 event $04 to type 0 carrier $0F and enemy $38. No type 0 $0F or type 3 $38 record appeared in the thirteen stage lists. Parameters 05 and 06 select complementary crossings. A returning carrier consumes a one-shot opportunity to allocate a mounted body. Any occupied enemy $38, including a fading link, vetoes that attempt. New bodies receive a slot address but no initial position from this producer. The attack test uses the previous position. The first carrier read occurs in the common body path on a later dispatch. XSharp models the attack and delayed follow, while the optional Carrier reference in Flamer.cs does not by itself establish this producer or the admission check. In test_x1_flamer_handoff, X=1599→1600 at stage 05 event 41 creates twelve carriers. After ten hidden ordinary sweeps, camera X=1728 admits $1838 first, while X=1729 lets $1808 win earlier in slot order. A pre-existing $38 link alone vetoes the request. A full pool of other IDs reaches allocation but fails. Either consumes the opportunity. At X=1728, Y=640 and player (1900,695), t0 is the first admitted sweep, including body initialization. The four link slots first initialize at t4,5,21,37 and reach hold at t5,21,37,53. All fade at t83, the body reloads 60 at t84 and all four slots are clear at t94.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Static analysis connects the stage 05 type 2 event $04 to type 0 carrier $0F and enemy $38. No type 0 $0F or type 3 $38 record appeared in the thirteen stage lists. Parameters 05 and 06 select complementary crossings. A returning carrier consumes a one-shot opportunity to allocate a mounted body. Any occupied enemy $38, including a fading link, vetoes that attempt. New bodies receive a slot address but no initial position from this producer. The attack test uses the previous position. The first carrier read occurs in the common body path on a later dispatch. XSharp models the attack and delayed follow, while the optional Carrier reference in Flamer.cs does not by itself establish this producer or the admission check. In test_x1_flamer_handoff, X=1599→1600 at stage 05 event 41 creates twelve carriers. After ten hidden ordinary sweeps, camera X=1728 admits $1838 first, while X=1729 lets $1808 win earlier in slot order. A pre-existing $38 link alone vetoes the request. A full pool of other IDs reaches allocation but fails. Either consumes the opportunity. At X=1728, Y=640 and player (1900,695), t0 is the first admitted sweep, including body initialization. The four link slots first initialize at t4,5,21,37 and reach hold at t5,21,37,53. All fade at t83, the body reloads 60 at t84 and all four slots are clear at t94. test_x1_platform_contacts executes the two calls beginning at $83:F186 with a standing player box installed by the idle initializer. Platform +$20 selects $86:DAFB then $86:DAFF (file $035AFB..035B02, four bytes per descriptor). At the upper inclusive edge, $84:AB77 can establish support at player Y=-23 relative to the platform and horizontal separation up to 30. The independent $84:AB4C can publish $0BD4.7 at horizontal separation up to 38 inside its own vertical interval. The earlier check resolves equal penetrations vertically and limits correction to eight integer pixels. A saved rider first receives the integer displacement unless $0BD3 or $0BD4 has bit two set. The default airport_lifts deck in PathPlatformPoint has half width 24, half height 5 and Y offset −5. It matches only the primary dimensions. The second check shifts down by five pixels.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -105,6 +105,8 @@ The source is a SNES address. The file offset is hexadecimal in the headerless i
 | `86:DB19` | `035B19` | `83:F1E0` | 11 | 2 | 2 | 22 | Y anchors copied to +$29. The twelfth word overlaps the first two Y offsets at $DB2F. It is zero. |
 | `86:DB2F` | `035B2F` | `83:F1C7` | 11 | 1 | 1 | 11 | Eleven offsets from the Y anchor. Ordinal 11 takes offset 2 from $DB3A. |
 | `86:DB3A` | `035B3A` | `83:F1C2` | 12 | 1 | 1 | 12 | Initial phases 2 and 6 alternate. The actual producer includes ordinal 11 at $DB45. It starts at (728,2) and moves downward for 62 visits toward anchor +64. |
+| `86:DAFB` | `035AFB` | `84:9C80`, `84:9C4E`, `84:9C59` | 1 | 4 | 2 + 1 + 1 | 4 | Operand `86:0000`, first byte index 56059. Center offsets (0, -5), half extents (24, 5). Used by $84:AB77 for displacement and support. M16 reads both offsets. The second byte is also read separately at $84:9CCE. |
+| `86:DAFF` | `035AFF` | `84:9C80`, `84:9C4E`, `84:9C59` | 1 | 4 | 2 + 1 + 1 | 4 | Operand `86:0000`, first byte index 56063. Center offsets (0, 0), half extents (32, 4). Used by $84:AB4C for the second status check. M16 reads both offsets. The second byte is also read separately at $84:9CCE. |
 
 ## Annotated 65C816 instructions
 
@@ -1352,6 +1354,44 @@ Face according to unsigned X comparison.
 84:ACB2   8   8   PLP               ; Restore original widths.
 ```
 
+### 84:9C4E
+
+Primary and secondary extents at D=0 with X and Y holding the two descriptor offsets.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+84:9C4E   8  16   LDA $0002,X       ; Local half width, byte two of the selected bank-$86 row.
+84:9C51   8  16   CLC
+84:9C52   8  16   ADC $0002,Y       ; Add the player extent. The sum wraps as a byte.
+84:9C55   8  16   STA $00
+84:9C57   8  16   STZ $01
+84:9C59   8  16   LDA $0003,X       ; Local half height.
+84:9C5C   8  16   CLC
+84:9C5D   8  16   ADC $0003,Y       ; Add the other half height before zero extension.
+84:9C60   8  16   STA $02
+84:9C62   8  16   STZ $03
+```
+
+### 84:9C80
+
+Local X origin in x1-drop-motion, used by both contact helpers.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+84:9C80  16  16   LDA $0000,X       ; M16 fetches both offset bytes. The low byte is zero in these two rows.
+84:9C83  16  16   AND #$00FF        ; Retain only the horizontal offset.
+```
+
+### 84:9CCE
+
+If horizontal contact succeeded, read the second center byte separately.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+84:9CCE  16  16   LDA $0001,X       ; Fetch the vertical offset and half width as a word.
+84:9CD1  16  16   AND #$00FF        ; Retain only the offset for signed extension.
+```
+
 ## Sources
 
 - `docs/enemies/native/review/X1-Flamer.md`
@@ -1365,6 +1405,10 @@ Face according to unsigned X comparison.
 - `XSharp.Tests/X1FlamerReviewTests.cs`
 - `tools/parity/test_x1_crossing_platforms.py`
 - `tools/parity/test_x1_flamer_handoff.py`
+- `tools/parity/test_x1_platform_contacts.py`
+- `tools/levels/hooks/x1_crossings.py`
+- `XSharp/Engine/Entities/Objects/PathPlatform.cs`
+- `docs/parity/native-code/x1/x1-drop-motion.md`
 
 ## Open questions
 
@@ -1372,3 +1416,4 @@ Face according to unsigned X comparison.
 - The subtype $0B reads overlap neighboring data. Their effective values follow the unguarded index. Intent and on-screen reachability of this extra carrier remain open.
 - FlamerFlame.cs checks a typed owner and gates emission on Alive and MarkedToRemove. Its motion receives an additional health test. The native link can attempt a successor before testing the raw owner slot, then fade if invalid. A trace is needed to determine whether this distinction changes play.
 - The absolute data reads use the reset DBR of $86. Program-bank indirect dispatch uses the executing bank independently. No proof here of DBR on every alternate caller or of all possible producers.
+- The direct boundary probe exercises 66 edge and corner samples per entry plus transfer and flag controls. A separate test follows the first placed route slot through the item pass. Compare the final player correction in a moving room, including other solids. Deck dimensions alone do not prove the managed collision outcome.

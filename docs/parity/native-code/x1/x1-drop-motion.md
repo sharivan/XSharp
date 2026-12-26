@@ -1,6 +1,6 @@
 # X1 — Extra life from drop selection to collection
 
-X1 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Selector result 5 requests a 48-byte slot of kind 4. Its controller separates initialization, launch, ascent, descent, support and retirement. Launch starts at +$02F5 in upward-positive 8.8 units. Each airborne step subtracts $37 before subtracting velocity from Y. A negative result ends ascent after the move. Landing consumes a previous support bit and takes one more step before the supported countdown begins. Contact consumes the object even at nine lives. XSharp routes Life through DropLifeUp before the other X1 drops reserve native slots and enable UseX1RecoveryMotion. Compare that path against the life-specific offsets, timing and slot state below. The bank-$86 interpretation of absolute ROM reads assumes the DBR established at $80:801B..801E. The controller uses byte registers outside explicit width changes.
+X1 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Selector result 5 requests a 48-byte slot of kind 4. Its controller separates initialization, launch, ascent, descent, support and retirement. Launch starts at +$02F5 in upward-positive 8.8 units. Each airborne step subtracts $37 before subtracting velocity from Y. A negative result ends ascent after the move. Landing consumes a previous support bit and takes one more step before the supported countdown begins. Contact consumes the object even at nine lives. XSharp routes Life through DropLifeUp before the other X1 drops reserve native slots and enable UseX1RecoveryMotion. Compare that path against the life-specific offsets, timing and slot state below. The bank-$86 interpretation of absolute ROM reads assumes the DBR established at $80:801B..801E. The controller uses byte registers outside explicit width changes. The placed path is independent of the weighted drop. test_x1_extra_life replays all six kind-zero selector-four placements with their $80 parameter on the original foreground. The first dispatch reaching $81:E44C is visit 11 in stage $02 and 9 in $04. The three stage $05 entries take 11, 6 and 6 visits in event order. The final one in stage $0B takes 6. With a player admitted on the following visit, lives rise from eight to nine and phase four frees the item one visit later. The receiver at $86:D8B3 (file $0358B3) overlaps a standing player from −11 to +13 in X and −24 to +22 in Y, inclusive, measured player minus item. The downward terrain probe consumes four separate bytes at $86:D8B8..D8BB. The tests do not credit offsets four or nine. The comparator control in test_x1_contact_comparator matches all 249 bytes at X1 $84:9C0E and X2 $08:D865. X3 $04:CC5C adds a vertical sign inversion under bit seven of each object’s +$11. Both horizontal and vertical offsets are signed and extent sums wrap as bytes. The preserved carry indicates overlap after the final inclusive subtraction. X misses skip the Y offsets. Synthetic WRAM boxes verify both facing bits, touching edges, wrapped extents, early null rejection and register restoration across all three titles.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -54,6 +54,17 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:E43A` | `F9 E0 81` | encoded | `81:E0F9` | `81:E439` | Supported motion checks terrain without gravity. |
 | `81:E47C` | `0E 9C 84` | encoded | `84:9C0E` | `81:E47B` | Supported contact uses the two-box carry result also used during ascent and fall. |
 | `81:E48B` | `98 83 82` | encoded | `82:8398` | `81:E48A` | Release of the occupied record after collection, expiry or ordinary offscreen retirement. |
+| `81:82FE` | `52 A5` | `86` | `86:A552` | `81:82FD` | Standing receiver for the pickup controls. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:D8B3` | `0358B3` | `84:9C80`, `84:9C4E`, `84:9C59` | 1 | 4 | 2 + 1 + 1 | 4 | Operand `86:0000`, first byte index 55475. Life center offsets (+1, −2), half width 6 and half height 9. The Y byte also supplies the low byte at $84:9CCE. |
+| `86:A552` | `032552` | `84:9C66`, `84:9C52`, `84:9C5D` | 1 | 4 | 2 + 1 + 1 | 4 | Operand `86:0000`, first byte index 42322. Standing player center offsets (0, −1) and half extents (6, 14), loaded by idle code at $81:82FD. |
+| `86:D8B8` | `0358B8` | `84:9266`, `84:925D`, `84:928A`, `84:9261` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:0005`, first byte index 55475. Additional four bytes at +5..+8 used by the downward terrain tests. These operands have Y16 and M8. |
 
 ## Annotated 65C816 instructions
 
@@ -764,6 +775,62 @@ Apply the inclusive Y comparison and preserve its carry through register restora
 84:9D06   8  16   RTL               ; Carry reaches the life controller unchanged.
 ```
 
+### 81:82F6
+
+Idle player descriptor used by the bounded pickup comparison.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+81:82F6   8   8   REP #$20          ; Widen A for the two-word idle prefix.
+81:82F8  16   8   LDA #$0178
+81:82FB  16   8   STA $5C
+81:82FD  16   8   LDA #$A552        ; Select the normal receiver at $86:A552.
+81:8300  16   8   STA $20           ; Write the player +$20 word. The fixture returns control to the item pass here.
+```
+
+### 84:925B
+
+Downward terrain row after the shared $84:91BE check. D=0 and X is the life slot.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+84:925B   8  16   LDY $20,X         ; Index by the same +$20 pointer used in the overlap test.
+84:925D   8  16   LDA $0006,Y       ; Vertical terrain offset −2.
+84:9260   8  16   CLC
+84:9261   8  16   ADC $0008,Y       ; Add nine to reach the lower edge.
+84:9264   8  16   STA $2A,X
+84:9266   8  16   LDA $0005,Y       ; X offset +1 before any bit-six reflection.
+84:9269   8  16   BIT $11,X
+84:926B   8  16   BVC $84:9270
+84:926D   8  16   EOR #$FF
+84:926F   8  16   INC A
+84:9270   8  16   STA $29,X
+84:9272   8  16   JSR $95C4         ; Try the center first. A successful probe can skip the corners.
+84:9275   8  16   BNE $84:92A9
+```
+
+### 84:9277
+
+After a miss at the center, test the left edge.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+84:9277   8  16   LDA $08
+84:9279   8  16   AND #$7F
+84:927B   8  16   STA $08
+84:927D   8  16   LDY $20,X         ; Reload the descriptor after the terrain routine.
+84:927F   8  16   LDA $0005,Y
+84:9282   8  16   BIT $11,X
+84:9284   8  16   BVC $84:9289
+84:9286   8  16   EOR #$FF
+84:9288   8  16   INC A
+84:9289   8  16   SEC
+84:928A   8  16   SBC $0007,Y       ; Subtract half width six from the adjusted X offset.
+84:928D   8  16   STA $29,X
+84:928F   8  16   JSR $95C4         ; Try the left location before the right.
+84:9292   8  16   BNE $84:92A9
+```
+
 ## Sources
 
 - `MegaEDXCore/Research/mmx1-item-drops.json`
@@ -773,9 +840,13 @@ Apply the inclusive Y comparison and preserve its carry through register restora
 - `XSharp/Engine/Entities/Items/LifeUp.cs`
 - `XSharp/Engine/Entities/Items/Item.cs`
 - `XSharp/Engine/Entities/Items/X1DropImport.cs`
+- `tools/parity/test_x1_extra_life.py`
+- `tools/parity/test_x1_contact_comparator.py`
+- `tools/parity/test_x1_platform_contacts.py`
+- `tools/parity/test_x1_bank81_effects.py`
 
 ## Open questions
 
 - The allocation path writes integer positions and kind, leaving the fractions, +$0B and contact history untouched here. Which values actually survive previous slot owners requires a trace. The bit-7 route is conditional and does not establish how often a dropped life takes it.
 - Bank $86 matches the startup data bank and the reviewed weight rows. Temporary DBR changes outside this call chain, special object passes, carrier ownership, individual terrain maps and sprite output were not traced.
-- Static review only. Test a full pool, a reused slot, a ceiling hit, loss of support followed by landing with $80 versus $7F left, and last-tick overlap at eight and nine lives. No emulator frames or managed parity runs were performed.
+- The tests now distinguish row-one draws $FE/$FF under full and reused pools, an injected ceiling, lost and restored support at timers $7F and $80, and final-overlap timing with eight, nine and ten lives. A timer of one expires before the test. A timer of two still checks the player and saturates to nine. On successful allocation the probe stops at $84:A413. That boundary is separate from the placed-item traces. LifeUp.OnCollecting increments below MAX_LIVES but has no explicit correction above nine. Check whether the property can ever exceed nine before treating this defensive branch as a game-visible difference. Live player scheduling and managed collision results remain open.

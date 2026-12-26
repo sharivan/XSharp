@@ -1,6 +1,6 @@
 # X1 — Floor sampling, slope resolution and center resampling
 
-Static X1 USA analysis on the SHA-1 pinned by romlab. The normal path checks the center before either edge. A material selects a bank-local handler by its low six bits. For codes $01 through $0C the integer surface height H uses the one-based horizontal sample. Contact requires the center flag and local Y strictly greater than H. Ordinary nonwrapping snaps write cellTop + H - 1 - footOffset into integer Y. The minus one is explicit for $01 and $02 and comes from the carry into SBC for the other ten shapes. Material bit 6 can additionally request a fixed-point X displacement and a fresh horizontal collision check. A center probe on a slope base redispatches the upper cell with synthetic local Y. SnesSlopeSurface implements the height function. Probe admission, the carry chain and nested dispatch are separate behaviors to test.
+Static X1 USA analysis on the SHA-1 pinned by romlab. The normal path checks the center before either edge. A material selects a bank-local handler by its low six bits. For codes $01 through $0C the integer surface height H uses the one-based horizontal sample. Contact requires the center flag and local Y strictly greater than H. Ordinary nonwrapping snaps write cellTop + H - 1 - footOffset into integer Y. The minus one is explicit for $01 and $02 and comes from the carry into SBC for the other ten shapes. Material bit 6 can additionally request a fixed-point X displacement and a fresh horizontal collision check. A center probe on a slope base redispatches the upper cell with synthetic local Y. SnesSlopeSurface implements the height function. Probe admission, the carry chain and nested dispatch are separate behaviors to test. Seven profiles below have observed floor reads of +5 through +8. The first horizontal center is reflected when bit six of +$11 is set. The floor route adds half height. A supported probe adds four pixels of reach under ordinary stage conditions. The selected readings establish no use of the next byte in these profiles.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -76,6 +76,20 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `84:9773` | `AC 92` | `84` | `84:92AC` | `84:9772` | Recheck horizontal contact after the optional slope shift. |
 | `84:97C6` | `AC 92` | `84` | `84:92AC` | `84:97C5` | Recheck horizontal contact after the optional slope shift. |
 | `84:980F` | `AC 92` | `84` | `84:92AC` | `84:980E` | Recheck horizontal contact after the optional slope shift. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:C432` | `034432` | `84:9266`, `84:925D`, `84:928A`, `84:9261` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:0005`, first byte index 50221. Chill Penguin admission. x1-shared-81b536 loads $C42D at $81:B55B and stores it at $81:B55E. Center (0, 2), half extents (14, 17). |
+| `86:D798` | `035798` | `84:9266`, `84:925D`, `84:928A`, `84:9261` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:0005`, first byte index 55187. Sigma final fall. x1-actor-65 loads $D793 at $88:CDBD and stores it at $88:CDC0. Center (0, -2), half extents (25, 28). |
+| `86:D8A0` | `0358A0` | `84:9266`, `84:925D`, `84:928A`, `84:9261` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:0005`, first byte index 55451. Small health. x1-shared-82e3ff loads $D89B at $82:E36B and stores it at $82:E36E. Center (0, 0), half extents (4, 4). |
+| `86:D8AA` | `0358AA` | `84:9266`, `84:925D`, `84:928A`, `84:9261` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:0005`, first byte index 55461. Large health. x1-shared-82e3ff loads $D8A5 at $82:E362 and stores it at $82:E36E. Center (0, 0), half extents (6, 6). |
+| `86:D8C2` | `0358C2` | `84:9266`, `84:925D`, `84:928A`, `84:9261` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:0005`, first byte index 55485. Sub-tank. x1-shared-81e4cd loads $D8BD at $81:E4EC and stores it at $81:E4EF. Center (0, 0), half extents (6, 8). |
+| `86:DAA8` | `035AA8` | `84:9266`, `84:925D`, `84:928A`, `84:9261` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:0005`, first byte index 55971. Heart Tank. x1-shared-81e998 loads $DAA3 at $81:E9BB and stores it at $81:E9BE. Center (0, 0), half extents (6, 8). |
+| `86:DB53` | `035B53` | `84:9266`, `84:925D`, `84:928A`, `84:9261` | 1 | 4 | 1 + 1 + 1 + 1 | 4 | Operand `86:0005`, first byte index 56142. RT-55J room falling piece. x1-event-1d loads $DB4E at $87:EF3B and stores it at $87:EF3E. Center (0, 0), half extents (15, 15). |
 
 ## Annotated 65C816 instructions
 
@@ -787,6 +801,8 @@ Center continuation of the $39 and $3A base handlers after the upper cell has be
 - `docs/parity/penguin-stage-begin/slope-fix/README.md`
 - `XSharpShared/Engine/Collision/SnesSlopeSurface.cs`
 - `XSharp/Engine/Entities/PlayerSlopeContact.cs`
+- `tools/parity/test_x1_actor_terrain.py`
+- `XSharp/Engine/Entities/Items/Item.cs`
 
 ## Open questions
 
@@ -794,3 +810,5 @@ Center continuation of the $39 and $3A base handlers after the upper cell has be
 - The $91DE exceptional exit with nonzero scratch $14 and the upstream writers of +$1C, +$2F and $1F1C need caller-specific review. Do not generalize the ordinary miss condition to a path that restores coordinates.
 - The slope-base setup and edge paths at $9816 through $9873, plus the flat and conveyor handlers and horizontal recheck, are treated separately in x1_world-5. The valid stage combinations for stacked bases or a nonslope upper cell were not established.
 - The managed TrySampleSlope also checks the absolute correction against reach. The reviewed native slope branches test penetration directly. Test deep overlap, flagged slopes, stationary probes and base-to-slope seams before inferring a gameplay difference.
+- The command python -B tools/parity/test_x1_actor_terrain.py --replay runs ten controller cases. Each row requires a ROM-selected word store at +$20 and all listed byte reads through Y in one scenario and slot, possibly over multiple visits. Writes by test setup or a restored pointer invalidate the source. The fast empty-cell controls supply the pointer explicitly and add no bytes to the intervals. Reach in a controller test does not establish natural occurrence at a particular clock.
+- ProbeRecoveryTerrain in Item.cs builds a zero-centered box with the small or large health radius. The life at $D8B3 is already covered in x1-drop-motion, center (1, -2) with half extents (6, 9). Test that profile independently of its combat rectangle. The two permanent tanks use the same terrain bounds in the trials. The side inset is outside these floor reads.

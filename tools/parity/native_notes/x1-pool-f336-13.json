@@ -2,14 +2,17 @@
   "id": "x1-pool-f336-13",
   "game": "X1",
   "title": "Stage 09 moving platforms, partial groups and player contact",
-  "summary": "X1 USA $80:F336 selector $13 has no direct type-zero placement. The seven platforms come from the crossing logic for stage nine type-two ID $04, parameters seven and eight at X 1024 and 1920. Each scan first checks for any existing $13 in sixteen 48-byte records. Creation consumes $86:E467 in descending order and stops at the first allocation failure. Any survivor suppresses replenishment. Cleanup matches the whole pool by ID. Motion is center-relative, adds signed 8.8 velocity before testing integer X and holds the actual endpoint for 64 updates. Both moving and stopped states run a narrow correction pass and a wider contact-flag pass. The managed PathPlatform has a 24-pixel half-width and tests for endpoint fractions. Its ordinary box alone does not describe the native split between correction, rider transfer and contact reporting. test_x1_crossing_platforms checks both crossings from $81:F91A, all eight capacity cases and 2,912 movement samples against fortress_platforms. Event 11 at X=1024 supplies a concrete reuse case. Run the $80:D2F4 initialization and seven movement passes, step back to 1023 and cross again at 1024. The $81:FB98 removal clears four header bytes. Slot $1628 retains +$04=$E0. Its new X is 1560+224/256 and the first movement ends at 1562. The right hold begins at movement visit 49 on X=1616. Fresh zero fractions instead reach X=1616.25 and hold on visit 50.",
+  "summary": "X1 USA $80:F336 selector $13 has no direct type-zero placement. The seven platforms come from the crossing logic for stage nine type-two ID $04, parameters seven and eight at X 1024 and 1920. Each scan first checks for any existing $13 in sixteen 48-byte records. Creation consumes $86:E467 in descending order and stops at the first allocation failure. Any survivor suppresses replenishment. Cleanup matches the whole pool by ID. Motion is center-relative, adds signed 8.8 velocity before testing integer X and holds the actual endpoint for 64 updates. Both moving and stopped states run a narrow correction pass and a wider contact-flag pass. The managed PathPlatform has a 24-pixel half-width and tests for endpoint fractions. Its ordinary box alone does not describe the native split between correction, rider transfer and contact reporting. test_x1_crossing_platforms checks both crossings from $81:F91A, all eight capacity cases and 2,912 movement samples against fortress_platforms. Event 11 at X=1024 supplies a concrete reuse case. Run the $80:D2F4 initialization and seven movement passes, step back to 1023 and cross again at 1024. The $81:FB98 removal clears four header bytes. Slot $1628 retains +$04=$E0. Its new X is 1560+224/256 and the first movement ends at 1562. The right hold begins at movement visit 49 on X=1616. Fresh zero fractions instead reach X=1616.25 and hold on visit 50. test_x1_platform_contacts executes the two calls beginning at $83:F2D3 with a standing player box installed by the idle initializer. Platform +$20 selects $86:DB58 then $86:DB62 (file $035B58..035B65, four bytes per descriptor). At the upper inclusive edge, $84:AB77 can establish support at player Y=-24 relative to the platform and horizontal separation up to 22. The independent $84:AB4C can publish $0BD4.7 at horizontal separation up to 30 inside its own vertical interval. The earlier check resolves equal penetrations vertically and limits correction to eight integer pixels. A saved rider first receives the integer displacement unless $0BD3 or $0BD4 has bit two set. Both moving and waiting phases use this pair. The packaged fortress_platforms point uses the secondary dimensions. Its nominal top agrees with both checks and its half width exceeds the primary value by eight.",
   "sources": [
     "docs/levels/native-spatial-triggers.md",
     "docs/levels/x1-chameleon-arena.md",
     "XSharp/Engine/Entities/Objects/PathPlatform.cs",
     "XSharp.Tests/PathPlatformTests.cs",
     "EnemyExtractor/RomImage.cs",
-    "tools/parity/test_x1_crossing_platforms.py"
+    "tools/parity/test_x1_crossing_platforms.py",
+    "tools/parity/test_x1_platform_contacts.py",
+    "tools/levels/hooks/x1_crossings.py",
+    "docs/parity/native-code/x1/x1-drop-motion.md"
   ],
   "blocks": [
     {
@@ -492,6 +495,28 @@
         "849C52": "Add the player's extent.",
         "849C59": "Vertical extent is eleven for either platform descriptor.",
         "849C5D": "Add player vertical extent."
+      }
+    },
+    {
+      "at": "849C80",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Local X origin in x1-drop-motion, used by both contact helpers.",
+      "notes": {
+        "849C80": "M16 fetches both offset bytes. The low byte is zero in these two rows.",
+        "849C83": "Retain only the horizontal offset."
+      }
+    },
+    {
+      "at": "849CCE",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "If horizontal contact succeeded, read the second center byte separately.",
+      "notes": {
+        "849CCE": "Fetch the vertical offset and half width as a word.",
+        "849CD1": "Retain only the offset for signed extension."
       }
     }
   ],
@@ -1025,12 +1050,45 @@
       "target": "8282B9",
       "use": "81FB80",
       "meaning": "First free platform slot."
+    },
+    {
+      "at": "83F2D4",
+      "width": 2,
+      "bank": "86",
+      "target": "86DB58",
+      "use": "83F2D3",
+      "meaning": "Primary contact and carry via platform +$20."
+    },
+    {
+      "at": "83F2DD",
+      "width": 2,
+      "bank": "86",
+      "target": "86DB62",
+      "use": "83F2DC",
+      "meaning": "Secondary status check via platform +$20."
+    },
+    {
+      "at": "83F33F",
+      "width": 2,
+      "bank": "86",
+      "target": "86DB58",
+      "use": "83F33E",
+      "meaning": "Primary contact and carry via platform +$20."
+    },
+    {
+      "at": "83F348",
+      "width": 2,
+      "bank": "86",
+      "target": "86DB62",
+      "use": "83F347",
+      "meaning": "Secondary status check via platform +$20."
     }
   ],
   "gaps": [
     "The bounded reuse case parks the camera and directly samples both sides of a live trigger, with no allocation by another controller. PathPlatformPoint.StartPath passes its own origin into a new child after StopPath. Require a matched room trace before attributing a visible one-visit lead to normal play.",
     "The seven selectors are bounded by the producer. The consumer alone would accept row seven via the bit mask. No eighth position row is established.",
-    "The contact flags and order are verified statically. Slopes, other actors competing for contact bits, special scheduler modes and player response after these writes require a frame trace."
+    "The movement and waiting paths now have direct contact tests. Slopes, other actors competing for contact bits, special scheduler modes and player response after these writes require a frame trace.",
+    "The direct boundary probe exercises 51 edge and corner samples per entry plus transfer and flag controls. A separate test follows the first placed route slot through the item pass. Compare the final player correction in a moving room, including other solids. Deck dimensions alone do not prove the managed collision outcome."
   ],
   "dataReads": [
     {
@@ -1067,6 +1125,30 @@
       "count": 4,
       "stride": 2,
       "meaning": "All four signed velocities are used. Bits 0 and 1 select the magnitude and direction. A reversal changes bit 1 before the dwell."
+    },
+    {
+      "at": "860000",
+      "uses": [
+        "849C80",
+        "849C4E",
+        "849C59"
+      ],
+      "firstIndex": 56152,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Center offsets (0, 0), half extents (16, 11). Used by $84:AB77 for displacement and support. M16 reads both offsets. The second byte is also read separately at $84:9CCE."
+    },
+    {
+      "at": "860000",
+      "uses": [
+        "849C80",
+        "849C4E",
+        "849C59"
+      ],
+      "firstIndex": 56162,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Center offsets (0, 0), half extents (24, 11). Used by $84:AB4C for the second status check. M16 reads both offsets. The second byte is also read separately at $84:9CCE."
     }
   ]
 }

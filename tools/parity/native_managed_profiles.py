@@ -113,10 +113,35 @@ def read(tag, suffix=""):
     return json.loads((DEST/(tag+suffix+".json")).read_text(encoding="utf-8"))
 
 
+CONTACT = ("arm_kick", "arm_shaft", "frost_rotor", "buffer_turn", "launch_controllers")
+
+
+def check_unchanged(prefix, names, series):
+    groups = [replay.load(k) for k in names]
+    observed = {k: rows for family in groups for k, rows in family.recorded.items()}
+    expected = replay.compare(groups, observed)
+    for row in expected["families"].values():
+        row.pop("fixtureSha256")
+    for tag in REVISIONS:
+        actual = read(prefix+"-"+tag)
+        if actual.pop("inputs") != series[tag]["inputs"]:
+            raise ValueError(f"Wrong managed engine inputs for {prefix}/{tag}")
+        if set(actual["families"]) != set(names):
+            raise ValueError(f"Wrong control families for {prefix}/{tag}")
+        for name in names:
+            # Published source hashes describe the experiment when collected.
+            # A fresh live --check also examines the current fixture source hash.
+            actual["families"][name].pop("fixtureSha256")
+        if replay.digest(actual) != replay.digest(expected):
+            raise ValueError(f"Review changed control observations for {prefix}/{tag}")
+    return expected["cases"]
+
+
 def guide():
     series = {tag: read(tag) for tag in REVISIONS}
     paired = {tag: read(tag, "-cpu") for tag in REVISIONS}
     check_receipts(series, paired)
+    contact = check_unchanged("contact", CONTACT, series)
     latest = series["current"]
     lines = [
         "# Replaying the managed controls against two engine revisions", "",
@@ -129,6 +154,12 @@ def guide():
     for tag, revision in REVISIONS.items():
         lines.append(f'| [{tag}]({tag}.json) | [`{revision[:8]}`](https://github.com/sharivan/XSharp/commit/{revision}) '
                      f'| {series[tag]["inputs"]["files"]} | [{tag}-cpu.json]({tag}-cpu.json) |')
+    lines.extend(["", "## Additional launch and contact controls", "",
+                  f"All {contact} outputs of {len(CONTACT)} further studies agreed across the two builds. "
+                  "The [historical](contact-historical.json) and [current](contact-current.json) "
+                  "reports cover stored shots, the wall kick, the shaft, launch angles and the rotor. "
+                  "Both builds can reproduce the same [differences from the SNES](../cloud-reviews/engine-replies.md). "
+                  "The table below counts only the first group of studies."])
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "
                   "visibility argument of `Touches` to the two signatures. Its results stayed equal. "
@@ -181,8 +212,10 @@ def guide():
         "", "Run from that worktree, selecting the matching label.", "", "```sh",
         "d=docs/parity/native-managed-replay",
         "python -B tools/parity/native_managed_replay.py --check $d/historical.json --check-cpu $d/historical-cpu.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/contact-historical.json",
         "# In the second worktree",
         "python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/contact-current.json",
         "```", "",
         "The stored reference selects the original set of families even if new ones have been added. "
         "To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names "
@@ -190,7 +223,7 @@ def guide():
         "from the historical observations returns a nonzero exit code after saving the files. "
         "For a small experiment use `--family surface_jump` without the CPU report. "
         "Run `python -B tools/parity/native_managed_profiles.py` to validate the tables or add "
-        "`--write` to regenerate the guide from the four receipts.", ""])
+        "`--write` to regenerate the guide from the receipts.", ""])
     return "\n".join(lines)
 
 

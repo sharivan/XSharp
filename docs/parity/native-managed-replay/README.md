@@ -7,6 +7,10 @@ The same 268 outputs were collected twice per revision with .NET 9.0.321 on Linu
 | [historical](historical.json) | [`62966228`](https://github.com/sharivan/XSharp/commit/6296622899fcf110fd7c283d3690fdb74bfbf6eb) | 3396 | [historical-cpu.json](historical-cpu.json) |
 | [current](current.json) | [`cd6a24c2`](https://github.com/sharivan/XSharp/commit/cd6a24c2a851480eee2a05b22ff80e66a90ff3db) | 3525 | [current-cpu.json](current-cpu.json) |
 
+## Additional launch and contact controls
+
+All 40 outputs of 5 further studies agreed across the two builds. The [historical](contact-historical.json) and [current](contact-current.json) reports cover stored shots, the wall kick, the shaft, launch angles and the rotor. Both builds can reproduce the same [differences from the SNES](../cloud-reviews/engine-replies.md). The table below counts only the first group of studies.
+
 ## Changes since the historical observations
 
 The historical build reproduced every recorded output. The armor fixture adapts the visibility argument of `Touches` to the two signatures. Its results stayed equal. For Pararoid defeat both builds prepare a device-free drop sheet. The recorded observations and the [original engine handoff](../cloud-reviews/engine-findings.md) are preserved.
@@ -76,8 +80,10 @@ Run from that worktree, selecting the matching label.
 ```sh
 d=docs/parity/native-managed-replay
 python -B tools/parity/native_managed_replay.py --check $d/historical.json --check-cpu $d/historical-cpu.json
+python -B tools/parity/native_managed_replay.py --check $d/contact-historical.json
 # In the second worktree
 python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json
+python -B tools/parity/native_managed_replay.py --check $d/contact-current.json
 ```
 
-The stored reference selects the original set of families even if new ones have been added. To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names instead of the checks. Review any change before adopting it. Without `--check` a difference from the historical observations returns a nonzero exit code after saving the files. For a small experiment use `--family surface_jump` without the CPU report. Run `python -B tools/parity/native_managed_profiles.py` to validate the tables or add `--write` to regenerate the guide from the four receipts.
+The stored reference selects the original set of families even if new ones have been added. To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names instead of the checks. Review any change before adopting it. Without `--check` a difference from the historical observations returns a nonzero exit code after saving the files. For a small experiment use `--family surface_jump` without the CPU report. Run `python -B tools/parity/native_managed_profiles.py` to validate the tables or add `--write` to regenerate the guide from the receipts.

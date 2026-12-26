@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 2036 additional test methods exercise the 2893 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 2094 additional test methods exercise the 3016 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -3851,5 +3851,183 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`04:DDEE`](../native-code/x3/x3-shared-04dd88.md) | `04:DDEE` | `025DEE` | 8/16 | 5 | — | Moving wall correction, side masks and the pressure latch |
 | X3 | [`04:DE1E`](../native-code/x3/x3-shared-04dd88.md) | `04:DE1E` | `025E1E` | 16/16 | 5 | — | Moving wall correction, side masks and the pressure latch |
 | X3 | [`04:DE21`](../native-code/x3/x3-shared-04dd88.md) | `04:DE21` | `025E21` | 8/8 | 5 | — | Moving wall correction, side masks and the pressure latch |
+
+## Shared launch solver with the original arithmetic ports
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:DE22`](../native-code/x3/x3-shared-04de22.md) | `04:DE22` | `025E22` | 16/16 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DE40`](../native-code/x3/x3-shared-04de22.md) | `04:DE40` | `025E40` | 16/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DE68`](../native-code/x3/x3-shared-04de22.md) | `04:DE68` | `025E68` | 16/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DE79`](../native-code/x3/x3-shared-04de22.md) | `04:DE79` | `025E79` | 8/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DE97`](../native-code/x3/x3-shared-04de22.md) | `04:DE97` | `025E97` | 8/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DEA7`](../native-code/x3/x3-shared-04de22.md) | `04:DEA7` | `025EA7` | 8/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DEB5`](../native-code/x3/x3-shared-04de22.md) | `04:DEB5` | `025EB5` | 8/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DEB7`](../native-code/x3/x3-shared-04de22.md) | `04:DEB7` | `025EB7` | 16/16 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DEB8`](../native-code/x3/x3-shared-04de22.md) | `04:DEB8` | `025EB8` | 8/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DED9`](../native-code/x3/x3-shared-04de22.md) | `04:DED9` | `025ED9` | 8/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DF09`](../native-code/x3/x3-shared-04de22.md) | `04:DF09` | `025F09` | 16/8 | 2 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DF16`](../native-code/x3/x3-shared-04de22.md) | `04:DF16` | `025F16` | 16/8 | 2 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DF19`](../native-code/x3/x3-shared-04de22.md) | `04:DF19` | `025F19` | 16/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DF39`](../native-code/x3/x3-shared-04de22.md) | `04:DF39` | `025F39` | 8/8 | 3 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DF3A`](../native-code/x3/x3-shared-04de22.md) | `04:DF3A` | `025F3A` | 16/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DF40`](../native-code/x3/x3-shared-04de22.md) | `04:DF40` | `025F40` | 8/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DF41`](../native-code/x3/x3-shared-04de22.md) | `04:DF41` | `025F41` | 8/8 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X3 | [`04:DF6F`](../native-code/x3/x3-shared-04de22.md) | `04:DF6F` | `025F6F` | 8/16 | 6 | — | Discrete launch velocity, coefficient selection and three-title execution controls |
+| X1 | [`83:CEE4`](../native-code/x1/x1-actor-30.md) | `83:CEE4` | `01CEE4` | 8/8 | 1 | — | Dig Labour pickaxe timing, owner feedback and exhausted shot slots |
+| X1 | [`83:CF55`](../native-code/x1/x1-actor-30.md) | `83:CF55` | `01CF55` | 8/8 | 1 | — | Dig Labour pickaxe timing, owner feedback and exhausted shot slots |
+| X1 | [`84:ACB4`](../native-code/x1/x1-actor-30.md) | `84:ACB4` | `022CB4` | 8/8 | 1 | — | Dig Labour pickaxe timing, owner feedback and exhausted shot slots |
+| X1 | [`84:ADEB`](../native-code/x1/x1-actor-30.md) | `84:ADEB` | `022DEB` | 8/8 | 1 | — | Dig Labour pickaxe timing, owner feedback and exhausted shot slots |
+| X2 | [`02:B2FC`](../native-code/x2/x2-shared-0481c1.md) | `02:B2FC` | `0132FC` | 8/8 | 1 | — | Discrete launch solver at $04:81C1 and three velocity consumers |
+| X2 | [`02:B33E`](../native-code/x2/x2-shared-0481c1.md) | `02:B33E` | `01333E` | 8/8 | 1 | — | Discrete launch solver at $04:81C1 and three velocity consumers |
+| X2 | [`03:DA5F`](../native-code/x2/x2-shared-0481c1.md) | `03:DA5F` | `01DA5F` | 8/8 | 1 | — | Discrete launch solver at $04:81C1 and three velocity consumers |
+| X2 | [`03:DAA6`](../native-code/x2/x2-shared-0481c1.md) | `03:DAA6` | `01DAA6` | 8/8 | 1 | — | Discrete launch solver at $04:81C1 and three velocity consumers |
+| X2 | [`29:B29D`](../native-code/x2/x2-shared-0481c1.md) | `29:B29D` | `14B29D` | 8/8 | 1 | — | Discrete launch solver at $04:81C1 and three velocity consumers |
+| X2 | [`04:81C1`](../native-code/x2/x2-shared-0481c1.md) | `04:81C1` | `0201C1` | 16/8 | 3 | — | Discrete launch solver at $04:81C1 and three velocity consumers |
+| X2 | [`04:82E0`](../native-code/x2/x2-shared-0481c1.md) | `04:82E0` | `0202E0` | 8/8 | 3 | — | Discrete launch solver at $04:81C1 and three velocity consumers |
+
+## Contact rectangles of moving platforms and mounted Flamer
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`83:F11B`](../native-code/x1/x1-pool-f336-0e.md) | `83:F11B` | `01F11B` | 16/8 | 4 | — | Stage 05 platform group and two closed movement paths |
+| X1 | [`83:F186`](../native-code/x1/x1-actor-flamer.md) | `83:F186` | `01F186` | 16/8 | 4 | — | Flamer from the stage 05 crossing to the fourth link |
+| X1 | [`83:F2D3`](../native-code/x1/x1-pool-f336-13.md) | `83:F2D3` | `01F2D3` | 16/8 | 4 | — | Stage 09 moving platforms, partial groups and player contact |
+| X1 | [`83:F33E`](../native-code/x1/x1-pool-f336-13.md) | `83:F33E` | `01F33E` | 16/8 | 3 | — | Stage 09 moving platforms, partial groups and player contact |
+| X1 | [`83:F3F7`](../native-code/x1/x1-pool-f336-14.md) | `83:F3F7` | `01F3F7` | 16/8 | 4 | — | Sigma stage 2 moving platforms and paired crossing gates |
+
+## Extra lives, original map and pickup contact
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:A37F`](../native-code/x1/x1-drop-motion.md) | `84:A37F` | `02237F` | 8/8 | 1 | — | Extra life from drop selection to collection |
+| X1 | [`81:E32A`](../native-code/x1/x1-drop-motion.md) | `81:E32A` | `00E32A` | 8/8 | 4 | — | Extra life from drop selection to collection |
+| X1 | [`81:E3A4`](../native-code/x1/x1-drop-motion.md) | `81:E3A4` | `00E3A4` | 8/8 | 2 | — | Extra life from drop selection to collection |
+| X1 | [`81:E3DF`](../native-code/x1/x1-drop-motion.md) | `81:E3DF` | `00E3DF` | 8/8 | 2 | — | Extra life from drop selection to collection |
+| X1 | [`81:E439`](../native-code/x1/x1-drop-motion.md) | `81:E439` | `00E439` | 8/8 | 2 | — | Extra life from drop selection to collection |
+| X1 | [`81:E44C`](../native-code/x1/x1-drop-motion.md) | `81:E44C` | `00E44C` | 8/8 | 2 | — | Extra life from drop selection to collection |
+| X1 | [`81:E46F`](../native-code/x1/x1-drop-motion.md) | `81:E46F` | `00E46F` | 8/8 | 3 | — | Extra life from drop selection to collection |
+
+## Contact comparator and vertical flip across revisions
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:9C0E`](../native-code/x1/x1-drop-motion.md) | `84:9C0E` | `021C0E` | 8/16 | 3 | — | Extra life from drop selection to collection |
+| X2 | [`08:D865`](../native-code/x2/x2-actor-tiranos.md) | `08:D865` | `045865` | 8/16 | 3 | — | Tiranos patrol, timed spawns and projectile ownership |
+| X3 | [`04:CC5C`](../native-code/x3/x3-pool-f49b-0a.md) | `04:CC5C` | `024C5C` | 8/16 | 3 | — | Door-side player and pause flags |
+
+## Stored shot turn on the ground
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:A7CF`](../native-code/x2/x2-shared-08a7cf.md) | `08:A7CF` | `0427CF` | 8/8 | 4 | — | Turn on the grounded stored-shot handoff and preserve phase on interruption |
+| X2 | [`08:A7E1`](../native-code/x2/x2-shared-08a7cf.md) | `08:A7E1` | `0427E1` | 8/8 | 4 | — | Turn on the grounded stored-shot handoff and preserve phase on interruption |
+| X2 | [`08:A814`](../native-code/x2/x2-shared-08a7cf.md) | `08:A814` | `042814` | 8/8 | 4 | — | Turn on the grounded stored-shot handoff and preserve phase on interruption |
+| X2 | [`08:A826`](../native-code/x2/x2-shared-08a7cf.md) | `08:A826` | `042826` | 8/8 | 4 | — | Turn on the grounded stored-shot handoff and preserve phase on interruption |
+| X2 | [`08:A83F`](../native-code/x2/x2-shared-08a7cf.md) | `08:A83F` | `04283F` | 8/8 | 4 | — | Turn on the grounded stored-shot handoff and preserve phase on interruption |
+| X2 | [`08:A85C`](../native-code/x2/x2-shared-08a7cf.md) | `08:A85C` | `04285C` | 8/8 | 4 | — | Turn on the grounded stored-shot handoff and preserve phase on interruption |
+| X2 | [`08:A88F`](../native-code/x2/x2-shared-08a7cf.md) | `08:A88F` | `04288F` | 8/8 | 4 | — | Turn on the grounded stored-shot handoff and preserve phase on interruption |
+| X2 | [`08:AD75`](../native-code/x2/x2-shared-08a7cf.md) | `08:AD75` | `042D75` | 8/8 | 1 | — | Turn on the grounded stored-shot handoff and preserve phase on interruption |
+
+## Scrambler and Wire Sponge first projectile visits
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:D1C1`](../native-code/x2/x2-actor-scrambler.md) | `00:D1C1` | `0051C1` | 8/8 | 1 | — | Scrambler admission, rotor release and Crystal Hunter reflection |
+| X2 | [`02:B19F`](../native-code/x2/x2-actor-scrambler.md) | `02:B19F` | `01319F` | 8/8 | 1 | — | Scrambler admission, rotor release and Crystal Hunter reflection |
+| X2 | [`02:B1E8`](../native-code/x2/x2-actor-scrambler.md) | `02:B1E8` | `0131E8` | 8/8 | 1 | — | Scrambler admission, rotor release and Crystal Hunter reflection |
+| X2 | [`02:B2F4`](../native-code/x2/x2-actor-scrambler.md) | `02:B2F4` | `0132F4` | 8/8 | 1 | — | Scrambler admission, rotor release and Crystal Hunter reflection |
+| X2 | [`03:D5C9`](../native-code/x2/x2-pool-fa37-10.md) | `03:D5C9` | `01D5C9` | 8/8 | 1 | — | Projectile pool ID $10 and its eight subtype offsets |
+| X2 | [`03:DA27`](../native-code/x2/x2-pool-fa37-10.md) | `03:DA27` | `01DA27` | 8/8 | 1 | — | Projectile pool ID $10 and its eight subtype offsets |
+| X2 | [`03:DA3B`](../native-code/x2/x2-pool-fa37-10.md) | `03:DA3B` | `01DA3B` | 8/8 | 1 | — | Projectile pool ID $10 and its eight subtype offsets |
+
+## Charged Frost Shield first scan, rotor and reused projectile slot
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`01:BAC8`](../native-code/x3/x3-shared-01bad9.md) | `01:BAC8` | `00BAC8` | 8/8 | 7 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BAD9`](../native-code/x3/x3-shared-01bad9.md) | `01:BAD9` | `00BAD9` | 8/8 | 4 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB0C`](../native-code/x3/x3-shared-01bad9.md) | `01:BB0C` | `00BB0C` | 8/8 | 2 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB25`](../native-code/x3/x3-shared-01bad9.md) | `01:BB25` | `00BB25` | 8/8 | 4 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB5B`](../native-code/x3/x3-shared-01bad9.md) | `01:BB5B` | `00BB5B` | 8/8 | 7 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB6E`](../native-code/x3/x3-shared-01bad9.md) | `01:BB6E` | `00BB6E` | 8/8 | 2 | 01:BBB5 | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB7A`](../native-code/x3/x3-shared-01bad9.md) | `01:BB7A` | `00BB7A` | 8/8 | 2 | 01:BBB5 | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB9B`](../native-code/x3/x3-shared-01bad9.md) | `01:BB9B` | `00BB9B` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BBDB`](../native-code/x3/x3-shared-01bad9.md) | `01:BBDB` | `00BBDB` | 8/8 | 2 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BBDF`](../native-code/x3/x3-shared-01bad9.md) | `01:BBDF` | `00BBDF` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BBED`](../native-code/x3/x3-shared-01bad9.md) | `01:BBED` | `00BBED` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BBFD`](../native-code/x3/x3-shared-01bad9.md) | `01:BBFD` | `00BBFD` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC07`](../native-code/x3/x3-shared-01bad9.md) | `01:BC07` | `00BC07` | 8/8 | 7 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC24`](../native-code/x3/x3-shared-01bad9.md) | `01:BC24` | `00BC24` | 8/16 | 4 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC25`](../native-code/x3/x3-shared-01bad9.md) | `01:BC25` | `00BC25` | 16/8 | 5 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC9B`](../native-code/x3/x3-shared-01bad9.md) | `01:BC9B` | `00BC9B` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BCBE`](../native-code/x3/x3-shared-01bad9.md) | `01:BCBE` | `00BCBE` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BCCE`](../native-code/x3/x3-shared-01bad9.md) | `01:BCCE` | `00BCCE` | 8/16 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BCDD`](../native-code/x3/x3-shared-01bad9.md) | `01:BCDD` | `00BCDD` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BCE9`](../native-code/x3/x3-shared-01bad9.md) | `01:BCE9` | `00BCE9` | 8/8 | 2 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BCFE`](../native-code/x3/x3-shared-01bad9.md) | `01:BCFE` | `00BCFE` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD14`](../native-code/x3/x3-shared-01bad9.md) | `01:BD14` | `00BD14` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD2A`](../native-code/x3/x3-shared-01bad9.md) | `01:BD2A` | `00BD2A` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD36`](../native-code/x3/x3-shared-01bad9.md) | `01:BD36` | `00BD36` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD43`](../native-code/x3/x3-shared-01bad9.md) | `01:BD43` | `00BD43` | 8/8 | 4 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD47`](../native-code/x3/x3-shared-01bad9.md) | `01:BD47` | `00BD47` | 8/16 | 4 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD65`](../native-code/x3/x3-shared-01bad9.md) | `01:BD65` | `00BD65` | 8/8 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD6C`](../native-code/x3/x3-shared-01bad9.md) | `01:BD6C` | `00BD6C` | 8/16 | 1 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD9E`](../native-code/x3/x3-shared-01bad9.md) | `01:BD9E` | `00BD9E` | 8/8 | 4 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BDC7`](../native-code/x3/x3-shared-01bad9.md) | `01:BDC7` | `00BDC7` | 8/8 | 4 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`04:CBC4`](../native-code/x3/x3-shared-04cbc4.md) | `04:CBC4` | `024BC4` | 8/8 | 3 | — | Actor overlap search with an explicit self exclusion |
+| X3 | [`04:CBD9`](../native-code/x3/x3-shared-04cbc4.md) | `04:CBD9` | `024BD9` | 8/16 | 2 | — | Actor overlap search with an explicit self exclusion |
+| X3 | [`04:CBFF`](../native-code/x3/x3-shared-04cbc4.md) | `04:CBFF` | `024BFF` | 8/16 | 2 | — | Actor overlap search with an explicit self exclusion |
+| X3 | [`04:CC0B`](../native-code/x3/x3-shared-04cbc4.md) | `04:CC0B` | `024C0B` | 16/16 | 2 | — | Actor overlap search with an explicit self exclusion |
+| X3 | [`04:CC0E`](../native-code/x3/x3-shared-04cc0e.md) | `04:CC0E` | `024C0E` | 8/8 | 10 | — | Charged Frost Shield projectile scan, response codes and reused rotor slot |
+| X3 | [`04:CC1B`](../native-code/x3/x3-shared-04cc0e.md) | `04:CC1B` | `024C1B` | 8/16 | 10 | — | Charged Frost Shield projectile scan, response codes and reused rotor slot |
+| X3 | [`04:CC33`](../native-code/x3/x3-shared-04cc0e.md) | `04:CC33` | `024C33` | 8/16 | 9 | — | Charged Frost Shield projectile scan, response codes and reused rotor slot |
+| X3 | [`04:CC46`](../native-code/x3/x3-shared-04cc0e.md) | `04:CC46` | `024C46` | 8/16 | 2 | — | Charged Frost Shield projectile scan, response codes and reused rotor slot |
+| X3 | [`04:CC49`](../native-code/x3/x3-shared-04cc0e.md) | `04:CC49` | `024C49` | 8/16 | 7 | — | Charged Frost Shield projectile scan, response codes and reused rotor slot |
+| X3 | [`04:CC57`](../native-code/x3/x3-shared-04cc0e.md) | `04:CC57` | `024C57` | 8/16 | 7 | — | Charged Frost Shield projectile scan, response codes and reused rotor slot |
+| X1 | [`84:9B7E`](../native-code/x1/x1-actor-compressor.md) | `84:9B7E` | `021B7E` | 8/8 | 1 | — | Compressor pressure, plate carry and impact support |
+| X1 | [`84:9BC8`](../native-code/x1/x1-rolling-shield.md) | `84:9BC8` | `021BC8` | 8/8 | 1 | — | Rolling Shield terrain transitions and opposing projectile contacts |
+| X2 | [`08:D7D5`](../native-code/x2/x2-actor-gas-pipe.md) | `08:D7D5` | `0457D5` | 8/8 | 1 | — | Gas Pipe ignition and first-overlap priority |
+| X2 | [`08:D81F`](../native-code/x2/x2-pool-f90d-16.md) | `08:D81F` | `04581F` | 8/8 | 1 | — | Charged Magnet Mine, projectile attraction and Giga Crush meter conversion |
+
+## Observed rectangle stores and reads before the contact comparison
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:A241`](../native-code/x1/x1-pool-f6a5-00.md) | `81:A241` | `00A241` | 16/8 | 2 | — | Normal buster admission, reflection and deferred impact |
+
+## Aerial arm release and wall kick arbitration
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:AE2B`](../native-code/x2/x2-shared-08ae2b.md) | `08:AE2B` | `042E2B` | 8/8 | 7 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AE3F`](../native-code/x2/x2-shared-08ae2b.md) | `08:AE3F` | `042E3F` | 8/8 | 6 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AE5E`](../native-code/x2/x2-shared-08ae2b.md) | `08:AE5E` | `042E5E` | 8/8 | 1 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AE6D`](../native-code/x2/x2-shared-08ae2b.md) | `08:AE6D` | `042E6D` | 8/8 | 1 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AE77`](../native-code/x2/x2-shared-08ae2b.md) | `08:AE77` | `042E77` | 8/8 | 4 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AE81`](../native-code/x2/x2-shared-08ae2b.md) | `08:AE81` | `042E81` | 8/8 | 4 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AF7D`](../native-code/x2/x2-shared-08ae2b.md) | `08:AF7D` | `042F7D` | 8/8 | 7 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AF91`](../native-code/x2/x2-shared-08ae2b.md) | `08:AF91` | `042F91` | 8/8 | 6 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AFB0`](../native-code/x2/x2-shared-08ae2b.md) | `08:AFB0` | `042FB0` | 8/8 | 1 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AFBF`](../native-code/x2/x2-shared-08ae2b.md) | `08:AFBF` | `042FBF` | 8/8 | 1 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AFC9`](../native-code/x2/x2-shared-08ae2b.md) | `08:AFC9` | `042FC9` | 8/8 | 4 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AFD3`](../native-code/x2/x2-shared-08ae2b.md) | `08:AFD3` | `042FD3` | 8/8 | 4 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+
+## Stored arm release in the fortress shaft with real pad input
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:AE55`](../native-code/x2/x2-shared-08ae2b.md) | `08:AE55` | `042E55` | 8/8 | 1 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AFA7`](../native-code/x2/x2-shared-08ae2b.md) | `08:AFA7` | `042FA7` | 8/8 | 1 | — | Interrupt either airborne arm shot with Jump and test the queued wall shot |
+| X2 | [`08:AE9A`](../native-code/x2/x2-buster-storage.md) | `08:AE9A` | `042E9A` | 8/8 | 1 | — | Arm upgrade, independent Buster stocks and release routing |
+| X2 | [`08:AFEC`](../native-code/x2/x2-buster-storage.md) | `08:AFEC` | `042FEC` | 8/8 | 1 | — | Arm upgrade, independent Buster stocks and release routing |
+
+## Observed terrain probes before and after the X1 rescue target
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:92AC`](../native-code/x1/x1-terrain-motion.md) | `84:92AC` | `0212AC` | 8/16 | 4 | — | Conveyor floor correction and horizontal collision recheck |
+| X1 | [`84:9242`](../native-code/x1/x1-terrain-slopes.md) | `84:9242` | `021242` | 16/16 | 4 | — | Floor sampling, slope resolution and center resampling |
+| X1 | [`88:A5AC`](../native-code/x1/x1-shared-88a708.md) | `88:A5AC` | `0425AC` | 8/8 | 2 | — | Intro ally, impact acknowledgment, two distinct holds and exhaustion |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

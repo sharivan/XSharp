@@ -1,0 +1,148 @@
+{
+  "id": "x3-shared-04cbc4",
+  "game": "X3",
+  "title": "Actor overlap search with an explicit self exclusion",
+  "summary": "$04:CBC4 (headerless file offset $024BC4). At D=the source actor, clear its HP marker before any gate. Search the 15 actor slots in order. The first matching candidate returns its ID in A and its full address at $00:0000. The adjacent projectile search uses a different contract. The direct tests do not establish a natural X3 caller.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x1/x1-actor-compressor.md",
+    "docs/parity/native-code/x2/x2-actor-gas-pipe.md",
+    "XSharp/Engine/Entities/INativeProjectileContact.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04CBC4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Mask source HP, check the source locks and select the first slot.",
+      "notes": {
+        "04CBC4": "The direct entry uses M8, D at the source and DBR=$06 for the comparator. Widen indexes. The initial accumulator width is essential.",
+        "04CBCA": "Persist only the low seven bits before checking for zero. This also runs on a locked or unsubmitted source.",
+        "04CBD0": "Nonzero +$30 suppresses all candidates.",
+        "04CBD4": "Any nonzero byte at +$0E admits the scan.",
+        "04CBD6": "First of 15 slots at $0D18 plus 64 times the index."
+      }
+    },
+    {
+      "at": "04CBD9",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Publish source D for CPX, then return the first matching candidate.",
+      "notes": {
+        "04CBDC": "Use the low WRAM mirror. Restage D on every iteration because the comparator reuses this scratch.",
+        "04CBE4": "Skip the exact address of the source actor.",
+        "04CBE9": "An active candidate needs a nonzero first byte. Bit 6 is accepted.",
+        "04CBEE": "Check the candidate receiver lock independently. Its previous submission byte and HP are not checked.",
+        "04CBF0": "Use the shared descriptor test. Carry clear skips a miss or absent descriptor.",
+        "04CBF6": "Load the ID after carry is set. N and Z describe the ID, including the synthetic zero-ID case.",
+        "04CBF9": "Store the full pointer before SEP truncates X."
+      }
+    },
+    {
+      "at": "04CBFF",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Advance by $40 without testing the exclusive boundary.",
+      "notes": {
+        "04CBFF": "Widen A and clear C before adding the stride.",
+        "04CC09": "The last admissible base is $1098. The back edge enters with M16 and X16, then repeats REP."
+      }
+    },
+    {
+      "at": "04CC0B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return with Z set.",
+      "notes": {
+        "04CC0B": "SEP sets both byte widths and forces Z. A, N, C and the scratch pointer do not uniquely identify all failures."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte with the high bit always cleared on entry.",
+      "refs": [
+        "04CBC6",
+        "04CBCA"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Any nonzero value blocks this source.",
+      "refs": [
+        "04CBCE"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Require a nonzero prior status.",
+      "refs": [
+        "04CBD2"
+      ]
+    },
+    {
+      "base": "Candidate at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. No flag-$40 exclusion.",
+      "refs": [
+        "04CBE6"
+      ]
+    },
+    {
+      "base": "Candidate at X",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Candidate-side receiver lock.",
+      "refs": [
+        "04CBEB"
+      ]
+    },
+    {
+      "base": "Candidate at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Returned actor ID.",
+      "refs": [
+        "04CBF6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary source address and final hit pointer. Comparator scratch on some misses.",
+      "refs": [
+        "04CBDC",
+        "04CBE1",
+        "04CBF9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04CBF1",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CBF0",
+      "meaning": "Descriptor intersection with D at source and X at candidate."
+    }
+  ],
+  "gaps": [
+    "Regression in test_x3_frost_scan.py. A locked second slot and a third just outside the box let flag-$41 ID $A5 in the last slot return A=$A5, pointer $1098 and X=$98. Advancing the target by one pixel gives the full 15-iteration miss. A zero-ID control still writes the pointer but also sets Z.",
+    "The same first-match and HP-mask controls pass at X1 $84:9B7E and X2 $08:D7D5. X1 starts its actor array at $0E68. In X3 neither long mirror appears in the image and there is no bank-$04 word $CBC4. An indirect or derived reference remains possible.",
+    "XSharp IEnemyProjectile exposes filtering for a different scan. The actor helper has no destructive projectile-response logic. A gameplay comparison needs a demonstrated X3 caller and its use of the ID or pointer."
+  ]
+}

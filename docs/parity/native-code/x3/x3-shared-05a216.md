@@ -325,6 +325,7 @@ Initial CX4 list counts in the two live producer records. DBR 06 selects low WRA
 - `tools/parity/native_cx4_inputs.py`
 - `tools/parity/test_native_cx4_inputs.py`
 - `docs/parity/native-cx4-inputs/README.md`
+- `docs/parity/native-cx4-programs/segments.md`
 
 ## Open questions
 
@@ -332,3 +333,4 @@ Initial CX4 list counts in the two live producer records. DBR 06 selects low WRA
 - The optional interrupt worker at $7E:2388, copied from $08:8388, tests $1F67 and uses $1F73 as the VRAM word destination for a $0900-byte DMA from $00:6300. Whether this route runs after each publication and what the CX4 produces require an interrupt and hardware trace.
 - Neither the reviewed X3 registrations nor the SigmaVirus shell establish this two-record update in XSharp. Compare the actor $60 counters, admission of event $20 and the consumption order of simultaneous producers before assigning a visible effect to each channel.
 - The paired CX4 input study joins this seed fragment to the two-row producer and its consumer in isolation. The X2 actor 5E and X3 actor 60 lists have matching normalized record hashes. The live count can be changed independently of the directory pointer. Intervening gameplay and device output are separate questions.
+- Under the command 08 interpreter, 08:58 and 08:5C read and write only the count at $6295. Inverting $6296 leaves every visited word, record address, projected endpoint and remaining internal RAM byte unchanged in the test. The adjacent byte is outside the counter on this path.

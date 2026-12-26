@@ -2,13 +2,16 @@
   "id": "x1-pool-f336-0e",
   "game": "X1",
   "title": "Stage 05 platform group and two closed movement paths",
-  "summary": "No type 0 placement with ID $0E appears in the X1 extraction. The stage 05 crossing logic creates these 48-byte records dynamically. Six follow a rectangle and four follow a five-leg circuit. The parameter selects an initial segment, position and remaining distance. Each movement visit translates first, decrements the segment count next and reaches the visibility gate even when changing direction. A complete rectangle takes 1152 movement visits. The route with a diagonal takes 704. These are per-controller counts, independent of the stage scheduler. The ROM probe now starts at $81:F91A on both sides of all five actual gates, stage 05 events 5, 6, 7, 8 and 32. At the low gate, X=255→256 allocates ten slots. At the high gate, X=944→943 does so. At full capacity the parameters in ascending slot order are $89,$88,$87,$86,5,4,3,2,1,0. The real $80:D2F4 pass visits the ten controllers at $83:EFFE in that order. All 11,520 movement samples, including the second lap prefix of each five-leg route, agree with the packaged airport_circuit fields.",
+  "summary": "No type 0 placement with ID $0E appears in the X1 extraction. The stage 05 crossing logic creates these 48-byte records dynamically. Six follow a rectangle and four follow a five-leg circuit. The parameter selects an initial segment, position and remaining distance. Each movement visit translates first, decrements the segment count next and reaches the visibility gate even when changing direction. A complete rectangle takes 1152 movement visits. The route with a diagonal takes 704. These are per-controller counts, independent of the stage scheduler. The ROM probe now starts at $81:F91A on both sides of all five actual gates, stage 05 events 5, 6, 7, 8 and 32. At the low gate, X=255→256 allocates ten slots. At the high gate, X=944→943 does so. At full capacity the parameters in ascending slot order are $89,$88,$87,$86,5,4,3,2,1,0. The real $80:D2F4 pass visits the ten controllers at $83:EFFE in that order. All 11,520 movement samples, including the second lap prefix of each five-leg route, agree with the packaged airport_circuit fields. test_x1_platform_contacts executes the two calls beginning at $83:F11B with a standing player box installed by the idle initializer. Platform +$20 selects $86:DAAD then $86:DAB1 (file $035AAD..035AB4, four bytes per descriptor). At the upper inclusive edge, $84:AB77 can establish support at player Y=-32 relative to the platform and horizontal separation up to 21. The independent $84:AB4C can publish $0BD4.7 at horizontal separation up to 29 inside its own vertical interval. The earlier check resolves equal penetrations vertically and limits correction to eight integer pixels. A saved rider first receives the integer displacement unless $0BD3 or $0BD4 has bit two set. The packaged airport_circuit point uses Y offset −13 and half height 5. Its nominal top is one pixel below the primary ROM top.",
   "sources": [
     "EnemyExtractor/RomImage.cs",
     "docs/levels/native-spatial-triggers.md",
     "tools/levels/hooks/X1/05/Crossings.lua",
     "docs/parity/native-code/x1/x1-drop-motion.md",
-    "tools/parity/test_x1_crossing_platforms.py"
+    "tools/parity/test_x1_crossing_platforms.py",
+    "tools/parity/test_x1_platform_contacts.py",
+    "tools/levels/hooks/x1_crossings.py",
+    "XSharp/Engine/Entities/Objects/PathPlatform.cs"
   ],
   "blocks": [
     {
@@ -601,6 +604,39 @@
         "8280D2": "Inside routes to the shared processing continuation.",
         "8280D6": "Outside clears +$0E, leaving the path and occupancy intact."
       }
+    },
+    {
+      "at": "849C59",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Continue the extent reads for both checks.",
+      "notes": {
+        "849C59": "Half height is six for correction and five for the flag-only test.",
+        "849C5D": "Add the other half height in byte mode."
+      }
+    },
+    {
+      "at": "849C80",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Local X origin in x1-drop-motion, used by both contact helpers.",
+      "notes": {
+        "849C80": "M16 fetches both offset bytes. The low byte is zero in these two rows.",
+        "849C83": "Retain only the horizontal offset."
+      }
+    },
+    {
+      "at": "849CCE",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "If horizontal contact succeeded, read the second center byte separately.",
+      "notes": {
+        "849CCE": "Fetch the vertical offset and half width as a word.",
+        "849CD1": "Retain only the offset for signed extension."
+      }
     }
   ],
   "fields": [
@@ -1107,12 +1143,29 @@
       "target": "8282B9",
       "use": "81FADB",
       "meaning": "Allocate from the same 48-byte pool scanned by the scheduler."
+    },
+    {
+      "at": "83F11C",
+      "width": 2,
+      "bank": "86",
+      "target": "86DAAD",
+      "use": "83F11B",
+      "meaning": "Primary contact and carry via platform +$20."
+    },
+    {
+      "at": "83F125",
+      "width": 2,
+      "bank": "86",
+      "target": "86DAB1",
+      "use": "83F124",
+      "meaning": "Secondary status check via platform +$20."
     }
   ],
   "gaps": [
-    "test_x1_crossing_platforms sweeps the four X=256 placements and the X=944 placement as independent triggers with a fixed camera. It checks every free-slot prefix from zero through ten. Any surviving platform suppresses a new group. The shipping script starts points individually. Real scene admission, interference by other items and player carry remain to be observed.",
+    "test_x1_crossing_platforms sweeps the four X=256 placements and the X=944 placement as independent triggers with a fixed camera. It checks every free-slot prefix from zero through ten. Any surviving platform suppresses a new group. The shipping script starts points individually. Real scene admission, interference by other items and player carry in a live room remain to be observed.",
     "The ROM columns and rectangle offsets assume DBR $86 from $80:801B. The shared overlap listing ends after the first extent sum. The horizontal correction branch and the inner display path were not followed to completion.",
-    "The regular scan is shown. A restricted dispatch entering $80:D34E skips the coordinate snapshots. The carry behavior in that scheduler mode and the actual availability of all ten records remain unverified."
+    "The regular scan is shown. A restricted dispatch entering $80:D34E skips the coordinate snapshots. The carry behavior in that scheduler mode and the actual availability of all ten records remain unverified.",
+    "The direct boundary probe exercises 55 edge and corner samples per entry plus transfer and flag controls. A separate test follows the first placed route slot through the item pass. Compare the final player correction in a moving room, including other solids. Deck dimensions alone do not prove the managed collision outcome."
   ],
   "dataReads": [
     {
@@ -1142,6 +1195,30 @@
       "count": 10,
       "stride": 2,
       "meaning": "Initial segment distance at +$29. Decrement after moving. Integer X and Y change without writing their fraction bytes."
+    },
+    {
+      "at": "860000",
+      "uses": [
+        "849C80",
+        "849C4E",
+        "849C59"
+      ],
+      "firstIndex": 55981,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Center offsets (0, -13), half extents (15, 6). Used by $84:AB77 for displacement and support. M16 reads both offsets. The second byte is also read separately at $84:9CCE."
+    },
+    {
+      "at": "860000",
+      "uses": [
+        "849C80",
+        "849C4E",
+        "849C59"
+      ],
+      "firstIndex": 55985,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Center offsets (0, -13), half extents (23, 5). Used by $84:AB4C for the second status check. M16 reads both offsets. The second byte is also read separately at $84:9CCE."
     }
   ]
 }

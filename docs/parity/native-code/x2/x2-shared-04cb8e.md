@@ -595,10 +595,12 @@ Initial CX4 list counts in the two live producer records. DBR 06 selects low WRA
 - `tools/parity/native_cx4_inputs.py`
 - `tools/parity/test_native_cx4_inputs.py`
 - `docs/parity/native-cx4-inputs/README.md`
+- `docs/parity/native-cx4-programs/segments.md`
 
 ## Open questions
 
 - The fixture gives +$34,$36,$38,$3A,$3B distinct values. Expect two commands with Y=1 then 0, parameters at $7F86..88 and $7F90..91, and a word write to $6295 on each. Its first high byte is the second selector $0C. Its second high byte comes from $1E38, which this writer leaves alone. A pending count of $F0 wraps to zero and suppresses the consumer. The tests observe CPU writes, with the copied Cx4 entries intercepted. No device output, IRQ timing or pixel equivalence has been measured.
-- The phase bytes and scale-like value match the layout used by Chop Register and actor $5E. The implied axes and hardware interpretation remain hypotheses here. Duplicate producer calls before a drain would overwrite the same slots while increasing the count. The reader terminates on equality with a byte advancing by eight. A stable nonmultiple of eight cannot match, and multiple producers would need scheduling checks. No collision of producers is claimed.
+- The phase bytes and scale-like value match the layout used by Chop Register and actor $5E. The command 08 probe rotates Y/Z, X/Z and X/Y using the low, middle and high angle bytes. The live values during gameplay remain unverified. Duplicate producer calls before a drain would overwrite the same slots while increasing the count. The reader terminates on equality with a byte advancing by eight. A stable nonmultiple of eight cannot match, and multiple producers would need scheduling checks. No collision of producers is claimed.
 - The placements at $29:D438 and $29:E94D are type 3 $6D/00 in stages $00 and $06. No $6D registration was found in the inspected X2 enemy roster or boss module. X2SceneMemory describes a low-WRAM frame, sufficient for the row and camera values but insufficient for Cx4 port traffic. Capture $1F69 before $08:E48E and $1F67 before the interrupt. Neither placement proves a route to checkpoint 06/4.
 - The paired CX4 input study joins this seed fragment to the two-row producer and its consumer in isolation. The X2 actor 5E and X3 actor 60 lists have matching normalized record hashes. The live count can be changed independently of the directory pointer. Intervening gameplay and device output are separate questions.
+- Under the command 08 interpreter, 08:58 and 08:5C read and write only the count at $6295. Inverting $6296 leaves every visited word, record address, projected endpoint and remaining internal RAM byte unchanged in the test. The adjacent byte is outside the counter on this path.

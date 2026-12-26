@@ -1629,3 +1629,68 @@ omits selectors `02` and `04`. The routine produces both at visits
 are one pass later. Cleanup at 124, 310 and 497 restores the colors
 before the ordinary scene pass. Include these generated sources when
 auditing the stage package. The camera positions are supplied by the test.
+
+## December 26 · Actor contacts, launches and the CX4
+
+Read the Windows note at `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`
+again with research tips `78a6e541` and `fa6a98b`. No new message.
+The pad and renderer replies remain in force. The trials below use
+the supported cartridge revisions. Reproduction of the five managed
+comparisons at `62966228` and `cd6a24c2` yielded the same 40 outputs
+from 37 tests. These particular differences are present on both revisions.
+See the [paired managed checks](../native-managed-replay/README.md#additional-launch-and-contact-controls)
+for the input hashes and reproduction commands.
+
+### Controls for the engine task
+
+- [X1 rectangles](../native-x1-contact-boxes/README.md). The same 19
+  native controller tests connect executed pointer stores to 37
+  rectangles. The horizontal path fetches 595 pairs of offsets. Only
+  221 visits use the Y comparison. Keep byte offsets and half extents
+  separate. The additional terrain replay checks 15 profiles from
+  10 tests, without counting the extra-life bytes a second time.
+- [Zero during the Intro](../native-code/x1/x1-shared-88a708.md).
+  For the 48 archived Rev 1 centers at 1627–1674, a USA v1.0 probe on
+  the original stage-zero foreground also ends at X=7347.25 with both
+  camera bounds at 7251. An artificial wall at X=7344 shows the order
+  of presentation, comparison and subsequent correction. The ordinary
+  rescue trace alone does not establish a discrepancy.
+- [X2 stored shot on the ground](../native-buffer-turn/README.md).
+  For a buffered second shot, Left on visit 16 enters `$08:B96A`
+  before the request for `$4C`. The second launch on 24 is at X=104
+  vs 152. Check the facing change on 16 before adjusting gun origins.
+- [X2/12 shaft](../native-arm-shaft/README.md). Four shortened
+  approaches agree on launch. Eight full approaches differ. With
+  the first stock, jumping next to the wall launches weapon 03
+  on visit 2 with pose 54. The managed launch on 7 is weapon 01,
+  pose 120. Holding toward the wall instead gives visits 6 vs 5.
+  With the second stock the [isolated wall kick](../native-arm-kick/README.md)
+  also exposes the palette restore clobbering Y before the facing
+  inversion. The original can start with VX=−376 on either side.
+- [X2 launch velocities](../native-launch-controllers/README.md).
+  Compare the increment after the angle search. The two actor
+  calculations differ on 7/8 seeds and 3/7 dives. The common
+  helper agrees for those 15 controls and all 50 head launches.
+  For [X3](../native-code/x3/x3-shared-04de22.md), direct execution
+  proves the helper's arithmetic. Its ordinary caller remains open.
+- [X3 Earth Commander rotor](../native-frost-rotor/README.md).
+  The first two of three offsets touch a charged shield. All nine
+  rectangles match. `$04:EB42–46` supplies separate zero contact
+  damage and response 3. The real managed rotor reports 0/0 and
+  survives both overlaps. A control with 0/3 fixes both removals
+  while preserving zero contact damage. Keep the
+  [slot reuse case](../native-code/x3/x3-shared-04cc0e.md) separate.
+  At visit 54 the new arc in `$1318` is scanned with the old
+  descriptor before it can initialize its own rectangle.
+
+### CX4 command 08
+
+The [HG51B program listing](../native-cx4-programs/README.md) covers
+3,051 words in each of X2 and X3. Two instructions select different
+point banks. [The command probes](../native-cx4-programs/segments.md)
+follow all 16 submissions through the installed wrappers and check
+17,185 external reads in order. Inverting `$6296` has no effect on the
+tested command. Only `$6295` is read and decremented as the count.
+The synthetic axis control reaches all 505 words on pages 08 and 0A
+and both outcomes at 15 conditional sites. These measurements
+exclude host wait timing, DMA completion and display parity.

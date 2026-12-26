@@ -27,6 +27,7 @@ import native_aux_maps as auxiliary
 import native_door_maps as doors
 import native_stage_palettes as palettes
 import native_hdma_tables as hdma
+import native_cx4_programs as hg
 import native_actor_headers as actor_headers
 import native_palette_cycles as cycles
 import native_x1_stage01_columns as columns
@@ -331,8 +332,12 @@ def coverage(games):
         "readers to their inputs and waits. "
         "See the [linked group comparison](parity/native-linked-roles/README.md) for the X2 CF-0 "
         "caller schedule and isolated X3 reader. "
+        "The [X1 contact rectangles](parity/native-x1-contact-boxes/README.md) link actor stores to the comparator. "
         "The [CX4 input directories](parity/native-cx4-inputs/README.md) connect X2 and X3 queue "
         "writers to CPU port writes and referenced records. "
+        "The [HG51B listing](parity/native-cx4-programs/README.md) counts decoded program spans "
+        "in the byte union. The [separate probes](parity/native-cx4-programs/segments.md) measure "
+        "the device's word addresses independently of 65C816 instruction visits. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "
@@ -604,6 +609,11 @@ def build(images, *, check_history=False):
                    actorInitializations=headers["placements"]["initialized"],
                    actorSetPairs=headers["placementSetPairs"], paletteCycleBytes=cycle["bytes"],
                    paletteCycleEvents=cycle["events"], paletteCycleSelectors=cycle["selectors"])
+    device_files = hg.documents({g: images[g] for g in hg.inputs.PROFILES})
+    asm.verify(device_files, hg.DEST)
+    for game in hg.inputs.PROFILES:
+        program = json.loads(device_files[game.lower()+".json"])
+        games[game].update(cx4ProgramBytes=program["programBytes"], cx4DecodedWords=program["words"])
     hdma_files = hdma.documents(images)
     asm.verify(hdma_files, hdma.DEST)
     for game, row in games.items():
