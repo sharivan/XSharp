@@ -268,16 +268,11 @@ public sealed class VileMkII : Boss
 
     private void OpenEscape()
     {
-        // $05:AAD1 replaces the two columns at $08F0 and $0900 separately.
-        for (int row = 0; row < 3; row++)
-        {
-            var point = Room + (240, 32 + row * 16);
-            var layout = Engine.World.ForegroundLayout;
-            layout.SetMapLocal(point, Engine.ResolveLevelMap("ForegroundTilemap", 0));
-            layout.SetMapLocal(point + (16, 0), Engine.ResolveLevelMap("ForegroundTilemap", 0x11C + row * 16));
-            Engine.SpawnExplosion(point + (8, 16));
-        }
-        Engine.PlayNativeSound(SoundGame, 0x23, "Vile escape", GetType().FullName);
+        var layout = Engine.World.ForegroundLayout;
+        VileMkIIControl.OpenFortressPassage(Room,
+            cue => Engine.PlayNativeSound(SoundGame, cue, "Vile escape", GetType().FullName),
+            Engine.EmitX3SmallExplosion,
+            (point, map) => layout.SetMapLocal(point, Engine.ResolveLevelMap("ForegroundTilemap", map)));
         exitDoor?.Target?.OpenPassage((0, -20), (13, 14));
         if (Engine.GameManager != null) Engine.GameManager.Context.VileDestroyed = Control.Destroyed;
         Engine.FinishBossEncounter(this);

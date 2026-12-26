@@ -13,6 +13,20 @@ public sealed partial class VileMkIIControl
 
     public static VileMkIIControl InFortress() => new() { Fortress = true, Y = -80 };
 
+    /// <summary>$05:AAD1. The three effects may fail independently. Always apply
+    /// the six foreground cells, walking the tables at $06:EDC5 in reverse.</summary>
+    public static void OpenFortressPassage(Vector room, Action<byte> sound, Action<Vector> burst,
+        Action<Vector, int> writeMap)
+    {
+        sound(0x23);
+        for (int row = 0; row < 3; row++)
+            burst(room + (248, 48 + row * 16));
+        for (int row = 2; row >= 0; row--)
+            writeMap(room + (256, 32 + row * 16), 0x11C + row * 16);
+        for (int row = 2; row >= 0; row--)
+            writeMap(room + (240, 32 + row * 16), 0);
+    }
+
     public static int VehicleFrame(int pose) => pose switch
     {
         0 => 0,

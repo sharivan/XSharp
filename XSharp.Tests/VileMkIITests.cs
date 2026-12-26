@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using XSharp.Bosses.X3;
@@ -210,6 +211,33 @@ public sealed class VileMkIITests
         Assert.Equal(VilePhase.Exit, c.Phase);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void EscapeRequestsAllThreeBurstsBeforeBothColumnsEvenWhenSaturated(int freeSlots)
+    {
+        var order = new List<(string Kind, int X, int Y, int Value)>();
+        int spawned = 0;
+        VileMkIIControl.OpenFortressPassage((2048, 512),
+            cue => order.Add(("cue", 0, 0, cue)),
+            point =>
+            {
+                order.Add(("burst", point.X.Floor(), point.Y.Floor(), 0));
+                if (spawned < freeSlots) spawned++;
+            },
+            (point, map) => order.Add(("map", point.X.Floor(), point.Y.Floor(), map)));
+
+        Assert.Equal(freeSlots, spawned);
+        Assert.Equal(new (string, int, int, int)[]
+        {
+            ("cue", 0, 0, 0x23),
+            ("burst", 0x8F8, 0x230, 0), ("burst", 0x8F8, 0x240, 0), ("burst", 0x8F8, 0x250, 0),
+            ("map", 0x900, 0x240, 0x13C), ("map", 0x900, 0x230, 0x12C), ("map", 0x900, 0x220, 0x11C),
+            ("map", 0x8F0, 0x240, 0), ("map", 0x8F0, 0x230, 0), ("map", 0x8F0, 0x220, 0)
+        }, order);
+    }
+
     private sealed class SourceFactAttribute : FactAttribute
     {
         public SourceFactAttribute()
@@ -223,6 +251,15 @@ public sealed class VileMkIITests
     public void DispatchAndReceiverMatchTheSuppliedGame()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        int index = 5;
+        VileMkIIControl.OpenFortressPassage((2048, 512), _ => { }, _ => { }, (point, map) =>
+        {
+            Assert.Equal(rom.Number(0x06EDC5 + 2 * index, 2), map);
+            Assert.Equal(rom.Number(0x06EDD1 + 2 * index, 2), point.X.Floor());
+            Assert.Equal(rom.Number(0x06EDDD + 2 * index, 2), point.Y.Floor());
+            index--;
+        });
+        Assert.Equal(-1, index);
         Assert.Equal(0x079474, rom.LogicEntry(0x49).Entry);
         Check(0x079474, 0x32C, "A25DCC6456CAC7AC2D931BBADFD7B83985E4AE23A000D3D2639B2EE3CF7FC0C4");
         Assert.True(rom.Read(VileMkIIControl.KangarooScript, Vehicle.Length).SequenceEqual(Vehicle));
