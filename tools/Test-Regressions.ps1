@@ -519,6 +519,19 @@ try {
         Invoke-PlayerStartupTest 'x3-buster-trails' (@(
             (Join-Path $sandboxLevels 'X3/09.xlevel'), '0', '--x3-buster-trails'
         ) + $enemyAssets) $x3Profile
+        Invoke-PlayerStartupTest 'x3-neon-movies' (@('--penguin', '0', '--saber-neon') + $enemyAssets) $x3Profile
+        foreach ($case in 'item_tracer', 'giga_crush', 'hyper_charge', 'missing-chip', 'conflict') {
+            $equipment = $x3Profile.Clone()
+            $equipment.XSHARP_WEAPONS = 'spin_wheel'
+            $equipment.XSHARP_ARMOR_HELMET = 'x2'
+            $equipment.XSHARP_ARMOR_BODY = 'x2'
+            $equipment.XSHARP_ARMOR_ARMS = if ($case -eq 'missing-chip') { 'x3' } else { 'x3:enhanced' }
+            $equipment.XSHARP_ARMOR_ABILITY = if ($case -in 'missing-chip', 'conflict') { 'hyper_charge' } else { $case }
+            if ($case -eq 'conflict') { $equipment.XSHARP_WEAPON = 'spin_wheel' }
+            Invoke-PlayerStartupTest "sandbox-armor-$case" (@(
+                '--penguin', '0', "--startup-armor-ability=$case"
+            ) + $enemyAssets) $equipment
+        }
         # Run the Catfish movie groups once, independently of the stage's enemy cases.
         $catfishLevel = Join-Path $sandboxLevels 'X3/05.xlevel'
         if ($env:XSHARP_TEST_X3_OPENING) {

@@ -230,6 +230,9 @@ internal static class Program
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
             if (args.Contains("--demo-initial-armor"))
                 return StrictX1DemoSmoke.RunStartupArmor(engine);
+            const string startupAbility = "--startup-armor-ability=";
+            if (args.FirstOrDefault(a => a.StartsWith(startupAbility, StringComparison.Ordinal)) is { } abilityCase)
+                return ArmorAbilityStartupSmoke.Run(engine, abilityCase[startupAbility.Length..]);
             if (args.Contains("--x1-checkpoint-background"))
                 return LevelAnimationSmoke.RunCheckpointBackground(engine);
             if (args.Contains("--fortress-platforms"))
