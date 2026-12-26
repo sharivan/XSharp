@@ -8,6 +8,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 
 | Base | Offset | Bytes | Interpretation | Instructions |
 | --- | --- | ---: | --- | --- |
+| Player D=$09D8 | +$87 | 1 | Bit 4 marks the active effect. Bit 5 is a separate action request and survives this cleanup. | `08:A4DC` |
+| Low WRAM | $08D1 and $08D8 | 1 | Each seven-byte HDMA record starts with a byte enable. This path disables only the first two, without writing $420C. | `08:A4D4`, `08:A4D7` |
 | Low WRAM | $09D8..$1F75 | 5534 | Separate broad clear on twelve of the thirteen paths. Its upper limit leaves the two window-mask bytes intact. | `00:DA5F`, `00:DA62`, `00:DA65`, `00:DA6B` |
 | Low WRAM | $08D1..$08FB | 43 | Only the seven header bytes at stride 7 are cleared by the following helper. | `00:87FC`, `00:87FF`, `00:8802`, `00:8805`, `00:8808`, `00:880B`, `00:880E` |
 | System direct page | +$A3 | 1 | Bits 0 through 2 are requested by the common scheduling tail. | `00:86D0`, `00:86D2` |
@@ -1071,11 +1073,16 @@ Pause dispatcher establishes a different direct page.
 
 ### 08:A4D0
 
-Restore call in bank $08.
+Finish the Giga window effect. Both JSRs use D=$09D8 and DBR=$06. File $0424D0..$0424DE is already in the $08:A1B6 Giga receipt. The five instructions after the JSL complete the local return contract.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-08:A4D0   8   8   JSL $08A52D       ; Apply the window backup before the controller leaves this phase.
+08:A4D0   8   8   JSL $08A52D       ; Restore the sparse $7F:CD40 backup including the two device writes before touching the descriptors.
+08:A4D4   8   8   STZ $08D1         ; Deactivate channel 7 by clearing only the first descriptor header.
+08:A4D7   8   8   STZ $08D8         ; Deactivate channel 6 at stride seven. The twelve configuration bytes survive.
+08:A4DA   8   8   LDA #$10          ; Set A low to $10 and clear N. The hidden accumulator byte is unchanged.
+08:A4DC   8   8   TRB $87           ; Clear bit 4 at $0A5F. Z reports whether that bit was already clear before TRB.
+08:A4DE   8   8   RTS               ; RTS with M8/X8. C, V, X, Y, D and DBR survive. Neither caller consumes Z.
 ```
 
 ### 08:9E7D
@@ -1202,8 +1209,16 @@ Companion restore helper.
 - `docs/parity/native-code/x2/x2-pause-open.md`
 - `docs/parity/native-code/x2/x2-pause-return.md`
 - `XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs`
+- `XSharp/Engine/Entities/PlayerGigaCrush.cs`
+- `XSharp.Tests/X2GigaWindowTests.cs`
+- `docs/parity/x2-giga-crush-source.json`
+- `docs/parity/native-code/x2/x2-shared-0087fc.md`
+- `docs/parity/native-code/x2/x2-pool-f9ea-00.md`
+- `docs/parity/native-code/x2/x2-pool-f653-0e.md`
+- `tools/parity/test_native_rechecks.py`
 
 ## Open questions
 
 - Static review of local image SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Counts assume D=0 and DBR=$06, with the usual low-WRAM and device mirrors. Ordinary program-bank calls are shown in bank $00. The same local JSR word would retain program bank $80 under the high LoROM mirror. The $08 display service listings use ROM source addresses with the relocated execution addresses identified separately.
 - Call sequences and direct store coverage are structural. Interrupt interleaving, each transition actually taken, and any visible result were not measured. A later update can supersede any default before publication.
+- The player calls $08:A4D0 unconditionally at $08:A164 after normal expansion, but $08:A649 calls only with +$87 bit 4 set. X2GigaWindowControl.Step case 16 restores the saved fields and disables both descriptors when the expansion passes both edges. Player.CancelGigaCrush discards the window object. Test interruption both before and after the snapshot at $08:9E85. The native latch is set earlier at $08:9E4D, so a forced early interruption could restore older values. Reachability and the visible result are unconfirmed.

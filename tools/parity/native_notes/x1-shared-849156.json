@@ -1,0 +1,611 @@
+{
+  "id": "x1-shared-849156",
+  "game": "X1",
+  "title": "Long foreground index entry, material callers and a fifteen-cell row",
+  "summary": "X1 USA v1.0, $84:9156 at headerless file offset $021156. The long entry wraps the existing $84:916A short routine. With M16/X16, D zero and binary arithmetic, supply integer pixels x at $0000 and y at $0002. Each axis uses bits 8..12 to select a scene and 4..7 for a cell. Return its even byte offset in A and X, scene byte in word Y. The caller still has to fetch a map word and optionally look up a material. Along with the two assigned callers, the same long entry serves the moving $0C effect and two probes under D = $1E08.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-gulpfer.md",
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-terrain-slopes.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-1a.md",
+    "docs/parity/native-code/x1/x1-event-02.md",
+    "docs/parity/native-code/x1/x1-pool-f793-28.md",
+    "docs/parity/native-code/x1/x1-service-819e97.md",
+    "docs/parity/native-code/x1/x1-service-848000.md",
+    "XSharp.Enemies.X1/Enemies/Functional/Gulpfer.cs",
+    "XSharp/Engine/World/Layout.cs",
+    "tools/parity/test_x1_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "849156",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Long wrapper in bank $84. DBR and incoming A, X, Y and arithmetic flags are not inputs to the index calculation.",
+      "notes": {
+        "849156": "JSR uses the program bank. The helper reads D-relative scratch and the explicit long grid pointer.",
+        "849159": "RTL with D, DBR and widths unchanged. C and V clear, N/Z from the final 16-bit offset."
+      }
+    },
+    {
+      "at": "84916A",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Pointer setup in the shared routine. See x1-terrain-slopes for the complete 38-instruction body.",
+      "notes": {
+        "84916D": "Low word $E800.",
+        "849172": "Write $007E, including a zero at D+$13. Following code constructs the two byte offsets."
+      }
+    },
+    {
+      "at": "84918C",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "The exit supplies a byte offset even when the scene byte has bit 7 set.",
+      "notes": {
+        "84918E": "Move the high X byte into the low half.",
+        "849192": "Keep five bits as the scene column.",
+        "849196": "Select Y bits 8..12 and shift them right three times for the row base.",
+        "84919F": "Grid index = 32 * ((y >> 8) & 31) + ((x >> 8) & 31).",
+        "8491A0": "Read a word even on index $03FF. Only the byte at $7E:EBFF matters there.",
+        "8491A2": "Discard the following byte.",
+        "8491A5": "Y preserves all eight scene bits.",
+        "8491A7": "Each scene occupies $0200 bytes. Shift scene bit 7 into carry.",
+        "8491A8": "Explicitly discard that bit.",
+        "8491A9": "Add the even in-scene offset 0..$01FE. Neither unsigned nor signed overflow can occur.",
+        "8491AB": "X = A = 512 * (scene & 127) + 2 * (16 * ((y >> 4) & 15) + ((x >> 4) & 15))."
+      }
+    },
+    {
+      "at": "82EED9",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Gulpfer probe, M8/X8 and D on the actor. The absolute scratch stores assume a low WRAM mirror such as DBR $86.",
+      "notes": {
+        "82EEDD": "Copy integer X into shared scratch.",
+        "82EEE3": "Subtract 18 from integer Y as a word. Negative values wrap.",
+        "82EEE9": "Save the actor pointer.",
+        "82EEED": "Install D zero for the long entry.",
+        "82EEF2": "Use the even byte offset to fetch the map number.",
+        "82EEF6": "The map word itself is the byte displacement for material lookup.",
+        "82EEFF": "Repeat the bank-word load.",
+        "82EF02": "Replace the grid pointer. Only $10..$12 are used by the next instruction.",
+        "82EF06": "Return only the low material byte. The masked high byte is zero.",
+        "82EF0B": "PLD restores the actor and replaces N/Z. Test the returned byte explicitly."
+      }
+    },
+    {
+      "at": "83BE72",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Actor $18 scanner. The point service is called with M8/X16 and X on the weapon.",
+      "notes": {
+        "83BE72": "Supply the contact point in $0000 and $0002. This call preserves the caller's widths.",
+        "83BE77": "Widen A only. X and Y are already words.",
+        "83BE7C": "Switch D to zero for the same indexer.",
+        "83BE81": "The current foreground map is sampled after the point calculation.",
+        "83BE90": "Material word. Keep the adjacent high byte hidden by narrowing A.",
+        "83BE95": "Reload the weapon pointer only after restoring actor D.",
+        "83BE97": "Only material $34 continues to the replacement path in x1-actor-18."
+      }
+    },
+    {
+      "at": "81F182",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Moving child in x1-pool-f3cf-1a. Its slot ID is $0C and $1A is its animation group.",
+      "notes": {
+        "81F182": "The movement pass has already updated the coordinates.",
+        "81F187": "Material $0D continues to visibility.",
+        "81F18B": "$0E also continues.",
+        "81F18D": "Release on every other material."
+      }
+    },
+    {
+      "at": "81F191",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The two accepted materials still need a visibility check.",
+      "notes": {
+        "81F197": "Zero activity takes the same release exit."
+      }
+    },
+    {
+      "at": "81F19A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Previously separate sample routine. Its Y is independent of the Gulpfer constant.",
+      "notes": {
+        "81F19E": "Store current integer X.",
+        "81F1A4": "Mask off the byte at $1F2E.",
+        "81F1AD": "Subtract the current unsigned displacement.",
+        "81F1B0": "Reset C even on an underflow.",
+        "81F1B1": "Probe at integer Y minus displacement minus three.",
+        "81F1BB": "Replace D with zero for indexing.",
+        "81F1C0": "Fetch live map number.",
+        "81F1D2": "The scratch long pointer now addresses the material table.",
+        "81F1D9": "Return material in A low with byte widths. N/Z reflect the restored slot D."
+      }
+    },
+    {
+      "at": "848343",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Setup for the bank-$84 reader. The reachability of this mode during retail play is unresolved.",
+      "notes": {
+        "848349": "D = $1E08 during this mode.",
+        "848354": "Initialize +$04 and +$10 from the camera's horizontal coordinate.",
+        "84835B": "Initialize +$07 and +$12 from camera Y.",
+        "848365": "Save the material table base.",
+        "848371": "Save its bank."
+      }
+    },
+    {
+      "at": "84839B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Even phase offset in the mode's direct page.",
+      "notes": {
+        "84839D": "The table selects two different consumers of the same row cache."
+      }
+    },
+    {
+      "at": "848482",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "The update for offset two restores mode D before the point reader.",
+      "notes": {
+        "848482": "Recover the mode pointer after temporarily changing D.",
+        "848485": "The path through $8705 emits three values before the point sample."
+      }
+    },
+    {
+      "at": "84874A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Single point read. The preceding display helper uses byte A. REP establishes both word widths here.",
+      "notes": {
+        "84874C": "X from mode +$1B.",
+        "848751": "Y from mode +$1D.",
+        "84875A": "Use D zero for the call.",
+        "84875F": "Fetch the map word, with no material conversion at this point.",
+        "848763": "Store to global scratch before restoring D.",
+        "848766": "Save the same word to mode +$21."
+      }
+    },
+    {
+      "at": "8484B5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared row setup for phases four and ten.",
+      "notes": {
+        "8484B5": "Set the low row count to zero.",
+        "8484C3": "Start X at +$04 plus 24.",
+        "8484CB": "Start Y at +$07 plus 24."
+      }
+    },
+    {
+      "at": "848516",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six.",
+      "notes": {
+        "848518": "Build one row with both widths 16."
+      }
+    },
+    {
+      "at": "8485C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase twelve.",
+      "notes": {
+        "8485C4": "Build one row before the alternate consumer."
+      }
+    },
+    {
+      "at": "8488F9",
+      "count": 32,
+      "m": 16,
+      "x": 16,
+      "role": "Read fifteen live foreground map words across one row. No material conversion inside the loop.",
+      "notes": {
+        "8488FB": "Clear the word-sized destination displacement.",
+        "8488FF": "Initial pixel X.",
+        "848904": "Use only the low row counter.",
+        "84890C": "Pixel Y = origin Y + 16 * row modulo 65536.",
+        "848911": "Each iteration borrows D zero.",
+        "84891A": "Restore mode D before indexing the cache.",
+        "84891B": "Use X as the map byte displacement.",
+        "848920": "Temporarily switch X to the destination displacement.",
+        "848922": "Offsets 0, 2, ... $1C all receive a word.",
+        "848929": "Recover the foreground offset. PLX changes N/Z but preserves the final comparison's carry.",
+        "84892A": "Stop after storing word 15.",
+        "848930": "Advance X by 16 pixels. Reindexing every time permits a scene boundary inside the row.",
+        "848938": "Advance the cache displacement by two."
+      }
+    },
+    {
+      "at": "84893C",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Row completion.",
+      "notes": {
+        "84893C": "C set. Word A holds the final map, X its byte offset and Y the final scene."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Pixel X when D is zero.",
+      "refs": [
+        "82EEDD",
+        "81F19E",
+        "84874E",
+        "8488FF",
+        "848933"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Pixel Y. The single point reader later overwrites it with the map word.",
+      "refs": [
+        "82EEE6",
+        "81F1B4",
+        "848753",
+        "848763",
+        "84890E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Temporary child displacement. The indexer leaves the five-bit horizontal scene coordinate here.",
+      "refs": [
+        "81F1A7",
+        "81F1AD",
+        "849192"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Even offset within the scene, 0..510.",
+      "refs": [
+        "8491A9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 4,
+      "meaning": "Grid pointer followed by zero. The material callers replace all four bytes.",
+      "refs": [
+        "84916D",
+        "849172",
+        "82EEFA",
+        "82EF02",
+        "83BE89",
+        "83BE8E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B92",
+      "size": 3,
+      "meaning": "Long base for the material-byte lookup. A word load at $0B94 also reads an unused neighbor.",
+      "refs": [
+        "82EEF7",
+        "82EEFF",
+        "83BE86",
+        "83BE8B",
+        "81F1C5",
+        "81F1CD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Additional vertical displacement for the moving effect's material sample.",
+      "refs": [
+        "81F1A1",
+        "81F1A4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:E800",
+      "size": 1024,
+      "meaning": "32 by 32 scene selectors. Coordinates differing by $2000 pixels alias.",
+      "refs": [
+        "84916D",
+        "849172",
+        "8491A0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:2000 + X",
+      "size": 2,
+      "meaning": "Map word. Long indexed addressing can carry into bank $7F for high synthetic offsets.",
+      "refs": [
+        "82EEF2",
+        "83BE81",
+        "81F1C0",
+        "84875F",
+        "84891B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:F0C8",
+      "size": 30,
+      "meaning": "Cache of fifteen map words.",
+      "refs": [
+        "848922",
+        "848926"
+      ]
+    },
+    {
+      "base": "Mode D = $1E08",
+      "offset": "+$1B",
+      "size": 4,
+      "meaning": "Pixel X and Y pair for the single read.",
+      "refs": [
+        "84874C",
+        "848751"
+      ]
+    },
+    {
+      "base": "Mode D = $1E08",
+      "offset": "+$21",
+      "size": 2,
+      "meaning": "Single map sample.",
+      "refs": [
+        "848766"
+      ]
+    },
+    {
+      "base": "Mode D = $1E08",
+      "offset": "+$23",
+      "size": 2,
+      "meaning": "Cache byte displacement.",
+      "refs": [
+        "8488FB",
+        "848920",
+        "848936"
+      ]
+    },
+    {
+      "base": "Mode D = $1E08",
+      "offset": "+$25",
+      "size": 4,
+      "meaning": "Origin X and Y for the row sweep.",
+      "refs": [
+        "8484C3",
+        "8484CB",
+        "8488FD",
+        "84890C"
+      ]
+    },
+    {
+      "base": "Mode D = $1E08",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Row number, masked even though the load is a word.",
+      "refs": [
+        "8484B5",
+        "848902",
+        "848904"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82EEEF",
+      "width": 3,
+      "target": "849156",
+      "use": "82EEEE",
+      "meaning": "Long entry with D zero and word registers."
+    },
+    {
+      "at": "83BE7E",
+      "width": 3,
+      "target": "849156",
+      "use": "83BE7D",
+      "meaning": "Long entry with D zero and word registers."
+    },
+    {
+      "at": "81F1BD",
+      "width": 3,
+      "target": "849156",
+      "use": "81F1BC",
+      "meaning": "Long entry with D zero and word registers."
+    },
+    {
+      "at": "84875C",
+      "width": 3,
+      "target": "849156",
+      "use": "84875B",
+      "meaning": "Long entry with D zero and word registers."
+    },
+    {
+      "at": "848917",
+      "width": 3,
+      "target": "849156",
+      "use": "848916",
+      "meaning": "Long entry with D zero and word registers."
+    },
+    {
+      "at": "849157",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "849156",
+      "meaning": "Short foreground indexer."
+    },
+    {
+      "at": "83BE73",
+      "width": 3,
+      "target": "84A544",
+      "use": "83BE72",
+      "meaning": "Compute the overlap point."
+    },
+    {
+      "at": "81F183",
+      "width": 2,
+      "bank": "81",
+      "target": "81F19A",
+      "use": "81F182",
+      "meaning": "Moving child sample."
+    },
+    {
+      "at": "81F18E",
+      "width": 3,
+      "target": "828398",
+      "use": "81F18D",
+      "meaning": "Release."
+    },
+    {
+      "at": "81F192",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81F191",
+      "meaning": "Visibility check."
+    },
+    {
+      "at": "848486",
+      "width": 2,
+      "bank": "84",
+      "target": "848705",
+      "use": "848485",
+      "meaning": "Single reader path."
+    },
+    {
+      "at": "848519",
+      "width": 2,
+      "bank": "84",
+      "target": "8488F9",
+      "use": "848518",
+      "meaning": "Read a row."
+    },
+    {
+      "at": "8485C5",
+      "width": 2,
+      "bank": "84",
+      "target": "8488F9",
+      "use": "8485C4",
+      "meaning": "Read a row."
+    },
+    {
+      "at": "8483C7",
+      "width": 2,
+      "bank": "84",
+      "target": "84845E",
+      "use": "84839D",
+      "meaning": "Mode phase 2."
+    },
+    {
+      "at": "8483C9",
+      "width": 2,
+      "bank": "84",
+      "target": "8484AB",
+      "use": "84839D",
+      "meaning": "Mode phase 4."
+    },
+    {
+      "at": "8483CB",
+      "width": 2,
+      "bank": "84",
+      "target": "848516",
+      "use": "84839D",
+      "meaning": "Mode phase 6."
+    },
+    {
+      "at": "8483CF",
+      "width": 2,
+      "bank": "84",
+      "target": "8484AB",
+      "use": "84839D",
+      "meaning": "Mode phase 10."
+    },
+    {
+      "at": "8483D1",
+      "width": 2,
+      "bank": "84",
+      "target": "8485C2",
+      "use": "84839D",
+      "meaning": "Mode phase 12."
+    },
+    {
+      "at": "82EEF3",
+      "width": 3,
+      "target": "7E2000",
+      "use": "82EEF2",
+      "meaning": "Map word base before adding X."
+    },
+    {
+      "at": "83BE82",
+      "width": 3,
+      "target": "7E2000",
+      "use": "83BE81",
+      "meaning": "Map word base before adding X."
+    },
+    {
+      "at": "81F1C1",
+      "width": 3,
+      "target": "7E2000",
+      "use": "81F1C0",
+      "meaning": "Map word base before adding X."
+    },
+    {
+      "at": "848760",
+      "width": 3,
+      "target": "7E2000",
+      "use": "84875F",
+      "meaning": "Map word base before adding X."
+    },
+    {
+      "at": "84891C",
+      "width": 3,
+      "target": "7E2000",
+      "use": "84891B",
+      "meaning": "Map word base before adding X."
+    },
+    {
+      "at": "848923",
+      "width": 3,
+      "target": "7EF0C8",
+      "use": "848922",
+      "meaning": "Destination cache."
+    }
+  ],
+  "gaps": [
+    "Regression case. Use x = y = $1FFF and scene $FF at $7E:EBFF, then change the next byte only. Expect A = X = $FFFE and Y = $00FF. Scene $7F gives the same X but different Y. Sweep a fifteen-cell row starting at X = $00F0 across two scenes.",
+    "Gulpfer.ReadTerrain asks Layout.GetMapFrom for the world position plus WORLD_OFFSET and falls back to zero on a missing map. Layout explicitly bounds scene rows and columns. The native indexer masks the coordinates. Compare samples with Y below 18, including any nonempty wrapped scene, before changing this behavior.",
+    "The six prior $916A reviews own the middle arithmetic and other local callers. No live reachability is claimed for high scene numbers or the $1E08 reader. Confirm the mode entry, collision table contents and updates between reads. Other games require separate map-layout checks."
+  ]
+}

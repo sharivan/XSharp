@@ -1,5 +1,46 @@
 # Reverse engineering coverage
 
+<!-- native-review-coverage:begin -->
+## Current audit of the three USA revisions
+
+The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. The dated audits below this section are historical snapshots.
+
+### Verified offsets
+
+Deltas use the 961 reviews at `6296622899fc`. The documentation column counts the union of hashed ranges in tracked XSharp reports. Local evidence adds test assertions, source receipts and catalog code. Each file offset counts once per image, including mirrored and relocated code. Counts include tables and can overlap the instruction subset. A missing byte may belong to code, data, padding or media.
+
+| Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 1,572,864 | 195,642 | 12.439% | +701 | 201,916 | 12.837% | +701 |
+| X2 | 1,572,864 | 230,678 | 14.666% | +2,172 | 246,590 | 15.678% | +1,761 |
+| X3 | 2,097,152 | 235,618 | 11.235% | +3,412 | 238,770 | 11.385% | +3,370 |
+| Total | 5,242,880 | 661,938 | 12.625% | +6,285 | 687,276 | 13.109% | +5,832 |
+
+### Semantic review
+
+Reviews connect decoded control flow to the fields and pointers it consumes. A field can have several descriptions. The two counts for direct targets use the runtime destination of a JSR, JSL, JMP or JML found in reviewed code. A listing at an entry can still have open questions. Additional reviews may expose new targets. There is no established denominator for semantic coverage across a whole game.
+
+| Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 325 | 70,006 | 158,045 | 8,430 | 8,876 | 1,628 | 68 |
+| X2 | 336 | 80,601 | 183,378 | 10,147 | 9,018 | 1,484 | 131 |
+| X3 | 332 | 84,051 | 189,098 | 10,926 | 8,926 | 1,834 | 153 |
+| Total | 993 | 234,658 | 530,521 | 29,503 | 26,820 | 4,946 | 352 |
+
+### Isolated behavior and whole-scene parity
+
+The first two counts apply only to the frozen December assignments. A passing CPU probe executes the assigned entry with explicit memory and register inputs. It can replace a device response or external callee. It cannot establish console timing or equivalence with XSharp. The final column counts [registered scene references](parity/verified-movies.json) under the exact frame-by-frame policy. The audit checks the registry without replaying a movie.
+
+| Game | Assigned contracts | Entries reached by a passing probe | Registered scenes |
+| --- | ---: | ---: | ---: |
+| X1 | 12 | 12 | 0 |
+| X2 | 13 | 13 | 0 |
+| X3 | 16 | 16 | 0 |
+| Total | 41 | 41 | 0 |
+
+Regenerate this section with `python -B tools/parity/native_review_queue.py --write` after checking the generated listings and staging any new evidence files. Omit `--write` to detect drift.
+<!-- native-review-coverage:end -->
+
 ## Local audit, December 26
 
 For the next batch see the [cloud review queue](parity/cloud-reviews/README.md).

@@ -1,0 +1,419 @@
+{
+  "id": "x2-shared-02a6b2",
+  "title": "Vehicle and Road Rider debris batches, slot exhaustion and random consumption",
+  "game": "X2",
+  "summary": "Entry `$02:A6B2` at file offset `$0126B2` in the unheadered image. The terminal vehicle and Road Rider paths share a bank-$02 subroutine with byte A and indices on entry. D remains the parent and DBR $06 maps low WRAM. A first descending loop requests up to three type 1 ID $2B records with subtypes $A4, $A3, $A2. A second loop requests up to sixteen more with subtype $A0 or $A1, consuming one random draw only after each successful allocation. The rider alone then requests three more with subtypes $F9 through $F7. None of these loops rolls back a partial batch.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-24.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-25.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/enemies/native/review/X2-RoadRider.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRider.cs",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "XSharp.Tests/X2RoadRiderReviewTests.cs",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-22.md",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "gaps": [
+    "With 0, 2, 3, 4 and 19 free two-byte headers, the first two loops claim 0, 2, 3, 4 and 19 slots and consume 0, 0, 0, 1 and 16 draws respectively. On failure in the first loop the second still scans once. With 22 free slots the rider can add all three final records. Preserve occupied headers even when their low byte alone is zero.",
+    "Each incoming +$0B has bit 7 set. The later $01:F068 initializer masks the descriptor index, chooses gravity $30 and draws two more velocities for each admitted child. Do not charge those later draws to this constructor. The $2B handler also reads a threshold at +$0C on flight. Neither constructor sets it, and the examined $00:DB5C release does not clear it. Trace slot reuse before assuming zero.",
+    "RoadRider.UpdateController calls Break on a cached crash. The reviewed host path and X2RoadRiderWallCrashUsesTheBreakPathWithoutShooting test cover one generic explosion and no EnemyShot. They do not produce or verify the three native fragment batches, their slot priority or their effect on the shared seed. These are scene records, separate from the companion’s projectile $1E.",
+    "Counts assume no intervening allocator or external seed writes. Actual contention with the mandatory companion, other controllers and the later drop path remains a runtime question."
+  ],
+  "blocks": [
+    {
+      "at": "02A26A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle terminal substate zero. Mark the next state before creating debris.",
+      "notes": {
+        "02A26C": "Next substate two handles the countdown.",
+        "02A26E": "Clear the output byte.",
+        "02A270": "Create the two common batches before testing occupancy.",
+        "02A273": "Observe bit 6 in V. No success flag is requested from the constructor.",
+        "02A277": "Occupied vehicle takes the release path that can request weapon $25."
+      }
+    },
+    {
+      "at": "02A92C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Rider break path also receives the saved wall condition from $02:A958.",
+      "notes": {
+        "02A92C": "The signed weapon result selects the damage route.",
+        "02A930": "Zero continues to contact handling.",
+        "02A932": "Positive skips debris and reaches the attribute adjustment.",
+        "02A934": "Negative or a branch from the previous side-contact test requests the shared batches.",
+        "02A937": "Only the rider adds a third batch.",
+        "02A93C": "Request the shared reward path with value three.",
+        "02A940": "Continue through the existing break helper.",
+        "02A944": "Release the parent on the terminal route."
+      }
+    },
+    {
+      "at": "02A954",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cached terrain input after the current player and terrain calls.",
+      "notes": {
+        "02A954": "Read the earlier terrain result from +$19.",
+        "02A958": "Either lateral bit reaches the same two constructors."
+      }
+    },
+    {
+      "at": "02A6B2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Three ordered requests share a first-free search. The allocator preserves Y and returns A8, X16, Y16.",
+      "notes": {
+        "02A6B2": "Widen both indices. A remains eight bits for the header and subtype writes.",
+        "02A6B4": "Start with the largest subtype, counting down through zero.",
+        "02A6B7": "Scan $1818..$1CF8 for a zero header word in $20-byte steps.",
+        "02A6BB": "Z clear abandons this loop but still starts the second.",
+        "02A6BD": "A successful scan only located a slot. Claim its low byte now.",
+        "02A6C2": "Write ID $2B. High header byte +$01 remains zero for initialization.",
+        "02A6C5": "Transfer the low byte of the remaining ordinal.",
+        "02A6C9": "Set the high launch bit after biasing by $22.",
+        "02A6CB": "Subtypes $A4, $A3 and $A2 in this order.",
+        "02A6D0": "Use fixed attributes $60.",
+        "02A6D3": "Widen A only for the coordinate words.",
+        "02A6D7": "Copy integer X. The fractional byte is left alone.",
+        "02A6DC": "Copy integer Y on the same terms.",
+        "02A6E2": "Repeat while Y is nonnegative."
+      }
+    },
+    {
+      "at": "02A6E4",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Randomized batch. $08:CB42 preserves P and both word indices. The constructor returns with byte widths.",
+      "notes": {
+        "02A6E4": "Initialize a fresh loop of sixteen requests even if the first batch failed.",
+        "02A6E7": "Rescan from the first slot, regardless of the last X result.",
+        "02A6EB": "A full pool stops the batch before calling the random helper.",
+        "02A6ED": "Claim the successful slot.",
+        "02A6F2": "Use the same scene selector.",
+        "02A6F5": "Consume exactly one draw for this admitted record.",
+        "02A6F9": "Use bit zero of the new low seed byte.",
+        "02A700": "The resulting subtype is $A0 or $A1.",
+        "02A705": "Use $60 again.",
+        "02A70C": "Store the parent integer X.",
+        "02A711": "Store the parent integer Y.",
+        "02A717": "A complete second batch falls through with Y=$FFFF and N set.",
+        "02A719": "Truncate indices. After exhaustion A=$01, X=$18 and N=Z=0. After all sixteen, Y=$FF, N=1 and Z=0.",
+        "02A71B": "The caller does not branch on this status. D and DBR are unchanged."
+      }
+    },
+    {
+      "at": "02AA73",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Rider-specific suffix. A failed search stops only this suffix.",
+      "notes": {
+        "02AA75": "Again count down through zero.",
+        "02AA78": "Request another type 1 record. Common debris already occupies earlier slots.",
+        "02AA7C": "No space leaves previously claimed slots in place.",
+        "02AA7E": "Claim the header before writing the fragment fields.",
+        "02AA83": "ID $2B, the same controller as the first nineteen.",
+        "02AA8C": "Bias by $77 and set bit 7, yielding $F9,$F8,$F7.",
+        "02AA91": "Keep the parent upper nibble in place of constant $60.",
+        "02AA96": "Widen A before the copy helper.",
+        "02AA98": "Copy only the integer coordinates using word A and X.",
+        "02AAA1": "Return both indices to byte width."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 dispatch after the scheduler has bound D to a child.",
+      "notes": {
+        "80D018": "Read ID $2B and double for the bank-$80 table.",
+        "80D01C": "Selector $2B uses the word at $80:F6A9."
+      }
+    },
+    {
+      "at": "80F7AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The $2B and $37 entries have the same target, with different descriptor bases.",
+      "notes": {
+        "80F7AE": "Use $01:F068 for the new slot. The parent did not execute it during allocation."
+      }
+    },
+    {
+      "at": "01F071",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Child-side descriptor choice on the later initialization visit. See x2-actor-crash-roader for the shared launch logic.",
+      "notes": {
+        "01F073": "Default $06:EB38 is selected for ID $2B.",
+        "01F078": "Only selector $37 replaces the base with $ED34.",
+        "01F07F": "Install the selected near pointer in the child.",
+        "01F085": "Drop the launch bit from the lookup index.",
+        "01F089": "Four bytes per row. $20..$24 and $77..$79 are separate ranges."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X, copied to each child at +$05.",
+      "refs": [
+        "02A6D5",
+        "02A6D7",
+        "02A70A",
+        "02A70C",
+        "02AA98"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y. Child +$07 is outside the write.",
+      "refs": [
+        "02A6DA",
+        "02A6DC",
+        "02A70F",
+        "02A711",
+        "02AA98"
+      ]
+    },
+    {
+      "base": "Rider D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Only the final rider-specific batch retains the upper nibble.",
+      "refs": [
+        "02AA8F",
+        "02AA91",
+        "02AA93"
+      ]
+    },
+    {
+      "base": "Rider D",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Previously cached side flags. Mask $03 can invoke the entire break path independently of the hit result.",
+      "refs": [
+        "02A954",
+        "02A956",
+        "02A958"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocation tests both bytes. Success increments only the low byte.",
+      "refs": [
+        "02A6B7",
+        "02A6BD",
+        "02A6ED",
+        "02AA7E"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family one selector $2B for every request.",
+      "refs": [
+        "02A6C2",
+        "02A6F2",
+        "02AA83",
+        "80D018"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Descriptor index in bits 0..6. All three batches set bit 7 for randomized launch by the child.",
+      "refs": [
+        "02A6CB",
+        "02A700",
+        "02AA8C",
+        "01F083",
+        "01F085"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fixed $60 on the two common loops. The rider suffix stores owner attributes AND $F0.",
+      "refs": [
+        "02A6D0",
+        "02A705",
+        "02AA93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared seed. New high byte is the high byte of triple the old word. Add that byte to old low modulo 256 for the returned byte.",
+      "refs": [
+        "02A6F5",
+        "02A6F9"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$EBB8",
+      "size": 20,
+      "meaning": "Five descriptors for subtypes $A0..$A4, all index $23, group $22, selector 5..9 and output zero.",
+      "refs": [
+        "01F073",
+        "01F085",
+        "01F089"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$ED14",
+      "size": 12,
+      "meaning": "Three suffix descriptors for $F7..$F9, all index $7A, group $78, selector 2..4 and output four.",
+      "refs": [
+        "01F073",
+        "01F085",
+        "01F089"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6A9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7AE",
+      "use": "80D01C",
+      "meaning": "Type 1 ID $2B at $F653+2*$2B."
+    },
+    {
+      "at": "01F074",
+      "width": 2,
+      "bank": "06",
+      "target": "06EB38",
+      "use": "01F073",
+      "meaning": "Default descriptor base. IDs $2B and $37 diverge before indexing."
+    },
+    {
+      "at": "02A271",
+      "width": 2,
+      "bank": "02",
+      "target": "02A6B2",
+      "use": "02A270",
+      "meaning": "Create the two common batches before testing occupancy."
+    },
+    {
+      "at": "02A278",
+      "width": 2,
+      "bank": "02",
+      "target": "02A3D6",
+      "use": "02A277",
+      "meaning": "Occupied vehicle takes the release path that can request weapon $25."
+    },
+    {
+      "at": "02A92D",
+      "width": 3,
+      "target": "08D79A",
+      "use": "02A92C",
+      "meaning": "The signed weapon result selects the damage route."
+    },
+    {
+      "at": "02A935",
+      "width": 2,
+      "bank": "02",
+      "target": "02A6B2",
+      "use": "02A934",
+      "meaning": "Negative or a branch from the previous side-contact test requests the shared batches."
+    },
+    {
+      "at": "02A938",
+      "width": 2,
+      "bank": "02",
+      "target": "02AA73",
+      "use": "02A937",
+      "meaning": "Only the rider adds a third batch."
+    },
+    {
+      "at": "02A93D",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "02A93C",
+      "meaning": "Request the shared reward path with value three."
+    },
+    {
+      "at": "02A941",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "02A940",
+      "meaning": "Continue through the existing break helper."
+    },
+    {
+      "at": "02A945",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "02A944",
+      "meaning": "Release the parent on the terminal route."
+    },
+    {
+      "at": "02A6B8",
+      "width": 3,
+      "target": "00DA97",
+      "use": "02A6B7",
+      "meaning": "Scan $1818..$1CF8 for a zero header word in $20-byte steps."
+    },
+    {
+      "at": "02A6E8",
+      "width": 3,
+      "target": "00DA97",
+      "use": "02A6E7",
+      "meaning": "Rescan from the first slot, regardless of the last X result."
+    },
+    {
+      "at": "02A6F6",
+      "width": 3,
+      "target": "08CB42",
+      "use": "02A6F5",
+      "meaning": "Consume exactly one draw for this admitted record."
+    },
+    {
+      "at": "02AA79",
+      "width": 3,
+      "target": "00DA97",
+      "use": "02AA78",
+      "meaning": "Request another type 1 record. Common debris already occupies earlier slots."
+    },
+    {
+      "at": "02AA99",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "02AA98",
+      "meaning": "Copy only the integer coordinates using word A and X."
+    },
+    {
+      "at": "80F7AF",
+      "width": 3,
+      "target": "01F068",
+      "use": "80F7AE",
+      "meaning": "Use $01:F068 for the new slot. The parent did not execute it during allocation."
+    }
+  ]
+}

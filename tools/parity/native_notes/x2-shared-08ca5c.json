@@ -1,0 +1,988 @@
+{
+  "id": "x2-shared-08ca5c",
+  "title": "Direct Cx4 upload lists for seven caller sites",
+  "game": "X2",
+  "summary": "Entry `$08:CA5C` at file offset `$044A5C` in the unheadered image. The two listed actor calls share this entry with Morph Moth, Magna Centipede, Overdrive Ostrich, Serges and the fixed-record sequence at $2A:AF38. The service clears bit 7 of +$17, uses the remaining pose even on repeated calls, reads a relative word from DBR $05 at the table in +$31, and submits six-byte descriptors through $7E:2689. A zero first length skips the list. Bit 15 of each destination marks its last row. The exit restores P and forces DBR $06. These callers enter with byte registers and D on their own record.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-48.md",
+    "docs/parity/native-code/x2/x2-actor-5d.md",
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-actor-02.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-26.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/bosses/review/morph-moth/Art.md",
+    "XSharp.Gameplay.X2/X2SpriteGraphicsControl.cs",
+    "XSharp.Bosses.X2/OverdriveAtlas.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs",
+    "XSharp.Bosses.X2/MorphMothAtlas.cs",
+    "XSharp.Tests/X2MorphMothAtlasTests.cs",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "gaps": [
+    "All seven reviewed directories give single terminal rows for the listed poses. Each destination word $E600 produces $6600. A synthetic list in mirrored WRAM exercises the initial zero guard, two successive commands and a zero length after the first row. No caller supplying that second zero was established. There is no local bound on pose, row count or relative word. The CPU tests intercept the bridge and do not transfer assets.",
+    "X2SpriteGraphicsControl.Step models $08:C9B8 with a cache, a pending-bit gate, a source base and a destination page. At $08:CA5C none of those tests or additions occurs. Reusing Step unchanged could suppress uploads on successive transform slices. Verify two successive calls with the same pose and +$17 already cleared on the second.",
+    "OverdriveAtlas.RunnerIndex uses supplied cuts for group $4A and approximates image three by scale. MorphMothAtlas.Cocoon has separate entries for 6 and 8, while those two native upload selectors use exactly the same relative word. A shared source alone does not require identical displayed poses, because the later transform can change. Compare source choice and transform timing separately from final pixels.",
+    "The bridge corresponds to the $00:CCFB branch to $00:CDF1 copied to $7E:2689 and $7E:277F. Its $7F5E polling, $7F47 write and interrupt-control restore do not consume X. Timing of cartridge reads and drawing remains outside this CPU-side contract."
+  ],
+  "blocks": [
+    {
+      "at": "08CA5C",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Lookup, first-row guard and nonterminal loop. Arithmetic assumes binary mode.",
+      "notes": {
+        "08CA5C": "Save P, without saving DBR.",
+        "08CA5D": "Narrow A and both indices. A wider caller also loses the high bytes of X and Y.",
+        "08CA5F": "Read the current pose and request flag.",
+        "08CA61": "Remove the sign bit without a preceding branch.",
+        "08CA63": "A clear bit on entry still permits a transfer.",
+        "08CA65": "Push high byte $06 then low byte $05. The two PLBs consume them in reverse order.",
+        "08CA68": "Use DBR $05 for the directory and descriptors.",
+        "08CA69": "Use 16-bit A, X and Y for pointer arithmetic.",
+        "08CA6D": "Drop neighboring +$18.",
+        "08CA71": "Y is twice the low seven pose bits.",
+        "08CA73": "Read a word at DB:(D+$31)+Y, using the stored near pointer.",
+        "08CA75": "Add that same base, with carry cleared at $CA72.",
+        "08CA77": "X holds the low 16 bits of the descriptor address.",
+        "08CA78": "Keep the indices wide.",
+        "08CA7A": "A zero length at the selected head means no transfer.",
+        "08CA7D": "This exit reaches PLB with 16-bit indices.",
+        "08CA7F": "The next-row back edge skips the empty-head test.",
+        "08CA81": "The source bank is the high byte of the three-byte address.",
+        "08CA84": "Write it before the source word.",
+        "08CA8A": "Widen A, keeping the row index.",
+        "08CA8C": "Use an unsigned length in units of sixteen bytes.",
+        "08CA93": "Write up to $0FF0 bytes as a little-endian count.",
+        "08CA99": "Copy the source word directly, with no loaded-resource offset.",
+        "08CA9C": "The destination high bit terminates the list.",
+        "08CA9F": "BMI reads the sign of the full word.",
+        "08CAA1": "A nonterminal destination already has its high bit clear.",
+        "08CAA8": "Submit zero via the copied Cx4 bridge, preserving the wide X cursor.",
+        "08CAAC": "Reestablish word A and clear carry after the call.",
+        "08CAAF": "Advance six bytes modulo 65536.",
+        "08CAB3": "Read another row without testing its length first."
+      }
+    },
+    {
+      "at": "08CAB5",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Terminal row, entered with both widths wide.",
+      "notes": {
+        "08CAB5": "Remove bit 15 before the destination write.",
+        "08CAB8": "The reviewed directories supply $6600 here.",
+        "08CABB": "Truncate X and Y to bytes before the last call.",
+        "08CABF": "Submit zero once more. No further address increment follows."
+      }
+    },
+    {
+      "at": "08CAC3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared epilogue. X is eight bits after a terminal row and sixteen on the empty path. Both opcodes have invariant length.",
+      "notes": {
+        "08CAC3": "Consume the saved constant $06 as DBR, even for an empty list.",
+        "08CAC4": "Restore all entry flags and widths. X and Y values are scratch."
+      }
+    },
+    {
+      "at": "08CAC5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exit for the reviewed byte-width callers.",
+      "notes": {
+        "08CAC5": "D is unchanged. On the empty path A low is zero. After a submission the bridge loads the interrupt mirror before its return."
+      }
+    },
+    {
+      "at": "08C9B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Control case from the other graphics reader in x2-actor-02.",
+      "notes": {
+        "08C9BB": "Read the same field.",
+        "08C9BD": "Here a clear high bit exits before any directory lookup.",
+        "08C9BF": "Mask only after testing the flag."
+      }
+    },
+    {
+      "at": "058847",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $48 writes the base in two byte stores.",
+      "notes": {
+        "058849": "Low byte $C1.",
+        "05884D": "High byte $A4, giving $05:A4C1 during the lookup."
+      }
+    },
+    {
+      "at": "0587FD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $48 active route.",
+      "notes": {
+        "0587FD": "Enter the angle and projection sequence."
+      }
+    },
+    {
+      "at": "0588FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $48 uses the upload before transform parameters.",
+      "notes": {
+        "0588FE": "Load the selected input through +$31.",
+        "058909": "Mask the complement of +$33 to nine bits.",
+        "05890C": "The angle register is distinct from the upload ports."
+      }
+    },
+    {
+      "at": "29B5D1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D setup.",
+      "notes": {
+        "29B5D3": "Clear the angle word.",
+        "29B5D5": "Directory at $05:A4D1.",
+        "29B5D8": "Publish the near pointer."
+      }
+    },
+    {
+      "at": "29B5B3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D introduction.",
+      "notes": {
+        "29B5B3": "Invoke the transform on the readiness path."
+      }
+    },
+    {
+      "at": "29B647",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5D active path.",
+      "notes": {
+        "29B647": "Invoke the same transform after movement."
+      }
+    },
+    {
+      "at": "29B766",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The second queued call site.",
+      "notes": {
+        "29B766": "Supply the selected actor $5D input.",
+        "29B771": "Mask the complement of +$35 to nine bits."
+      }
+    },
+    {
+      "at": "299B2D",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Serges initialization traced by x2-fortress-boss.",
+      "notes": {
+        "299B2D": "Directory at $05:A4C9.",
+        "299B30": "Publish the near pointer."
+      }
+    },
+    {
+      "at": "299D79",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Serges action in x2-pool-fa37-26.",
+      "notes": {
+        "299D79": "Enter the three-part projection update."
+      }
+    },
+    {
+      "at": "29A0DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Serges projection.",
+      "notes": {
+        "29A0DF": "Read the current input before writing its angle from +$3B."
+      }
+    },
+    {
+      "at": "04ABB8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Magna Centipede arrival initializes the transform.",
+      "notes": {
+        "04ABBD": "First scale word.",
+        "04ABC2": "Second scale word.",
+        "04ABC4": "Directory at $05:A4B1.",
+        "04ABC7": "Retain this near pointer for calls to $B740."
+      }
+    },
+    {
+      "at": "04ABED",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End of arrival setup.",
+      "notes": {
+        "04ABED": "Enter the transform after selecting the initial record."
+      }
+    },
+    {
+      "at": "04B0FF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Magna Centipede teleport.",
+      "notes": {
+        "04B0FF": "Call the same transform after choosing the tail-dependent record."
+      }
+    },
+    {
+      "at": "04B778",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Transform after the two scales were installed.",
+      "notes": {
+        "04B778": "Submit the input before the transform.",
+        "04B782": "Run program $0B with X=1 and Y=0.",
+        "04B788": "Use movement record $0B for the output copy.",
+        "04B78E": "Queue the group at byte offset $20."
+      }
+    },
+    {
+      "at": "03AAFB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Morph Moth cocoon initialization.",
+      "notes": {
+        "03AAFD": "Directory at $05:A4D9.",
+        "03AB00": "Store the relative table base."
+      }
+    },
+    {
+      "at": "03B36F",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Morph Moth rotation path after the optional angle snapshot. The two incoming paths differ in M until SEP.",
+      "notes": {
+        "03B36F": "Normalize both widths.",
+        "03B371": "Submit the current pose every slice, including a repeated pose."
+      }
+    },
+    {
+      "at": "08E6F9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 $35 role dispatch in x2-additional-checkpoints-07.",
+      "notes": {
+        "08E6FB": "Ignore bit 7 only.",
+        "08E6FE": "Offset two selects the runner role."
+      }
+    },
+    {
+      "at": "08F2BC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Overdrive runner local phase table.",
+      "notes": {
+        "08F2BE": "Dispatch the current lifetime byte offset."
+      }
+    },
+    {
+      "at": "08F302",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Runner setup within $08:F2C9.",
+      "notes": {
+        "08F302": "Directory at $05:A548.",
+        "08F305": "Retain the base for the runner updates.",
+        "08F30A": "Initial scale $2A00.",
+        "08F310": "Choose group $4A.",
+        "08F316": "Load the initial record with its pose flag."
+      }
+    },
+    {
+      "at": "08F360",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Runner phase two.",
+      "notes": {
+        "08F360": "Submit a slice before decrementing +$37."
+      }
+    },
+    {
+      "at": "08F3D4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Runner phase four.",
+      "notes": {
+        "08F3D4": "Submit a slice in the visible continuation."
+      }
+    },
+    {
+      "at": "08F3EB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Runner projection.",
+      "notes": {
+        "08F3EB": "Read the pose at the start of the slice."
+      }
+    },
+    {
+      "at": "2AAF4F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed record D=$0D98 in the $2A:AF38 sequence.",
+      "notes": {
+        "2AAF4F": "Call the projection after a local handler when $1EC1 was zero."
+      }
+    },
+    {
+      "at": "2AAF66",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed-record setup.",
+      "notes": {
+        "2AAF68": "Directory at $05:A6D9.",
+        "2AAF6B": "Publish a near pointer for this record."
+      }
+    },
+    {
+      "at": "2AB170",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed-record projection.",
+      "notes": {
+        "2AB170": "Submit the pose before configuring the three-part projection."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current record D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pose in the low seven bits. The pending bit is removed even when the first length is zero.",
+      "refs": [
+        "08CA5F",
+        "08CA63",
+        "08CA6B",
+        "08CA6D"
+      ]
+    },
+    {
+      "base": "Current record D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Little-endian near pointer used as directory base and origin for the stored relative words.",
+      "refs": [
+        "058849",
+        "05884D",
+        "29B5D8",
+        "299B30",
+        "04ABC7",
+        "03AB00",
+        "08F305",
+        "2AAF6B",
+        "08CA73",
+        "08CA75"
+      ]
+    },
+    {
+      "base": "Descriptor at DB:$0000+X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Length in units of sixteen bytes. The first row alone has a zero guard.",
+      "refs": [
+        "08CA7A",
+        "08CA7D",
+        "08CA87",
+        "08CA93"
+      ]
+    },
+    {
+      "base": "Descriptor at DB:$0000+X",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Little-endian source address, copied directly.",
+      "refs": [
+        "08CA81",
+        "08CA96"
+      ]
+    },
+    {
+      "base": "Descriptor at DB:$0000+X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Low 15 bits address the destination. Bit 15 ends the list after this command.",
+      "refs": [
+        "08CA9C",
+        "08CA9F",
+        "08CAB5"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F40",
+      "size": 3,
+      "meaning": "Source word and bank. The bank is written first.",
+      "refs": [
+        "08CA84",
+        "08CA99"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F43",
+      "size": 2,
+      "meaning": "Length in bytes.",
+      "refs": [
+        "08CA93"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F45",
+      "size": 2,
+      "meaning": "Destination without the list terminator.",
+      "refs": [
+        "08CAA1",
+        "08CAB8"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$A4B1",
+      "size": 4,
+      "meaning": "Magna Centipede relative words $04 $0A. Each points to one $0460-byte command.",
+      "refs": [
+        "08CA73",
+        "08CA75"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$A4C1",
+      "size": 2,
+      "meaning": "Actor $48 relative words $02. Each points to one $0200-byte command.",
+      "refs": [
+        "08CA73",
+        "08CA75"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$A4C9",
+      "size": 2,
+      "meaning": "Serges relative words $02. Each points to one $0480-byte command.",
+      "refs": [
+        "08CA73",
+        "08CA75"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$A4D1",
+      "size": 2,
+      "meaning": "Actor $5D relative words $02. Each points to one $0480-byte command.",
+      "refs": [
+        "08CA73",
+        "08CA75"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$A4D9",
+      "size": 20,
+      "meaning": "Morph Moth relative words $14 $1A $20 $26 $2C $32 $38 $3E $38 $44. Each points to one $0480-byte command. Poses 6 and 8 alias the same descriptor.",
+      "refs": [
+        "08CA73",
+        "08CA75"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$A548",
+      "size": 8,
+      "meaning": "Overdrive runner relative words $08 $0E $14 $1A. Each points to one $05A0-byte command.",
+      "refs": [
+        "08CA73",
+        "08CA75"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$A6D9",
+      "size": 16,
+      "meaning": "Fixed record $0D98 relative words $10 $16 $1C $22 $28 $2E $34 $3A. Each points to one $0600-byte command.",
+      "refs": [
+        "08CA73",
+        "08CA75"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E704",
+      "width": 2,
+      "bank": "08",
+      "target": "08F2BC",
+      "use": "08E6FE",
+      "meaning": "Overdrive Ostrich runner, role offset two."
+    },
+    {
+      "at": "08F2C1",
+      "width": 2,
+      "bank": "08",
+      "target": "08F2C9",
+      "use": "08F2BE",
+      "meaning": "Initialize group $4A."
+    },
+    {
+      "at": "08F2C3",
+      "width": 2,
+      "bank": "08",
+      "target": "08F321",
+      "use": "08F2BE",
+      "meaning": "Reaches $F360."
+    },
+    {
+      "at": "08F2C5",
+      "width": 2,
+      "bank": "08",
+      "target": "08F36E",
+      "use": "08F2BE",
+      "meaning": "Can reach $F3D4 while +$0E is nonzero."
+    },
+    {
+      "at": "08F2C7",
+      "width": 2,
+      "bank": "08",
+      "target": "08F3DC",
+      "use": "08F2BE",
+      "meaning": "End countdown."
+    },
+    {
+      "at": "29B5D6",
+      "width": 2,
+      "bank": "05",
+      "target": "05A4D1",
+      "use": "29B5D5",
+      "meaning": "Directory at $05:A4D1."
+    },
+    {
+      "at": "299B2E",
+      "width": 2,
+      "bank": "05",
+      "target": "05A4C9",
+      "use": "299B2D",
+      "meaning": "Directory at $05:A4C9."
+    },
+    {
+      "at": "04ABC5",
+      "width": 2,
+      "bank": "05",
+      "target": "05A4B1",
+      "use": "04ABC4",
+      "meaning": "Directory at $05:A4B1."
+    },
+    {
+      "at": "03AAFE",
+      "width": 2,
+      "bank": "05",
+      "target": "05A4D9",
+      "use": "03AAFD",
+      "meaning": "Directory at $05:A4D9."
+    },
+    {
+      "at": "08F303",
+      "width": 2,
+      "bank": "05",
+      "target": "05A548",
+      "use": "08F302",
+      "meaning": "Directory at $05:A548."
+    },
+    {
+      "at": "2AAF69",
+      "width": 2,
+      "bank": "05",
+      "target": "05A6D9",
+      "use": "2AAF68",
+      "meaning": "Directory at $05:A6D9."
+    },
+    {
+      "at": "05A4B6",
+      "width": 3,
+      "target": "28CC80",
+      "use": "08CA96",
+      "meaning": "Magna Centipede, pose 0. Source word and bank for the terminal command at $05:A4B5."
+    },
+    {
+      "at": "05A4BC",
+      "width": 3,
+      "target": "28D0E0",
+      "use": "08CA96",
+      "meaning": "Magna Centipede, pose 1. Source word and bank for the terminal command at $05:A4BB."
+    },
+    {
+      "at": "05A4C4",
+      "width": 3,
+      "target": "2AA580",
+      "use": "08CA96",
+      "meaning": "Actor $48, pose 0. Source word and bank for the terminal command at $05:A4C3."
+    },
+    {
+      "at": "05A4CC",
+      "width": 3,
+      "target": "2B9B00",
+      "use": "08CA96",
+      "meaning": "Serges, pose 0. Source word and bank for the terminal command at $05:A4CB."
+    },
+    {
+      "at": "05A4D4",
+      "width": 3,
+      "target": "2BF700",
+      "use": "08CA96",
+      "meaning": "Actor $5D, pose 0. Source word and bank for the terminal command at $05:A4D3."
+    },
+    {
+      "at": "05A4EE",
+      "width": 3,
+      "target": "28DB40",
+      "use": "08CA96",
+      "meaning": "Morph Moth, pose 0. Source word and bank for the terminal command at $05:A4ED."
+    },
+    {
+      "at": "05A4F4",
+      "width": 3,
+      "target": "2BFB80",
+      "use": "08CA96",
+      "meaning": "Morph Moth, pose 1. Source word and bank for the terminal command at $05:A4F3."
+    },
+    {
+      "at": "05A4FA",
+      "width": 3,
+      "target": "2A8600",
+      "use": "08CA96",
+      "meaning": "Morph Moth, pose 2. Source word and bank for the terminal command at $05:A4F9."
+    },
+    {
+      "at": "05A500",
+      "width": 3,
+      "target": "2A8A80",
+      "use": "08CA96",
+      "meaning": "Morph Moth, pose 3. Source word and bank for the terminal command at $05:A4FF."
+    },
+    {
+      "at": "05A506",
+      "width": 3,
+      "target": "2A8F00",
+      "use": "08CA96",
+      "meaning": "Morph Moth, pose 4. Source word and bank for the terminal command at $05:A505."
+    },
+    {
+      "at": "05A50C",
+      "width": 3,
+      "target": "2A9380",
+      "use": "08CA96",
+      "meaning": "Morph Moth, pose 5. Source word and bank for the terminal command at $05:A50B."
+    },
+    {
+      "at": "05A512",
+      "width": 3,
+      "target": "2A9800",
+      "use": "08CA96",
+      "meaning": "Morph Moth, poses 6 and 8. Source word and bank for the terminal command at $05:A511."
+    },
+    {
+      "at": "05A518",
+      "width": 3,
+      "target": "2A9C80",
+      "use": "08CA96",
+      "meaning": "Morph Moth, pose 7. Source word and bank for the terminal command at $05:A517."
+    },
+    {
+      "at": "05A51E",
+      "width": 3,
+      "target": "2AA100",
+      "use": "08CA96",
+      "meaning": "Morph Moth, pose 9. Source word and bank for the terminal command at $05:A51D."
+    },
+    {
+      "at": "05A551",
+      "width": 3,
+      "target": "28B600",
+      "use": "08CA96",
+      "meaning": "Overdrive runner, pose 0. Source word and bank for the terminal command at $05:A550."
+    },
+    {
+      "at": "05A557",
+      "width": 3,
+      "target": "28BBA0",
+      "use": "08CA96",
+      "meaning": "Overdrive runner, pose 1. Source word and bank for the terminal command at $05:A556."
+    },
+    {
+      "at": "05A55D",
+      "width": 3,
+      "target": "28C140",
+      "use": "08CA96",
+      "meaning": "Overdrive runner, pose 2. Source word and bank for the terminal command at $05:A55C."
+    },
+    {
+      "at": "05A563",
+      "width": 3,
+      "target": "28C6E0",
+      "use": "08CA96",
+      "meaning": "Overdrive runner, pose 3. Source word and bank for the terminal command at $05:A562."
+    },
+    {
+      "at": "05A6EA",
+      "width": 3,
+      "target": "0CE800",
+      "use": "08CA96",
+      "meaning": "Fixed record $0D98, pose 0. Source word and bank for the terminal command at $05:A6E9."
+    },
+    {
+      "at": "05A6F0",
+      "width": 3,
+      "target": "0CEE00",
+      "use": "08CA96",
+      "meaning": "Fixed record $0D98, pose 1. Source word and bank for the terminal command at $05:A6EF."
+    },
+    {
+      "at": "05A6F6",
+      "width": 3,
+      "target": "0CF400",
+      "use": "08CA96",
+      "meaning": "Fixed record $0D98, pose 2. Source word and bank for the terminal command at $05:A6F5."
+    },
+    {
+      "at": "05A6FC",
+      "width": 3,
+      "target": "0CFA00",
+      "use": "08CA96",
+      "meaning": "Fixed record $0D98, pose 3. Source word and bank for the terminal command at $05:A6FB."
+    },
+    {
+      "at": "05A702",
+      "width": 3,
+      "target": "2A8000",
+      "use": "08CA96",
+      "meaning": "Fixed record $0D98, pose 4. Source word and bank for the terminal command at $05:A701."
+    },
+    {
+      "at": "05A708",
+      "width": 3,
+      "target": "28D540",
+      "use": "08CA96",
+      "meaning": "Fixed record $0D98, pose 5. Source word and bank for the terminal command at $05:A707."
+    },
+    {
+      "at": "05A70E",
+      "width": 3,
+      "target": "2F9940",
+      "use": "08CA96",
+      "meaning": "Fixed record $0D98, pose 6. Source word and bank for the terminal command at $05:A70D."
+    },
+    {
+      "at": "05A714",
+      "width": 3,
+      "target": "2B9500",
+      "use": "08CA96",
+      "meaning": "Fixed record $0D98, pose 7. Source word and bank for the terminal command at $05:A713."
+    },
+    {
+      "at": "08CAA9",
+      "width": 3,
+      "target": "7E2689",
+      "use": "08CAA8",
+      "meaning": "Submit zero via the copied Cx4 bridge, preserving the wide X cursor."
+    },
+    {
+      "at": "08CAC0",
+      "width": 3,
+      "target": "7E2689",
+      "use": "08CABF",
+      "meaning": "Submit zero once more. No further address increment follows."
+    },
+    {
+      "at": "0587FE",
+      "width": 2,
+      "bank": "05",
+      "target": "0588FE",
+      "use": "0587FD",
+      "meaning": "Enter the angle and projection sequence."
+    },
+    {
+      "at": "0588FF",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "0588FE",
+      "meaning": "Load the selected input through +$31."
+    },
+    {
+      "at": "29B5B4",
+      "width": 2,
+      "bank": "29",
+      "target": "29B766",
+      "use": "29B5B3",
+      "meaning": "Invoke the transform on the readiness path."
+    },
+    {
+      "at": "29B648",
+      "width": 2,
+      "bank": "29",
+      "target": "29B766",
+      "use": "29B647",
+      "meaning": "Invoke the same transform after movement."
+    },
+    {
+      "at": "29B767",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "29B766",
+      "meaning": "Supply the selected actor $5D input."
+    },
+    {
+      "at": "299D7A",
+      "width": 2,
+      "bank": "29",
+      "target": "29A0DF",
+      "use": "299D79",
+      "meaning": "Enter the three-part projection update."
+    },
+    {
+      "at": "29A0E0",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "29A0DF",
+      "meaning": "Read the current input before writing its angle from +$3B."
+    },
+    {
+      "at": "04ABEE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B740",
+      "use": "04ABED",
+      "meaning": "Enter the transform after selecting the initial record."
+    },
+    {
+      "at": "04B100",
+      "width": 2,
+      "bank": "04",
+      "target": "04B740",
+      "use": "04B0FF",
+      "meaning": "Call the same transform after choosing the tail-dependent record."
+    },
+    {
+      "at": "04B779",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "04B778",
+      "meaning": "Submit the input before the transform."
+    },
+    {
+      "at": "04B783",
+      "width": 3,
+      "target": "7E2680",
+      "use": "04B782",
+      "meaning": "Run program $0B with X=1 and Y=0."
+    },
+    {
+      "at": "04B789",
+      "width": 3,
+      "target": "08E39B",
+      "use": "04B788",
+      "meaning": "Use movement record $0B for the output copy."
+    },
+    {
+      "at": "04B78F",
+      "width": 3,
+      "target": "08E303",
+      "use": "04B78E",
+      "meaning": "Queue the group at byte offset $20."
+    },
+    {
+      "at": "03B372",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "03B371",
+      "meaning": "Submit the current pose every slice, including a repeated pose."
+    },
+    {
+      "at": "08F317",
+      "width": 3,
+      "target": "08C690",
+      "use": "08F316",
+      "meaning": "Load the initial record with its pose flag."
+    },
+    {
+      "at": "08F361",
+      "width": 2,
+      "bank": "08",
+      "target": "08F3EB",
+      "use": "08F360",
+      "meaning": "Submit a slice before decrementing +$37."
+    },
+    {
+      "at": "08F3D5",
+      "width": 2,
+      "bank": "08",
+      "target": "08F3EB",
+      "use": "08F3D4",
+      "meaning": "Submit a slice in the visible continuation."
+    },
+    {
+      "at": "08F3EC",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "08F3EB",
+      "meaning": "Read the pose at the start of the slice."
+    },
+    {
+      "at": "2AAF50",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AB170",
+      "use": "2AAF4F",
+      "meaning": "Call the projection after a local handler when $1EC1 was zero."
+    },
+    {
+      "at": "2AB171",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "2AB170",
+      "meaning": "Submit the pose before configuring the three-part projection."
+    }
+  ]
+}

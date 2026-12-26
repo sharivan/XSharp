@@ -1,0 +1,366 @@
+{
+  "id": "x2-shared-07a3c4",
+  "title": "CF-0 defeat pulses override one row of the palette mirror",
+  "game": "X2",
+  "summary": "Entry `$07:A3C4` at file offset `$03A3C4` in the unheadered image. The two byte-width JSRs in the CF-0 owner defeat sequence run after the same palette service. With DBR $06 the helper replaces sixteen words starting at $03A0 with the words at $0400. It copies in descending order and does not touch the pending transfer counter. The service before the pulse reloads a ROM row at the same destination for stage zero, selector five, and requests transfer even on visits that skip this helper. The D register keeps pointing at the owner through both callers, except while the palette service borrows direct page zero.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-0e.md",
+    "docs/parity/native-code/x2/x2-pool-f653-01.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md",
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "gaps": [
+    "The regression fixture keeps stage zero and selector five from setup. Use distinct bytes at $0400. The destination first matches the bank-$05 row while +$33 falls from two to one, then matches the live buffer on the pulse. The next non-pulse restores the bank-$05 row. The timed sequence produces 20 pulses in 229 visits from the two counters at 20. The following phase counts 60 visits and samples bit zero of $09CC each time.",
+    "With low $A1=$FF and no intervening consumer, the service increments the word and leaves low $A1 zero. The alternate IRQ consumer at $7E:24F4 described in x2-service-07d081 checks the byte. Its 512-byte transfer from $0300 would include both rows. Which update is visible still depends on IRQ selection, other writers, the live $0400 contents and the moment of the transfer.",
+    "X2BossesModule.Register has no $0E entry. A future CF-0 controller needs to schedule the palette reload before testing either pulse, preserving the independent command, bit 7 handshake and timed transition. No equivalence to another title or current engine rendering is established."
+  ],
+  "blocks": [
+    {
+      "at": "07935D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-zero type 3 $0E setup in x2-actor-0e.",
+      "notes": {
+        "07935D": "Palette selector five.",
+        "07935F": "Hold this setup value in the regression fixture."
+      }
+    },
+    {
+      "at": "07989D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The defeat dispatcher indexes a local word table.",
+      "notes": {
+        "07989D": "Read the even byte offset with eight-bit X.",
+        "07989F": "The two calls to $A3C4 come from offsets six and sixteen."
+      }
+    },
+    {
+      "at": "0798F4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the two timers before the optional fall.",
+      "notes": {
+        "0798F4": "Twenty visits to the first pulse.",
+        "0798F8": "Twenty pulses total."
+      }
+    },
+    {
+      "at": "079927",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six. The period shrinks after each reload.",
+      "notes": {
+        "079929": "Clear only bit 7 of the handshake.",
+        "07992C": "Reload the base palette before testing the timer.",
+        "079930": "Decrement once, even on the pulse visit.",
+        "079932": "A nonzero result leaves the ROM row in the mirror.",
+        "079936": "Reload from the old number of pulses left.",
+        "07993A": "Publish this visit’s pulse.",
+        "07993F": "Request command $75.",
+        "079943": "Substitute the live row over the newly loaded row.",
+        "079946": "Count this pulse after copying.",
+        "07994C": "Advance to offset $10 only when no pulses remain.",
+        "079950": "Replace the final reload with 60."
+      }
+    },
+    {
+      "at": "079953",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Offset $10. The continuation in x2-actor-0e initializes the next phase after the last countdown visit.",
+      "notes": {
+        "079955": "Clear the same handshake bit.",
+        "079958": "Perform the palette reload on both parities.",
+        "07995F": "Shift the low cursor bit into carry.",
+        "079960": "Even counts skip the pulse.",
+        "079964": "Raise the pulse on odd counts.",
+        "079969": "Request command $75.",
+        "07996D": "The identical helper overrides the same destination.",
+        "079970": "Count all visits, including those without a pulse.",
+        "079976": "Select offset eight for the following dispatch."
+      }
+    },
+    {
+      "at": "07A3C4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The pulse itself. The source is live WRAM. D, DBR, Y, C and V survive.",
+      "notes": {
+        "07A3C4": "Widen A only. Entry X width must be eight bits.",
+        "07A3C6": "Last aligned word of a 32-byte row.",
+        "07A3C8": "Read words $041E down through $0400.",
+        "07A3CB": "Write words $03BE down through $03A0.",
+        "07A3CE": "Two decrements move back one word.",
+        "07A3D0": "After offset zero, X wraps to $FE and N terminates the loop.",
+        "07A3D2": "Return to byte A without changing the last DEX flags.",
+        "07A3D4": "RTS leaves X=$FE, N=1, Z=0 and B:A equal to the word at $0400."
+      }
+    },
+    {
+      "at": "00B1A8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Palette service entry. See x2-dynamic-trigger for the intermediate row loop.",
+      "notes": {
+        "00B1A8": "Save the owner base.",
+        "00B1AC": "Use direct page zero for scratch.",
+        "00B1AD": "Run the ordinary list reader.",
+        "00B1B0": "Restore the owner record before either pulse condition."
+      }
+    },
+    {
+      "at": "00B1B2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary list reader.",
+      "notes": {
+        "00B1B2": "Save processor status, including the original widths.",
+        "00B1B5": "Extra list displacement is zero at this entry."
+      }
+    },
+    {
+      "at": "00B1F3",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve stage zero, selector five. Both directory words are relative to the original $06:9DD1.",
+      "notes": {
+        "00B1F3": "Y=0 gives displacement $001A.",
+        "00B1F7": "Add twice the selector to obtain $0024.",
+        "00B1FA": "The word at $06:9DF5 is $00C9.",
+        "00B1FE": "Read $D3C0 at $06:9E9A. The next three-byte stride reaches $FFFF.",
+        "00B204": "On the sentinel branch to the pending word increment."
+      }
+    },
+    {
+      "at": "00B20D",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Destination index for the selected row.",
+      "notes": {
+        "00B20D": "Read the byte at $06:9E9C with an adjacent byte.",
+        "00B210": "Keep only $50.",
+        "00B214": "Twice $50 is the offset $A0 into the mirror at $0300."
+      }
+    },
+    {
+      "at": "00B222",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "The preceding service normally writes this same row in the opposite order.",
+      "notes": {
+        "00B222": "Indirect source under temporary DBR $05. Y starts at zero.",
+        "00B224": "For the selected list, write from $03A0 up through $03BE."
+      }
+    },
+    {
+      "at": "00B236",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Pending request at the common end of a list.",
+      "notes": {
+        "00B236": "Increment a word, even when no pulse follows.",
+        "00B239": "Restore entry status and widths before returning."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "CF-0 owner D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Defeat dispatch byte. Offsets $06, $10 and $08 occur in that order.",
+      "refs": [
+        "07989D",
+        "07994C",
+        "079976"
+      ]
+    },
+    {
+      "base": "CF-0 owner D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown, decremented once per visit in both phases.",
+      "refs": [
+        "0798F6",
+        "079930",
+        "079936",
+        "079950",
+        "079970"
+      ]
+    },
+    {
+      "base": "CF-0 owner D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pulses left, also used as the reload interval before decrement.",
+      "refs": [
+        "0798F8",
+        "079934",
+        "079946"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Only the low bit controls the second phase pulse.",
+      "refs": [
+        "07995C",
+        "07995F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5A",
+      "size": 1,
+      "meaning": "Bit 7 clear on a plain reload, set after a pulse. The lower seven bits survive both operations.",
+      "refs": [
+        "079929",
+        "07993A",
+        "079955",
+        "079964"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1A",
+      "size": 1,
+      "meaning": "Palette list selector. The traced stage-zero setup writes five.",
+      "refs": [
+        "07935F",
+        "00B1FA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$03A0",
+      "size": 32,
+      "meaning": "Mirror color indices $50..$5F. Receives the ROM row first and possibly the live row second.",
+      "refs": [
+        "00B224",
+        "07A3CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0400",
+      "size": 32,
+      "meaning": "Live source at mirror color indices $80..$8F. Unchanged by the helper.",
+      "refs": [
+        "07A3C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Word increment on list completion. The low byte can wrap to zero without any call to the consumer.",
+      "refs": [
+        "00B236"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0798AC",
+      "width": 2,
+      "bank": "07",
+      "target": "079927",
+      "use": "07989F",
+      "meaning": "Countdown-gated pulses."
+    },
+    {
+      "at": "0798B6",
+      "width": 2,
+      "bank": "07",
+      "target": "079953",
+      "use": "07989F",
+      "meaning": "Global parity gate."
+    },
+    {
+      "at": "00B1F4",
+      "width": 2,
+      "bank": "06",
+      "target": "069DD1",
+      "use": "00B1F3",
+      "meaning": "Stage displacement table and common base for both relative lookups."
+    },
+    {
+      "at": "069E9A",
+      "width": 2,
+      "bank": "05",
+      "target": "05D3C0",
+      "use": "00B1FE",
+      "meaning": "Palette source for stage zero, selector five, read under temporary DBR $05."
+    },
+    {
+      "at": "07992D",
+      "width": 3,
+      "target": "00B1A8",
+      "use": "07992C",
+      "meaning": "Reload the base palette before testing the timer."
+    },
+    {
+      "at": "079940",
+      "width": 3,
+      "target": "00851E",
+      "use": "07993F",
+      "meaning": "Request command $75."
+    },
+    {
+      "at": "079944",
+      "width": 2,
+      "bank": "07",
+      "target": "07A3C4",
+      "use": "079943",
+      "meaning": "Substitute the live row over the newly loaded row."
+    },
+    {
+      "at": "079959",
+      "width": 3,
+      "target": "00B1A8",
+      "use": "079958",
+      "meaning": "Perform the palette reload on both parities."
+    },
+    {
+      "at": "07996A",
+      "width": 3,
+      "target": "00851E",
+      "use": "079969",
+      "meaning": "Request command $75."
+    },
+    {
+      "at": "07996E",
+      "width": 2,
+      "bank": "07",
+      "target": "07A3C4",
+      "use": "07996D",
+      "meaning": "The identical helper overrides the same destination."
+    },
+    {
+      "at": "00B1AE",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1B2",
+      "use": "00B1AD",
+      "meaning": "Run the ordinary list reader."
+    }
+  ]
+}

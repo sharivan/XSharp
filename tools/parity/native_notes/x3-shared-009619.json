@@ -1,0 +1,481 @@
+{
+  "id": "x3-shared-009619",
+  "game": "X3",
+  "title": "Stage 00 checkpoint 5, two staged BG2 columns and a four-visit scroll clock",
+  "summary": "$00:9619 (headerless file offset $001619). Substeps four and six call with D=$0000, DBR=$06, byte registers and binary arithmetic. Every visit stages two 68-byte column records at $7E:F000 plus the previous $00A6 cursor. The sampled horizontal coordinate is old $00B9 + 264, before decrementing $D8. On a decrement to zero, reload four and increment the scroll word. Only a resulting $0200 triggers the explicit reset. $00BB and the independent $D9 wait are not stepped here. This extends the checkpoint and BG2 shadow reviews through the column builder.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0085c5.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "009619",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Stage first, then update the scroll divider.",
+      "notes": {
+        "009619": "Call on every admitted visit, including the three visits between increments.",
+        "00961C": "Decrement as a byte. Zero on entry becomes 255.",
+        "00961E": "If nonzero, N/Z come from DEC and C/V survive from the coordinate addition.",
+        "009622": "Reload four only on expiration.",
+        "009626": "Increment the horizontal shadow as a word.",
+        "00962C": "Equality test on the updated word. A value above $0200 can persist.",
+        "009631": "Clear memory only. B:A still holds $0200, Z=1 and C=1.",
+        "009634": "Restore byte A without changing arithmetic flags.",
+        "009636": "RTS with D and DBR restored. The builder clobbers X. Y is unchanged."
+      }
+    },
+    {
+      "at": "009637",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Compute staging coordinates.",
+      "notes": {
+        "00963D": "Add $0108 modulo 65536 to the old horizontal shadow.",
+        "009640": "The direct scratch address requires D zero here.",
+        "009645": "Copy the old vertical shadow. The column builder may advance this scratch word.",
+        "009649": "Tail-call with byte A. Return directly to $00:961C."
+      }
+    },
+    {
+      "at": "009163",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Nested script dispatch.",
+      "notes": {
+        "009163": "Byte $3B is an even offset."
+      }
+    },
+    {
+      "at": "009186",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Previous substep, from the existing checkpoint note.",
+      "notes": {
+        "009186": "Finish the earlier 48-count delay.",
+        "00918C": "Reuse the byte as the four-visit divider.",
+        "009190": "Set the neighboring wait to 128.",
+        "00919A": "Enter substep four."
+      }
+    },
+    {
+      "at": "00919D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Substep four.",
+      "notes": {
+        "00919D": "Stage columns before the second service.",
+        "0091A4": "Wait for zero status. The divider is not reset on transition.",
+        "0091AB": "Two increments select substep six."
+      }
+    },
+    {
+      "at": "0091AE",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Substep six.",
+      "notes": {
+        "0091AE": "The same divider continues across both substeps.",
+        "0091B7": "The transition check uses the old $D9.",
+        "0091BE": "Decrement the separate wait after both services.",
+        "0091C4": "Only expiry installs the new wait of 96.",
+        "0091CD": "Select the next outer action."
+      }
+    },
+    {
+      "at": "00B868",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Shared column staging wrapper.",
+      "notes": {
+        "00B868": "Save caller DBR and D across the indirect reads.",
+        "00B86A": "Preserve flags from $00:9637, including C and V.",
+        "00B870": "Force D zero inside the builder.",
+        "00B871": "Select BG2 work tables.",
+        "00B874": "Build the pair and advance the cursor.",
+        "00B877": "Restore byte widths, truncating X."
+      }
+    },
+    {
+      "at": "00B878",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Return through the caller’s saved context.",
+      "notes": {
+        "00B879": "Restore DBR. The next DEC replaces N/Z again."
+      }
+    },
+    {
+      "at": "00BCD5",
+      "m": 16,
+      "x": 16,
+      "count": 19,
+      "role": "Set the table bases and scene words.",
+      "notes": {
+        "00BCD8": "BG2 destination base $5800.",
+        "00BCDE": "Four word copies occupy $1FE4..1FEB.",
+        "00BCF6": "Page directory base $EC00 in WRAM.",
+        "00BCFC": "Block map base $A600 in WRAM.",
+        "00BD02": "Start the three-byte descriptor pointer.",
+        "00BD08": "Overlap the high byte. The final bytes equal $09C8..09CA in order."
+      }
+    },
+    {
+      "at": "00B90B",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Inner status wrapper.",
+      "notes": {
+        "00B90E": "Use word A and indexes. The outer wrapper will restore the original DBR."
+      }
+    },
+    {
+      "at": "00B912",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return to the outer PLP.",
+      "notes": {
+        "00B912": "A holds the advanced cursor."
+      }
+    },
+    {
+      "at": "00BC60",
+      "m": 16,
+      "x": 16,
+      "count": 35,
+      "role": "Compute the first tilemap address and directory entry.",
+      "notes": {
+        "00BC62": "Use horizontal bit eight to select the $0400 page offset.",
+        "00BC75": "Twice the horizontal block index inside the page.",
+        "00BC83": "Add 64 times the vertical block index. The caller subsequently masks away these row bits.",
+        "00BC88": "Horizontal page modulo 32.",
+        "00BC96": "Add 32 times the vertical page modulo 32.",
+        "00BC9B": "Address in $7E:EC00..EFFF."
+      }
+    },
+    {
+      "at": "00B91B",
+      "m": 16,
+      "x": 16,
+      "count": 42,
+      "role": "Reserve two records and begin in the row selected by the vertical coordinate.",
+      "notes": {
+        "00B920": "Strip the row bits to start the destination at the top of a column.",
+        "00B927": "Load the initial cursor.",
+        "00B92F": "The second destination is one tilemap word to the right.",
+        "00B93E": "Both headers start with $81.",
+        "00B948": "Each length is $40 payload bytes.",
+        "00B95E": "Save four times the initial block row r.",
+        "00B964": "Start the payload at old cursor + 4 + 4r.",
+        "00B96D": "Sixteen blocks total.",
+        "00B972": "First page contributes 16 − r blocks."
+      }
+    },
+    {
+      "at": "00B974",
+      "m": 16,
+      "x": 16,
+      "count": 90,
+      "role": "Read four words per block and interleave the two columns.",
+      "notes": {
+        "00B979": "Use DBR=$7E for directory and block lookups.",
+        "00B97A": "One-byte page ID.",
+        "00B984": "Add $A600 to page ID × 512, using a word address.",
+        "00B995": "Add twice the horizontal block index.",
+        "00B9A0": "Add 32 times the vertical block index.",
+        "00B9A7": "Switch to WRAM for every block lookup.",
+        "00B9AA": "Read the block number as a word.",
+        "00B9B0": "Add block number × 8 to the descriptor base, modulo 65536.",
+        "00B9BD": "Use the bank byte from $09CA.",
+        "00B9C6": "Word zero goes in the first column.",
+        "00B9D0": "Word one goes in the second column, $44 bytes later.",
+        "00B9DC": "Word two follows word zero in the first.",
+        "00B9E6": "Word three follows word one in the second.",
+        "00B9EF": "Advance one row of sixteen word indices.",
+        "00B9F6": "Stop after sixteen blocks even at a page boundary.",
+        "00B9FA": "Otherwise continue within this page until the first-page quota expires.",
+        "00B9FE": "Wrap the output offset to the top of the same column.",
+        "00BA0C": "Wrap the next page row modulo 1024 directory entries.",
+        "00BA1E": "Advance scratch Y to the next page, low byte zero.",
+        "00BA20": "Fetch remaining rows at the start of the payload."
+      }
+    },
+    {
+      "at": "00BA23",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Finish the pair.",
+      "notes": {
+        "00BA25": "The descriptor bank must expose the low WRAM mirror for this absolute access.",
+        "00BA2C": "Advance by $88 bytes for the pair. There is no local capacity test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 2,
+      "meaning": "BG2 horizontal shadow. Only the fourth eligible visit from seed four advances it.",
+      "refs": [
+        "009639",
+        "009626",
+        "009631"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BB",
+      "size": 2,
+      "meaning": "BG2 vertical shadow, sampled without a write.",
+      "refs": [
+        "009642"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D8",
+      "size": 1,
+      "meaning": "Byte countdown shared across substeps four and six.",
+      "refs": [
+        "00918C",
+        "00961C",
+        "009622"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D9",
+      "size": 1,
+      "meaning": "Separate 128-count wait. Decremented only by the second caller here.",
+      "refs": [
+        "009190",
+        "0091BE"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$00",
+      "size": 4,
+      "meaning": "Two scratch coordinate words. Page wrap can modify the second.",
+      "refs": [
+        "009640",
+        "009645",
+        "00BA1E"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$04",
+      "size": 4,
+      "meaning": "First-page quota and total remaining blocks.",
+      "refs": [
+        "00B96D",
+        "00B972",
+        "00B9F4",
+        "00B9F8"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Destination before the row mask.",
+      "refs": [
+        "00BC83",
+        "00B91E"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$14",
+      "size": 2,
+      "meaning": "Directory pointer in bank $7E.",
+      "refs": [
+        "00BC9B",
+        "00B97A",
+        "00BA13"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$18",
+      "size": 2,
+      "meaning": "Map pointer in bank $7E. Each row advances by $20 bytes.",
+      "refs": [
+        "00B9A0",
+        "00B9AA",
+        "00B9F2"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Descriptor pointer advanced through four words per block.",
+      "refs": [
+        "00B9B4",
+        "00B9C0",
+        "00B9E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FEE",
+      "size": 3,
+      "meaning": "Descriptor base and data bank, copied from $09C8..CA.",
+      "refs": [
+        "00BD02",
+        "00BD08",
+        "00B9B0",
+        "00B9B8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A6",
+      "size": 2,
+      "meaning": "Staging cursor, incremented by 136 per visit.",
+      "refs": [
+        "00B927",
+        "00BA25",
+        "00BA2C"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$F000 + cursor",
+      "size": 136,
+      "meaning": "Two $44-byte records. Each contains $81, a word destination, byte length $40 and 32 words of payload.",
+      "refs": [
+        "00B92A",
+        "00B92F",
+        "00B93E",
+        "00B948",
+        "00B9C6",
+        "00B9D0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00919E",
+      "width": 2,
+      "bank": "00",
+      "target": "009619",
+      "use": "00919D",
+      "meaning": "Substep four."
+    },
+    {
+      "at": "0091AF",
+      "width": 2,
+      "bank": "00",
+      "target": "009619",
+      "use": "0091AE",
+      "meaning": "Substep six."
+    },
+    {
+      "at": "0091A1",
+      "width": 3,
+      "target": "08D53F",
+      "use": "0091A0",
+      "meaning": "Following service."
+    },
+    {
+      "at": "0091B2",
+      "width": 3,
+      "target": "08D53F",
+      "use": "0091B1",
+      "meaning": "Same following service."
+    },
+    {
+      "at": "00961A",
+      "width": 2,
+      "bank": "00",
+      "target": "009637",
+      "use": "009619",
+      "meaning": "Prepare coordinates."
+    },
+    {
+      "at": "00964A",
+      "width": 2,
+      "bank": "00",
+      "target": "00B868",
+      "use": "009649",
+      "meaning": "Column wrapper."
+    },
+    {
+      "at": "00B872",
+      "width": 2,
+      "bank": "00",
+      "target": "00BCD5",
+      "use": "00B871",
+      "meaning": "Install BG2 parameters."
+    },
+    {
+      "at": "00B875",
+      "width": 2,
+      "bank": "00",
+      "target": "00B90B",
+      "use": "00B874",
+      "meaning": "Build columns."
+    },
+    {
+      "at": "00B90F",
+      "width": 2,
+      "bank": "00",
+      "target": "00B91B",
+      "use": "00B90E",
+      "meaning": "Inner builder."
+    },
+    {
+      "at": "00B91C",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC60",
+      "use": "00B91B",
+      "meaning": "Destination and page lookup."
+    },
+    {
+      "at": "00BA21",
+      "width": 2,
+      "bank": "00",
+      "target": "00B974",
+      "use": "00BA20",
+      "meaning": "Resume in next page."
+    },
+    {
+      "at": "00916C",
+      "width": 2,
+      "bank": "00",
+      "target": "00919D",
+      "use": "009165",
+      "meaning": "Substep four."
+    },
+    {
+      "at": "00916E",
+      "width": 2,
+      "bank": "00",
+      "target": "0091AE",
+      "use": "009165",
+      "meaning": "Substep six."
+    }
+  ],
+  "gaps": [
+    "Regression. Start at X=$01FF, Y=$1FF0, divider one. Check the two column headers use the old coordinate. Row 15 ends the first directory page and row zero comes from the wrapped page. The final X shadow is zero. Repeat with X=$0200 and divider zero to distinguish equality, natural wrap and timer underflow.",
+    "X3StageOpening.ReadRemaining explicitly tests stage five and checkpoint zero. Its row-based loading scroll does not establish this stage-zero checkpoint-five column clock. Measure which script passes reach the calls, the live descriptor bank and cursor draining before comparing displayed frames."
+  ]
+}

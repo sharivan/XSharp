@@ -1,0 +1,242 @@
+{
+  "id": "x1-shared-87a452",
+  "game": "X1",
+  "title": "M-501 wingbeat gate before pursuit and vertical return",
+  "summary": "X1 USA v1.0, $87:A452 at headerless file offset $03A452. The $2D controller tests parameter bit 0 before both calls to $87:A452. An even parameter admits the check, then only the entire marker byte $01 requests positional command $43. The M-501 uses parameter zero in the reviewed placements. The 86 Bone records have odd parameters and bypass the helper. The check runs before testing the pursuit limits or moving upward. Its decision is independent of the aim timer and does not consume the marker.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-batton-bone.md",
+    "docs/parity/native-code/x1/x1-actor-batton-m501.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/enemies/native/review/X1-BattonM501.md",
+    "XSharp.Enemies.X1/Enemies/Functional/BattonControl.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/NativeSounds.cs",
+    "XSharp.Tests/X1BattonM501ReviewTests.cs",
+    "tools/parity/test_x1_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "87A1AD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit dispatch, main state four. D selects the current actor, M8/X8, ordinary DBR $86.",
+      "notes": {
+        "87A1AD": "Load the phase as a byte offset. The active phase supplies X = 2.",
+        "87A1AF": "Phase two enters $A207. Phase zero opens the actor elsewhere."
+      }
+    },
+    {
+      "at": "87A207",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "On an active pursuit visit the parameter gate precedes the home-distance calculation.",
+      "notes": {
+        "87A209": "Mask only the variant bit. Even values reach the helper with A low = 0.",
+        "87A20B": "Odd values continue directly to the home thresholds.",
+        "87A20D": "Test the existing marker before the range and timeout exits.",
+        "87A212": "The first threshold replaces A. No branch uses the helper flags."
+      }
+    },
+    {
+      "at": "87A2BE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return dispatch, main state six.",
+      "notes": {
+        "87A2BE": "X = 0 for ascent. The folding and cooldown phases use offsets two and four.",
+        "87A2C0": "Select the local handler through the program bank."
+      }
+    },
+    {
+      "at": "87A2CA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent. Movement follows the wingbeat test on either outcome.",
+      "notes": {
+        "87A2CC": "Test the same variant bit.",
+        "87A2D0": "A low = 0 again. The wingbeat can occur on the first upward update.",
+        "87A2D3": "Integrate Y only. This call precedes the Bone effect countdown.",
+        "87A2DB": "Even variants bypass that separate countdown."
+      }
+    },
+    {
+      "at": "87A452",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Local marker test. No change to D, DBR or index values on either return.",
+      "notes": {
+        "87A452": "Read the current script marker without advancing the sequence.",
+        "87A454": "Compare all eight bits with one. CMP preserves V.",
+        "87A456": "On mismatch return the marker in A low, Z clear, C = (marker >= 1) and N from the byte subtraction.",
+        "87A458": "Exactly $01 selects $43. The load leaves C set.",
+        "87A45A": "Queue once per matching invocation. The producer restores carry, V and widths, then PLX sets N/Z.",
+        "87A45E": "Matched path returns the next even cursor in A low. With X = 2 from pursuit Z clears, with X = 0 from ascent Z sets."
+      }
+    },
+    {
+      "at": "8088AA",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Inputs to the previously reviewed positional producer after it saves A, X, Y and P.",
+      "notes": {
+        "8088AA": "Read actor integer X. The caller has not yet moved the actor.",
+        "8088AD": "Use signed wrapped actor minus player X. The producer halves toward negative infinity and clamps to [-127,127]."
+      }
+    },
+    {
+      "at": "8088D4",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the pair after recovering the command. The full producer is in x1-shared-8088a2.",
+      "notes": {
+        "8088D4": "Select byte widths for the pair and cursor.",
+        "8088D9": "Write command $43 for this caller.",
+        "8088DD": "Store the signed position byte in the adjacent slot.",
+        "8088E3": "Advance by two modulo 32 without testing the consumer.",
+        "8088E8": "Restore saved widths and C before the index pulls."
+      }
+    },
+    {
+      "at": "8088E9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-index return to $87:A45E.",
+      "notes": {
+        "8088EA": "PLX replaces the producer's N and Z with those of the original phase offset.",
+        "8088EB": "Long return into the short-call wrapper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Subphase selects pursuit at two or upward motion at zero. This value is still in X at the request.",
+      "refs": [
+        "87A1AD",
+        "87A2BE"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at the instant the request is issued.",
+      "refs": [
+        "8088AA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant byte. Bit zero suppresses this check for Bone, including parameter $81.",
+      "refs": [
+        "87A207",
+        "87A2CA",
+        "87A2D7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current marker. $41 and $81 both fail the equality test.",
+      "refs": [
+        "87A452",
+        "87A454"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X for the signed request parameter.",
+      "refs": [
+        "8088AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA3",
+      "size": 1,
+      "meaning": "Even producer cursor before and after publication.",
+      "refs": [
+        "8088D6",
+        "8088E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B72 + cursor",
+      "size": 2,
+      "meaning": "Command then signed parameter. Two consecutive matching invocations enqueue two pairs.",
+      "refs": [
+        "8088D9",
+        "8088DD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87A1B5",
+      "width": 2,
+      "bank": "87",
+      "target": "87A207",
+      "use": "87A1AF",
+      "meaning": "Pursuit phase two."
+    },
+    {
+      "at": "87A2C4",
+      "width": 2,
+      "bank": "87",
+      "target": "87A2CA",
+      "use": "87A2C0",
+      "meaning": "Ascent phase zero."
+    },
+    {
+      "at": "87A20E",
+      "width": 2,
+      "bank": "87",
+      "target": "87A452",
+      "use": "87A20D",
+      "meaning": "Local call from pursuit."
+    },
+    {
+      "at": "87A2D1",
+      "width": 2,
+      "bank": "87",
+      "target": "87A452",
+      "use": "87A2D0",
+      "meaning": "Local call from ascent."
+    },
+    {
+      "at": "87A2D4",
+      "width": 3,
+      "target": "82825D",
+      "use": "87A2D3",
+      "meaning": "Vertical integration after the optional request."
+    },
+    {
+      "at": "87A45B",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87A45A",
+      "meaning": "Long call using D as the position owner."
+    }
+  ],
+  "gaps": [
+    "Regression case. Compare subtype $00 and $81 at both gates with marker $01, $41 and $81. With cursor $1E and actor X one pixel left of the player, expect one accepted pair $43,$FF followed by cursor zero. Repeating the same accepted marker queues again.",
+    "BattonControl.AdvanceFlight calls PlayWingbeat at both matching points. It checks !Bone and OriginalAnimation.Flags == 1. Enemy.PlayNativeSound forwards the command with deduplication off by default. That API carries no actor X or native ring cursor. Compare positional parameters and scheduling separately.",
+    "The gate is verified for the X1 producer. Marker duration on an actual pursuit, consumer timing and audible output have not been measured. No inference about the X2 or X3 actor variants follows from the name."
+  ]
+}

@@ -1,0 +1,452 @@
+{
+  "id": "x3-shared-07caac",
+  "game": "X3",
+  "title": "Ganseki Mine landing fragments, fixed selectors and partial allocation",
+  "summary": "$07:CAAC (headerless file offset $03CAAC). Both short calls enter with D on mine $1B, DBR=$06 and byte registers. Each rebound requests three $2B effects in selector order 4, 5, 6. Each call scans from the first of forty words spaced 32 bytes apart. With no intervening release, capacity admits a prefix. Failure never rolls back a prior claim. No orientation draw occurs during this burst. Two velocity draws per claimed slot occur only at later initialization. The existing Ganseki and Mud Pourer notes cover the movement and effect controller. Here the landing gates, slot state and group $32 timing records are linked.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-mud-pourer.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "docs/enemies/native/review/X3-GansekiMine.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiMine.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiMineEffects.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ShatterPiece.cs",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterFragmentControl.cs",
+    "XSharp.Tests/X3GansekiMineReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07CAAC",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Three independent direct requests.",
+      "notes": {
+        "07CAAE": "Priority six.",
+        "07CAB3": "The allocator masks this byte to its top two bits. Both are zero. It supplies the actual ID separately.",
+        "07CAB8": "First row four.",
+        "07CABE": "Try row five regardless of carry.",
+        "07CAC4": "Row six is the last attempt.",
+        "07CAC8": "C reports only the third result. N and Z are clear from LDA #$06, V is inherited. Y, D and DBR survive."
+      }
+    },
+    {
+      "at": "07C789",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Mine setup.",
+      "notes": {
+        "07C789": "Load the shared ID record. ID $1B has row offset $82.",
+        "07C795": "Mine priority is six. The landing request independently writes that constant."
+      }
+    },
+    {
+      "at": "02E18E",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "ID row at $06:E28E + 5 × (ID − 1).",
+      "notes": {
+        "02E18E": "For this mine $06:E310 gives group $32.",
+        "02E193": "The next byte $31 is a WRAM lookup index.",
+        "02E19F": "This derived byte is copied into each admitted child."
+      }
+    },
+    {
+      "at": "07C8FD",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Ground contact in flight after the wall check and vertical shake.",
+      "notes": {
+        "07C903": "For negative speed, decrement then complement to get the unsigned magnitude.",
+        "07C907": "Equality at $0080 admits a rebound.",
+        "07C90A": "Smaller magnitudes skip this request and enter rolling.",
+        "07C915": "Sign-extend the complemented word through carry.",
+        "07C91A": "The speed was written before requesting fragments."
+      }
+    },
+    {
+      "at": "07C91E",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Low-speed landing.",
+      "notes": {
+        "07C920": "Stop vertical acceleration.",
+        "07C928": "Select rolling without allocating."
+      }
+    },
+    {
+      "at": "07C9AA",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Vertical drop after terrain resolution.",
+      "notes": {
+        "07C9AC": "Only floor bit two routes to the acceleration test."
+      }
+    },
+    {
+      "at": "07C9B1",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Vertical rebound.",
+      "notes": {
+        "07C9B3": "Nonzero acceleration bypasses the initial rebound.",
+        "07C9C2": "This path logically shifts the complemented word. $FC00 gives $01FF.",
+        "07C9C9": "Enable acceleration for following visits.",
+        "07C9CB": "Use the same three rows."
+      }
+    },
+    {
+      "at": "02D9C0",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Direct factory, also entered one byte later from the destruction route.",
+      "notes": {
+        "02D9C0": "Save P once for a direct request.",
+        "02D9C5": "Stage the selector.",
+        "02D9CA": "Set ID $2B internally.",
+        "02D9D1": "No zero header word means failure. Leave the staged selector and ID intact.",
+        "02D9D5": "Claim the first zero header without incrementing the mode.",
+        "02D9DA": "Transfer the owner’s group.",
+        "02D9DF": "Copy the owner’s additional byte.",
+        "02D9E5": "Unconditional priority six on this route.",
+        "02D9F1": "The initial subtype is a timing selector.",
+        "02D9F9": "Since $2B AND $C0 is zero, keep all parent bits here.",
+        "02DA00": "This is absolute low WRAM. It leaves the child’s +$0C word intact.",
+        "02DA05": "Copy integer X only.",
+        "02DA0A": "Copy integer Y only.",
+        "02DA0F": "Recover low A before overwriting the pair.",
+        "02DA12": "Return the full slot address in $0002 even though PLP will truncate X.",
+        "02DA15": "Restore saved widths and flags first."
+      }
+    },
+    {
+      "at": "02DA16",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Successful allocation.",
+      "notes": {
+        "02DA16": "Return low A equal to the selector, low X from the slot and C clear."
+      }
+    },
+    {
+      "at": "02DA18",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Pool exhausted.",
+      "notes": {
+        "02DA18": "Restore saved P without touching any child."
+      }
+    },
+    {
+      "at": "02DA19",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Failed allocation.",
+      "notes": {
+        "02DA19": "Return low A=1, X=$18, C set."
+      }
+    },
+    {
+      "at": "00DB0F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Later small-effect pass.",
+      "notes": {
+        "00DB17": "ID $2B indexes byte offset $56.",
+        "00DB1B": "First dispatch sees mode zero."
+      }
+    },
+    {
+      "at": "00F67C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Effect trampoline.",
+      "notes": {
+        "00F67C": "Enter the effect controller."
+      }
+    },
+    {
+      "at": "02FD3E",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Mode zero on an allocated $2B slot.",
+      "notes": {
+        "02FD42": "Use seven bits of the subtype for the timing row.",
+        "02FD4F": "A nonzero low nibble keeps the inherited byte.",
+        "02FD5E": "Group $32 and selectors 4, 5 and 6 give initial marked frames $88, $89 and $8A.",
+        "02FD68": "All three subtype high bits are clear. Continue to the two velocity draws."
+      }
+    },
+    {
+      "at": "02FD6A",
+      "m": 16,
+      "x": 16,
+      "count": 19,
+      "role": "Launch initialized pieces.",
+      "notes": {
+        "02FD6D": "Gravity 48 and zero horizontal acceleration.",
+        "02FD6F": "First launch draw.",
+        "02FD7C": "Second launch draw.",
+        "02FD90": "A displacement of $20 modulo $40 denotes an odd slot.",
+        "02FD92": "Replace the selector with slot parity before returning."
+      }
+    },
+    {
+      "at": "02FDAB",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Optional one-shot Y limit on later visits.",
+      "notes": {
+        "02FDAD": "Read the slot word, independent of the absolute scratch clear.",
+        "02FDB3": "Clamp only when the nonzero limit is strictly below the current unsigned integer Y.",
+        "02FDB7": "Consume the limit.",
+        "02FDBF": "Logical half of the negated velocity before the normal movement service."
+      }
+    },
+    {
+      "at": "04B97C",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Timing address calculation for the child’s group.",
+      "notes": {
+        "04B97C": "Three times $32 is $96. Load the base at $3F:8096.",
+        "04B994": "Read a relative word at $9C43 + 2 × selector.",
+        "04B996": "Add the base. The masked selector shift left C clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Mine at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Flight uses a magnitude threshold. The vertical drop uses the acceleration gate.",
+      "refs": [
+        "07C907",
+        "07C916",
+        "07C9C3"
+      ]
+    },
+    {
+      "base": "Mine at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Zero allows the initial vertical rebound.",
+      "refs": [
+        "07C9B1",
+        "07C9C9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Priority six and initial orientation mask source $2B.",
+      "refs": [
+        "07CAAE",
+        "07CAB3",
+        "02D9E2",
+        "02D9F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Selector and ID before scan. A successful claim overwrites this pair with a pointer.",
+      "refs": [
+        "02D9C5",
+        "02D9CA",
+        "02DA12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Absolute scratch cleared on each successful allocation.",
+      "refs": [
+        "02DA00"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Fraction +$04 is retained.",
+      "refs": [
+        "02DA05"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Fraction +$07 is retained.",
+      "refs": [
+        "02DA0A"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B and selector. Initialization replaces the selector with parity.",
+      "refs": [
+        "02D9EB",
+        "02D9F1",
+        "02FD92"
+      ]
+    },
+    {
+      "base": "Effect at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Potential inherited one-shot Y limit. Neither this request nor the mode-zero path clears it.",
+      "refs": [
+        "02FDAD",
+        "02FDB7"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Copied flags followed by fixed priority six.",
+      "refs": [
+        "02D9FB",
+        "02D9E5"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Timing group copied from the mine.",
+      "refs": [
+        "02E191",
+        "02D9DA"
+      ]
+    },
+    {
+      "base": "Bank $3F",
+      "offset": "$9C4B",
+      "size": 6,
+      "meaning": "Group $32 rows 4, 5 and 6 have relative words $0043, $0048 and $004D. The resulting record starts are $9C86, $9C8B and $9C90.",
+      "refs": [
+        "04B994",
+        "04B996"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07C91B",
+      "width": 2,
+      "bank": "07",
+      "target": "07CAAC",
+      "use": "07C91A",
+      "meaning": "Strong flight landing."
+    },
+    {
+      "at": "07C9CC",
+      "width": 2,
+      "bank": "07",
+      "target": "07CAAC",
+      "use": "07C9CB",
+      "meaning": "First drop landing."
+    },
+    {
+      "at": "07CAB9",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07CAB8",
+      "meaning": "Row four."
+    },
+    {
+      "at": "07CABF",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07CABE",
+      "meaning": "Row five."
+    },
+    {
+      "at": "07CAC5",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07CAC4",
+      "meaning": "Row six."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Independent search."
+    },
+    {
+      "at": "00F67D",
+      "width": 3,
+      "target": "02FD2B",
+      "use": "00F67C",
+      "meaning": "Later shatter controller."
+    },
+    {
+      "at": "02FD5F",
+      "width": 3,
+      "target": "04B967",
+      "use": "02FD5E",
+      "meaning": "Resolve selector timing."
+    },
+    {
+      "at": "02FD70",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02FD6F",
+      "meaning": "Horizontal speed draw."
+    },
+    {
+      "at": "02FD7D",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02FD7C",
+      "meaning": "Vertical speed draw."
+    },
+    {
+      "at": "00F57D",
+      "width": 2,
+      "bank": "00",
+      "target": "00F67C",
+      "use": "00DB1B",
+      "meaning": "Slot ID $2B reaches the shatter trampoline."
+    },
+    {
+      "at": "3F8096",
+      "width": 3,
+      "target": "3F9C43",
+      "use": "04B97C",
+      "meaning": "Mine timing group $32."
+    }
+  ],
+  "gaps": [
+    "Regression. Test magnitudes 127 and 128, then make zero, one, two and three nonadjacent slots free. Exactly three scans run on admission. No launch draws precede dispatch. Test child +$0C equal to, below and above current Y on the following update.",
+    "GansekiMineFragment.Bounce supplies frames 8, 9 and 10, matching the resolved rows. The managed X3ShatterPiece uses X2CrystalHunterFragmentControl.Step, which does not expose the inherited one-shot limit. The native X2 Crash Roader at $01:F0BE launches on a set subtype high bit, opposite to this X3 branch. Record actual slot histories before treating a synthetic nonzero limit as a scene discrepancy."
+  ]
+}

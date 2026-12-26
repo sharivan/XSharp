@@ -1,0 +1,425 @@
+"""Reconcile the December handoff with the live annotated corpus and isolated tests.
+
+The immutable table identifies the assignments, not today's state. Keep historical
+coverage, a decoded entry, an isolated CPU probe and a certified movie distinct.
+"""
+import argparse
+from collections import Counter, defaultdict
+from hashlib import sha256
+import importlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import unittest
+from unittest.mock import patch
+
+import annotated_routines as asm
+import audit_research_symbols as audit
+from native_probe import Probe
+import verified_movies
+
+HERE = Path(__file__).resolve().parent
+DEST = asm.DEST.parent / "cloud-reviews"
+BASE = "6296622899fcf110fd7c283d3690fdb74bfbf6eb"
+STUDIO_BASE = "e438a835e50bce3748154b8190f5c7e4cff188a1"
+ORIGINAL = {"X1": (316, 194941, 201215), "X2": (327, 228506, 244829), "X3": (318, 232206, 235400)}
+HANDOFF = "a07b0b82ffd72bb0e64c32a6bafb711e08e71844caf7adcf7f22e2448a231a2e"
+ROW = re.compile(r"\| `([\dA-F]{2}:[\dA-F]{4})` \| (Open|Recheck existing listing) \| (.+) \|")
+SITE = re.compile(r"\[(JSR|JSL|JMP|JML) ([\dA-F]{2}:[\dA-F]{4})\]\(\.\./native-code/(x[123])/([a-z0-9-]+)\.md\)")
+
+
+def assignments(text):
+    """Parse the versioned assignment and every example site without guessing callers."""
+    result = {}
+    game = None
+    for line in text.splitlines():
+        if re.fullmatch(r"## X[123]", line):
+            game = line[-2:]
+        elif line.startswith("| `"):
+            row = ROW.fullmatch(line)
+            if not game or not row:
+                raise ValueError(f"Invalid assignment {line}")
+            label, state, examples = row.groups()
+            key = game, asm.address(label.replace(":", ""))
+            if key in result:
+                raise ValueError(f"Duplicate assignment {game} {label}")
+            sites = {}
+            for example in examples.split(", "):
+                site = SITE.fullmatch(example)
+                if not site or site[3] != game.lower() or not site[4].startswith(site[3] + "-"):
+                    raise ValueError(f"Invalid caller for {game} {label}: {example}")
+                pc = asm.address(site[2].replace(":", ""))
+                if pc in sites:
+                    raise ValueError(f"Duplicate caller {example}")
+                sites[pc] = (site[1], site[4])
+            result[key] = state, sites
+    return result
+
+
+def handoff():
+    text = (DEST / "README.md").read_text(encoding="utf-8-sig")
+    body = text[text.index("## X1\n"):]
+    if sha256(body.encode()).hexdigest() != HANDOFF:
+        raise ValueError("The December assignment table changed. Keep the original handoff intact.")
+    return assignments(body)
+
+
+def base_file(path):
+    relative = path.relative_to(asm.ROOT).as_posix()
+    return subprocess.check_output(["git", "show", f"{BASE}:{relative}"], cwd=asm.ROOT)
+
+
+def check_base(rows, images):
+    """Optional historical audit for checkouts that retain the original handoff commit."""
+    catalog = json.loads(base_file(asm.DEST / "ranges.json"))["entries"]
+    if Counter(row["game"] for row in catalog) != Counter({g: n[0] for g, n in ORIGINAL.items()}):
+        raise ValueError("Unexpected base corpus")
+    covered = defaultdict(set)
+    for record in catalog:
+        game = record["game"]
+        if record["romSha1"] != asm.REVISIONS[game]:
+            raise ValueError(f"Wrong base revision for {record['document']}")
+        for span in record["ranges"]:
+            covered[game].update(audit.verify(images[game], span["address"], span["length"],
+                                             span["sha256"], record["document"]))
+    indexes = {g: base_file(asm.DEST / f"{g.lower()}-calls.md").decode() for g in ORIGINAL}
+    for (game, pc), (state, _) in rows.items():
+        line, = (line for line in indexes[game].splitlines() if line.startswith(f"| `{asm.label(pc)}` |"))
+        owners = line.split("|")[2].strip()
+        if (owners == "—") != (state == "Open"):
+            raise ValueError(f"Wrong base classification at {game} {asm.label(pc)}")
+        if state != "Open" and asm.offset(pc) not in covered[game]:
+            raise ValueError(f"Missing base range at {game} {asm.label(pc)}")
+    if asm.offset(0x08A4D4) in covered["X2"]:
+        raise ValueError("The Giga continuation was already in the base routine catalog")
+    print(f"Checked {len(catalog)} original range sets and {len(rows)} original call-index decisions.")
+
+
+def address_key(game, pc):
+    return f"{game} {asm.label(pc)}"
+
+
+def site_records(game, pc, sites, review, calls):
+    """Require an actual operand in the cited review, even when another page also owns it."""
+    rows = []
+    callers = calls.get((pc, asm.offset(asm.storage(game, pc))), set())
+    for site, (name, source) in sites.items():
+        pos = asm.offset(asm.storage(game, site))
+        if pos not in callers or source not in review.owners.get(pos, ()):
+            raise ValueError(f"Missing caller {source} at {asm.label(site)} for {address_key(game, pc)}")
+        ins = review.by_note[source].get(asm.storage(game, site))
+        if ins is None or ins.mnemonic != name or asm.destination(game, ins) != pc:
+            raise ValueError(f"Unexpected {name} destination from {asm.label(site)}")
+        rows.append({"site": asm.label(site), "fileOffset": f"{pos:06X}", "operation": name,
+                     "m": ins.m, "x": ins.x, "review": source})
+    return rows
+
+
+def trace_cases(images, modules):
+    """Attribute executed instructions only to passing tests with the pinned input.
+
+    A mocked target, an unexecuted stop or a probe with modified ROM bytes is
+    never credited. This is instruction reach within tests, not branch coverage.
+    """
+    identities = {image: name for name, image in images.items()}
+    visits = defaultdict(set)
+    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(importlib.import_module(name))
+                               for name in modules)
+    run = Probe.run
+
+    class TraceResult(unittest.TestResult):
+        def startTest(self, test):
+            super().startTest(test)
+            self.case = test.id()
+
+    result = TraceResult()
+
+    def trace(probe, *args, **kwargs):
+        out = run(probe, *args, **kwargs)
+        if isinstance(probe.image, bytes) and probe.image in identities:
+            game = identities[probe.image]
+            for pc in set(probe.trace):
+                visits[game, pc].add(result.case)
+        return out
+
+    with patch.object(Probe, "run", trace):
+        suite.run(result)
+    if (not result.wasSuccessful() or result.skipped or result.expectedFailures
+            or not result.testsRun):
+        raise ValueError(f"Probe suite incomplete: {result.errors} {result.failures} {result.skipped}")
+    return visits, result.testsRun
+
+
+def local_flow(game, pc, review):
+    """Follow both relative branch arms and the return site of each call.
+
+    Stop at direct jumps, dynamic dispatch, returns and hard CPU boundaries.
+    No speculation past an instruction omitted from the canonical catalog.
+    """
+    todo = [pc]
+    seen, missing, exits, dependencies = set(), set(), set(), set()
+    while todo:
+        site = todo.pop()
+        if site in seen:
+            continue
+        src = asm.storage(game, site)
+        if src >> 16 in (0x7E, 0x7F) or not src & 0x8000 or asm.offset(src) not in review.code:
+            missing.add(asm.label(site))
+            continue
+        seen.add(site)
+        ins = review.code[asm.offset(src)]._replace(bus=src)
+        name = ins.mnemonic
+        target = asm.destination(game, ins)
+        if name in ("JMP", "JML", "JSR", "JSL"):
+            edge = f"{name} {asm.label(target) if target is not None else ins.operand}"
+            if name in ("JMP", "JML"):
+                exits.add(edge)
+                continue
+            dependencies.add(edge)
+        elif target is not None:
+            todo.append(target)
+            if name in ("BRA", "BRL"):
+                continue
+        elif name in asm.TERMINATORS and name != "PLP":
+            exits.add(f"{name} {asm.label(site)}")
+            continue
+        todo.append((site & 0xFF0000) | ((site + len(ins.raw)) & 0xFFFF))
+    return dict(localInstructions=len(seen), missing=sorted(missing), exits=sorted(exits),
+                calls=sorted(dependencies))
+
+
+def reconcile(rows, decisions, reviews, calls, visits):
+    assigned = {address_key(*key) for key in rows}
+    if assigned != set(decisions):
+        raise ValueError(f"Missing or unrelated decisions: {assigned ^ set(decisions)}")
+    output = []
+    for (game, pc), (state, sites) in rows.items():
+        key = address_key(game, pc)
+        decision = decisions[key]
+        action = decision["decision"]
+        if action not in (("new",) if state == "Open" else ("reuse", "extend")):
+            raise ValueError(f"Contradictory decision for {key}")
+        review = reviews[game]
+        offset = asm.offset(asm.storage(game, pc))
+        owner = decision.get("review", f"{game.lower()}-shared-{pc:06x}")
+        if owner not in review.owners.get(offset, set()):
+            raise ValueError(f"Missing instruction in {owner} at {key}")
+        example = site_records(game, pc, sites, review, calls[game])
+        entry = review.by_note[owner].get(asm.storage(game, pc))
+        if entry is None:
+            raise ValueError(f"Wrong program bank in {owner} at {key}")
+        flow = local_flow(game, pc, review)
+        tests = sorted(visits.get((game, pc), ()))
+        if not tests:
+            raise ValueError(f"No isolated regression reached {key}")
+        output.append(dict(game=game, entry=asm.label(pc), fileOffset=f"{offset:06X}",
+                           romSha1=asm.REVISIONS[game], decision=action, review=owner,
+                           m=entry.m, x=entry.x, examples=example,
+                           indexedSites=len(calls[game][pc, offset]),
+                           contract=asm.text(decision["contract"]), followUp=asm.text(decision["followUp"]),
+                           tests=tests, **flow))
+    return output
+
+
+PROBES = ("test_native_rechecks", "test_x1_shared_queue", "test_x2_shared_queue", "test_x3_shared_queue")
+COVERAGE = asm.ROOT / "docs/reverse-engineering-coverage.md"
+BEGIN = "<!-- native-review-coverage:begin -->"
+END = "<!-- native-review-coverage:end -->"
+
+
+def summarize(audited, reviews, calls, cases, movies):
+    """Keep file offsets, reviewed interpretations, test execution and scene parity separate."""
+    references = Counter(movie["game"].upper() for movie in movies)
+    if references.keys() - ORIGINAL.keys():
+        raise ValueError("Unknown game in the scene registry")
+    games = {}
+    for game, (base_count, base_docs, base_local) in ORIGINAL.items():
+        row = audited[game]
+        review = reviews[game]
+        entries = [case for case in cases if case["game"] == game]
+        actions = Counter(case["decision"] for case in entries)
+        games[game] = dict(
+            sha1=asm.REVISIONS[game], romBytes=row["rom_bytes"],
+            baseDocuments=base_count, baseDocumentedBytes=base_docs, baseLocalBytes=base_local,
+            documentedBytes=row["xsharp_bytes"], localBytes=row["local_bytes"],
+            documents=len(review.by_note), instructionStarts=len(review.code),
+            instructionBytes=len(review.covered), pointerSites=len(review.pointer_sites),
+            fieldDescriptions=review.fields, directTargets=len(calls[game]),
+            targetsWithListing=sum(offset in review.code for _, offset in calls[game]),
+            unresolvedTargets=sum(offset not in review.code for _, offset in calls[game]),
+            assignments=len(entries), new=actions["new"], extended=actions["extend"],
+            reused=actions["reuse"], citedSites=sum(len(case["examples"]) for case in entries),
+            entriesReached=sum(bool(case["tests"]) for case in entries),
+            casesWithLocalGaps=sum(bool(case["missing"]) for case in entries),
+            registeredScenes=references[game])
+        r = games[game]
+        if not 0 <= r["instructionBytes"] <= r["documentedBytes"] <= r["localBytes"] <= r["romBytes"]:
+            raise ValueError(f"Inconsistent byte coverage for {game}")
+    return games
+
+
+def coverage(games):
+    total = {key: sum(row[key] for row in games.values())
+             for key, value in games["X1"].items() if type(value) is int}
+    rows = {**games, "Total": total}
+    lines = [
+        BEGIN, "## Current audit of the three USA revisions", "",
+        "The long-term aim is to account for each image, explain its routines and data, and test the "
+        "resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links "
+        "the December assignments to source listings, isolated regressions and remaining engine work. "
+        "The dated audits below this section are historical snapshots.", "",
+        "### Verified offsets", "",
+        f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "
+        "The documentation column counts the union of hashed ranges in tracked XSharp reports. "
+        "Local evidence adds test assertions, source receipts and catalog code. Each file offset counts "
+        "once per image, including mirrored and relocated code. Counts include tables and can overlap the "
+        "instruction subset. A missing byte may belong to code, data, padding or media.", "",
+        "| Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for game, row in rows.items():
+        size, docs, local = row["romBytes"], row["documentedBytes"], row["localBytes"]
+        lines.append(f"| {game} | {size:,} | {docs:,} | {docs / size:.3%} | "
+                     f"{docs - row['baseDocumentedBytes']:+,} | {local:,} | {local / size:.3%} | "
+                     f"{local - row['baseLocalBytes']:+,} |")
+    lines += ["", "### Semantic review", "",
+              "Reviews connect decoded control flow to the fields and pointers it consumes. A field "
+              "can have several descriptions. The two counts for direct targets use the runtime "
+              "destination of a JSR, JSL, JMP or JML found in reviewed code. A listing at an entry "
+              "can still have open questions. Additional reviews may expose new targets. "
+              "There is no established denominator for semantic coverage across a whole game.", "",
+              "| Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | "
+              "Direct targets with a listing | Without a listing |",
+              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for game, r in rows.items():
+        lines.append(f"| {game} | {r['documents']:,} | {r['instructionStarts']:,} | "
+                     f"{r['instructionBytes']:,} | {r['pointerSites']:,} | {r['fieldDescriptions']:,} | "
+                     f"{r['targetsWithListing']:,} | {r['unresolvedTargets']:,} |")
+    lines += ["", "### Isolated behavior and whole-scene parity", "",
+              "The first two counts apply only to the frozen December assignments. A passing CPU "
+              "probe executes the assigned entry with explicit memory and register inputs. It can "
+              "replace a device response or external callee. It cannot establish console timing or "
+              "equivalence with XSharp. The final column counts [registered scene references]"
+              "(parity/verified-movies.json) under the exact frame-by-frame policy. The audit "
+              "checks the registry without replaying a movie.", "",
+              "| Game | Assigned contracts | Entries reached by a passing probe | Registered scenes |",
+              "| --- | ---: | ---: | ---: |"]
+    for game, r in rows.items():
+        lines.append(f"| {game} | {r['assignments']} | {r['entriesReached']} | {r['registeredScenes']} |")
+    lines += ["", "Regenerate this section with `python -B tools/parity/native_review_queue.py --write` "
+              "after checking the generated listings and staging any new evidence files. "
+              "Omit `--write` to detect drift.", END]
+    return "\n".join(lines)
+
+
+def replace_section(original, generated):
+    if original.count(BEGIN) != 1 or original.count(END) != 1 or original.index(BEGIN) > original.index(END):
+        raise ValueError("Expected one marked review coverage section")
+    before = original[:original.index(BEGIN)]
+    after = original[original.index(END) + len(END):]
+    return before + generated + after
+
+
+def render_status(report):
+    games, cases = report["games"], report["assignments"]
+    totals = Counter(case["decision"] for case in cases)
+    lines = [
+        "# December shared routine reviews", "",
+        f"The [original handoff](README.md) cited {sum(r['citedSites'] for r in games.values())} "
+        f"caller examples for {len(cases)} entries. Of the nine entries already in the index, "
+        f"{totals['reuse']} had enough local instructions for the question and "
+        f"{totals['extend']} needed a continuation. The other {totals['new']} entries now have "
+        "dedicated listings. Existing actor studies and data receipts remain the starting point.", "",
+        "At X2 `08:A4D0` the prior block ended at the initial JSL. The five instructions at "
+        "`08:A4D4..A4DE` were present in a [Giga Crush receipt](../x2-giga-crush-source.json). "
+        "The extended annotation explains the descriptor and player cleanup without assigning "
+        "those eleven bytes a second time.", "",
+        f"The check ran {report['probeTests']} test methods. Each assignment links to a canonical "
+        "listing with the decoded instructions, widths, data references and limitations. "
+        "`M/X` gives the accumulator and index widths in bits at the documented entry. "
+        "File offsets are hexadecimal and zero-based in the headerless revision. "
+        "The [machine-readable ledger](status.json) gives each caller, test identifier, "
+        "local path boundary and dependency. [Coverage](../../reverse-engineering-coverage.md) "
+        "separates this evidence from scene parity.", "",
+        "Local traversal follows both conditional branches, relative jumps and call continuations. "
+        "A tail jump, indirect transfer or return ends that path. Callees have separate contracts. "
+        "Only instructions actually executed in a passing probe count as reached. "
+        "The tests do not establish that every path occurs during gameplay.", "",
+        "| Game | New | Extended | Reused | Caller examples | Entries reached | Entries with a local gap |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for game, r in games.items():
+        lines.append(f"| {game} | {r['new']} | {r['extended']} | {r['reused']} | {r['citedSites']} | "
+                     f"{r['entriesReached']}/{r['assignments']} | {r['casesWithLocalGaps']} |")
+    for game, r in games.items():
+        lines += ["", f"## {game}", "", f"USA SHA-1 `{r['sha1']}`", "",
+                  "| SNES | File | M/X | Review | Local contract | Follow-up for the engine |",
+                  "| --- | --- | --- | --- | --- | --- |"]
+        for c in cases:
+            if c["game"] != game:
+                continue
+            review = f"../native-code/{game.lower()}/{c['review']}.md"
+            gap = " Missing local starts " + ", ".join(c["missing"]) + "." if c["missing"] else ""
+            lines.append(f"| [`{c['entry']}`]({review}) | `{c['fileOffset']}` | {c['m']}/{c['x']} | "
+                         f"{c['decision']} | {asm.cell(c['contract'])}{gap} | {asm.cell(c['followUp'])} |")
+    lines += ["", "## Reproduction", "",
+              f"Source baselines are XSharp `{BASE}` and HunterBaseStudio `{STUDIO_BASE}`. "
+              "The assignment rows are frozen. Edit the annotations and "
+              "`tools/parity/cloud_review_cases.json` in XSharp, then run these commands "
+              "with the three local `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and "
+              "`XSHARP_TEST_ROM_X3` paths configured.", "",
+              "```sh", "python -B tools/parity/annotated_routines.py --write",
+              "python -B tools/parity/native_review_queue.py --write",
+              "python -B tools/parity/native_review_queue.py", "```", "",
+              "The byte audit reads Git-tracked files, including staged additions. "
+              "Use `--check-base` to revalidate the historical range sets and classifications "
+              "when the XSharp baseline is present in local Git history. "
+              "Run `python -B tools/parity/sync_studio_research.py --studio ../HunterBaseStudio` "
+              "after staging the reviewed documents. Add `--apply` to update the Studio mirror.", ""]
+    return "\n".join(lines)
+
+
+def build(images, *, check_history=False):
+    rows = handoff()
+    if check_history:
+        check_base(rows, images)
+    decisions = asm.read_note(HERE / "cloud_review_cases.json")
+    reviews = {}
+    files = asm.compile_notes(asm.SOURCE.glob("*.json"), images, reviews=reviews)
+    asm.verify(files, asm.DEST)
+    calls = {g: review.direct_calls() for g, review in reviews.items()}
+    visits, tests = trace_cases(images, PROBES)
+    cases = reconcile(rows, decisions, reviews, calls, visits)
+    audited = audit.audit(None, images, include_local=True)
+    games = summarize(audited, reviews, calls, cases, verified_movies.collection(asm.ROOT))
+    return dict(schemaVersion=1, xsharpBase=BASE, studioBase=STUDIO_BASE, assignmentSha256=HANDOFF,
+                probeTests=tests, games=games, assignments=cases)
+
+
+def verify(report, write=False):
+    original = COVERAGE.read_text(encoding="utf-8")
+    updated = replace_section(original, coverage(report["games"]))
+    asm.verify({"status.json": json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+                "status.md": render_status(report)}, DEST, write)
+    if original != updated:
+        if not write:
+            raise ValueError("Stale current audit in docs/reverse-engineering-coverage.md")
+        COVERAGE.write_text(updated, encoding="utf-8", newline="\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="refresh the review ledger and current audit")
+    parser.add_argument("--check-base", action="store_true", help="also verify the original Git snapshot")
+    args = parser.parse_args()
+    report = build({g: asm.load_game(g) for g in ORIGINAL}, check_history=args.check_base)
+    verify(report, args.write)
+    print(f"{len(report['assignments'])} assignments checked with {report['probeTests']} isolated tests.")
+    for g, r in report["games"].items():
+        print(f"{g}: {r['documents']} reviews, {r['documentedBytes']} documented bytes, "
+              f"{r['localBytes']} local bytes, {r['registeredScenes']} registered scenes.")
+
+
+if __name__ == "__main__":
+    main()

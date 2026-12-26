@@ -1,0 +1,405 @@
+{
+  "id": "x2-shared-02a381",
+  "title": "Road Rider and vehicle crest launch before ground integration",
+  "game": "X2",
+  "summary": "Entry `$02:A381` at file offset `$012381` in the unheadered image. Two byte-width callers in bank $02 share the same crest test. D is the Road Rider type 3 slot ($47) or the vehicle singleton ($0CC8). The sampled class must change to four and the previous drive must have set bit 2 of +$10. The helper supplies the absolute horizontal speed and a divisor selected by the previous class to Cx4 program 2, command 5. It copies the result word into the upward velocity and selects substate six. The current dispatch still runs the ground integrator. A vehicle jump edge can replace that result before integration.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-24.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/enemies/native/review/X2-RoadRider.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRiderMotion.cs",
+    "XSharp.Tests/X2RoadRiderReviewTests.cs",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "gaps": [
+    "With +$35=4, +$36=2, +$10=$04 and vx=$FC80, the test expects magnitude $0380 and divisor $00FB. A controlled $7F80 result reaches +$1C and clears the entry latch. Repeat with equal grades, a non-flat destination or bit 2 clear. All three suppress the command and state writes. A simultaneous vehicle +$3A=$80 replaces even a successful crest result with $056A.",
+    "RoadRiderMotion.Drive models the normal uphill transition, computes (65536 / divisor * abs(horizontal)) >> 8 and selects Rising. The tested ROM contract concerns the CPU inputs and the result copy. Hardware rounding, signed extremes, interrupt timing and active vehicle input need separate measurement. The byte at +$3A is a vehicle input here, with no analogous input test in the $47 path.",
+    "The caller uses the gameplay DBR $06 installed at $00:803B. The copy at $00:CE41 maps $00:CCF5 to $7E:2683 and the branch reaches $7E:26D5. See x2-shared-2ada71 for the polling loop. Arithmetic assumes binary mode. No dynamic reachability or whole-scene comparison follows from the register setup."
+  ],
+  "blocks": [
+    {
+      "at": "02A98C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded Road Rider after facing correction and pose selection.",
+      "notes": {
+        "02A98C": "Check the crest without exiting the ground dispatch on a state change.",
+        "02A98F": "Reset the ground speed column even on a successful launch."
+      }
+    },
+    {
+      "at": "02A17F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded vehicle after the weapon and reversal checks.",
+      "notes": {
+        "02A17F": "Read boost input and possibly change horizontal speed before sampling it.",
+        "02A182": "Run the same crest test on the singleton record.",
+        "02A185": "A fresh jump can replace the crest result.",
+        "02A188": "Service the weapon pose timer before moving.",
+        "02A18B": "Ground integration still runs in this dispatch."
+      }
+    },
+    {
+      "at": "02A381",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Three early exits keep both registers at byte width. No incoming flag is required.",
+      "notes": {
+        "02A381": "Current class from the preceding terrain sample.",
+        "02A383": "Compare against the earlier sample.",
+        "02A385": "An unchanged class returns with Z and C set.",
+        "02A387": "Only a transition to class four qualifies.",
+        "02A389": "Other destinations return with Z clear and C from this comparison.",
+        "02A38D": "Immediate BIT affects Z only. The previous uphill flag is required.",
+        "02A38F": "A clear latch returns with Z and C set, A holding +$10."
+      }
+    },
+    {
+      "at": "02A391",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "DBR $06 supplies the divisor table and the cartridge registers. Only A widens.",
+      "notes": {
+        "02A393": "The high byte belongs to +$37. Remove it before indexing.",
+        "02A398": "The masked word cannot set carry when doubled.",
+        "02A399": "X stays eight bits. For the four expected previous classes X is 0, 2, 4 or 6.",
+        "02A39A": "Read a little-endian divisor at $06:B324+X.",
+        "02A39D": "Write the low two bytes of the second operand.",
+        "02A3A0": "Read signed vx in subpixels.",
+        "02A3A2": "Zero and positive use the original word.",
+        "02A3A7": "Two’s complement modulo 65536 leaves $8000 unchanged.",
+        "02A3A8": "Store magnitude at offsets 1 and 2 of the first operand.",
+        "02A3AD": "Clear its low byte to form magnitude << 8.",
+        "02A3B0": "Zero-extend the divisor.",
+        "02A3B3": "Program 2 leaves the X setup path unused.",
+        "02A3B5": "Command 5."
+      }
+    },
+    {
+      "at": "02A3B7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The RAM bridge waits for completion. The ordinary success path returns A=$06, X=twice the prior class, Y=$05 and N=Z=C=0.",
+      "notes": {
+        "02A3B7": "Run the copied Cx4 command entry at $7E:2683 with byte A and Y.",
+        "02A3BD": "Sample just the returned low word.",
+        "02A3C0": "Replace upward speed. No position is changed here.",
+        "02A3C4": "Six selects ascent at $02:A9A1 for the rider or $02:A18E for the vehicle.",
+        "02A3C6": "Write substate six and clear +$03. The ordinary setter preserves flags.",
+        "02A3C9": "All gates return through this RTS with byte A and indices. D, DBR and V survive."
+      }
+    },
+    {
+      "at": "02A42C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared substate setter, also used by the rider and vehicle air paths.",
+      "notes": {
+        "02A42C": "Store the even table offset exactly.",
+        "02A42E": "Ensure the next state performs its entry work."
+      }
+    },
+    {
+      "at": "02A67A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle override in the same dispatch as the crest. A missing edge leaves the tested speed intact.",
+      "notes": {
+        "02A67A": "High byte of the copied fresh input word.",
+        "02A67E": "Return if bit 7 is clear.",
+        "02A682": "Fixed upward speed of 1386 subpixels.",
+        "02A685": "This store follows any Cx4 result installed by the crest.",
+        "02A68B": "Set bit 1 without changing the control or prior uphill bits.",
+        "02A68F": "Keep the shot variant if its countdown is still live.",
+        "02A695": "Store $10 for zero timer or $13 otherwise.",
+        "02A697": "Select the vehicle animation through $08:C690.",
+        "02A69C": "Publish $7F to the player only for the occupied vehicle.",
+        "02A6A1": "Select the vehicle ascent state, rearming entry even if already set by the crest.",
+        "02A6A4": "Return to weapon pose processing."
+      }
+    },
+    {
+      "at": "02A431",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Only a controlled vehicle can publish the jump marker.",
+      "notes": {
+        "02A431": "BIT exposes bit 6 in V.",
+        "02A433": "Skip both player writes when clear.",
+        "02A435": "Write the requested player marker.",
+        "02A438": "Clear the player’s entry latch."
+      }
+    },
+    {
+      "at": "02A0AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle dispatch words are byte-indexed in PBR $02.",
+      "notes": {
+        "02A0AE": "The next vehicle dispatch sees +$02=$06 after a launch."
+      }
+    },
+    {
+      "at": "02A927",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rider dispatch words are independent of the vehicle table.",
+      "notes": {
+        "02A929": "Offsets 2 and 6 both enter the rider ascent."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Movement offset followed by the entry latch. A launch writes 06,00, without changing +$01.",
+      "refs": [
+        "02A42C",
+        "02A42E",
+        "02A0AC",
+        "02A927"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Incoming bit 2 remembers the previous uphill branch. On the vehicle, bit 1 marks the jump override and bit 6 permits player writes.",
+      "refs": [
+        "02A38B",
+        "02A38D",
+        "02A68B",
+        "02A431"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity, possibly modified by the caller before this read.",
+      "refs": [
+        "02A3A0"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity. The later vehicle input path has priority.",
+      "refs": [
+        "02A3C0",
+        "02A685"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Current and previous grade classes in byte order. Class four includes a zero terrain code.",
+      "refs": [
+        "02A381",
+        "02A383",
+        "02A393"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Base selector used by the weapon pose service immediately after this call.",
+      "refs": [
+        "02A695",
+        "02A188"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bit 7 of the high byte of fresh input. The vehicle input copier clears both words when unoccupied.",
+      "refs": [
+        "02A67A",
+        "02A67C"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Remaining weapon pose ticks. Nonzero adds three to the selected base.",
+      "refs": [
+        "02A68F",
+        "02A691"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$B324",
+      "size": 8,
+      "meaning": "Divisors for prior classes 0 through 3 are 236, 236, 251, 251. The code has no independent table-length check.",
+      "refs": [
+        "02A398",
+        "02A39A"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "Magnitude shifted left by eight before submission. The low two bytes become the returned upward speed.",
+      "refs": [
+        "02A3A8",
+        "02A3AD",
+        "02A3BD"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F83",
+      "size": 3,
+      "meaning": "Previous-class divisor, zero-extended.",
+      "refs": [
+        "02A39D",
+        "02A3B0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02A39B",
+      "width": 2,
+      "bank": "06",
+      "target": "06B324",
+      "use": "02A39A",
+      "meaning": "Two-byte table base in DBR $06, byte indexed by twice the prior grade."
+    },
+    {
+      "at": "02A0F2",
+      "width": 2,
+      "bank": "02",
+      "target": "02A18E",
+      "use": "02A0AE",
+      "meaning": "Vehicle ascent at offset six."
+    },
+    {
+      "at": "02A972",
+      "width": 2,
+      "bank": "02",
+      "target": "02A9A1",
+      "use": "02A929",
+      "meaning": "Rider ascent at offset two."
+    },
+    {
+      "at": "02A976",
+      "width": 2,
+      "bank": "02",
+      "target": "02A9A1",
+      "use": "02A929",
+      "meaning": "Alias at offset six selected by a crest."
+    },
+    {
+      "at": "02A98D",
+      "width": 2,
+      "bank": "02",
+      "target": "02A381",
+      "use": "02A98C",
+      "meaning": "Check the crest without exiting the ground dispatch on a state change."
+    },
+    {
+      "at": "02A180",
+      "width": 2,
+      "bank": "02",
+      "target": "02A339",
+      "use": "02A17F",
+      "meaning": "Read boost input and possibly change horizontal speed before sampling it."
+    },
+    {
+      "at": "02A183",
+      "width": 2,
+      "bank": "02",
+      "target": "02A381",
+      "use": "02A182",
+      "meaning": "Run the same crest test on the singleton record."
+    },
+    {
+      "at": "02A186",
+      "width": 2,
+      "bank": "02",
+      "target": "02A67A",
+      "use": "02A185",
+      "meaning": "A fresh jump can replace the crest result."
+    },
+    {
+      "at": "02A189",
+      "width": 2,
+      "bank": "02",
+      "target": "02A2E4",
+      "use": "02A188",
+      "meaning": "Service the weapon pose timer before moving."
+    },
+    {
+      "at": "02A18C",
+      "width": 2,
+      "bank": "02",
+      "target": "02A4CA",
+      "use": "02A18B",
+      "meaning": "Ground integration still runs in this dispatch."
+    },
+    {
+      "at": "02A3B8",
+      "width": 3,
+      "target": "7E2683",
+      "use": "02A3B7",
+      "meaning": "Run the copied Cx4 command entry at $7E:2683 with byte A and Y."
+    },
+    {
+      "at": "02A3C7",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A3C6",
+      "meaning": "Write substate six and clear +$03. The ordinary setter preserves flags."
+    },
+    {
+      "at": "02A698",
+      "width": 2,
+      "bank": "02",
+      "target": "02A619",
+      "use": "02A697",
+      "meaning": "Select the vehicle animation through $08:C690."
+    },
+    {
+      "at": "02A69D",
+      "width": 2,
+      "bank": "02",
+      "target": "02A431",
+      "use": "02A69C",
+      "meaning": "Publish $7F to the player only for the occupied vehicle."
+    },
+    {
+      "at": "02A6A2",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A6A1",
+      "meaning": "Select the vehicle ascent state, rearming entry even if already set by the crest."
+    }
+  ]
+}

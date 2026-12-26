@@ -1,0 +1,424 @@
+{
+  "id": "x2-shared-02a82b",
+  "title": "Vehicle and Road Rider phase-gated effects follow the owner’s integer displacement",
+  "game": "X2",
+  "summary": "Entry `$02:A82B` at file offset `$01282B` in the unheadered image. The ordinary entry sets subtype $20. The adjacent $02:A832 entry selects $1F. Both write absolute scratch $0000 before sampling global count $09CC. On multiples of eight each call independently tries a type 1 slot. A successful request gets ID $10, action offset $14, the owner’s integer position and the owner address. A failed allocation or off-phase visit returns without creating a child. D is the vehicle singleton ($0CC8) or a Road Rider slot. The reviewed callers enter with byte A and indices and gameplay DBR $06.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-24.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-25.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/enemies/native/review/X2-RoadRider.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRider.cs",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "XSharp.Tests/X2RoadRiderReviewTests.cs",
+    "docs/parity/native-code/x2/x2-actor-2e.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "gaps": [
+    "With global count eight and a grounded rider in vehicle mode, test zero, one and two free slots. The $20 request occurs first, then $1F can claim the next slot. With count seven neither allocates. For the ungrounded caller, the first request still precedes the floor test.",
+    "The $20 and $1F descriptors select different scripts. The $14 handler adds the current owner position minus its saved words without testing ownership. If D has been reused by then it can follow a different record. Slot reuse, child scheduling and which visit first contributes a delta need capture evidence.",
+    "RoadRider.UpdateController advances the body, synchronizes it and calls Break on crash. It has no corresponding independent phase-gated type 1 requests in the inspected code. Verify the two effects separately from the mandatory $30 companion at $02:AA2B and the later break fragments. The visible identity and duration of each effect are not inferred from the descriptor alone."
+  ],
+  "blocks": [
+    {
+      "at": "02A16B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle substate four starts with the ordinary request.",
+      "notes": {
+        "02A16B": "Request $20 before checking support.",
+        "02A170": "A missing cached floor bit selects falling.",
+        "02A172": "The grounded branch can later reach $02:A34E.",
+        "02A176": "The ungrounded jump sets substate eight after the first attempt."
+      }
+    },
+    {
+      "at": "02A978",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Rider drive attempts the same effect before the floor branch.",
+      "notes": {
+        "02A978": "Request $20 using the rider as owner.",
+        "02A97D": "Test cached floor bit 2.",
+        "02A97F": "The grounded branch can also request $1F.",
+        "02A983": "The ungrounded branch selects substate four."
+      }
+    },
+    {
+      "at": "02A34E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The vehicle’s boost path can enter the adjacent selector in the same visit.",
+      "notes": {
+        "02A34E": "Request $1F on held boost, independently of the command cadence.",
+        "02A353": "Set the speed column even if allocation failed."
+      }
+    },
+    {
+      "at": "02A991",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The rider’s second entry has a separate occupied-vehicle gate.",
+      "notes": {
+        "02A991": "Test the control bit in the vehicle, independently of the speed column.",
+        "02A994": "Skip $1F when bit 6 is clear.",
+        "02A99B": "Try $1F even if the copied column is zero.",
+        "02A99E": "Continue to ordinary slope integration."
+      }
+    },
+    {
+      "at": "02A82B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary entry.",
+      "notes": {
+        "02A82D": "Write the absolute low WRAM byte. No owner field changes here.",
+        "02A830": "Skip the alternate selector."
+      }
+    },
+    {
+      "at": "02A832",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate entry.",
+      "notes": {
+        "02A832": "Use descriptor selector $1F.",
+        "02A834": "Reuse absolute scratch even on rejection."
+      }
+    },
+    {
+      "at": "02A837",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common phase gate.",
+      "notes": {
+        "02A837": "Global logic count, independent of parent age and action.",
+        "02A83A": "Test the low three bits without changing A.",
+        "02A83C": "Nonzero returns directly with Z clear and the counter in A. X and Y are unchanged.",
+        "02A83E": "Scan $1818 in $20-byte steps. Return A8 and both indices wide."
+      }
+    },
+    {
+      "at": "02A842",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Create the child only when the allocator returned a zero word.",
+      "notes": {
+        "02A842": "On failure A=$01 and X=$1D18. Skip all child writes.",
+        "02A844": "Claim the low byte. +$01 remains zero.",
+        "02A849": "Small controller $10.",
+        "02A84E": "Set action offset $14 before initialization.",
+        "02A854": "Copy the chosen selector from scratch.",
+        "02A859": "Discard bits 6..7 of the ordinary published flags.",
+        "02A85B": "OR the owner direction byte without masking it again.",
+        "02A864": "Integer X only.",
+        "02A869": "Integer Y only.",
+        "02A86C": "TDC sets N and Z from the full parent address.",
+        "02A86D": "Raw parent link, little-endian."
+      }
+    },
+    {
+      "at": "02A870",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths after either allocator result. A is already a byte on failure.",
+      "notes": {
+        "02A870": "Truncate X. The allocator preserves the original Y. On success A retains the low byte of D."
+      }
+    },
+    {
+      "at": "02A872",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "All paths share the same local return.",
+      "notes": {
+        "02A872": "No dedicated Boolean return. The caller next loads a condition or starts movement."
+      }
+    },
+    {
+      "at": "80D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary family one dispatch.",
+      "notes": {
+        "80D01C": "Double ID $10 for the word at $80:F673."
+      }
+    },
+    {
+      "at": "80F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child bridge in the $80 mirror.",
+      "notes": {
+        "80F72B": "Enter the shared type 1 effect controller."
+      }
+    },
+    {
+      "at": "03EAC9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "On initialization, use the two adjacent descriptors. The controller’s complete selection path is in x2-actor-2e.",
+      "notes": {
+        "03EAC9": "Read subtype $1F or $20.",
+        "03EACB": "Clear the subtype on the first visit.",
+        "03EACE": "Multiply by four in byte mode for Y=$7C or $80.",
+        "03EAD0": "DBR $06 maps these displacements to $E86B and $E86F."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Later child updates use the preinstalled action.",
+      "notes": {
+        "03EB05": "Offset $14 targets $03:EBF7 through table word $EB1C."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The low fractional byte does not participate.",
+      "refs": [
+        "02A862",
+        "02A864"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied without a displacement.",
+      "refs": [
+        "02A867",
+        "02A869"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Published attributes supply the low six bits.",
+      "refs": [
+        "02A857",
+        "02A859"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Cached terrain bits are tested after the ordinary attempt.",
+      "refs": [
+        "02A16E",
+        "02A97B"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Direction byte ORed with the masked flags.",
+      "refs": [
+        "02A85B"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Zero header word required. Activation increments +$00 and leaves +$01 clear.",
+      "refs": [
+        "02A83E",
+        "02A842",
+        "02A844"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte displacement $14 in the later update directory.",
+      "refs": [
+        "02A84E",
+        "03EB03"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type 1 ID $10 followed by subtype $20 or $1F.",
+      "refs": [
+        "02A849",
+        "02A854",
+        "03EAC9"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw owner D, used by the existing $03:EBF7 handler to read +$05/+08 and +$22/+24.",
+      "refs": [
+        "02A86C",
+        "02A86D",
+        "03EB05"
+      ]
+    },
+    {
+      "base": "Type 1 slot at X, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Result of (owner flags AND $3F) OR owner direction. This precedes the child’s own attribute merge.",
+      "refs": [
+        "02A85D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Scratch subtype written before every request, even when skipped.",
+      "refs": [
+        "02A82D",
+        "02A834",
+        "02A851"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic phase admits counts $00,$08 through $F8.",
+      "refs": [
+        "02A837",
+        "02A83A"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$E86B",
+      "size": 8,
+      "meaning": "Two four-byte rows have index $23, group $22 and output zero. Subtype $1F selects script $1F and subtype $20 selects $22.",
+      "refs": [
+        "03EACE",
+        "03EAD0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F673",
+      "width": 2,
+      "bank": "80",
+      "target": "80F72B",
+      "use": "80D01C",
+      "meaning": "Family one ID $10 at $F653+2*$10."
+    },
+    {
+      "at": "03EB1C",
+      "width": 2,
+      "bank": "03",
+      "target": "03EBF7",
+      "use": "03EB05",
+      "meaning": "Action $14 follows owner deltas before the retirement check. See x2-actor-2e."
+    },
+    {
+      "at": "03EAD1",
+      "width": 2,
+      "bank": "06",
+      "target": "06E7EF",
+      "use": "03EAD0",
+      "meaning": "Four-byte descriptor directory in DBR $06."
+    },
+    {
+      "at": "02A16C",
+      "width": 2,
+      "bank": "02",
+      "target": "02A82B",
+      "use": "02A16B",
+      "meaning": "Request $20 before checking support."
+    },
+    {
+      "at": "02A177",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A176",
+      "meaning": "The ungrounded jump sets substate eight after the first attempt."
+    },
+    {
+      "at": "02A979",
+      "width": 2,
+      "bank": "02",
+      "target": "02A82B",
+      "use": "02A978",
+      "meaning": "Request $20 using the rider as owner."
+    },
+    {
+      "at": "02A984",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A983",
+      "meaning": "The ungrounded branch selects substate four."
+    },
+    {
+      "at": "02A34F",
+      "width": 2,
+      "bank": "02",
+      "target": "02A832",
+      "use": "02A34E",
+      "meaning": "Request $1F on held boost, independently of the command cadence."
+    },
+    {
+      "at": "02A99C",
+      "width": 2,
+      "bank": "02",
+      "target": "02A832",
+      "use": "02A99B",
+      "meaning": "Try $1F even if the copied column is zero."
+    },
+    {
+      "at": "02A99F",
+      "width": 2,
+      "bank": "02",
+      "target": "02A4CA",
+      "use": "02A99E",
+      "meaning": "Continue to ordinary slope integration."
+    },
+    {
+      "at": "02A83F",
+      "width": 3,
+      "target": "00DA97",
+      "use": "02A83E",
+      "meaning": "Scan $1818 in $20-byte steps. Return A8 and both indices wide."
+    },
+    {
+      "at": "80F72C",
+      "width": 3,
+      "target": "03EAC3",
+      "use": "80F72B",
+      "meaning": "Enter the shared type 1 effect controller."
+    }
+  ]
+}

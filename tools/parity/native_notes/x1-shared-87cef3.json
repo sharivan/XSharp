@@ -1,0 +1,718 @@
+{
+  "id": "x1-shared-87cef3",
+  "game": "X1",
+  "title": "Two capsule pulse directions and the delayed period change",
+  "summary": "X1 USA v1.0, $87:CEF3 at headerless file offset $03CEF3. Both nonterminal acquisition steps jump to this palette clock with M8/X8 and D on the capsule. An expiry reloads the old period before changing the period on every third pulse. The ordinary sequence makes 163 pulse requests in 254 eligible charge visits and 26 in 127 eligible receding visits. Neither terminal visit runs the clock. Receding visit 128 makes two separate restoration calls. These are scheduled visits, with no inference about display frames.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-4e.md",
+    "docs/parity/native-code/x1/x1-service-828011.md",
+    "docs/parity/native-code/x1/x1-actor-lift-cannon.md",
+    "docs/parity/x1-capsule-acquisition.md",
+    "docs/parity/x1-capsule-acquisition-source.json",
+    "docs/parity/x2-capsule-world.md",
+    "XSharp/Engine/Players/ArmorCapsulePulseClock.cs",
+    "XSharp/Engine/Players/X1ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/X1ArmorCapsulePulseControl.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/X3ArmorCapsulePulseControl.cs",
+    "XSharp.Tests/X1CapsuleAcquisitionTests.cs",
+    "tools/parity/test_x1_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "87CD24",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Warmup expiry sets initial conditions. The separate particle clocks share neither the palette period nor its countdown.",
+      "notes": {
+        "87CD26": "Return early until the outer timer reaches zero.",
+        "87CD2A": "Start substep four with 255 visits remaining.",
+        "87CD32": "Initialize the period and its active countdown to eight.",
+        "87CD38": "A group contains three pulses.",
+        "87CD3A": "Frame starts at zero. The first request will use frame one.",
+        "87CD3E": "The neighboring particle fields are held at +$34..+$36."
+      }
+    },
+    {
+      "at": "87CD49",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Charge. The particle pass precedes the outer timer decrement even on visit 255.",
+      "notes": {
+        "87CD4B": "Pass direction zero to the separate particle clock.",
+        "87CD50": "Only a nonzero result reaches the pulse tail.",
+        "87CD54": "Switch to substep six with 128 visits. Keep all four palette fields."
+      }
+    },
+    {
+      "at": "87CD5B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "An incoming overlay attempt does not consume the pulse opportunity.",
+      "notes": {
+        "87CD5D": "Visit 235 leaves 20 counts.",
+        "87CD63": "Request an overlay with selector zero before loading X.",
+        "87CD66": "X = 0 accelerates the pulse clock.",
+        "87CD68": "Tail jump. The palette helper returns directly to the dispatch caller."
+      }
+    },
+    {
+      "at": "87CD6B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Recede. On expiry the two restoration requests bypass the ordinary clock.",
+      "notes": {
+        "87CD6D": "Particle direction one.",
+        "87CD72": "Visits 1..127 use the other tail jump.",
+        "87CD76": "Start the 30-visit wait.",
+        "87CD81": "First restore with $0160. The service preserves incoming P.",
+        "87CD8B": "Second selector is $0100 plus weapon plus incoming C. REP #$30 did not clear carry.",
+        "87CD93": "Restore byte widths."
+      }
+    },
+    {
+      "at": "87CD96",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Receding tail.",
+      "notes": {
+        "87CD96": "X = 1 slows the clock.",
+        "87CD98": "Transfer to the same byte-mode entry as charge."
+      }
+    },
+    {
+      "at": "87CEF3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Palette countdown. No incoming A, carry or status flags select the path.",
+      "notes": {
+        "87CEF3": "Decrement the live countdown as an unsigned byte. An invalid zero wraps to $FF.",
+        "87CEF5": "When still nonzero, return with A, X, Y, C and V unchanged. N/Z reflect the decrement.",
+        "87CEF9": "Copy the old period before any adjustment.",
+        "87CEFB": "Only an expired countdown decrements the pulse group.",
+        "87CEFD": "A partial group still requests the next palette frame.",
+        "87CF01": "Reset the group on its third pulse.",
+        "87CF04": "X zero chooses charge. Every nonzero X takes the increase path.",
+        "87CF06": "Raise the future period by one unless already eight."
+      }
+    },
+    {
+      "at": "87CF0B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Charge adjustment.",
+      "notes": {
+        "87CF0B": "Lower the future period by one unless already one."
+      }
+    },
+    {
+      "at": "87CF0E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Every pulse advances the frame modulo four and issues a wide Y selector.",
+      "notes": {
+        "87CF10": "Increment before using the index.",
+        "87CF13": "Store the frame masked to 0..3.",
+        "87CF15": "Select word A and indices and clear C. Mask away the previous hidden byte.",
+        "87CF1A": "Doubling a 0..3 index also leaves C clear.",
+        "87CF1B": "In binary mode the resulting selector is $0160 + 2*frame. N, V, Z and C clear.",
+        "87CF1F": "Call the ordinary DBR $86 loader. It restores P and D but uses A, X and Y as scratch.",
+        "87CF23": "Return to byte widths, truncating the loader's indices.",
+        "87CF25": "RTS for both tails. Only the sending path establishes the clear arithmetic flags."
+      }
+    },
+    {
+      "at": "87CF26",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Charge period adjustment.",
+      "notes": {
+        "87CF2A": "An equality test holds period one. The code assumes the input period is valid.",
+        "87CF2C": "The live countdown is already reloaded, so this decrease affects a later reload."
+      }
+    },
+    {
+      "at": "87CF2F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Receding period adjustment.",
+      "notes": {
+        "87CF33": "Hold period eight by equality.",
+        "87CF35": "Only the saved period increases."
+      }
+    },
+    {
+      "at": "828021",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "The ordinary loader splits the word at DBR:$8133+Y. See x1-service-828011 for the row loop.",
+      "notes": {
+        "828021": "Index by a byte displacement. Low byte of the program pointer.",
+        "828026": "Adjacent high byte. $0162 and $0166 alias the same program."
+      }
+    },
+    {
+      "at": "87CB3B",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Carry before the acquisition dispatch. Start at the second contact check in the active capsule path.",
+      "notes": {
+        "87CB3D": "Keep only the low nibble of the current marker.",
+        "87CB41": "With C clear, select $D31A..$D329 in DBR $86.",
+        "87CB46": "The solid contact helper preserves P and does not write +$20. See x1-actor-lift-cannon.",
+        "87CB4A": "Increment the descriptor by $10. The sum is below $10000 for all 16 inputs.",
+        "87CB4D": "The player contact marker service preserves that clear C through PHP and PLP.",
+        "87CB51": "Set only M. Neither LDX nor the indexed JSR changes C.",
+        "87CB55": "Substate eight calls $CCB2."
+      }
+    },
+    {
+      "at": "87CFE1",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the descriptor to the second box.",
+      "notes": {
+        "87CFE3": "Independent of prior service flags.",
+        "87CFE4": "$D31A..$D329 becomes $D32A..$D339 with C clear in binary mode.",
+        "87CFE7": "Store the descriptor in the same actor."
+      }
+    },
+    {
+      "at": "849A02",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Player contact marker service. On entry M16/X8 from the capsule.",
+      "notes": {
+        "849A02": "Save the incoming status including C.",
+        "849A05": "Use X = $0BA8 to select the player.",
+        "849A08": "A successful check returns M8/X16. The no-descriptor exit can retain M16."
+      }
+    },
+    {
+      "at": "849A0C",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Contact hit path, with the miss branch shown in the same widths. BCC and PLP have fixed instruction lengths.",
+      "notes": {
+        "849A0C": "A miss branches directly to status restoration.",
+        "849A10": "Set bit 7 of the player contact mask.",
+        "849A15": "Set bit 6 too.",
+        "849A1B": "Keep bit 6 for nonnegative signed X overlap.",
+        "849A1F": "Clear it for a negative overlap.",
+        "849A22": "Return the caller's original carry independently of the overlap result."
+      }
+    },
+    {
+      "at": "849A23",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Back to the active capsule.",
+      "notes": {
+        "849A23": "Status restored to M16/X8 here."
+      }
+    },
+    {
+      "at": "87CCB2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Acquisition selector preserves dispatch carry.",
+      "notes": {
+        "87CCB2": "Substep six takes the $CD6B path. This LDX changes only N/Z.",
+        "87CCB4": "The JMP pushes nothing and preserves C."
+      }
+    },
+    {
+      "at": "87CE53",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Particle interval preceding each pulse. When the countdown is nonzero the early return keeps the dispatch carry.",
+      "notes": {
+        "87CE53": "Store the direction byte without changing flags.",
+        "87CE56": "The ordinary last receding visit enters with +$35 = 8, leaving seven.",
+        "87CE58": "A nonzero count returns directly with unchanged C.",
+        "87CE5D": "Expired counts reload with 9 minus the old growth value.",
+        "87CE61": "Only an expired interval decrements the growth counter.",
+        "87CE68": "Choose the growth adjustment before any particle allocation.",
+        "87CE6A": "Charge moves toward stage seven."
+      }
+    },
+    {
+      "at": "87CE6F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Recede adjustment.",
+      "notes": {
+        "87CE6F": "Move toward stage one."
+      }
+    },
+    {
+      "at": "87CE72",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Pool pressure cannot change the completed countdown writes.",
+      "notes": {
+        "87CE74": "Up to four particle requests.",
+        "87CE77": "Only successful allocations reach RNG. The remaining stores target children and low scratch, per the earlier acquisition receipt.",
+        "87CE7B": "Failure ends this burst with the same local countdown values."
+      }
+    },
+    {
+      "at": "87CE7D",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Successful particle claim in the early acquisition receipt.",
+      "notes": {
+        "87CE7D": "Reserve the small effect before drawing.",
+        "87CE82": "Child ID $37.",
+        "87CE87": "Copy the current growth stage.",
+        "87CE91": "Child integer Y is owner Y minus 24.",
+        "87CE94": "One RNG advance per successful slot.",
+        "87CE9B": "Replace the old direction in global scratch with an offset 0..31.",
+        "87CEA8": "Child integer X spans owner X minus 16 through owner X plus 15.",
+        "87CEAE": "Return to the allocator until four children or a failed request."
+      }
+    },
+    {
+      "at": "87CEB0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Particle service exits.",
+      "notes": {
+        "87CEB0": "Normalize indices after the burst.",
+        "87CEB2": "The nonexpired interval jumps directly here, preserving C."
+      }
+    },
+    {
+      "at": "87CEB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Charge particle growth.",
+      "notes": {
+        "87CEB7": "Increase up to seven, then hold.",
+        "87CEBD": "Three further expiries until the next adjustment."
+      }
+    },
+    {
+      "at": "87CEC0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Receding particle growth.",
+      "notes": {
+        "87CEC4": "Only decrease above the valid minimum one.",
+        "87CECA": "Readjust on the next interval expiry."
+      }
+    },
+    {
+      "at": "87CECD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Overlay on charge visit 235. A low zero comes from $87:CD61.",
+      "notes": {
+        "87CECD": "Save the overlay direction.",
+        "87CED0": "Search the 15 regular enemy slots independently of the small particle pool."
+      }
+    },
+    {
+      "at": "87CED4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Overlay admission returns in byte mode on both outcomes.",
+      "notes": {
+        "87CED4": "Failure skips all child writes.",
+        "87CEDB": "Set child $4E.",
+        "87CEE1": "Use the saved direction as the child's substep.",
+        "87CEE9": "The successful zero-word allocation left hidden B zero, so word Y contains the stage byte.",
+        "87CEEA": "Read one subtype byte at DBR $86 plus the stage displacement.",
+        "87CEF0": "Return to byte indices before loading X for the pulse."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Outer substep. Four charges, six recedes, eight waits after the last receding update.",
+      "refs": [
+        "87CD2A",
+        "87CD54",
+        "87CD76"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Outer visit counter. The charge and recede expiry paths both omit $CEF3.",
+      "refs": [
+        "87CD2E",
+        "87CD4E",
+        "87CD58",
+        "87CD70",
+        "87CD7A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Live visits until a pulse, initially eight. Reload from the current period.",
+      "refs": [
+        "87CD34",
+        "87CEF3",
+        "87CEF9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Period in eligible visits. Three requests trigger a change, within 1..8 for valid input.",
+      "refs": [
+        "87CD32",
+        "87CEF7",
+        "87CF2C",
+        "87CF35"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Modulo-four frame, initially zero. Request order $0162, $0164, $0166, $0160.",
+      "refs": [
+        "87CD3A",
+        "87CF0E",
+        "87CF13"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Pulses remaining until the next period adjustment. Reload three on expiry.",
+      "refs": [
+        "87CD38",
+        "87CEFB",
+        "87CF01"
+      ]
+    },
+    {
+      "base": "Program directory in DBR $86",
+      "offset": "$8293..$829A",
+      "size": 8,
+      "meaning": "Four little-endian program words reached through the selector. Three distinct destinations.",
+      "refs": [
+        "828021",
+        "828026"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Current weapon. Only its low byte contributes to the second restoration.",
+      "refs": [
+        "87CD85",
+        "87CD88"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact pointer in DBR $86. Its bounded increment clears carry before dispatch.",
+      "refs": [
+        "87CB44",
+        "87CFE1",
+        "87CFE7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Particle growth stage 1..7. Reload uses the old value.",
+      "refs": [
+        "87CD46",
+        "87CE5D",
+        "87CEB9",
+        "87CEC6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Particle interval. At receding visit 127 the stage is one, so expiry reloads eight before visit 128.",
+      "refs": [
+        "87CD42",
+        "87CE56",
+        "87CE5F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Growth countdown. Initially eight, reloaded to three in charge or one in recede.",
+      "refs": [
+        "87CD3E",
+        "87CE61",
+        "87CEBD",
+        "87CECA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Player contact bits 7 and 6. The marker service restores P regardless of those bits.",
+      "refs": [
+        "849A10",
+        "849A15",
+        "849A1F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87CD4C",
+      "width": 2,
+      "bank": "87",
+      "target": "87CE53",
+      "use": "87CD4B",
+      "meaning": "Charge particle pass."
+    },
+    {
+      "at": "87CD64",
+      "width": 2,
+      "bank": "87",
+      "target": "87CECD",
+      "use": "87CD63",
+      "meaning": "Incoming overlay attempt."
+    },
+    {
+      "at": "87CD69",
+      "width": 2,
+      "bank": "87",
+      "target": "87CEF3",
+      "use": "87CD68",
+      "meaning": "Charge tail, X zero."
+    },
+    {
+      "at": "87CD6E",
+      "width": 2,
+      "bank": "87",
+      "target": "87CE53",
+      "use": "87CD6D",
+      "meaning": "Receding particle pass."
+    },
+    {
+      "at": "87CD82",
+      "width": 3,
+      "target": "828011",
+      "use": "87CD81",
+      "meaning": "Beam restoration."
+    },
+    {
+      "at": "87CD90",
+      "width": 3,
+      "target": "828011",
+      "use": "87CD8F",
+      "meaning": "Player restoration."
+    },
+    {
+      "at": "87CD99",
+      "width": 2,
+      "bank": "87",
+      "target": "87CEF3",
+      "use": "87CD98",
+      "meaning": "Receding tail, X one."
+    },
+    {
+      "at": "87CF07",
+      "width": 2,
+      "bank": "87",
+      "target": "87CF2F",
+      "use": "87CF06",
+      "meaning": "Adjust toward period eight."
+    },
+    {
+      "at": "87CF0C",
+      "width": 2,
+      "bank": "87",
+      "target": "87CF26",
+      "use": "87CF0B",
+      "meaning": "Adjust toward period one."
+    },
+    {
+      "at": "87CF20",
+      "width": 3,
+      "target": "828011",
+      "use": "87CF1F",
+      "meaning": "Pulse selector in word Y."
+    },
+    {
+      "at": "868293",
+      "width": 2,
+      "bank": "86",
+      "target": "8686B3",
+      "use": "828021",
+      "meaning": "Frame 0, byte selector $0160."
+    },
+    {
+      "at": "868295",
+      "width": 2,
+      "bank": "86",
+      "target": "8686BC",
+      "use": "828021",
+      "meaning": "Frame 1, byte selector $0162."
+    },
+    {
+      "at": "868297",
+      "width": 2,
+      "bank": "86",
+      "target": "8686C5",
+      "use": "828021",
+      "meaning": "Frame 2, byte selector $0164."
+    },
+    {
+      "at": "868299",
+      "width": 2,
+      "bank": "86",
+      "target": "8686BC",
+      "use": "828021",
+      "meaning": "Frame 3, byte selector $0166."
+    },
+    {
+      "at": "87CE95",
+      "width": 3,
+      "target": "849086",
+      "use": "87CE94",
+      "meaning": "Particle horizontal offset."
+    },
+    {
+      "at": "87CED1",
+      "width": 3,
+      "target": "828321",
+      "use": "87CED0",
+      "meaning": "First free regular enemy record."
+    },
+    {
+      "at": "87CEEB",
+      "width": 2,
+      "bank": "86",
+      "target": "86D362",
+      "use": "87CEEA",
+      "meaning": "Stage-indexed overlay subtype bytes."
+    },
+    {
+      "at": "87CB47",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "87CB46",
+      "meaning": "Solid contact with the first descriptor."
+    },
+    {
+      "at": "87CB4B",
+      "width": 2,
+      "bank": "87",
+      "target": "87CFE1",
+      "use": "87CB4A",
+      "meaning": "Carry-producing descriptor adjustment."
+    },
+    {
+      "at": "87CB4E",
+      "width": 3,
+      "target": "849A02",
+      "use": "87CB4D",
+      "meaning": "Status-preserving marker test."
+    },
+    {
+      "at": "849A09",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849A08",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "87CE6B",
+      "width": 2,
+      "bank": "87",
+      "target": "87CEB3",
+      "use": "87CE6A",
+      "meaning": "Charge growth."
+    },
+    {
+      "at": "87CE70",
+      "width": 2,
+      "bank": "87",
+      "target": "87CEC0",
+      "use": "87CE6F",
+      "meaning": "Receding growth."
+    },
+    {
+      "at": "87CE78",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87CE77",
+      "meaning": "First free small effect slot."
+    },
+    {
+      "at": "87CB68",
+      "width": 2,
+      "bank": "87",
+      "target": "87CCB2",
+      "use": "87CB55",
+      "meaning": "Acquisition substate eight."
+    },
+    {
+      "at": "87CCBB",
+      "width": 2,
+      "bank": "87",
+      "target": "87CD49",
+      "use": "87CCB4",
+      "meaning": "Charge substep four."
+    },
+    {
+      "at": "87CCBD",
+      "width": 2,
+      "bank": "87",
+      "target": "87CD6B",
+      "use": "87CCB4",
+      "meaning": "Receding substep six."
+    }
+  ],
+  "gaps": [
+    "Regression case. Charge visits 8, 16 and 24 issue $0162, $0164 and $0166. Visit 24 leaves countdown eight and period seven. The next pulse is visit 32, then 39. The receding count carries over from charge. The first two receding visits both issue requests.",
+    "ArmorCapsulePulseClock.Palette and X1ArmorCapsuleAcquisitionControl implement this order and the $0160 base. X2 and ordinary X3 use $0162, enhanced X3 uses $00D6. The fixed recede count applies to X1 and X2. X3 observes the child state.",
+    "Reuse the existing acquisition receipt and tests for particles and overlay ownership. The normal initialized path resolves the carry question in x1-service-828011. The descriptor addition clears C and the final particle interval returns early, so restoration uses $0100 + weapon. Altered counters or another entry can change that argument. Live shadow-buffer transfer timing is unmeasured."
+  ]
+}

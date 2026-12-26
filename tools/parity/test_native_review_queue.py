@@ -1,0 +1,138 @@
+"""Check the handoff independently of the ROMs, then verify live evidence when configured."""
+from collections import Counter
+import os
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import native_review_queue as queue
+from native_review_queue import asm, Probe
+
+
+ROW = "| `00:8005` | Open | [JSR 00:8000](../native-code/x1/x1-sample.md) |"
+SOURCE = "## X1\n" + ROW
+DECISION = {"decision": "new", "contract": "Return.", "followUp": "Check both exits."}
+# JSR $8005, RTS, filler, BNE $8008, RTS, JSR $8010, JMP $8020, filler, RTS.
+IMAGE = bytes.fromhex("20 05 80 60 EA D0 01 60 20 10 80 4C 20 80 EA EA 60")
+
+
+def review_fixture():
+    review = asm.Review("X1")
+    for name, starts in [("x1-sample", (0, 3)), ("x1-shared-008005", (5, 7, 8, 11, 16))]:
+        items = {0x8000 + offset: asm.decode(IMAGE, 0x8000 + offset, 8, 16) for offset in starts}
+        review.add(dict(id=name, pointers=[], fields=[]), items)
+    return review
+
+
+class ReviewTests(unittest.TestCase):
+    def test_historical_queue_and_call_examples_are_pinned(self):
+        rows = queue.handoff()
+        self.assertEqual(Counter(g for g, _ in rows), {"X1": 12, "X2": 13, "X3": 16})
+        self.assertEqual(Counter(s for s, _ in rows.values()), {"Open": 32, "Recheck existing listing": 9})
+        self.assertEqual(sum(len(sites) for _, sites in rows.values()), 80)
+        self.assertEqual(sum(r[0] for r in queue.ORIGINAL.values()), 961)
+
+    def test_reject_duplicate_addresses_cross_game_links_and_invalid_rows(self):
+        for bad in [ROW, SOURCE + "\n" + ROW, SOURCE.replace("/x1/", "/x2/"),
+                    SOURCE.replace("JSR", "BNE"), SOURCE.replace("Open", "Completed"),
+                    SOURCE.replace(" | [", " | [JSR 00:8000](../native-code/x1/x1-sample.md), [")]:
+            with self.subTest(text=bad), self.assertRaises(ValueError):
+                queue.assignments(bad)
+
+    def test_flow_checks_both_relative_arms_but_stops_at_tail_jumps(self):
+        review = review_fixture()
+        expected = dict(localInstructions=4, calls=["JSR 00:8010"],
+                        exits=["JMP 00:8020", "RTS 00:8007"], missing=[])
+        self.assertEqual(queue.local_flow("X1", 0x8005, review), expected)
+        del review.code[7]
+        self.assertEqual(queue.local_flow("X1", 0x8005, review)["missing"], ["00:8007"])
+
+    def test_entry_requires_owner_call_and_an_executed_instruction(self):
+        review = review_fixture()
+        calls = {"X1": review.direct_calls()}
+        visits = {("X1", 0x8005): {"fixture.test_1"}}
+
+        def check(rows=SOURCE, decision=DECISION, trace=visits):
+            return queue.reconcile(queue.assignments(rows), {"X1 00:8005": decision},
+                                   {"X1": review}, calls, trace)
+
+        record, = check()
+        self.assertEqual((record["entry"], record["fileOffset"], record["m"], record["x"]),
+                         ("00:8005", "000005", 8, 16))
+        self.assertEqual(record["tests"], ["fixture.test_1"])
+        for args in [dict(trace={}), dict(decision=dict(DECISION, decision="reuse")),
+                     dict(decision=dict(DECISION, review="x1-sample")),
+                     dict(rows=SOURCE.replace("JSR", "JSL")),
+                     dict(rows=SOURCE.replace("00:8000", "80:8000")),
+                     dict(rows=SOURCE.replace("00:8000", "00:8001")),
+                     dict(rows=SOURCE.replace("00:8005", "00:8006")),
+                     dict(rows=SOURCE.replace("x1-sample", "x1-other"))]:
+            with self.subTest(change=args), self.assertRaises(ValueError):
+                check(**args)
+
+    def test_probes_ignore_mocked_calls_unexecuted_stops_and_modified_roms(self):
+        class Example(unittest.TestCase):
+            def test_calls(self):
+                p = Probe(IMAGE, db=0)
+                p.run(0x8000, hooks={0x8005: lambda cpu: None})
+                p.run(0x8005, stop={0x8005})
+                Probe(IMAGE + b"\x00", db=0).run(0x8005, stop={0x8020})
+
+        with patch.object(queue.importlib, "import_module", return_value=SimpleNamespace(Example=Example)):
+            visits, tests = queue.trace_cases({"X1": IMAGE}, ["example"])
+        self.assertEqual(tests, 1)
+        self.assertEqual(set(visits), {("X1", 0x8000), ("X1", 0x8003)})
+
+    def test_incomplete_or_unsuccessful_suites_cannot_publish_receipts(self):
+        class Skipped(unittest.TestCase):
+            def test_skip(self):
+                self.skipTest("No fixture")
+
+        class Failed(unittest.TestCase):
+            def test_fail(self):
+                self.fail("Bad fixture")
+
+        for mod in (SimpleNamespace(), SimpleNamespace(Group=Skipped), SimpleNamespace(Group=Failed)):
+            with patch.object(queue.importlib, "import_module", return_value=mod), self.assertRaises(ValueError):
+                queue.trace_cases({"X1": IMAGE}, ["example"])
+
+    def test_historical_coverage_is_preserved_verbatim(self):
+        original = "text\n" + queue.BEGIN + "\nold\n" + queue.END + "\nmanual ending\n"
+        updated = original.replace("old", "new")
+        generated = queue.BEGIN + "\nnew\n" + queue.END
+        self.assertEqual(queue.replace_section(original, generated), updated)
+        self.assertEqual(queue.replace_section(updated, generated), updated)
+        for bad in (original * 2, original.replace(queue.END, ""), queue.END + queue.BEGIN):
+            with self.assertRaises(ValueError):
+                queue.replace_section(bad, generated)
+
+    def test_inconsistent_byte_counts_and_unknown_movie_games_fail_closed(self):
+        reviews = {g: asm.Review(g) for g in queue.ORIGINAL}
+        calls = {g: {} for g in queue.ORIGINAL}
+        audit = {g: dict(rom_bytes=32, xsharp_bytes=5, local_bytes=8) for g in queue.ORIGINAL}
+        games = queue.summarize(audit, reviews, calls, [], [{"game": "x2"}])
+        self.assertEqual(games["X2"]["registeredScenes"], 1)
+        self.assertEqual(games["X2"]["entriesReached"], 0)
+        with self.assertRaises(ValueError):
+            queue.summarize(audit, reviews, calls, [], [{"game": "x4"}])
+        audit["X3"]["local_bytes"] = 4
+        with self.assertRaises(ValueError):
+            queue.summarize(audit, reviews, calls, [], [])
+
+    @unittest.skipUnless(all(os.environ.get("XSHARP_TEST_ROM_" + g) for g in queue.ORIGINAL),
+                         "Requires the three headerless USA images")
+    def test_live_ledger_has_a_checked_caller_and_executed_entry_for_every_assignment(self):
+        report = queue.build({g: asm.load_game(g) for g in queue.ORIGINAL})
+        queue.verify(report)
+        cases = report["assignments"]
+        self.assertEqual(Counter(c["decision"] for c in cases), {"reuse": 8, "extend": 1, "new": 32})
+        self.assertEqual([(c["game"], c["entry"]) for c in cases if c["decision"] == "extend"],
+                         [("X2", "08:A4D0")])
+        self.assertEqual([c["entry"] for c in cases if c["missing"] or not c["tests"] or not c["examples"]], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

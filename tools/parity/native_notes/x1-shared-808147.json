@@ -1,0 +1,345 @@
+{
+  "id": "x1-shared-808147",
+  "game": "X1",
+  "title": "Cancel a scheduled worker by slot or seven-bit mask",
+  "summary": "X1 USA v1.0, $80:8147 at headerless file offset $000147. The final step of scene $23 calls $80:8147 with D = 0, X = $30 and M8/X8. The word cleared at $0060 contains the worker state and delay. The registered entry at $0062 and either stack pointer survive. The neighboring $80:814E at file offset $00014E applies the same operation to a low-seven-bit mask. Both routines leave D and DBR untouched and restore processor status, so Z does not report cancellation. Scheduler state and timing are separate from the release of the scene's $3D child.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f3cf-3d.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs",
+    "tools/parity/test_x1_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "80A91B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Scene phase four, with D still pointing at $0E68 on entry.",
+      "notes": {
+        "80A91B": "Raise the scene completion byte before changing D.",
+        "80A921": "Borrow direct page zero. Absolute accesses assume a low WRAM mirror such as startup DBR $86.",
+        "80A922": "Fade and yield through the scheduler. Cancellation follows the eventual return.",
+        "80A927": "Write the separate scene selector 4.",
+        "80A92A": "The index is an offset in steps of $10. The scheduler starts at $0030.",
+        "80A92C": "Clear the two-byte header at $0030 + $30 = $0060.",
+        "80A92F": "Restore scene D. PLD now sets N/Z from that word."
+      }
+    },
+    {
+      "at": "808147",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Single record. The caller supplies X and D, with no range, state or owner check.",
+      "notes": {
+        "808147": "Save status before changing accumulator width. The prior carry is immaterial.",
+        "808148": "Use a word store regardless of incoming M. Index width remains the caller's.",
+        "80814A": "Zero D+$30+X and the next byte in bank zero. No test of the previous header.",
+        "80814C": "Restore all saved flags and widths. A including its hidden byte, X and Y are unchanged."
+      }
+    },
+    {
+      "at": "80814D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Short return in the assigned M8/X8 context.",
+      "notes": {
+        "80814D": "The $A92C call resumes at $A92F."
+      }
+    },
+    {
+      "at": "80EA09",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Identify the matching scheduler record from the $80:E9EE text task launch.",
+      "notes": {
+        "80EA0C": "Set D to zero while passing the local entry address.",
+        "80EA0F": "Store the byte $30 at $0060. Registration immediately overwrites this byte.",
+        "80EA12": "The fresh task uses bank $80. Entry $E6C7 starts the text worker.",
+        "80EA15": "Enter the word registration path."
+      }
+    },
+    {
+      "at": "80813B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "The inverse registration writes an entry and starts both state and delay at one.",
+      "notes": {
+        "80813E": "For this worker, $0062 receives $E6C7.",
+        "808143": "$0101 to $0060 selects a fresh task.",
+        "808145": "Restore status before the separate RTS at $80:8146."
+      }
+    },
+    {
+      "at": "8080AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scheduler slots at X = $00 through $50.",
+      "notes": {
+        "8080AB": "Use only the state byte for admission.",
+        "8080AF": "State one starts a fresh task.",
+        "8080B3": "A cleared slot skips both paths, even if its entry and saved stack are still valid.",
+        "8080B5": "Only state two decrements the delay. Zero after the decrement resumes the task."
+      }
+    },
+    {
+      "at": "8080CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The last slot uses X = $60 and has its own test.",
+      "notes": {
+        "8080CF": "Read state $0090 after acknowledging the pending flag.",
+        "8080D3": "One starts a fresh task.",
+        "8080D5": "The remaining values >= 2 resume without a delay test.",
+        "8080D7": "A cleared final slot returns to the scheduler wait."
+      }
+    },
+    {
+      "at": "8090A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-$80 update dispatch under D zero.",
+      "notes": {
+        "8090A7": "Use the even phase as a byte displacement.",
+        "8090A9": "Offset four selects $917C."
+      }
+    },
+    {
+      "at": "80917C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four update before the two cancellation gates.",
+      "notes": {
+        "80917C": "Advance the shared clock.",
+        "809185": "The branch following this service can stop the two workers."
+      }
+    },
+    {
+      "at": "809188",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Additional short calls at the end of the bank-$80 update selected via $80:90B0.",
+      "notes": {
+        "80918E": "$7F:8400 = 4 suffices. Otherwise $1F0B must be nonzero.",
+        "809195": "Clear four local control bytes independently of both worker headers.",
+        "80919F": "Use offset $30.",
+        "8091A4": "Use offset $40. With D zero these clear $0060 and $0070 in order.",
+        "8091A7": "This caller fades after the clears."
+      }
+    },
+    {
+      "at": "80AF1B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A second scene tail uses the same cancellation after a fade.",
+      "notes": {
+        "80AF21": "Install D zero after preserving the scene pointer.",
+        "80AF27": "Zero $0060..$0061. This path omits the $0039 store at $80:A927.",
+        "80AF2A": "Restore the scene pointer."
+      }
+    },
+    {
+      "at": "8091BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Multi-slot transition.",
+      "notes": {
+        "8091BB": "Mask $1E selects $0040, $0050, $0060 and $0070 under D zero."
+      }
+    },
+    {
+      "at": "809EAD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pause admission.",
+      "notes": {
+        "809EAD": "$42 selects offsets $10 and $60, meaning records at $0040 and $0090."
+      }
+    },
+    {
+      "at": "80814E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Mask entry. With native binary arithmetic, scan seven records and ignore bits 7..15.",
+      "notes": {
+        "80814E": "Preserve P but use both word widths internally. A high can be arbitrary for the byte callers.",
+        "808154": "Move the current low bit to C. Previous C is discarded.",
+        "808155": "Clear bits in the mask leave the corresponding record alone.",
+        "808157": "Word clear with the same layout as $80:814A.",
+        "808159": "Keep the shifted mask while advancing X by $10.",
+        "808160": "Recover the mask even on the last iteration.",
+        "808164": "Stop with X = $0070. Neither bit 7 nor the hidden byte can request an eighth record.",
+        "808166": "Restore widths and flags. A is the original full accumulator shifted right seven places."
+      }
+    },
+    {
+      "at": "808167",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in byte mode.",
+      "notes": {
+        "808167": "Y low is preserved. The byte callers supplied no Y high byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scheduler at D = 0",
+      "offset": "$0030 + X",
+      "size": 1,
+      "meaning": "State. The assigned X = $30 selects $0060. The masked path also handles the special last slot.",
+      "refs": [
+        "80814A",
+        "808157",
+        "8080AB",
+        "8080CF",
+        "808143"
+      ]
+    },
+    {
+      "base": "Scheduler at D = 0",
+      "offset": "$0031 + X",
+      "size": 1,
+      "meaning": "Delay. Word cancellation clears it even on a fresh, inactive or final slot.",
+      "refs": [
+        "80814A",
+        "808157",
+        "8080B5"
+      ]
+    },
+    {
+      "base": "Scheduler at D = 0",
+      "offset": "$0032 + X",
+      "size": 2,
+      "meaning": "Short entry in bank $80. Neither clearing routine touches this word.",
+      "refs": [
+        "80813E"
+      ]
+    },
+    {
+      "base": "Scene direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Scene completion byte changed before borrowing D zero.",
+      "refs": [
+        "80A91B",
+        "80AF1B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0039",
+      "size": 1,
+      "meaning": "Scene control separate from the task state.",
+      "refs": [
+        "80A927",
+        "809195"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8090B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80917C",
+      "use": "8090A9",
+      "meaning": "Phase four update."
+    },
+    {
+      "at": "80A92D",
+      "width": 2,
+      "bank": "80",
+      "target": "808147",
+      "use": "80A92C",
+      "meaning": "Clear one scheduler header."
+    },
+    {
+      "at": "8091A0",
+      "width": 2,
+      "bank": "80",
+      "target": "808147",
+      "use": "80919F",
+      "meaning": "Clear one scheduler header."
+    },
+    {
+      "at": "8091A5",
+      "width": 2,
+      "bank": "80",
+      "target": "808147",
+      "use": "8091A4",
+      "meaning": "Clear one scheduler header."
+    },
+    {
+      "at": "80AF28",
+      "width": 2,
+      "bank": "80",
+      "target": "808147",
+      "use": "80AF27",
+      "meaning": "Clear one scheduler header."
+    },
+    {
+      "at": "8091BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80814E",
+      "use": "8091BD",
+      "meaning": "Apply the mask to seven scheduler headers."
+    },
+    {
+      "at": "809EB0",
+      "width": 2,
+      "bank": "80",
+      "target": "80814E",
+      "use": "809EAF",
+      "meaning": "Apply the mask to seven scheduler headers."
+    },
+    {
+      "at": "80EA13",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6C7",
+      "use": "80EA12",
+      "meaning": "Immediate worker entry installed in the $0060 record."
+    },
+    {
+      "at": "80EA16",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80EA15",
+      "meaning": "Register the new worker in bank $80."
+    },
+    {
+      "at": "80A923",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80A922",
+      "meaning": "Fade before stopping the worker."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start with $0060 = $0702, $0062 = $E6C7 and Z clear. After $8147 the state and delay must both be zero, the entry word intact and Z still clear. For $814E vary the accumulator high byte with mask $42 and guard the word at $00A0.",
+    "X1CapsuleDialogueWindowControl.WaitForText observes the host's TextRunning signal and X1CapsuleDialogueTextControl tracks a logical Finished phase. Neither class alone demonstrates cancellation of a suspended scene-$23 task. Check the transition with a worker still delayed and again after normal completion.",
+    "The slot can be reused. Its last registered address at the instant of cancellation, live task interleaving and behavior in other game revisions remain unmeasured."
+  ]
+}

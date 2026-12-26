@@ -1,0 +1,449 @@
+{
+  "id": "x3-shared-05a216",
+  "game": "X3",
+  "title": "Actor $60, paired CX4 records and the dynamic event $20 retry",
+  "summary": "$05:A216 (headerless file offset $02A216). The caller is the actor that can create event $20. D points at this actor. With DBR=$06 and byte A and indexes the routine overwrites two fixed eight-byte records, clears the destination word at $1F73 and adds 16 to the byte count at $1F69. It does so even on the event-allocation retry path. The consumer at $04:DA7E also explains the shorter publications in the actor $10 and $4F notes. The count measures bytes to consume. No store in this producer is indexed by that count.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-10.md",
+    "docs/parity/native-code/x3/x3-actor-4f.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Module.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs"
+  ],
+  "blocks": [
+    {
+      "at": "05A216",
+      "m": 8,
+      "x": 8,
+      "count": 39,
+      "role": "Publish at fixed addresses.",
+      "notes": {
+        "05A218": "Header zero is a byte displacement into a pointer directory.",
+        "05A21D": "Only the first record gets the first channel.",
+        "05A222": "The other two channels are shared.",
+        "05A22D": "Low parameter byte from $0880.",
+        "05A233": "Force the high byte to zero. The preceding read of $0881 does not supply this store.",
+        "05A238": "Constant $10.",
+        "05A23E": "First record’s trailing byte.",
+        "05A243": "Second header is four.",
+        "05A248": "Discard the preceding +$3D load and force the first channel to zero.",
+        "05A25E": "Again discard $0881.",
+        "05A269": "Second trailing byte comes from $0897.",
+        "05A26C": "Reset both bytes of the transfer destination.",
+        "05A275": "Ignore incoming carry.",
+        "05A276": "Binary byte addition, modulo 256. C, V, N and Z from this sum survive RTS.",
+        "05A27B": "Low A is the updated count. B, X, Y, D and DBR are unchanged."
+      }
+    },
+    {
+      "at": "05A066",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "End of setup.",
+      "notes": {
+        "05A066": "Publish before selecting primary two.",
+        "05A06D": "Clear the action and nested step after the publication."
+      }
+    },
+    {
+      "at": "05A072",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Running visit.",
+      "notes": {
+        "05A074": "Call the current action first.",
+        "05A077": "Apply each enabled adjustment before publishing.",
+        "05A07A": "This call does not branch on the action result.",
+        "05A07D": "The follow-up depends on +$3C."
+      }
+    },
+    {
+      "at": "05A089",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action zero dispatch.",
+      "notes": {
+        "05A089": "Use the nested byte displacement."
+      }
+    },
+    {
+      "at": "05A0C5",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Creation gate in the prior event analysis.",
+      "notes": {
+        "05A0C7": "A nonzero timer goes to one decrement.",
+        "05A0C9": "When zero attempt one event allocation.",
+        "05A0CC": "On failure return with timer zero and action unchanged.",
+        "05A0D4": "Only success advances the action."
+      }
+    },
+    {
+      "at": "05A0D9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Wait or retry.",
+      "notes": {
+        "05A0DB": "Return to $05:A077 even after allocation failure."
+      }
+    },
+    {
+      "at": "05A1E5",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Three independent counter and delta pairs.",
+      "notes": {
+        "05A1EA": "Decrement a nonzero counter, including one.",
+        "05A1F0": "Add the matching byte modulo 256 even on the decrement to zero.",
+        "05A1FA": "The second channel has its own count.",
+        "05A1FF": "Each addition starts with C clear.",
+        "05A20A": "Third counter.",
+        "05A213": "The three stored bytes are sampled immediately by $05:A216."
+      }
+    },
+    {
+      "at": "05A27C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Running follow-up.",
+      "notes": {
+        "05A280": "Nonzero +$3C invokes a camera-relative helper."
+      }
+    },
+    {
+      "at": "05A285",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Zero-flag follow-up.",
+      "notes": {
+        "05A287": "Write layer mask $13."
+      }
+    },
+    {
+      "at": "038DE3",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Caller inside the $00:DD55 rendering path.",
+      "notes": {
+        "038DE4": "Force both widths to eight before the WRAM entry and the record consumer.",
+        "038DF0": "Consume the current count after the first command."
+      }
+    },
+    {
+      "at": "04DA7D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Zero-count exit.",
+      "notes": {
+        "04DA7D": "Return without changing the pending transfer byte."
+      }
+    },
+    {
+      "at": "04DA7E",
+      "m": 8,
+      "x": 8,
+      "count": 52,
+      "role": "Consumer with byte indexes throughout.",
+      "notes": {
+        "04DA81": "Zero count skips even the $7F4C writes.",
+        "04DA83": "Store zero to the CX4 control register.",
+        "04DA86": "Y starts at offset zero, independently of the last producer.",
+        "04DA8A": "X is eight bits. Only the header byte is the index.",
+        "04DA8D": "Long directory read. Headers zero and four load $E163 and $E02C respectively.",
+        "04DA97": "Write bank $08 and a following zero as a word.",
+        "04DA9A": "Word read begins at offset seven. Its high byte is the next header, or $1E38 for the second record.",
+        "04DA9D": "Both bytes are written to $6295 and $6296.",
+        "04DAA5": "Copy three channels to $7F86..88.",
+        "04DAB4": "Clear the byte before the two-byte parameter.",
+        "04DABA": "First byte from $0880.",
+        "04DAC0": "Second byte forced to zero by this producer.",
+        "04DAC9": "Write $10 at $7FA5 between zero stores.",
+        "04DACF": "Save the record offset across the WRAM service.",
+        "04DAD4": "Only offset zero retains Y=1. Every subsequent record gets Y=0.",
+        "04DADB": "Command eight with X=1. Treat the relocated routine as an external service.",
+        "04DAE2": "Advance by eight, modulo 256.",
+        "04DAE5": "Compare for exact equality. A nonzero count not divisible by eight cannot terminate this loop while stable.",
+        "04DAEE": "One final call with A=2, X=0 and Y equal to the byte count.",
+        "04DAF4": "Restore $7F4C to one.",
+        "04DAF7": "Reset count after the last call.",
+        "04DAFA": "Increment the transfer gate once for the entire batch. N/Z are from this byte increment."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and nested step. Action zero, step four can retry event allocation.",
+      "refs": [
+        "05A072",
+        "05A089",
+        "05A0D4"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3D",
+      "size": 3,
+      "meaning": "Three channel bytes adjusted before a running publication.",
+      "refs": [
+        "05A1F3",
+        "05A203",
+        "05A213"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0888",
+      "size": 6,
+      "meaning": "Three remaining counts followed by three independent byte increments.",
+      "refs": [
+        "05A1EA",
+        "05A1F0",
+        "05A1FA",
+        "05A200",
+        "05A20A",
+        "05A210"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E28",
+      "size": 8,
+      "meaning": "First record in order 0, +$3D, +$3E, +$3F, $0880, 0, 16, $0883.",
+      "refs": [
+        "05A218",
+        "05A21D",
+        "05A233",
+        "05A23E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E30",
+      "size": 8,
+      "meaning": "Second record in order 4, 0, +$3E, +$3F, $0880, 0, 16, $0897.",
+      "refs": [
+        "05A243",
+        "05A248",
+        "05A25E",
+        "05A269"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E38",
+      "size": 1,
+      "meaning": "Byte beyond the pair, included in the last word read. The producer leaves it unchanged.",
+      "refs": [
+        "04DA9A",
+        "04DA9D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F69",
+      "size": 1,
+      "meaning": "Accumulated byte count. Fixed-address publications can overwrite earlier data while still increasing the count.",
+      "refs": [
+        "05A272",
+        "05A278",
+        "04DAE5",
+        "04DAF7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F67",
+      "size": 1,
+      "meaning": "Transfer gate incremented once per nonempty batch.",
+      "refs": [
+        "04DAFA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F73",
+      "size": 2,
+      "meaning": "Cleared destination word read at runtime $7E:2397 by the optional interrupt worker.",
+      "refs": [
+        "05A26C",
+        "05A26F"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6295",
+      "size": 2,
+      "meaning": "The trailing byte plus one byte beyond each record.",
+      "refs": [
+        "04DA9A",
+        "04DA9D"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$7F80",
+      "size": 4,
+      "meaning": "Directory pointer word, bank eight and zero.",
+      "refs": [
+        "04DA91",
+        "04DA97"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$7F86",
+      "size": 3,
+      "meaning": "Channel bytes as supplied to command eight.",
+      "refs": [
+        "04DAA5",
+        "04DAAB",
+        "04DAB1"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$7F90",
+      "size": 2,
+      "meaning": "Zero-extended $0880 on the actor $60 path.",
+      "refs": [
+        "04DABA",
+        "04DAC0"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$7FA4",
+      "size": 3,
+      "meaning": "Fixed bytes zero, sixteen, zero for both requests.",
+      "refs": [
+        "04DAC3",
+        "04DAC9",
+        "04DACC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05A067",
+      "width": 2,
+      "bank": "05",
+      "target": "05A216",
+      "use": "05A066",
+      "meaning": "Setup publication."
+    },
+    {
+      "at": "05A078",
+      "width": 2,
+      "bank": "05",
+      "target": "05A1E5",
+      "use": "05A077",
+      "meaning": "Conditional adjustments."
+    },
+    {
+      "at": "05A07B",
+      "width": 2,
+      "bank": "05",
+      "target": "05A216",
+      "use": "05A07A",
+      "meaning": "Running publication."
+    },
+    {
+      "at": "05A07E",
+      "width": 2,
+      "bank": "05",
+      "target": "05A27C",
+      "use": "05A07D",
+      "meaning": "Follow-up."
+    },
+    {
+      "at": "05A0CA",
+      "width": 2,
+      "bank": "05",
+      "target": "05A2A9",
+      "use": "05A0C9",
+      "meaning": "Creation attempt."
+    },
+    {
+      "at": "05A281",
+      "width": 3,
+      "target": "02DAE7",
+      "use": "05A280",
+      "meaning": "Conditional camera-relative call."
+    },
+    {
+      "at": "038DF1",
+      "width": 3,
+      "target": "04DA7E",
+      "use": "038DF0",
+      "meaning": "Record consumer."
+    },
+    {
+      "at": "04DADC",
+      "width": 3,
+      "target": "7E26A0",
+      "use": "04DADB",
+      "meaning": "Per-record command."
+    },
+    {
+      "at": "04DAEF",
+      "width": 3,
+      "target": "7E26A6",
+      "use": "04DAEE",
+      "meaning": "Batch completion."
+    },
+    {
+      "at": "05A081",
+      "width": 2,
+      "bank": "05",
+      "target": "05A089",
+      "use": "05A074",
+      "meaning": "Action zero."
+    },
+    {
+      "at": "05A092",
+      "width": 2,
+      "bank": "05",
+      "target": "05A0C5",
+      "use": "05A08B",
+      "meaning": "Nested offset four."
+    },
+    {
+      "at": "08E000",
+      "width": 2,
+      "bank": "08",
+      "target": "08E163",
+      "use": "04DA8D",
+      "meaning": "First CX4 input. Bank eight is set at $04:DA97."
+    },
+    {
+      "at": "08E004",
+      "width": 2,
+      "bank": "08",
+      "target": "08E02C",
+      "use": "04DA8D",
+      "meaning": "Second CX4 input."
+    }
+  ],
+  "gaps": [
+    "Regression. Fill all 16 event headers and force action zero, step four and timer zero. Confirm publication and unchanged retry state. Give $0881 and $1E38 distinct nonzero values. Verify the two $6296 writes use four then $1E38. Exercise an initial count $F0, which wraps to zero and suppresses consumption.",
+    "The optional interrupt worker at $7E:2388, copied from $08:8388, tests $1F67 and uses $1F73 as the VRAM word destination for a $0900-byte DMA from $00:6300. Whether this route runs after each publication and what the CX4 produces require an interrupt and hardware trace.",
+    "Neither the reviewed X3 registrations nor the SigmaVirus shell establish this two-record update in XSharp. Compare the actor $60 counters, admission of event $20 and the consumption order of simultaneous producers before assigning a visible effect to each channel."
+  ]
+}

@@ -1,0 +1,727 @@
+{
+  "id": "x3-shared-00dd55",
+  "game": "X3",
+  "title": "Opening actor $07, long render entry, queue order and optional transfer",
+  "summary": "$00:DD55 (headerless file offset $005D55). $00:DD55 is the long tail entry to $03:8DA0. The neighboring $00:DD59 is a separate short wrapper. The actor $07 task establishes D zero, uses DBR=$06 and calls with byte registers. With the third gate clear, the first call reserves sixteen entries. The waiting loop submits after the normal actor scan and before polling completion. The prior Hanging Rock analysis follows one queue into the live-slot reader. This review connects all six queues, the fixed slots, the command calls and the final retirement of the counts. CPU writes alone do not establish the rendered image.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-07.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hanging-rock.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DD55",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Long entry.",
+      "notes": {
+        "00DD55": "JML leaves the caller’s long return address for $03:8E4F."
+      }
+    },
+    {
+      "at": "00DD59",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Adjacent short entry.",
+      "notes": {
+        "00DD59": "This separate JSL returns here to RTS."
+      }
+    },
+    {
+      "at": "078000",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Opening task context.",
+      "notes": {
+        "078005": "Clear both halves of B:A and set D zero."
+      }
+    },
+    {
+      "at": "078136",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "First submission and polling loop.",
+      "notes": {
+        "078138": "First selector four.",
+        "07813D": "Second selector four.",
+        "078140": "Render before the first loop scan.",
+        "078147": "Clear $00E6 separately. The shared cleanup does not clear this byte.",
+        "07814C": "Change the first selector to eight. Leave the second at four.",
+        "07814F": "An interrupted yield need not return to the scan.",
+        "078153": "The normal scan saves and restores D.",
+        "078157": "Submit the just-scanned slots.",
+        "07815B": "Poll actor completion after submission.",
+        "07815E": "Repeat on zero."
+      }
+    },
+    {
+      "at": "00DD4F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Actor scan wrapper.",
+      "notes": {
+        "00DD53": "Restore task D before the render call."
+      }
+    },
+    {
+      "at": "079D83",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Actor $07 fields used below.",
+      "notes": {
+        "079D85": "Group three.",
+        "079D89": "Auxiliary attribute $40.",
+        "079D91": "Priority six feeds the $0800 queue."
+      }
+    },
+    {
+      "at": "038DA0",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "Common render pass, extended through both service calls.",
+      "notes": {
+        "038DA0": "Save caller status. No D reset here.",
+        "038DA3": "Use word indexes for table displacements and slot addresses.",
+        "038DA5": "First selector uses $1F22.",
+        "038DA8": "Second selector uses $1F23.",
+        "038DAB": "A nonzero word at $1F1F can override the reservation.",
+        "038DB1": "Camera X followed by Y in the CX4 window.",
+        "038DC1": "Byte $E7 goes to $6625. Byte $E4 previously went to $6626.",
+        "038DCA": "Four times word $E4 modulo 65536.",
+        "038DD1": "Copy the separate $E6 byte.",
+        "038DD4": "Clear the live record count before traversal.",
+        "038DD7": "Consume $0700, $0740, $0780.",
+        "038DDA": "Consider fixed slots $0B08, $0B28, $0AE8 in that order.",
+        "038DDD": "Consider $09D8 separately.",
+        "038DE0": "Consume $07C0, $0800, $0840.",
+        "038DE3": "Preserve M8/X16 across the two byte-mode calls.",
+        "038DEC": "Request command zero with X=1 and Y=0.",
+        "038DF0": "Process any published records at $1E28.",
+        "038DF4": "Restore M8/X16 for the optional copy test."
+      }
+    },
+    {
+      "at": "038FED",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Selector dispatch using $1F22.",
+      "notes": {
+        "038FEF": "Clear B.",
+        "038FF0": "Use this byte as a word-table displacement.",
+        "038FF4": "No scaling or bounds check here."
+      }
+    },
+    {
+      "at": "03919F",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Selector dispatch using $1F23.",
+      "notes": {
+        "0391A1": "Clear B.",
+        "0391A2": "Use this byte as a word-table displacement.",
+        "0391A6": "No scaling or bounds check here."
+      }
+    },
+    {
+      "at": "039181",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "First selector four, six or eight.",
+      "notes": {
+        "039181": "Four begins with displacement 28.",
+        "039186": "Write $E0 to $6001 + 4i in descending order for i=7..0.",
+        "039191": "Keep selector four.",
+        "039194": "Six enters here and skips the eight stores.",
+        "039196": "Word $E4 becomes sixteen.",
+        "03919C": "Store four at $E6.",
+        "03919E": "Eight enters directly at RTS."
+      }
+    },
+    {
+      "at": "0392AB",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Second selector four.",
+      "notes": {
+        "0392B0": "Write $E0 to $6021 + 4i in descending order for i=7..0.",
+        "0392BB": "Keep selector four.",
+        "0392BE": "Return without changing the reservation."
+      }
+    },
+    {
+      "at": "0392BF",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Independent third gate.",
+      "notes": {
+        "0392C2": "Zero word at $1F1F returns via $03:92BE.",
+        "0392C6": "Otherwise force word $E4 to 24.",
+        "0392CC": "Force $E6 to six.",
+        "0392D5": "The optional selector at $1F21 needs a separate review."
+      }
+    },
+    {
+      "at": "038EB3",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Queue at $0700, count $E8.",
+      "notes": {
+        "038EB3": "Reset the direct-page byte index.",
+        "038EBC": "Stop at index >= count. The producer is responsible for capacity.",
+        "038EC0": "Word slot pointer at double the byte index.",
+        "038EC3": "Read the current slot with no new active or visibility check.",
+        "038EC8": "Repeat from the B clear."
+      }
+    },
+    {
+      "at": "038ECA",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Queue at $0740, count $E9.",
+      "notes": {
+        "038ECA": "Reset the direct-page byte index.",
+        "038ED3": "Stop at index >= count. The producer is responsible for capacity.",
+        "038ED7": "Word slot pointer at double the byte index.",
+        "038EDA": "Read the current slot with no new active or visibility check.",
+        "038EDF": "Repeat from the B clear."
+      }
+    },
+    {
+      "at": "038EE1",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Queue at $0780, count $EA.",
+      "notes": {
+        "038EE1": "Reset the direct-page byte index.",
+        "038EEA": "Stop at index >= count. The producer is responsible for capacity.",
+        "038EEE": "Word slot pointer at double the byte index.",
+        "038EF1": "Read the current slot with no new active or visibility check.",
+        "038EF6": "Repeat from the B clear."
+      }
+    },
+    {
+      "at": "038EF9",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Queue at $07C0, count $EB.",
+      "notes": {
+        "038EF9": "Reset the direct-page byte index.",
+        "038F02": "Stop at index >= count. The producer is responsible for capacity.",
+        "038F06": "Word slot pointer at double the byte index.",
+        "038F09": "Read the current slot with no new active or visibility check.",
+        "038F0E": "Repeat from the B clear."
+      }
+    },
+    {
+      "at": "038F10",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Queue at $0800, count $EC.",
+      "notes": {
+        "038F10": "Reset the direct-page byte index.",
+        "038F19": "Stop at index >= count. The producer is responsible for capacity.",
+        "038F1D": "Word slot pointer at double the byte index.",
+        "038F20": "Read the current slot with no new active or visibility check.",
+        "038F25": "Repeat from the B clear."
+      }
+    },
+    {
+      "at": "038F27",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Queue at $0840, count $ED.",
+      "notes": {
+        "038F27": "Reset the direct-page byte index.",
+        "038F30": "Stop at index >= count. The producer is responsible for capacity.",
+        "038F34": "Word slot pointer at double the byte index.",
+        "038F37": "Read the current slot with no new active or visibility check.",
+        "038F3C": "Repeat from the B clear."
+      }
+    },
+    {
+      "at": "038EF8",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "End of three queues.",
+      "notes": {
+        "038EF8": "Return to the common pass."
+      }
+    },
+    {
+      "at": "038F3E",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "End of three queues.",
+      "notes": {
+        "038F3E": "Return to the common pass."
+      }
+    },
+    {
+      "at": "038F3F",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "Three intervening fixed slots.",
+      "notes": {
+        "038F42": "Each slot requires both active and nonzero +$0E.",
+        "038F4C": "First $0B08.",
+        "038F5C": "Then $0B28.",
+        "038F6C": "Finally $0AE8."
+      }
+    },
+    {
+      "at": "038FE2",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Fourth fixed slot.",
+      "notes": {
+        "038FE5": "Only +$0E is tested here."
+      }
+    },
+    {
+      "at": "038F70",
+      "m": 8,
+      "x": 16,
+      "count": 58,
+      "role": "One 16-byte CX4 record from live fields, as used by the opening actor.",
+      "notes": {
+        "038F73": "Read the current count.",
+        "038F76": "Increment the hardware-window byte before writing the record.",
+        "038F82": "Use 16 times the old count as the output displacement.",
+        "038F89": "Attribute bits seven and six.",
+        "038F90": "The remaining six bits go to a different field.",
+        "038F95": "Copy +$18.",
+        "038F9C": "Copy integer X and then integer Y.",
+        "038FA7": "Group byte only.",
+        "038FB1": "Three times the group indexes a long pointer directory. Group three gives $0D:83DB.",
+        "038FBB": "Read the bank and one following byte. Only three bytes select the indirect address.",
+        "038FC1": "Mask marker bit seven from the live selector.",
+        "038FCB": "Three times that selector indexes a second long pointer. For group three and selector zero it is $0D:CAD8.",
+        "038FD7": "Overlapping word writes emit the three pointer bytes.",
+        "038FDF": "Return M8/X16."
+      }
+    },
+    {
+      "at": "038DF5",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Optional copy after submission.",
+      "notes": {
+        "038DF8": "A zero flag skips the copy with X still 16 bits.",
+        "038E03": "MVN copies A + 1 bytes.",
+        "038E06": "Copy 544 bytes from $00:6000..621F to $7F:C040..C25F.",
+        "038E09": "Only this path explicitly narrows both indexes before the optional command.",
+        "038E0B": "Restore DBR after MVN."
+      }
+    },
+    {
+      "at": "038E0C",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Command path following the copy.",
+      "notes": {
+        "038E0F": "If the command flag is zero, both incoming index widths reach the same cleanup.",
+        "038E11": "Clear the request before issuing it.",
+        "038E17": "Each of the two argument bytes starts a zero-extended three-byte field.",
+        "038E2E": "The immediate is a byte on this path because $03:8E09 ran.",
+        "038E32": "Command $0C, X=1, Y=0.",
+        "038E38": "Request the follow-up using displacement $A0."
+      }
+    },
+    {
+      "at": "01E3E0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Related flag producer.",
+      "notes": {
+        "01E3E2": "Set the copy flag to one."
+      }
+    },
+    {
+      "at": "01E3FE",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Later in that producer.",
+      "notes": {
+        "01E404": "Request the command after setting the copy flag."
+      }
+    },
+    {
+      "at": "038E3C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Common count retirement.",
+      "notes": {
+        "038E3C": "Normalize both widths from either incoming state.",
+        "038E40": "Snapshot the word at $E4 before clearing.",
+        "038E44": "Clear $E7..ED with overlapping word stores. Leave $E6 untouched.",
+        "038E4E": "Restore entry P, including C, V, N, Z and widths."
+      }
+    },
+    {
+      "at": "038E4F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Long return.",
+      "notes": {
+        "038E4F": "The $00:DD55 path resumes at the original JSL caller. B:A holds the word copied to $E2. Index contents are not preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 2,
+      "meaning": "Two byte displacements. The task supplies 4,4 and then 8,4.",
+      "refs": [
+        "078138",
+        "07813D",
+        "07814C",
+        "038FF0",
+        "0391A2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Optional third setup gate, tested as a word.",
+      "refs": [
+        "0392BF"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$E2",
+      "size": 2,
+      "meaning": "Previous reservation, copied before clearing the live word.",
+      "refs": [
+        "038E40"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$E4",
+      "size": 2,
+      "meaning": "Reservation passed to the CX4 window as a low byte and a scaled word.",
+      "refs": [
+        "039196",
+        "038DBC",
+        "038DCA",
+        "038E42"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$E6",
+      "size": 1,
+      "meaning": "Separate byte. The opening task clears it explicitly after the first call.",
+      "refs": [
+        "03919C",
+        "038DD1",
+        "078147"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$E8",
+      "size": 6,
+      "meaning": "Six byte counts, cleared after consumption.",
+      "refs": [
+        "038EBA",
+        "038ED1",
+        "038EE8",
+        "038F00",
+        "038F17",
+        "038F2E",
+        "038E4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0700",
+      "size": 384,
+      "meaning": "Six contiguous arrays of 32 slot pointers. Fixed slots intervene between the third and fourth arrays.",
+      "refs": [
+        "038EC0",
+        "038ED7",
+        "038EEE",
+        "038F06",
+        "038F1D",
+        "038F34"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6220 + 16i",
+      "size": 16,
+      "meaning": "Integer X and Y, low attributes, auxiliary byte, high attributes and three pointer bytes. Bytes 10 through 15 are not written by this reader.",
+      "refs": [
+        "038F9C",
+        "038FA1",
+        "038F90",
+        "038F95",
+        "038F89",
+        "038FD7",
+        "038FDC"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6620",
+      "size": 1,
+      "meaning": "Count incremented for each converted record. No local check against output overlap.",
+      "refs": [
+        "038DD4",
+        "038F73",
+        "038F76"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6621",
+      "size": 9,
+      "meaning": "Camera X and Y, $E7, low $E4, scaled $E4 word and $E6.",
+      "refs": [
+        "038DB1",
+        "038DB7",
+        "038DC1",
+        "038DBC",
+        "038DCA",
+        "038DD1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6A",
+      "size": 1,
+      "meaning": "Nonzero enables the 544-byte copy. This routine does not clear it.",
+      "refs": [
+        "01E3E2",
+        "038DF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6C",
+      "size": 3,
+      "meaning": "One-shot command flag and two argument bytes.",
+      "refs": [
+        "01E404",
+        "038E11",
+        "038E14",
+        "038E20"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "078141",
+      "width": 3,
+      "target": "00DD55",
+      "use": "078140",
+      "meaning": "Initial long call."
+    },
+    {
+      "at": "078154",
+      "width": 3,
+      "target": "00DD4F",
+      "use": "078153",
+      "meaning": "Normal actor scan."
+    },
+    {
+      "at": "078158",
+      "width": 3,
+      "target": "00DD55",
+      "use": "078157",
+      "meaning": "Polling-loop call."
+    },
+    {
+      "at": "00DD56",
+      "width": 3,
+      "target": "038DA0",
+      "use": "00DD55",
+      "meaning": "Long rendering tail."
+    },
+    {
+      "at": "00DD5A",
+      "width": 3,
+      "target": "038DA0",
+      "use": "00DD59",
+      "meaning": "Separate short wrapper."
+    },
+    {
+      "at": "038DA6",
+      "width": 2,
+      "bank": "03",
+      "target": "038FED",
+      "use": "038DA5",
+      "meaning": "First selector."
+    },
+    {
+      "at": "038DA9",
+      "width": 2,
+      "bank": "03",
+      "target": "03919F",
+      "use": "038DA8",
+      "meaning": "Second selector."
+    },
+    {
+      "at": "038DAC",
+      "width": 2,
+      "bank": "03",
+      "target": "0392BF",
+      "use": "038DAB",
+      "meaning": "Third gate."
+    },
+    {
+      "at": "038DD8",
+      "width": 2,
+      "bank": "03",
+      "target": "038EB3",
+      "use": "038DD7",
+      "meaning": "First queues."
+    },
+    {
+      "at": "038DDB",
+      "width": 2,
+      "bank": "03",
+      "target": "038F3F",
+      "use": "038DDA",
+      "meaning": "Three fixed slots."
+    },
+    {
+      "at": "038DDE",
+      "width": 2,
+      "bank": "03",
+      "target": "038FE2",
+      "use": "038DDD",
+      "meaning": "Fourth fixed slot."
+    },
+    {
+      "at": "038DE1",
+      "width": 2,
+      "bank": "03",
+      "target": "038EF9",
+      "use": "038DE0",
+      "meaning": "Final queues."
+    },
+    {
+      "at": "038F21",
+      "width": 2,
+      "bank": "03",
+      "target": "038F70",
+      "use": "038F20",
+      "meaning": "Actor priority six."
+    },
+    {
+      "at": "038DED",
+      "width": 3,
+      "target": "7E26A0",
+      "use": "038DEC",
+      "meaning": "Command zero."
+    },
+    {
+      "at": "038DF1",
+      "width": 3,
+      "target": "04DA7E",
+      "use": "038DF0",
+      "meaning": "Paired-record consumer."
+    },
+    {
+      "at": "038E33",
+      "width": 3,
+      "target": "7E26A0",
+      "use": "038E32",
+      "meaning": "Optional command."
+    },
+    {
+      "at": "038E39",
+      "width": 3,
+      "target": "00872F",
+      "use": "038E38",
+      "meaning": "Follow-up request."
+    },
+    {
+      "at": "038FFB",
+      "width": 2,
+      "bank": "03",
+      "target": "039181",
+      "use": "038FF4",
+      "meaning": "First selector four."
+    },
+    {
+      "at": "038FFD",
+      "width": 2,
+      "bank": "03",
+      "target": "039194",
+      "use": "038FF4",
+      "meaning": "First selector six."
+    },
+    {
+      "at": "038FFF",
+      "width": 2,
+      "bank": "03",
+      "target": "03919E",
+      "use": "038FF4",
+      "meaning": "First selector eight."
+    },
+    {
+      "at": "0391AD",
+      "width": 2,
+      "bank": "03",
+      "target": "0392AB",
+      "use": "0391A6",
+      "meaning": "Second selector four."
+    },
+    {
+      "at": "0D8009",
+      "width": 3,
+      "target": "0D83DB",
+      "use": "038FB1",
+      "meaning": "Group three frame directory."
+    },
+    {
+      "at": "0D83DB",
+      "width": 3,
+      "target": "0DCAD8",
+      "use": "038FCB",
+      "meaning": "Group three with low selector zero."
+    }
+  ],
+  "gaps": [
+    "Regression. Capture the first and subsequent selector writes, then vary the fixed-slot active and range bytes between six occupied queues. Probe one live group-three pointer with bit seven set. Verify the two optional flags together, the 544-byte bounds and the retired counters. A fixed fixture for $6620 verifies request order only, without simulating the hardware increment.",
+    "The immediate sizes at $03:8E2E require X8. The shown producer sets $1F6A before incrementing $1F6C. An isolated nonzero $1F6C with $1F6A zero would bypass SEP and misalign the later decode. Verify the flag invariant on live paths. No such failure has been observed.",
+    "BaseEngine.UpdateSpriteLayer appends to a managed list and UpdateSpritePriority can reorder it. Those operations alone do not reproduce the specific fixed-slot insertions, the two different activity checks or the point when coordinates are sampled. Compare render ordering and live attributes before inferring a visual mismatch."
+  ]
+}

@@ -1,0 +1,708 @@
+{
+  "id": "x3-shared-03a25c",
+  "game": "X3",
+  "title": "Ride Armor dismount gate and same-visit Frog shot priority",
+  "summary": "$03:A25C (headerless file offset $01A25C). The bank-$03 JSR sees D=$0CC8 and byte registers. On return Z is clear exactly for held Up and a newly pressed Jump. When Up is absent A remains +$37, otherwise A is +$3B. Each immediate BIT sets only Z, so N is the sign of that last loaded byte. C, V, B, X, Y, D and DBR are unchanged. Twelve local JSR sequences test Z immediately. They queue action $16 with step zero on success and leave the release itself to the next action dispatch. In the swimming branch a fresh Shot can allocate projectiles before the chord is tested. XSharp currently checks the chord before firing there.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f7a8-24.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00e49e.md",
+    "docs/parity/native-code/x3/x3-actor-hangerter.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp.Tests/X3RideArmorSlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03A25C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Read-only, short-circuit predicate. It never writes the vehicle or changes its input history.",
+      "notes": {
+        "03A25C": "Read the mapped held high byte.",
+        "03A25E": "Up is bit 3. Immediate BIT changes only Z.",
+        "03A260": "Skip the edge load when Up is clear. N can still be set.",
+        "03A262": "Read the high byte of mapped rising edges.",
+        "03A264": "Jump is bit 7. On this path N and Z are complements.",
+        "03A266": "Return in bank $03. Z=0 requests dismount."
+      }
+    },
+    {
+      "at": "00DA3B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "The scheduler installs the fixed record before dispatch.",
+      "notes": {
+        "00DA3E": "Empty records bypass the vehicle dispatch.",
+        "00DA43": "D=$0CC8 for the body. This is neither the pilot nor an attachment.",
+        "00DA48": "A type-zero vehicle selects the first bridge."
+      }
+    },
+    {
+      "at": "00DA75",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge into bank $03.",
+      "notes": {
+        "00DA75": "Keep D and change the program bank through JSL."
+      }
+    },
+    {
+      "at": "0393ED",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Copy the player control words through the ordinary DBR=$06 WRAM mirror before the outer dispatch.",
+      "notes": {
+        "0393EF": "Read the mapped held word from player $09D8+$36.",
+        "0393F2": "Its high byte is now $0CFF.",
+        "0393F4": "Read mapped rising edges from player +$3A.",
+        "0393F7": "The high byte is now $0D03.",
+        "039401": "The action handlers operate on bytes again.",
+        "039405": "Mode $02 selects the active controller."
+      }
+    },
+    {
+      "at": "0394C2",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "The active controller has a second way to reach $16 before its action table.",
+      "notes": {
+        "0394C4": "Check bits 6 and 0 of +$0B.",
+        "0394C8": "Only the simultaneous pair takes this earlier request.",
+        "0394D0": "This separate call can change action before the index load below.",
+        "0394DE": "A nonzero gate bypasses the action dispatch.",
+        "0394EA": "Index the word table with the current action byte.",
+        "0394ED": "Control returns here after the selected body, with no second table read here."
+      }
+    },
+    {
+      "at": "039815",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action $24 indexes the Frog swimming branch.",
+      "notes": {
+        "039815": "Byte offsets zero and two address the setup and recurring bodies."
+      }
+    },
+    {
+      "at": "039860",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Swimming can bypass the shot check.",
+      "notes": {
+        "039860": "Memory BIT reads bit 6 into V. This differs from the two immediate BITs at $A25C.",
+        "039862": "If clear, check Shot first.",
+        "03986B": "A set flag rejoins at the dismount predicate."
+      }
+    },
+    {
+      "at": "03986D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Shot handling precedes the dismount predicate.",
+      "notes": {
+        "03986D": "Read the same high edge byte later used for Jump.",
+        "03986F": "Test the independent Shot bit.",
+        "039871": "No edge skips allocation.",
+        "039873": "Test the live count once for the whole pair.",
+        "039876": "Carry set bypasses the launcher but still tests dismount.",
+        "039878": "On return from the launcher, fall through directly to $987B."
+      }
+    },
+    {
+      "at": "039E48",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action $1A has a different substep table.",
+      "notes": {
+        "039E48": "Use the same D, with +$03 as the selector."
+      }
+    },
+    {
+      "at": "039E6F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "An optional command precedes the second assigned call.",
+      "notes": {
+        "039E72": "Use low four bits of $09CC.",
+        "039E74": "The nonzero path bypasses the command only.",
+        "039E78": "The zero path rejoins at $9E7C."
+      }
+    },
+    {
+      "at": "0396AD",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the grounded test.",
+      "notes": {
+        "0396B0": "Z set skips the action write and resumes at $03:96B7.",
+        "0396B4": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039711",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the grounded test.",
+      "notes": {
+        "039714": "Z set skips the action write and resumes at $03:971B.",
+        "039718": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039782",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the grounded test.",
+      "notes": {
+        "039785": "Z set skips the action write and resumes at $03:978C.",
+        "039789": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "03987B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with swimming motion after the volley check.",
+      "notes": {
+        "03987E": "Z set skips the action write and resumes at $03:9885.",
+        "039882": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "03996C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the +$0B bit 1 test.",
+      "notes": {
+        "03996F": "Z set skips the action write and resumes at $03:9976.",
+        "039973": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039A1B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the +$0B bit 1 test.",
+      "notes": {
+        "039A1E": "Z set skips the action write and resumes at $03:9A25.",
+        "039A22": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039A94",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the animation marker.",
+      "notes": {
+        "039A97": "Z set skips the action write and resumes at $03:9A9E.",
+        "039A9B": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039B76",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the +$0B bit 1 test.",
+      "notes": {
+        "039B79": "Z set skips the action write and resumes at $03:9B80.",
+        "039B7D": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039BEB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the +$0B bit 1 test.",
+      "notes": {
+        "039BEE": "Z set skips the action write and resumes at $03:9BF5.",
+        "039BF2": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039DB9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the grounded test.",
+      "notes": {
+        "039DBC": "Z set skips the action write and resumes at $03:9DC3.",
+        "039DC0": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039E7C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the +$0B bit 1 test after the optional command.",
+      "notes": {
+        "039E7F": "Z set skips the action write and resumes at $03:9E86.",
+        "039E83": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "039F13",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "A missing chord continues with the +$0B bit 1 test.",
+      "notes": {
+        "039F16": "Z set skips the action write and resumes at $03:9F1D.",
+        "039F1A": "On Z clear, tail-call the common action setter with A=$16."
+      }
+    },
+    {
+      "at": "03A272",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "No dispatch occurs in this setter.",
+      "notes": {
+        "03A272": "Write the new action at $0CCA.",
+        "03A274": "Clear the step at $0CCB.",
+        "03A276": "RTS with N and Z from the caller’s LDA #$16 on the chord path."
+      }
+    },
+    {
+      "at": "039D03",
+      "m": 8,
+      "x": 8,
+      "count": 36,
+      "role": "The first visit to action $16 checks the pilot before releasing it.",
+      "notes": {
+        "039D05": "A nonzero step skips one-time setup.",
+        "039D07": "Advance to step one.",
+        "039D1C": "Bit 1 skips initial motion changes.",
+        "039D2E": "Memory BIT exposes pilot bit 6 as V.",
+        "039D30": "With no pilot, bypass the player writes.",
+        "039D3A": "The occupied ordinary path also stops the vehicle.",
+        "039D40": "Release the pilot with the existing record still active.",
+        "039D47": "Test ground after the release.",
+        "039D4D": "Airborne exit selects $18 via the same setter."
+      }
+    },
+    {
+      "at": "039D50",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Grounded release and later visits.",
+      "notes": {
+        "039D52": "Start script $0A on the grounded entry.",
+        "039D62": "The terminal animation bit clears action and step.",
+        "039D6E": "Bit 1 can skip movement.",
+        "039D74": "Advance the animation before returning."
+      }
+    },
+    {
+      "at": "03A1E3",
+      "m": 8,
+      "x": 8,
+      "count": 46,
+      "role": "Release writes target the player record independently of the vehicle input copies.",
+      "notes": {
+        "03A1E5": "Set a player-side byte at $0A7B.",
+        "03A219": "Select the player value for the $0130 vehicle condition.",
+        "03A221": "Clear player horizontal speed.",
+        "03A227": "Set player upward speed to $0553 in 8.8 units.",
+        "03A24E": "Clear the occupied bit on the vehicle.",
+        "03A255": "Request the transfer with Y=$5A.",
+        "03A25B": "Return to the action body."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0E",
+      "size": 2,
+      "meaning": "Held controls in the player record, as mapped by $00:E49E.",
+      "refs": [
+        "0393EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Rising edges in the same mapping.",
+      "refs": [
+        "0393F4"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Held word. Bit $0800 is Up.",
+      "refs": [
+        "0393F2",
+        "03A25C",
+        "03A25E"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Edge word. $4000 requests a shot and $8000 requests a jump.",
+      "refs": [
+        "0393F7",
+        "03986D",
+        "03986F",
+        "03A262",
+        "03A264"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and step as distinct bytes. The predicate writes neither one by itself.",
+      "refs": [
+        "0394EA",
+        "03A272",
+        "03A274",
+        "039D03",
+        "039D07"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 6 indicates occupancy. Bit 1 affects motion and bit 0 can take an earlier release path.",
+      "refs": [
+        "0394C2",
+        "0394C4",
+        "039D18",
+        "039D2E",
+        "03A24E"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Bit 6 of this separate field selects the swimming branch that skips the volley.",
+      "refs": [
+        "039860"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward speed words set during release.",
+      "refs": [
+        "03A221",
+        "03A227"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0396AE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "0396AD",
+      "meaning": "Test Up and a Jump edge before the grounded test."
+    },
+    {
+      "at": "0396B5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "0396B4",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039712",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039711",
+      "meaning": "Test Up and a Jump edge before the grounded test."
+    },
+    {
+      "at": "039719",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039718",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039783",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039782",
+      "meaning": "Test Up and a Jump edge before the grounded test."
+    },
+    {
+      "at": "03978A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039789",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "03987C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "03987B",
+      "meaning": "Test Up and a Jump edge before swimming motion after the volley check."
+    },
+    {
+      "at": "039883",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039882",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "03996D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "03996C",
+      "meaning": "Test Up and a Jump edge before the +$0B bit 1 test."
+    },
+    {
+      "at": "039974",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039973",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039A1C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039A1B",
+      "meaning": "Test Up and a Jump edge before the +$0B bit 1 test."
+    },
+    {
+      "at": "039A23",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039A22",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039A95",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039A94",
+      "meaning": "Test Up and a Jump edge before the animation marker."
+    },
+    {
+      "at": "039A9C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039A9B",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039B77",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039B76",
+      "meaning": "Test Up and a Jump edge before the +$0B bit 1 test."
+    },
+    {
+      "at": "039B7E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039B7D",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039BEC",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039BEB",
+      "meaning": "Test Up and a Jump edge before the +$0B bit 1 test."
+    },
+    {
+      "at": "039BF3",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039BF2",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039DBA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039DB9",
+      "meaning": "Test Up and a Jump edge before the grounded test."
+    },
+    {
+      "at": "039DC1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039DC0",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039E7D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039E7C",
+      "meaning": "Test Up and a Jump edge before the +$0B bit 1 test after the optional command."
+    },
+    {
+      "at": "039E84",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039E83",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "039F14",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039F13",
+      "meaning": "Test Up and a Jump edge before the +$0B bit 1 test."
+    },
+    {
+      "at": "039F1B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039F1A",
+      "meaning": "Set the new action and return through the caller’s existing stack frame."
+    },
+    {
+      "at": "00DA71",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA75",
+      "use": "00DA48",
+      "meaning": "Type zero uses the vehicle bridge."
+    },
+    {
+      "at": "00DA76",
+      "width": 3,
+      "target": "0393ED",
+      "use": "00DA75",
+      "meaning": "Vehicle body, including input copies."
+    },
+    {
+      "at": "039417",
+      "width": 2,
+      "bank": "03",
+      "target": "03946F",
+      "use": "039405",
+      "meaning": "Mode $02 reaches the active controller."
+    },
+    {
+      "at": "03952C",
+      "width": 2,
+      "bank": "03",
+      "target": "039D03",
+      "use": "0394EA",
+      "meaning": "The dismount action."
+    },
+    {
+      "at": "039530",
+      "width": 2,
+      "bank": "03",
+      "target": "039E48",
+      "use": "0394EA",
+      "meaning": "Second assigned branch."
+    },
+    {
+      "at": "03953A",
+      "width": 2,
+      "bank": "03",
+      "target": "039815",
+      "use": "0394EA",
+      "meaning": "Swimming branch."
+    },
+    {
+      "at": "03981C",
+      "width": 2,
+      "bank": "03",
+      "target": "039860",
+      "use": "039817",
+      "meaning": "Step two of swimming."
+    },
+    {
+      "at": "039E4F",
+      "width": 2,
+      "bank": "03",
+      "target": "039E6F",
+      "use": "039E4A",
+      "meaning": "Step two of action $1A."
+    },
+    {
+      "at": "039874",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2F7",
+      "use": "039873",
+      "meaning": "The single live-count check described in the Frog volley review."
+    },
+    {
+      "at": "039879",
+      "width": 2,
+      "bank": "03",
+      "target": "03A301",
+      "use": "039878",
+      "meaning": "Existing pair launcher. Each reservation can fail independently."
+    },
+    {
+      "at": "039D41",
+      "width": 2,
+      "bank": "03",
+      "target": "03A1E3",
+      "use": "039D40",
+      "meaning": "Pilot release, deferred until action $16 runs."
+    }
+  ],
+  "gaps": [
+    "Regression for X3. At $03:9860 use model three, +$4C=$01, held high byte $C8, edge high byte $C0, +$4D=5 and two free weapon records. The launcher emits two ID $24 shots, increments the count to seven, then the setter queues $16 and clears +$03. Starting at six blocks the shots while retaining the dismount. With no Jump edge the helper returns Z set even if Up remains held.",
+    "ChimeraRideArmor.UpdateVehicle returns from its Up and Jump check before the swimming FirePair branch. Compare a piloted, unflooded Frog already swimming with no busy shot or recoil, and guard against a fresh dash. Preserve the order of weapon creation, the queued action and the subsequent pilot release. The twelve matching call sequences establish a shared byte contract. They do not show that every path accepts the same inputs during play. No timing or whole-scene parity is claimed."
+  ]
+}

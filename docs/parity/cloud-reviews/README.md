@@ -1,5 +1,9 @@
 # Shared routines to review after the December 26 handoff
 
+The [review ledger](status.md) records the current result for every assignment.
+Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
+The rows below preserve the original classifications for reproducible comparisons.
+
 Start with the [coverage report](../../reverse-engineering-coverage.md) and the [call indexes](../native-code/README.md). This is a snapshot of the 41 assignments left in a batch of 100 shared routines. It is not a list of every unresolved target. A listing referenced by a later call can also cover part of a previously assigned routine.
 
 Start from the indicated caller, check the runtime bank, direct page and M/X widths, and follow both return paths where applicable. Check whether a new listing already answers the question before creating another one. Include branch conditions, registers and flags on entry and return, structure offsets, pointer sources, and a minimal regression case. Label hypotheses and any behavior that still needs a live measurement.

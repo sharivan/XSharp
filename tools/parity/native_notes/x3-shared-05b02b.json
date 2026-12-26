@@ -1,0 +1,286 @@
+{
+  "id": "x3-shared-05b02b",
+  "game": "X3",
+  "title": "Vile Mk-II ram trail, global phase and movement veto",
+  "summary": "$05:B02B (headerless file offset $02B02B). Wind-up and moving contact each call this routine with byte A and indexes, DBR=$06 and D on Vile’s armor. The movement veto returns from $05:B087 but does not skip the subsequent trail call. A request is eligible whenever the low two bits of $09CB are zero. The test is independent of distance, script progress and +$3C. The shared $02:DF8A factory is covered in x3-service-03cde0. Vile supplies different offsets and a different clock from Buffalo.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-63.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "docs/parity/native-code/x3/x3-shared-0086f5.md",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp.Tests/VileMkIITests.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs"
+  ],
+  "blocks": [
+    {
+      "at": "05B02B",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Conditional factory invocation.",
+      "notes": {
+        "05B02B": "Read the global scheduler pass byte.",
+        "05B02E": "Keep bits zero and one.",
+        "05B030": "For 1, 2 or 3 return A equal to that residue, N=Z=0. C, V, B, X, Y and scratch are unchanged.",
+        "05B032": "Use word stores for all four parameters.",
+        "05B037": "Horizontal distance 32, negated by the factory if facing right.",
+        "05B03D": "Downward offset 40.",
+        "05B040": "No horizontal velocity.",
+        "05B046": "Upward speed 192/256 pixel per integration.",
+        "05B049": "Pass M8/X8 here, unlike Buffalo’s M16 call.",
+        "05B04B": "Attempt a single small-effect allocation. The prepared words remain even on failure.",
+        "05B04F": "No local counter, retry or check of the product."
+      }
+    },
+    {
+      "at": "008103",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Admitted scheduler pass, from the existing main loop analysis.",
+      "notes": {
+        "008106": "While the gate is zero the counter does not progress.",
+        "008108": "One increment on admission. This need not coincide with every display refresh."
+      }
+    },
+    {
+      "at": "05AD6F",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Armor ram setup and step two.",
+      "notes": {
+        "05AD73": "Either low terrain bit sets a movement veto.",
+        "05AD79": "Store bit zero independently of timing.",
+        "05AD7D": "Step two starts with a zero velocity word.",
+        "05AD92": "Movement can return early.",
+        "05AD95": "Still test the trail clock on this first visit and subsequent wind-up visits.",
+        "05AD98": "Only now read the script marker.",
+        "05AD9E": "A negative marker enters contact step four."
+      }
+    },
+    {
+      "at": "05ADA4",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Armor ram step four.",
+      "notes": {
+        "05ADA7": "Test the clock after the movement service.",
+        "05ADAA": "The new forward test follows the trail request.",
+        "05ADB0": "No obstruction leaves the phase unchanged.",
+        "05ADBE": "Store 50 on the impact path.",
+        "05ADC2": "Enter step six after the request."
+      }
+    },
+    {
+      "at": "05B087",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Movement veto.",
+      "notes": {
+        "05B089": "Shift bit zero into C.",
+        "05B08C": "Skip movement only. Both callers immediately request a trail."
+      }
+    },
+    {
+      "at": "02DF8A",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Shared allocation and direction test for these inputs.",
+      "notes": {
+        "02DF8C": "First zero activity word among 40 slots at $1818 + 32i.",
+        "02DF90": "Failure returns via $02:DFF4 with low A=1, X=$18 after truncation, C=1 and Z=0.",
+        "02DFA1": "Substate $10 advances at $02:F35B.",
+        "02DFAE": "Group $17.",
+        "02DFB3": "Explicit priority two. This store is absent from the stationary request at $02:E572.",
+        "02DFBB": "Use the armor’s bit six, independently of the child’s +$11.",
+        "02DFBF": "REP preserved Z from BIT.",
+        "02DFC7": "Two’s-complement displacement −32."
+      }
+    },
+    {
+      "at": "02DFCA",
+      "m": 16,
+      "x": 16,
+      "count": 21,
+      "role": "Place the trail using the armor position sampled after $05:B087.",
+      "notes": {
+        "02DFCA": "Bit six clear selects +32.",
+        "02DFD0": "Write the integer coordinate, retaining the slot fraction.",
+        "02DFD9": "Integer Y plus 40. C and V from this sum survive the timing installer.",
+        "02DFDF": "Zero horizontal speed.",
+        "02DFE5": "Positive $00C0 is subtracted from Y by $02:D78E.",
+        "02DFEA": "Switch D to the allocated effect.",
+        "02DFEF": "Initialize selector zero. Return low A=$80, X=$45 and Y=2.",
+        "02DFF3": "Restore the armor D and set N/Z from that word.",
+        "02DFF4": "Failure enters here with X still wide. Return with both widths eight in either case."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Scheduler pass byte. A masked zero, including wrap to zero, admits a request.",
+      "refs": [
+        "008108",
+        "05B02B",
+        "05B02E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Signed word inputs in order 32, 40, 0, 192. Only the first is direction-adjusted.",
+      "refs": [
+        "05B037",
+        "05B03D",
+        "05B040",
+        "05B046"
+      ]
+    },
+    {
+      "base": "Armor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Two for wind-up, four for moving contact and six for impact.",
+      "refs": [
+        "05AD7D",
+        "05AD9E",
+        "05ADC2"
+      ]
+    },
+    {
+      "base": "Armor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six selects the negative trail displacement.",
+      "refs": [
+        "02DFB9",
+        "02DFBB"
+      ]
+    },
+    {
+      "base": "Armor at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Bit zero vetoes motion but not the request.",
+      "refs": [
+        "05AD79",
+        "05B087"
+      ]
+    },
+    {
+      "base": "Small effect at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X plus or minus 32.",
+      "refs": [
+        "02DFCE",
+        "02DFD0"
+      ]
+    },
+    {
+      "base": "Small effect at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y plus 40.",
+      "refs": [
+        "02DFD7",
+        "02DFD9"
+      ]
+    },
+    {
+      "base": "Small effect at X",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority offset two, independent of the armor and previous slot user.",
+      "refs": [
+        "02DFB3"
+      ]
+    },
+    {
+      "base": "Small effect at X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward speeds. This factory leaves +$1E and +$1F alone.",
+      "refs": [
+        "02DFDF",
+        "02DFE5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05AD93",
+      "width": 2,
+      "bank": "05",
+      "target": "05B087",
+      "use": "05AD92",
+      "meaning": "Wind-up movement."
+    },
+    {
+      "at": "05AD96",
+      "width": 2,
+      "bank": "05",
+      "target": "05B02B",
+      "use": "05AD95",
+      "meaning": "Wind-up trail."
+    },
+    {
+      "at": "05ADA5",
+      "width": 2,
+      "bank": "05",
+      "target": "05B087",
+      "use": "05ADA4",
+      "meaning": "Contact movement."
+    },
+    {
+      "at": "05ADA8",
+      "width": 2,
+      "bank": "05",
+      "target": "05B02B",
+      "use": "05ADA7",
+      "meaning": "Contact trail."
+    },
+    {
+      "at": "05ADAB",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "05ADAA",
+      "meaning": "Subsequent forward probe."
+    },
+    {
+      "at": "05B04C",
+      "width": 3,
+      "target": "02DF8A",
+      "use": "05B04B",
+      "meaning": "Shared rising trail factory."
+    },
+    {
+      "at": "02DF8D",
+      "width": 3,
+      "target": "02D859",
+      "use": "02DF8C",
+      "meaning": "Small-effects header scan."
+    },
+    {
+      "at": "02DFF0",
+      "width": 3,
+      "target": "04B967",
+      "use": "02DFEF",
+      "meaning": "Install timing."
+    }
+  ],
+  "gaps": [
+    "Regression. Set the movement veto and test both armor calls on pass $FC with each facing. Try a full pool and then a free slot at $FD. Failure leaves the four argument words and the next call does not retry. A free slot on pass zero uses the next admitted request.",
+    "VileMkIIControl’s Ram step accelerates and checks fixed room limits. Neither that step nor the reviewed VileMkII adapter emits this pass-gated rising effect. The managed flame trail is a separate effect. Track native $09CB, +$3C, actual coordinates and small-slot pressure across wind-up and obstruction before deciding how the engine should schedule this request."
+  ]
+}

@@ -208,6 +208,7 @@ class Review:
     def __init__(self, game):
         self.game = game
         self.code = {}
+        self.by_note = {}
         self.owners = {}
         self.covered = {}
         self.pointer_sites = set()
@@ -217,6 +218,7 @@ class Review:
 
     def add(self, note, instructions):
         key = note["id"]
+        self.by_note[key] = instructions
         for bus, item in instructions.items():
             start = offset(bus)
             if start in self.code and item.raw != self.code[start].raw:
@@ -251,7 +253,8 @@ class Review:
                 f"{len(self.pointer_sites):,} pointer locations and {self.fields:,} field descriptions. "
                 "Descriptions can refer to the same field in different contexts.")
 
-    def index(self):
+    def direct_calls(self):
+        """Return validated destination/offset pairs and their physical call sites."""
         calls = {}
         for site, item in self.code.items():
             target = destination(self.game, item)
@@ -274,6 +277,10 @@ class Review:
                     raise ValueError(f"{label(item.bus)} targets an operand at {label(target)}")
             if item.mnemonic in ("JSR", "JSL", "JML", "JMP"):
                 calls.setdefault((target, pos), set()).add(site)
+        return calls
+
+    def index(self):
+        calls = self.direct_calls()
 
         def link(key, title):
             return f"[{title}]({self.game.lower()}/{key}.md)"
@@ -415,12 +422,16 @@ def read_note(path):
     return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=reject_duplicates)
 
 
-def compile_notes(paths, images):
+def compile_notes(paths, images, *, reviews=None):
+    """Render notes, optionally retaining the same decoded reviews for a follow-up audit."""
     files = {}
     evidence = []
     summaries = {}
     seen = set()
-    reviews = {}
+    if reviews is None:
+        reviews = {}
+    elif reviews:
+        raise ValueError("Expected an empty review collection")
     for path in sorted(paths, key=lambda path: path.name):
         try:
             note = read_note(path)

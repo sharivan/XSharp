@@ -1,0 +1,582 @@
+{
+  "id": "x1-shared-84a041",
+  "game": "X1",
+  "title": "Force player action $3A and approach camera X plus 48",
+  "summary": "X1 USA v1.0, $84:A041 at headerless file offset $022041. The two Sigma calls force the player to action $3A, substep zero. A third call follows the filter reset at $84:A73F when the player has health left on stage $0C. The setter leaves position, velocity and the caller's direct page untouched. Following the player table resolves the meaning of $3A. Wait for support, choose a direction once, walk at 376/256 pixels per eligible update and hold facing right when integer X is within one pixel of scroll plus 48. Nothing in these five substeps releases the hold.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-65.md",
+    "docs/parity/native-code/x1/x1-actor-26.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-43.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-boss-door.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Velguarder/Velguarder.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x1_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "88C42C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First assigned call. M8/X8, D on Sigma and DBR in a low WRAM mirror, normally $86.",
+      "notes": {
+        "88C42C": "Call only on expiry. An incoming zero decrements to $FF.",
+        "88C438": "Start a 60-visit countdown on Sigma.",
+        "88C43C": "Advance the parent to step six.",
+        "88C43E": "Restore the saved player action and clear its companion before overwriting both.",
+        "88C442": "Request $3A without waiting for player completion."
+      }
+    },
+    {
+      "at": "88C570",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Second assigned call. The parent waits for actor $26 to release the handshake.",
+      "notes": {
+        "88C573": "A nonzero $1F3F defers all the following writes.",
+        "88C579": "Command $F6 with parameter three precedes the action change.",
+        "88C57D": "Request the same action again, even if it was already active.",
+        "88C583": "Start 120 visits on the parent independently of the player movement.",
+        "88C587": "Set parent phase eight and reset its own step."
+      }
+    },
+    {
+      "at": "84A751",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Continuation immediately after the clears in x1-pool-f3cf-43. The stage decides which player state to force.",
+      "notes": {
+        "84A754": "Strip the high flag. No health skips both requests.",
+        "84A758": "Restore the player first.",
+        "84A75F": "Only stage $0C takes the $A769 branch.",
+        "84A763": "Other stages use action $1E instead."
+      }
+    },
+    {
+      "at": "84A769",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $0C branch.",
+      "notes": {
+        "84A769": "The paths reconverge at $A76D."
+      }
+    },
+    {
+      "at": "84A041",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The helper requires M8 and makes three absolute byte writes. X width has no effect.",
+      "notes": {
+        "84A041": "Set low A. No incoming register value or status test.",
+        "84A043": "Force the player action regardless of the actor in D.",
+        "84A046": "Restart its substep even on repeated requests. STZ leaves flags alone.",
+        "84A049": "Duplicate the forced action at player +$6E.",
+        "84A04C": "A low = $3A with N and Z clear. C, V, widths, hidden B, X, Y, D and DBR unchanged."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Later player action dispatch with D = $0BA8, M8/X8.",
+      "notes": {
+        "81829C": "Use the even action byte as a byte offset in the program bank.",
+        "81829E": "The word at $81:82DB selects $930E for $3A."
+      }
+    },
+    {
+      "at": "81930E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Five substeps with no local index validation.",
+      "notes": {
+        "81930E": "The setter supplies offset zero.",
+        "819310": "The words at $81:9313..$81:931C are indexed by the even substep."
+      }
+    },
+    {
+      "at": "81931D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Substep zero. Check the floor snapshot left by player dispatch.",
+      "notes": {
+        "81931F": "Store pose offset $22 on both paths.",
+        "819325": "Bit 2 set skips the airborne initialization.",
+        "819329": "Unsupported. Enter step two.",
+        "81932D": "Select animation $28.",
+        "819331": "Tail-call the common action speed initializer."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Air initializer up to the last speed write, with DBR $86.",
+      "notes": {
+        "819931": "$3A * 3 = $AE. Each successive even action advances six bytes.",
+        "819937": "$86:BA5F gives VX zero. Both facing paths keep it zero.",
+        "819944": "$86:BA61 gives upward VY zero.",
+        "81994B": "$86:BA63 supplies $40 gravity.",
+        "81994E": "Only +$1E is written here. The integration service also reads the existing +$1F."
+      }
+    },
+    {
+      "at": "819334",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initial support skips substep two.",
+      "notes": {
+        "819336": "Defer direction choice to the next eligible visit."
+      }
+    },
+    {
+      "at": "819339",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Substep two, still checking support.",
+      "notes": {
+        "81933D": "Move only on an unsupported visit.",
+        "819341": "On support enter step four and return without moving."
+      }
+    },
+    {
+      "at": "819344",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unsupported continuation.",
+      "notes": {
+        "819344": "Subtract the acceleration bytes from the velocity words and integrate both axes."
+      }
+    },
+    {
+      "at": "819349",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Substep four sets the walking vector once. Arithmetic is binary.",
+      "notes": {
+        "81934B": "Choose substep six without moving yet.",
+        "81934D": "Clear the player's air request byte.",
+        "819351": "Select animation $2B.",
+        "819357": "Begin with positive $0178.",
+        "81935D": "Subtract integer camera X modulo 65536.",
+        "819363": "Unsigned relative values 0..47 keep the positive speed.",
+        "819365": "48, larger values and wrapped negatives get -$0178.",
+        "819368": "Latch the chosen word as horizontal velocity.",
+        "81936E": "Test the speed sign in the high byte.",
+        "819374": "Facing byte $40 when moving right, otherwise zero."
+      }
+    },
+    {
+      "at": "819377",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Substep six recomputes the distance before every movement.",
+      "notes": {
+        "81937C": "Subtract current camera X, even if it changed after substep four.",
+        "819380": "Subtract 48 with fresh carry. The sign comes from the wrapped word.",
+        "819385": "Take two's complement for a negative difference.",
+        "819389": "Unsigned magnitude below two accepts relative integer X 47, 48 and 49.",
+        "81938E": "A magnitude of exactly two still moves.",
+        "819392": "Hold on the next visit without clearing velocity or snapping the fraction.",
+        "819396": "Select animation $22.",
+        "81939C": "Always face right on acceptance."
+      }
+    },
+    {
+      "at": "81939F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outside tolerance.",
+      "notes": {
+        "81939F": "Integrate horizontal velocity including the fractional component.",
+        "8193A3": "Advance the current animation after moving. No direction reevaluation here."
+      }
+    },
+    {
+      "at": "8193A7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return and substep eight.",
+      "notes": {
+        "8193A7": "Dispatch to offset eight does no local work. It takes an external state change to leave this action."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player action +$02. The ordinary dispatch uses it as a byte displacement.",
+      "refs": [
+        "84A043",
+        "81829C",
+        "81992A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAB",
+      "size": 1,
+      "meaning": "Player substep +$03, reset to zero and advanced by the support and distance tests.",
+      "refs": [
+        "84A046",
+        "81930E",
+        "819329",
+        "819336",
+        "819341",
+        "81934B",
+        "819392"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Forced-action companion at player +$6E.",
+      "refs": [
+        "84A049"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP. Only low seven bits participate in the stage-dependent call.",
+      "refs": [
+        "84A751"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Nonzero while waiting for $26.",
+      "refs": [
+        "88C570"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage number used by the third caller.",
+      "refs": [
+        "84A75C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Integer horizontal scroll, read at direction choice and on each tolerance check.",
+      "refs": [
+        "81935D",
+        "81937C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sigma timer, restarted to 60 on the first path and 120 on the second.",
+      "refs": [
+        "88C42C",
+        "88C438",
+        "88C583"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X above fraction +$04.",
+      "refs": [
+        "81935A",
+        "819379"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed, in units of 1/256 pixel.",
+      "refs": [
+        "819942",
+        "819368",
+        "81936E"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed.",
+      "refs": [
+        "819947"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity applied on unsupported substep two.",
+      "refs": [
+        "81994E"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Air request cleared on walk selection.",
+      "refs": [
+        "81934D"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Snapshot of the combined contacts. Bit 2 denotes support.",
+      "refs": [
+        "819321",
+        "819339"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing. The hold writes $40 even after negative motion.",
+      "refs": [
+        "81936E",
+        "819374",
+        "81939C"
+      ]
+    },
+    {
+      "base": "Player D = $0BA8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Pose offset set independently of the companion at +$6E.",
+      "refs": [
+        "81931F"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$BA5F..$BA63",
+      "size": 5,
+      "meaning": "Action $3A initial VX, VY and gravity. The sixth byte of the stride is unused by this initializer.",
+      "refs": [
+        "819937",
+        "819944",
+        "81994B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88C443",
+      "width": 3,
+      "target": "84A041",
+      "use": "88C442",
+      "meaning": "Force action $3A."
+    },
+    {
+      "at": "88C57E",
+      "width": 3,
+      "target": "84A041",
+      "use": "88C57D",
+      "meaning": "Force action $3A."
+    },
+    {
+      "at": "84A76A",
+      "width": 3,
+      "target": "84A041",
+      "use": "84A769",
+      "meaning": "Force action $3A."
+    },
+    {
+      "at": "88C43F",
+      "width": 3,
+      "target": "849FAD",
+      "use": "88C43E",
+      "meaning": "Restore the saved action before the override."
+    },
+    {
+      "at": "84A759",
+      "width": 3,
+      "target": "849FAD",
+      "use": "84A758",
+      "meaning": "Restore the saved action before the override."
+    },
+    {
+      "at": "88C433",
+      "width": 3,
+      "target": "848000",
+      "use": "88C432",
+      "meaning": "First transition service."
+    },
+    {
+      "at": "88C57A",
+      "width": 3,
+      "target": "80887F",
+      "use": "88C579",
+      "meaning": "Explicit pair producer."
+    },
+    {
+      "at": "84A764",
+      "width": 3,
+      "target": "849FE6",
+      "use": "84A763",
+      "meaning": "Alternative action $1E."
+    },
+    {
+      "at": "81932E",
+      "width": 3,
+      "target": "848F07",
+      "use": "81932D",
+      "meaning": "Air selector."
+    },
+    {
+      "at": "819332",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "819331",
+      "meaning": "Action speed initialization."
+    },
+    {
+      "at": "819345",
+      "width": 3,
+      "target": "828174",
+      "use": "819344",
+      "meaning": "Air integration."
+    },
+    {
+      "at": "819352",
+      "width": 3,
+      "target": "848F07",
+      "use": "819351",
+      "meaning": "Walk selector."
+    },
+    {
+      "at": "819397",
+      "width": 3,
+      "target": "848F07",
+      "use": "819396",
+      "meaning": "Hold selector."
+    },
+    {
+      "at": "8193A0",
+      "width": 3,
+      "target": "82823E",
+      "use": "81939F",
+      "meaning": "X-only integration."
+    },
+    {
+      "at": "8193A4",
+      "width": 3,
+      "target": "848EEA",
+      "use": "8193A3",
+      "meaning": "Animation update."
+    },
+    {
+      "at": "8182DB",
+      "width": 2,
+      "bank": "81",
+      "target": "81930E",
+      "use": "81829E",
+      "meaning": "Player action $3A."
+    },
+    {
+      "at": "819313",
+      "width": 2,
+      "bank": "81",
+      "target": "81931D",
+      "use": "819310",
+      "meaning": "Substep 0."
+    },
+    {
+      "at": "819315",
+      "width": 2,
+      "bank": "81",
+      "target": "819339",
+      "use": "819310",
+      "meaning": "Substep 2."
+    },
+    {
+      "at": "819317",
+      "width": 2,
+      "bank": "81",
+      "target": "819349",
+      "use": "819310",
+      "meaning": "Substep 4."
+    },
+    {
+      "at": "819319",
+      "width": 2,
+      "bank": "81",
+      "target": "819377",
+      "use": "819310",
+      "meaning": "Substep 6."
+    },
+    {
+      "at": "81931B",
+      "width": 2,
+      "bank": "81",
+      "target": "8193A7",
+      "use": "819310",
+      "meaning": "Substep 8."
+    },
+    {
+      "at": "819938",
+      "width": 2,
+      "bank": "86",
+      "target": "86B9B1",
+      "use": "819937",
+      "meaning": "Base for VX before adding X = $AE."
+    },
+    {
+      "at": "819945",
+      "width": 2,
+      "bank": "86",
+      "target": "86B9B3",
+      "use": "819944",
+      "meaning": "Base for VY before adding X = $AE."
+    },
+    {
+      "at": "81994C",
+      "width": 2,
+      "bank": "86",
+      "target": "86B9B5",
+      "use": "81994B",
+      "meaning": "Base for gravity before adding X = $AE."
+    }
+  ],
+  "gaps": [
+    "Regression case. With $1F3F nonzero the second caller must leave the player unchanged. Clear it and reenter with support present. At relative X 49 the player chooses negative velocity, then holds facing right without moving. At 50 the first test moves left instead.",
+    "JediSigma.OnDoorClosed uses WalkTo with a target 79 pixels left of Sigma. The documented placement X 128 gives 49 when camera X is zero. Player.ScriptedWalking uses the destination and a crossing test. Those choices do not establish the native camera-relative tolerance or the second request after the $26 handshake. The reviewed Velguarder class has an empty body.",
+    "Measure player fraction, scroll, support and the release of the hold across both Sigma calls and the stage-dependent caller. The timing of the outer dispatch and the identity of every actor reaching the third caller remain open. This trace covers X1 only."
+  ]
+}

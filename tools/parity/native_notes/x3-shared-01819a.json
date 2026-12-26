@@ -1,0 +1,522 @@
+{
+  "id": "x3-shared-01819a",
+  "game": "X3",
+  "title": "Route countdown and the three fixed-color shadows",
+  "summary": "$01:819A (headerless file offset $00819A). With byte A and indexes, D=$0D18 and ordinary DBR=$06, the long call copies the entire byte at $0D4D to three low WRAM mirrors. RTL leaves A equal to the byte with N and Z from LDA. C, V, B, X, Y, D and DBR are unchanged. The three original call sites lead to eight physical JSL sites across four setup and countdown pairs. Banks $80 and $00 mirror the same route code. Each setup writes $1F before the first countdown visit. Absent other writers or early departure, that visit writes $1F again, the 32nd writes zero then decrements the local byte to $FF, and the 33rd takes the negative branch without a copy. The NMI consumer ORs component selects into the stored bytes. No display port is written by the helper itself.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-69.md",
+    "docs/parity/native-code/x3/x3-pool-f527-1d.md",
+    "docs/parity/native-code/x3/x3-shared-008561.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-code/x3/x3-shared-0085c5.md",
+    "XSharp/Engine/FadingControl.cs",
+    "XSharp/Engine/SceneLighting.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01819A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Byte copy at the long-call destination.",
+      "notes": {
+        "01819A": "Read D+$35. No mask, clamp or decrement.",
+        "01819C": "Replace the first fixed-color component shadow.",
+        "01819F": "Duplicate the same byte for the second.",
+        "0181A2": "Duplicate it for the third. None of the stores changes P.",
+        "0181A5": "Return to the bank of the individual JSL."
+      }
+    },
+    {
+      "at": "80BECE",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Primary route table shared by the four passes.",
+      "notes": {
+        "80BECE": "Keep the old page on the stack.",
+        "80BED2": "Install D=$0D18 for the selected body.",
+        "80BED3": "Use $D3 directly as a byte displacement.",
+        "80BED6": "Read the target word in PBR. The bank-zero mirror has the same words.",
+        "80BED9": "Restore D after the selected body returns."
+      }
+    },
+    {
+      "at": "80C011",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "First setup waits for the predecrement to reach zero.",
+      "notes": {
+        "80C011": "The prior countdown is distinct from the new ramp.",
+        "80C013": "Branch to fixed-color setup only on zero."
+      }
+    },
+    {
+      "at": "80C01A",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "First preparation and route step $08.",
+      "notes": {
+        "80C01C": "Write the layer mask.",
+        "80C01F": "Select fixed-color math.",
+        "80C024": "Enable addition with $3F.",
+        "80C029": "Set +$35 to 31.",
+        "80C02B": "First publish before the other preparation calls.",
+        "80C036": "Switch to D=0 for these services.",
+        "80C045": "Restore D=$0D18.",
+        "80C04E": "Select the $C052 ramp."
+      }
+    },
+    {
+      "at": "80C05D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Transition at the end of the first ramp.",
+      "notes": {
+        "80C05F": "The $30 write is immediately superseded.",
+        "80C063": "The next step actually sees $FF unless another writer intervenes.",
+        "80C067": "Move to offset $0A."
+      }
+    },
+    {
+      "at": "80C06B",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "The next countdown has a separate test at $18.",
+      "notes": {
+        "80C06B": "Decrement first.",
+        "80C06D": "Zero reaches the second preparation.",
+        "80C073": "A nonzero count other than $18 returns without refreshing the shadows."
+      }
+    },
+    {
+      "at": "80C08B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Second preparation and route step $0C.",
+      "notes": {
+        "80C08D": "The second pass also uses $3F.",
+        "80C092": "Reset to 31.",
+        "80C094": "Publish before the service at $01:81BC.",
+        "80C0A4": "Use offset $0C on the next ordinary pass."
+      }
+    },
+    {
+      "at": "80C0B3",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Enter the nested sequence.",
+      "notes": {
+        "80C0B3": "The negative exit selects primary step $0E."
+      }
+    },
+    {
+      "at": "80C0B9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Second dispatch table.",
+      "notes": {
+        "80C0B9": "This time the selector is the absolute $00D4.",
+        "80C0BC": "Reuse the primary JSR return address."
+      }
+    },
+    {
+      "at": "80C0C7",
+      "m": 8,
+      "x": 8,
+      "count": 45,
+      "role": "Nested setup. The display math differs from the two preceding passes.",
+      "notes": {
+        "80C0C7": "The word at $C0BF selects this entry for a zero substep.",
+        "80C0D5": "The stage selector picks the resource identifier.",
+        "80C0E9": "Keep the near script pointer for the marker test.",
+        "80C0F7": "Read its current instruction through DBR.",
+        "80C112": "Select fixed color.",
+        "80C117": "The $90 mask selects subtraction for objects.",
+        "80C11C": "Seed +$35 with $1F again.",
+        "80C11E": "Third setup copy.",
+        "80C124": "Set the nested step to two.",
+        "80C12A": "The optional helper runs only for selector zero."
+      }
+    },
+    {
+      "at": "80C13D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "The third negative exit changes the operation.",
+      "notes": {
+        "80C13F": "Go back to $3F addition.",
+        "80C144": "Select nested step four.",
+        "80C147": "The other path jumps here after decrementing."
+      }
+    },
+    {
+      "at": "80C14C",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Step four waits on a script marker.",
+      "notes": {
+        "80C14C": "A nonnegative marker skips pointer advancement.",
+        "80C152": "Increment the near pointer as a word.",
+        "80C158": "A negative byte at the new position takes the final wait setup.",
+        "80C162": "Submit independently of the phase counter."
+      }
+    },
+    {
+      "at": "80C175",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Delay before the last ramp.",
+      "notes": {
+        "80C177": "Start a 20-visit wait.",
+        "80C17B": "Select nested offset six."
+      }
+    },
+    {
+      "at": "80C183",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Fourth preparation after the wait.",
+      "notes": {
+        "80C183": "Predecrement the wait.",
+        "80C185": "Remain here on nonzero.",
+        "80C189": "Replace the expired wait with $1F.",
+        "80C18B": "Fourth setup copy.",
+        "80C19C": "Load D=0 for other services.",
+        "80C1AB": "Bring back the route page.",
+        "80C1B4": "Select primary offset $10."
+      }
+    },
+    {
+      "at": "80C052",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Countdown for $D3=$08.",
+      "notes": {
+        "80C052": "Read the route count on D=$0D18.",
+        "80C054": "Test bit 7 before the copy. Zero still reaches the JSL.",
+        "80C056": "Publish the predecrement value.",
+        "80C05A": "Count down through zero only after RTL.",
+        "80C05C": "Return to dispatch."
+      }
+    },
+    {
+      "at": "80C0A8",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Countdown for $D3=$0C.",
+      "notes": {
+        "80C0A8": "Read the route count on D=$0D18.",
+        "80C0AA": "Test bit 7 before the copy. Zero still reaches the JSL.",
+        "80C0AC": "Publish the predecrement value.",
+        "80C0B0": "Count down through zero only after RTL.",
+        "80C0B2": "Return to dispatch."
+      }
+    },
+    {
+      "at": "80C131",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Countdown for $D4=$02 inside $D3=$0E.",
+      "notes": {
+        "80C131": "Read the route count on D=$0D18.",
+        "80C133": "Test bit 7 before the copy. Zero still reaches the JSL.",
+        "80C135": "Publish the predecrement value.",
+        "80C139": "Count down through zero only after RTL.",
+        "80C13B": "Submit the object after the decrement."
+      }
+    },
+    {
+      "at": "00C1BC",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Countdown for $D3=$10.",
+      "notes": {
+        "00C1BC": "Read the route count on D=$0D18.",
+        "00C1BE": "Test bit 7 before the copy. Zero still reaches the JSL.",
+        "00C1C0": "Publish the predecrement value.",
+        "00C1C4": "Count down through zero only after RTL.",
+        "00C1C6": "Submit the object after the decrement."
+      }
+    },
+    {
+      "at": "00C1C8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Final exit reuses the count byte.",
+      "notes": {
+        "00C1CA": "Replace the negative value with 90.",
+        "00C1CE": "Move to primary step $12.",
+        "00C1D1": "Both paths reach submission."
+      }
+    },
+    {
+      "at": "088118",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "NMI transfer from D=0 after the boot copy. Upper bits of the input survive.",
+      "notes": {
+        "088118": "Read the first shadow with the interrupt page active.",
+        "08811A": "Force the red select bit.",
+        "08811C": "Write COLDATA.",
+        "088121": "Force green.",
+        "088123": "Write the second value.",
+        "088128": "Force blue.",
+        "08812A": "Write the last value."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Route D=$0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Phase-local wait or raw fixed-color intensity. Ordinary setup writes $1F.",
+      "refs": [
+        "01819A",
+        "80C029",
+        "80C05A",
+        "80C092",
+        "80C11C",
+        "80C189",
+        "00C1C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Primary step, an even byte displacement.",
+      "refs": [
+        "80BED3",
+        "80C04E",
+        "80C067",
+        "80C0A4",
+        "80C0B5",
+        "80C1B4",
+        "00C1CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D4",
+      "size": 1,
+      "meaning": "Nested step consulted at primary offset $0E.",
+      "refs": [
+        "80C0B9",
+        "80C124",
+        "80C144",
+        "80C17B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB shadows. The same ramp can run under addition or subtraction.",
+      "refs": [
+        "80C01F",
+        "80C024",
+        "80C08D",
+        "80C117",
+        "80C13F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three consecutive unmasked bytes. The NMI path uses D=0 to read them.",
+      "refs": [
+        "01819C",
+        "01819F",
+        "0181A2",
+        "088118",
+        "08811F",
+        "088126"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2132",
+      "size": 1,
+      "meaning": "Fixed color data port. The helper only stages bytes. Each port write occurs in a separate routine.",
+      "refs": [
+        "08811C",
+        "088123",
+        "08812A"
+      ]
+    },
+    {
+      "base": "Route D=$0D18",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Script address used by nested step four to select the wait preceding the last ramp.",
+      "refs": [
+        "80C0E9",
+        "80C152",
+        "80C156"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80BF09",
+      "width": 2,
+      "bank": "80",
+      "target": "80C011",
+      "use": "80BED6",
+      "meaning": "Primary offset $06."
+    },
+    {
+      "at": "80BF0B",
+      "width": 2,
+      "bank": "80",
+      "target": "80C052",
+      "use": "80BED6",
+      "meaning": "Primary offset $08."
+    },
+    {
+      "at": "80BF0D",
+      "width": 2,
+      "bank": "80",
+      "target": "80C06B",
+      "use": "80BED6",
+      "meaning": "Primary offset $0A."
+    },
+    {
+      "at": "80BF0F",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0A8",
+      "use": "80BED6",
+      "meaning": "Primary offset $0C."
+    },
+    {
+      "at": "80BF11",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0B9",
+      "use": "80BED6",
+      "meaning": "Primary offset $0E."
+    },
+    {
+      "at": "80BF13",
+      "width": 2,
+      "bank": "80",
+      "target": "80C1BC",
+      "use": "80BED6",
+      "meaning": "Primary offset $10."
+    },
+    {
+      "at": "80C0BF",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0C7",
+      "use": "80C0BC",
+      "meaning": "Third setup."
+    },
+    {
+      "at": "80C0C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80C131",
+      "use": "80C0BC",
+      "meaning": "Third countdown."
+    },
+    {
+      "at": "80C0C3",
+      "width": 2,
+      "bank": "80",
+      "target": "80C14C",
+      "use": "80C0BC",
+      "meaning": "Marker and optional wait."
+    },
+    {
+      "at": "80C0C5",
+      "width": 2,
+      "bank": "80",
+      "target": "80C183",
+      "use": "80C0BC",
+      "meaning": "Fourth setup after the wait."
+    },
+    {
+      "at": "80C02C",
+      "width": 3,
+      "target": "01819A",
+      "use": "80C02B",
+      "meaning": "Setup in pass 1."
+    },
+    {
+      "at": "80C057",
+      "width": 3,
+      "target": "01819A",
+      "use": "80C056",
+      "meaning": "Countdown in pass 1."
+    },
+    {
+      "at": "80C095",
+      "width": 3,
+      "target": "01819A",
+      "use": "80C094",
+      "meaning": "Setup in pass 2."
+    },
+    {
+      "at": "80C0AD",
+      "width": 3,
+      "target": "01819A",
+      "use": "80C0AC",
+      "meaning": "Countdown in pass 2."
+    },
+    {
+      "at": "80C11F",
+      "width": 3,
+      "target": "01819A",
+      "use": "80C11E",
+      "meaning": "Setup in pass 3."
+    },
+    {
+      "at": "80C136",
+      "width": 3,
+      "target": "01819A",
+      "use": "80C135",
+      "meaning": "Countdown in pass 3."
+    },
+    {
+      "at": "80C18C",
+      "width": 3,
+      "target": "01819A",
+      "use": "80C18B",
+      "meaning": "Setup in pass 4."
+    },
+    {
+      "at": "00C1C1",
+      "width": 3,
+      "target": "01819A",
+      "use": "00C1C0",
+      "meaning": "Countdown in pass 4."
+    }
+  ],
+  "gaps": [
+    "Regression boundary with D=$0D18 and $0D4D=0 at $80:C052. All three shadows become zero, the local byte becomes $FF, and the next visit changes $D3 without writing the three shadows. Directly calling $01:819A with $E1 preserves all three high bits.",
+    "XSharp FadingControl.OnFrame interpolates normalized channels and SceneLighting exposes a four-bit brightness limit. This byte-copy interface and its ordering relative to NMI need independent comparison. The route can be interrupted and multiple writers can replace a shadow before its transfer. No visible duration follows from the call counts alone."
+  ]
+}
