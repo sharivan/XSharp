@@ -138,7 +138,11 @@ internal static class FlameStagSmoke
         Until(() => boss.Control.Mode == Body.Behavior.Decide, 120, "Did not recover after slam.");
         ShootDownTo(0);
         Require(boss.Control.Mode == Body.Behavior.Defeat && player.InputLocked, "X was not locked on defeat.");
+        Tick();
+        Require(boss.Control.Phase == Body.Step.Freeze && boss.Control.Animation == Body.Pose.Hurt &&
+            boss.CurrentAnimation.CurrentFrame == 51, "Missing first defeat pose at t1.");
         Until(() => boss.Exploding, 250, "Explosion never began.");
+        X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 0);
         int[] samples = [0, 62, 69, 70, 71, 72, 80, 90, 150, 162, 172, 182, 184, 246, 308, 368, 487];
         int checkedPalettes = 0;
         (int, int, int) beforeReload = default;

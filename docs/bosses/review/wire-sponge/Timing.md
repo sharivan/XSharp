@@ -97,7 +97,7 @@ clocks. The following counts refer to updates after the preceding event.
 
 | Native range | Event | Clock |
 | --- | --- | --- |
-| 04:A76A..A7A0 | Select $12, negate horizontal speed and clear vertical speed | Call $2A:BFE7 on entry, then $2A:BFFC counts 60 updates. One further update selects the fall. |
+| 04:A76A..A7A0 | Select $12, negate horizontal speed and clear vertical speed | Call $2A:BFE7 on entry, then $2A:BFFC counts 60 updates. On the next update $04:A79A branches into the first falling step. |
 | 04:A7A1..A7D7 | Fall with gravity $40 and foreground probes | Use zero lookahead, keep fractional bytes and stop horizontal speed on a wall. On floor contact select $00. |
 | 04:A7D8..A85C | Hold the landed pose | After 30 updates select $18 and request two small $2B actors with variants $52 and $53. |
 | 04:A85D..A8B1 | Cut and separate | On update 6 the pre-tick age is 5. Select $1A, request small $1F variant $0E at integer coordinates and advance to age 1. |
@@ -119,5 +119,5 @@ starting with an even slot, and a fixed arena camera page. The host owns
 effect lifetime during the shared explosion. A missing small slot can affect
 the native timer write at `$04:A8A3`. Slot exhaustion, phase relative to
 other actors, engine audio and live room playback still require comparison.
-The split tests use a synthetic flat floor. Their scope is the handoff and
-pose timing. See also [room integration](../../encounters/X2-WireSponge.md).
+The split tests use a synthetic flat floor and the packaged stage 02
+terrain at event 107. They check release, fall, pose timing and handoff. See also [room integration](../../encounters/X2-WireSponge.md).

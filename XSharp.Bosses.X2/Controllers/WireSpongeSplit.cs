@@ -80,8 +80,10 @@ public sealed class WireSpongeSplit
                 return false;
 
             case Phase.Release:
+                // $04:A78D sees the phase written by the last hold visit.
+                // $04:A79A branches to $A7A1 on this same dispatch.
                 phase = Phase.Fall;
-                return false;
+                goto case Phase.Fall;
 
             case Phase.Fall:
                 upward = unchecked((short)(upward - 0x40));

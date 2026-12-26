@@ -168,22 +168,20 @@ public sealed class WireSponge : Boss, XSharp.Serialization.ISerializableListene
         }
 
         if (Control.State == Phase.Defeat) Die();
-        if (Control.State == Phase.Split)
+        if (Control.State == Phase.Split && previous != Phase.Defeat)
         {
-            if (Split == null)
-                Split = new(Control);
-            else
+            // $04:A716 returns after selecting the route. $04:A76A
+            // installs the split pose only on the next dispatch.
+            Split ??= new(Control);
+            if (Split.Opening) FreezeX2Defeat();
+            if (Split.Advance(MaterialAt) && !Exploding) Explode();
+            if (Split.SpawnDebris)
             {
-                if (Split.Opening) FreezeX2Defeat();
-                if (Split.Advance(MaterialAt) && !Exploding) Explode();
-                if (Split.SpawnDebris)
-                {
-                    WireSpongeShot.SplitPart(this, 0);
-                    WireSpongeShot.SplitPart(this, 1);
-                }
-                if (Split.SpawnFragment) WireSpongeShot.SplitPart(this, 2);
-                if (Split.Cue != 0) PlayCue(Split.Cue);
+                WireSpongeShot.SplitPart(this, 0);
+                WireSpongeShot.SplitPart(this, 1);
             }
+            if (Split.SpawnFragment) WireSpongeShot.SplitPart(this, 2);
+            if (Split.Cue != 0) PlayCue(Split.Cue);
             PlaceWithoutCollision(FromQ8(Split.XRaw, Split.YRaw));
             Direction = Split.FacingRight ? Direction.RIGHT : Direction.LEFT;
             SetCurrentAnimationByName("Body", Split.Pose);
@@ -201,7 +199,9 @@ public sealed class WireSponge : Boss, XSharp.Serialization.ISerializableListene
                 SetCurrentAnimationByName("Body", pose);
         }
         outside = OverdriveOstrich.IsOutside(Origin.X.Floor() - camera.X.Floor(), Origin.Y.Floor() - camera.Y.Floor());
-        Visible = !outside;
+        // $04:9D58 submits the hit pose. Neither route at $04:A6F3
+        // submits until its first shared call on the following visit.
+        Visible = !outside && previous != Phase.Defeat;
         Animating = false;
         HitResponse = !outside && Control.State is >= Phase.Choose and < Phase.Defeat ? HitResponse.ACCEPT : HitResponse.IGNORE;
         if (!Exploding)

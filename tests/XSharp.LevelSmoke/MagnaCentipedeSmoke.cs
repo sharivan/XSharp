@@ -139,6 +139,11 @@ internal static class MagnaCentipedeSmoke
             Require(boss.Health == hp, "Incorrect normal or hurt receiver damage.");
         }
         Require(sounds.Count(c => c == 0x21) == hits + 4, "Wrong number of hit sounds.");
+        Require(boss.Control.State == Phase.Defeat && boss.Control.Animation == 0x12 && !boss.Visible,
+            "Magna Centipede must select the defeat script without submitting at t0.");
+        Tick();
+        Require(boss.Visible && boss.CurrentAnimation.CurrentFrame == 35, "Missing first defeat pose at t1.");
+        X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 61);
         Until(() => !boss.Alive, 700, "No clear.");
         Require(defeats == 1 && !engine.Entities.OfType<MagnaCentipedeTail>().Any(e => e.Alive) &&
             !engine.Entities.OfType<MagnaCentipedeShot>().Any(e => e.Alive), "Incorrect defeat cleanup.");

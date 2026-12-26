@@ -100,6 +100,8 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
                 Control.Advance(new(DefeatComplete: true));
                 KillOnNextFrame();
             }
+            else if (!Visible)
+                Visible = true; // $04:B1D6 reaches the shared submission.
             return;
         }
         var player = Engine.Player;
@@ -171,7 +173,9 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
         bool combat = Control.State is >= Phase.Idle and < Phase.Defeat;
         ContactDamage = combat && Control.State is not (Phase.Grab or Phase.Teleport) ? 4 : 0;
         HitResponse = combat && !Control.WeaponGateClosed ? HitResponse.ACCEPT : HitResponse.IGNORE;
-        Visible = !Control.Hidden;
+        // $04:ACE8 selects the pose, then $04:ACFA returns before
+        // submitting it. The first shared visit publishes that same pose.
+        Visible = !Control.Hidden && !step.BeginDefeat;
         if (step.SetAnimation) AnimationAge = 0;
         if (step.AdvanceAnimation && (!step.SetAnimation || step.AdvanceAfterSet)) AnimationAge++;
         SetCurrentAnimationByName("Body", MagnaCentipedeAnimation.Pose(Control.Assembly, Control.Animation, AnimationAge));

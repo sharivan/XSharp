@@ -40,6 +40,46 @@ the entire split route.
 | Wheel Gator | `$03:B840`, `$03:BFBE` | Advance `$0A` before dispatch. Images 33, 34 and 33 begin at ages 0, 2 and 4. |
 | Wire Sponge | `$04:A6F3`, `$04:A726`, `$04:A79C`, `$04:A8DA` | L + 1 chooses the route. Normal `$12` starts the hold at L + 2 and the task at L + 63. Weapon column `$0B` takes the hold, fall, 30-update landing pause, cut and 60-update drift before task handoff. |
 
+### First body submission
+
+The X2 USA [receiver and queue tests](https://github.com/sharivan/XSharp/blob/0a765fea/tools/parity/test_x2_boss_victory.py)
+start with one HP, an aligned buster, positive player health and a vulnerable
+body in slot zero. L is the weapon pass, before any later body dispatch.
+These runs bypass earlier AI. The adult replaces the cocoon at event 158.
+Flame Stag starts at Y 560. Keep admitting the body with X on the ground.
+R is the task request. The first burst follows at R + 1.
+
+| Body | Selector | Image | First submission after L | Address in the packet | R | First burst |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| Morph Moth | $09 | 13 | 1 | $0F:FB33 | 63 | 64 |
+| Wire Sponge | $12 | 40 | 2 | $0F:AE3C | 63 | 64 |
+| Bubble Crab | $11 | 25 | 0 | $0E:ECD7 | 62 | 63 |
+| Flame Stag | $14 | 51 | 1 | $10:9A2C | 89 | 90 |
+| Magna Centipede | $12 | 35 | 1 | $0F:C84D | 62 | 63 |
+| Crystal Snail | $18 | 10 | 0 | $0E:CB8A | 62 | 63 |
+| Overdrive Ostrich | $15 | 49 | 0 | $0F:F0FB | 62 | 63 |
+| Wheel Gator | $0A | 33 | 0 | $10:D067 | 62 | 63 |
+
+Morph Moth returns without submitting the body on L. Its wings have a
+separate actor. At L + 2 both $2A:C166 and $29:8CCB submit the same body.
+XSharp keeps a single body layer. Magna Centipede installs its selector on
+L and first submits it on the next visit. Wire Sponge and Flame Stag can
+submit the previous pose on L. Both Wire routes skip submission on L + 1.
+Only the ordinary route has installed $12 by then.
+
+For Wire Sponge at (6272,135), column $14 keeps R at 63. With $0B and
+available slots, the first fall step is L + 63. The body lands at 78,
+cuts at 108, releases the fragment at 114 and finishes drifting at 174.
+R moves to 175. Flame Stag first touches the floor at 89. Keeping X off
+the floor until 101 moves R to 101.
+
+The [source test](../../../XSharp.Tests/X2BossOpeningTests.cs) checks
+script and assembly addresses against the supplied image. The terrain
+tests cover these two landing cases. The level checks inspect host body
+layers and burst requests. The original CPU observations end at the
+queue and device command with reads held at zero. They do not establish
+Cx4 output, OAM contents or visible pixels.
+
 ## Effect polls and completion
 
 `$2A:C02C` samples `$0058`. The existing [palette task](../../../XSharp/Engine/Graphics/X2DefeatPalette.cs)

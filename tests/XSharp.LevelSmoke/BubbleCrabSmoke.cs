@@ -167,8 +167,8 @@ internal static class BubbleCrabSmoke
                 "Wrong wheel damage.");
         }
         int lethal = frame, stoppedLine = boss.Waterline;
-        Until(() => boss.Exploding, 90, "The final hit did not start the shared task.");
-        Require(frame == lethal + 62 && player.InputLocked && engine.CurrentWaterSurface == stoppedLine &&
+        X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 62);
+        Require(frame == lethal + 63 && boss.Exploding && player.InputLocked && engine.CurrentWaterSurface == stoppedLine &&
             boss.Waterline == stoppedLine, "Defeat lost the waterline or skipped the opening hold.");
         Until(() => !boss.Alive, 620, "No clear.");
         Require(defeats == 1 && !Shots().Any() && !engine.Entities.OfType<BubbleCrabBarrier>().Any(e => e.Alive),

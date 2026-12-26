@@ -133,11 +133,13 @@ internal static class WireSpongeSmoke
         typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(slicer, true);
         slicer.Hurt(boss, 1);
         Require(boss.Health == 0, "Column $0B did not remove the last two HP.");
-        Until(() => boss.Control.State == Body.Phase.Split, 4, "Slicer did not split the body.");
+        Tick(); // The injected hit is consumed by the next contact pass.
+        CheckFirstPose(Body.Phase.Split);
         Until(() => Shots().Count(s => s.Hook == null && s.Projectile == null) == 3, 250, "Split did not allocate its three effects.");
         Require(!boss.Exploding, "Explosion started before the split drift.");
         Until(() => boss.Exploding, 90, "Split did not hand off.");
         int splitDelay = frame - branch;
+        X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 0);
         Until(() => !boss.Alive, 620, "Split encounter did not finish.");
         Require(!Shots().Any(), "Orphaned split fragment.");
 
@@ -151,9 +153,9 @@ internal static class WireSpongeSmoke
         ShootDownTo(0);
         Require(boss.Control.State == Body.Phase.Defeat && player.InputLocked, "X was not locked on defeat.");
         int lethal = frame;
-        Until(() => boss.Exploding, 90, "Explosion never began.");
-        // Branch selector, shared initialization, 60 decrements, task request.
-        Require(frame == lethal + 63 && boss.Control.State == Body.Phase.Explosion, "Incorrect standard defeat hold.");
+        CheckFirstPose(Body.Phase.Explosion);
+        X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 61);
+        Require(frame == lethal + 64 && boss.Control.State == Body.Phase.Explosion, "Incorrect standard defeat hold.");
         Until(() => !boss.Alive, 620, "Boss did not clear.");
         Require(!engine.Entities.OfType<WireSpongeShot>().Any(s => s.Alive), "Stray child after defeat.");
         Console.WriteLine(JsonSerializer.Serialize(new
@@ -168,6 +170,15 @@ internal static class WireSpongeSmoke
             $"{boss.Origin}/{boss.Velocity}/{boss.Health}/{player.Origin}/{player.Velocity}/{camera.LeftTop}/{engine.RNG.Value}/" +
             string.Join(",", engine.Entities.OfType<WireSpongeShot>().Where(e => e.Alive).Select(e =>
                 $"{e.Owner == boss}/{e.Hook?.Role}/{e.Hook?.State}/{e.Hook?.ScriptAge}/{e.Projectile?.Role}/{e.Projectile?.AnimationAge}/{e.Origin}/{e.Velocity}/{e.Visible}"));
+
+        void CheckFirstPose(Body.Phase route)
+        {
+            Require(boss.Control.State == Body.Phase.Defeat && boss.Visible, "Missing lethal contact pose.");
+            Tick();
+            Require(boss.Control.State == route && !boss.Visible, "The route selector must skip body submission.");
+            Tick();
+            Require(boss.Visible && boss.CurrentAnimation.CurrentFrame == 40, "Missing first defeat pose at t2.");
+        }
 
         void ShootDownTo(int target)
         {

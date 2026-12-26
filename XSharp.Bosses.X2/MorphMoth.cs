@@ -169,7 +169,9 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.I
         var body = Animations[2];
         cocoon.Animating = body.Animating = wings.Animating = false;
         cocoon.Visible = !Control.Adult;
-        body.Visible = Control.Adult;
+        // $29:8955 skips the body submission at $29:8941. The wing
+        // actor is independent. $29:8CCB submits the new body next visit.
+        body.Visible = Control.Adult && Control.State != Phase.StartDeath;
         wings.Visible = false;
         if (!Control.Adult)
         {
