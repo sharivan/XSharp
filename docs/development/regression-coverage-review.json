@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-24",
+  "date": "2026-12-26",
   "scope": "Manual review of specific assertions against historical receipts; broad receipts remain partial, not wholly covered",
   "cases": [
     {
@@ -8,13 +8,13 @@
       "receipt": "docs/parity/iceless/ladder-fix/validation.json",
       "receiptSha256": "C85D028309F9CC496F8F52E2AEFC41A3647369DF3A08D124085884971517D805",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
+      "testSourceSha256": "F2B45698102BB0955BF54D778395B0873E98215CD6C4963A1261F4B59AFDC69E",
       "methods": [
         "X1TopLadderExitFollowsTheOriginalIcelessClipIncludingRequestAndFinalMotion",
         "X1LadderPolicyHasImmediateInputAndMoveBeforeTimerWithoutChangingOtherProfiles"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "The strict X1 test starts on the ladder and compares position, velocity and movement states for the next 72 inputs on the recorded tiles. Profile checks cover X1 input latency and climb ordering, X2 and X3 climb ordering and legacy timing.",
+      "assertionsReviewed": "The strict X1 test starts on the ladder and compares position, velocity and movement states for the next 72 inputs on the recorded tiles. Profile checks cover X1 input latency and climb ordering, X2 and X3 climb ordering and legacy timing. The profile checks also require original walking startup in X3.",
       "notEstablished": "The first state is supplied. These checks do not reproduce the approach to the ladder, camera and actor behavior or rendered frames."
     },
     {
@@ -22,7 +22,7 @@
       "receipt": "docs/parity/iceless/walking-fix/validation.json",
       "receiptSha256": "16382858BB44BF110DE147F2D1D0ABE88ACEC16D32ED5FFC6C338F2D55D779DE",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
+      "testSourceSha256": "F2B45698102BB0955BF54D778395B0873E98215CD6C4963A1261F4B59AFDC69E",
       "methods": [
         "X1GroundWalkingStartFollowsTheNativeRequestAndInitializationAfterLadderExit"
       ],
@@ -35,7 +35,7 @@
       "receipt": "docs/parity/iceless/ground-jump-fix/validation.json",
       "receiptSha256": "AE643C97C837418A1DB141EE391543CFD67631287EDB9546BD22EFD51BF0D721",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
+      "testSourceSha256": "F2B45698102BB0955BF54D778395B0873E98215CD6C4963A1261F4B59AFDC69E",
       "methods": [
         "X1StrictDashJumpPreparesTheCapturedImpulseBeforeItsFirstDisplacement",
         "X1StrictFullWalkingJumpDispatchesImmediatelyButPrewalkingPrepares"
@@ -49,7 +49,7 @@
       "receipt": "docs/parity/iceless/wall-fix/validation.json",
       "receiptSha256": "9BCB20DC6C9388A4C1E3B60472868F67416AD80929BE4492E7913E3E087D091F",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
+      "testSourceSha256": "F2B45698102BB0955BF54D778395B0873E98215CD6C4963A1261F4B59AFDC69E",
       "methods": [
         "X1StrictWallSlideRequestAndKickFollowTheOriginalConsecutiveMotion"
       ],
@@ -62,7 +62,7 @@
       "receipt": "docs/parity/iceless/ceiling-fix/validation.json",
       "receiptSha256": "E6D0C7A2238F3A46B0630A9E49DB2931470BE5F3FCF4EA1A7C9E6F27CF1D7518",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
+      "testSourceSha256": "F2B45698102BB0955BF54D778395B0873E98215CD6C4963A1261F4B59AFDC69E",
       "methods": [
         "X1StrictLedgeClearanceUsesTheFinalHorizontalPositionBeforeTheCeilingProbe",
         "X1StrictActualCeilingContactStillStopsTheJumpOnTheNextControllerUpdate"
@@ -131,7 +131,7 @@
       "receipt": "docs/player-weapon-charge-validation.json",
       "receiptSha256": "8994E9A3EF0C1BC1BD3118035A148F893DA58E5FC11F3F25E222145457960339",
       "testSource": "XSharp.Tests/WeaponChargeSwitchingTests.cs",
-      "testSourceSha256": "56D7030216753771BC1AC07DC9F0D60AEAC7373763338BCF110850330E39C776",
+      "testSourceSha256": "BE9FF7EC6734F8AA1984D5ED022505F9228A25A224CEB77A2F868968863EAB4A",
       "methods": [
         "SwitchingFromBusterPreservesTheChargeClockAndReleasesTheSelectedWeapon",
         "SwitchingAnAlreadyStoredSecondBusterShotStillCancelsItsStock",
@@ -392,7 +392,7 @@
       "receipt": "docs/development/frame-presentation-validation.json",
       "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
       "testSource": "XSharp.Tests/PauseSettingsTests.cs",
-      "testSourceSha256": "81787A27722B5FF83039AAE9DBF3D52DF047C13DA0849190EDB95DF1AF8838CD",
+      "testSourceSha256": "BDE8E59C49B4998F6CE58260B35DC778B21ED9528D64D1CFE556D0C26A4BEADF",
       "methods": [
         "GraphicsDriverOpensAListBeforeAnyRestartAndSelectionStillConfirms",
         "GraphicsDeviceListMarksAutomaticSelectionAsRecommended"
@@ -1271,7 +1271,7 @@
       "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
       "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
+      "testSourceSha256": "7DB385A1ED645104280FC0AFD5ED0A89F042AE11774E3DBF61D71CDBA96B5D99",
       "methods": [
         "test_sea_attacker_emitters_must_match_native_positions_and_named_meanings"
       ],
@@ -1970,7 +1970,7 @@
       "receipt": "docs/parity/native-level-animation/validation.json",
       "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
+      "testSourceSha256": "7DB385A1ED645104280FC0AFD5ED0A89F042AE11774E3DBF61D71CDBA96B5D99",
       "methods": [
         "test_palette_programs_and_placements_are_mandatory_and_semantic"
       ],
@@ -1997,7 +1997,7 @@
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "XSharp.Tests/PaletteAnimationEntityTests.cs",
-      "testSourceSha256": "7EDEB1C7743E32861A85FE19F64B84A4475721C4BBF802108511B7D22D7179FC",
+      "testSourceSha256": "A584CC028A1C7E19EB695F016654286414D1368C59C89E91A56123FED1349D0B",
       "methods": [
         "PaletteControllerKeepsTheExistingPositionalSnapshotFieldContract",
         "StagePaletteInitializesOutsideTheActiveBandAndPreservesItsCountdownUntilEntry",
@@ -2039,12 +2039,12 @@
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
+      "testSourceSha256": "7DB385A1ED645104280FC0AFD5ED0A89F042AE11774E3DBF61D71CDBA96B5D99",
       "methods": [
         "test_stage07_palette_is_required_in_addition_to_small33_programs"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "For a synthetic X2/07 type 1 event $32 at (2432, 4992), the validator rejects a missing palette placement and independently rejects a missing animations/palette-21.json file after adding the placement. The matching placement and file are accepted.",
+      "assertionsReviewed": "For a synthetic X2/07 type 1 event $32 at (2432, 4992), the validator rejects a missing palette placement and independently rejects a missing animations/palette-21.json file after adding the placement. The matching placement and file are accepted. The fixture supplies the independent X2 camera markers before checking the palette failures.",
       "notEstablished": "The placeholder asset is an empty JSON object. This check does not verify its colors or durations, simultaneous $33 programs, activation and retirement behavior, editable compilation or the full overlay."
     },
     {
@@ -2290,7 +2290,7 @@
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
+      "testSourceSha256": "7DB385A1ED645104280FC0AFD5ED0A89F042AE11774E3DBF61D71CDBA96B5D99",
       "methods": [
         "test_raybit_requires_semantic_column_activation_and_native_reentry"
       ],
@@ -2492,7 +2492,7 @@
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
+      "testSourceSha256": "7DB385A1ED645104280FC0AFD5ED0A89F042AE11774E3DBF61D71CDBA96B5D99",
       "methods": [
         "test_axemax_requires_native_column_policy_and_semantic_class"
       ],
@@ -3575,7 +3575,7 @@
       "receipt": "docs/parity/iceless/landing-fix/validation.json",
       "receiptSha256": "53F333666DEA2CDE3A3F5C135C2A5ADE645CCE8266BC4DF896F15E4A5AA918FC",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
+      "testSourceSha256": "F2B45698102BB0955BF54D778395B0873E98215CD6C4963A1261F4B59AFDC69E",
       "methods": [
         "X1StrictFallAndLandingPreserveTheOriginalFractionAndStoredSpeedUntilIdle"
       ],
