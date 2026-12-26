@@ -845,3 +845,45 @@ Each of the nine final processes logged two X11 BadMatch messages and
 no Waterbox hash warning. The earlier warning when loading embedded
 movie states remains a separate issue. All states, inputs, firmware and
 captures stay private.
+
+## New controller boundaries for Windows
+
+I reread `engine-feedback.md` at `c92ca0dc4085e7a5623286672fd3555ff6ffaa75`.
+The cases below refer to the checkout identified in
+[the measured differences](engine-findings.md). Windows may have later
+changes. These are logic comparisons with separate inputs, not screen
+captures. Each report includes the managed source fingerprints and
+repeatable trial records.
+
+For X2 USA `637079014421563283cded6aeaa0604597b2e33c`:
+
+- [searchlight-bounds](../native-searchlight-bounds/README.md).
+  Start the beam at `$03:91B2` at (400,400) with the player at
+  (523,463). Test the other sweep with (323,379) through visit 191,
+  then (323,463). Set `$09CC=0` on acquisition. After drawing,
+  `$03:924F` uses `$03:94E6` before testing the heading. At offset
+  (0,100), (257,100), (100,0) or (100,225) the phase stays 2
+  and there is no body command or cue. The managed phase becomes 4
+  with a body command and no cue. Both directions disagree at those
+  four points, eight of twenty trials. Use X=1 and 256, Y=1 and 224
+  as inside controls.
+- [crab-line](../native-crab-waterline/README.md). Start `$04:D924`
+  with D=`$1818`, variant 4 and camera Y=1024. Set `$1F40` to 1136
+  or 1392. At `$04:D9E6` compare the relative low byte before
+  publishing the first private movement. At 112 the native local Y
+  stays 1264 with 180 visits of waiting. The shared height is intact.
+  The reference moves to 1263 immediately. Initial heights 1135 and
+  1137 take the moving path. With an initial zero there are no raw
+  position differences in the 4,600-update control. A normal start
+  therefore cannot establish whether retained water is handled.
+
+For X3 USA `b226f7ec59283b05c1e276e2f433893f45027cac`, see
+[ice-start and ice-left](../native-ice-handoff/README.md). Use
+stage 02, standing, no input, no initial walking speed and foot
+coordinates (872.25,682.5) or (3288.25,1530.5). The first `$00:D957`
+visit precedes the late sample at `$00:D9F7`. The CPU stays put while
+the reference moves ±1,016 units of 1/256 pixel. With a prior sample
+the rightward positions agree, but the leftward displacement on
+visit 7 remains −1,016 versus −1,000. On visit 8 the values are
+−999 and −984. Record displacement before comparing the stored
+drift. A sampling-order change alone does not resolve the latter case.

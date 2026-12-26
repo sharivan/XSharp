@@ -56,6 +56,10 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X2 | [The final X2 form observes defeat status four](#sigma-virus-handoff) | Defeat task | Separate tool |
 | X3 | [The release requests seven independently allocated fragments](#chimera-fragments) | Ride Armor effects | Separate tool |
 | X3 | [A failed launch consumes the drill marker without setting readiness](#drill-projectile-full) | Projectile admission | Separate tool |
+| X2 | [Sea Canthller keeps sweeping when the beam center is offscreen](#searchlight-bounds) | Searchlight acquisition | Separate tool |
+| X3 | [Late terrain sampling delays the first X3 slope displacement](#ice-start) | Standing movement | Separate tool |
+| X3 | [The leftward ice transition preserves a final full displacement](#ice-left) | Ice to level ice | Separate tool |
+| X2 | [Bubble Crab compares the shared waterline before publishing its first step](#crab-line) | Startup with a retained waterline | Separate tool |
 
 ## Run from the XSharp root
 
@@ -1845,3 +1849,136 @@ Free the projectile on the request itself as a positive control. Track the arm, 
 - `test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception`
 - `test_x3_drill_capacity.X3DrillCapacityTests.test_drill_marker_rows_have_one_visit_and_wait_rows_loop_to_themselves`
 - `test_x3_drill_capacity.X3DrillCapacityTests.test_failed_request_preserves_both_links_with_active_or_reserved_slots`
+
+<a id="searchlight-bounds"></a>
+
+## X2 · Sea Canthller keeps sweeping when the beam center is offscreen
+
+[Native evidence](../native-code/x2/x2-shared-03924f.md)
+
+**Setup**
+
+Start at $03:91B2 with the part at (400,400). Place the player at (523,463). For the other sweep use (323,379) through visit 191 then (323,463). On the acquisition update set $09CC to zero. Subtract each screen test point from (400,400) to set the camera.
+
+**Native result**
+
+After drawing, $03:924F calls $03:94E6. An offset of X 0 or 257 with Y 100, or Y 0 or 225 with X 100, bypasses $03:9596. Phase stays 2 and the body receives no command. Both positive edges (1,1) and (256,224) permit phase 4 and command $40.
+
+**XSharp**
+
+The [paired sweeps](../native-searchlight-bounds/README.md) find eight disagreements in twenty trials. Advance checks visibility for cue $73. It can still enter phase 4 on an offscreen match and post the command after the silent cue.
+
+**Scope**
+
+The sweep is prepared independently at each boundary. The tests do not require the camera to reach all offsets in a normal boss room.
+
+**Next check**
+
+Assert the post-draw phase, heading, signed turn and optional body command. Keep the narrow pass and its own hit and release conditions separate.
+
+### Files and tests
+
+- `XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerSearchlight.cs`
+- `test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions`
+- `test_native_searchlight_bounds.SearchlightBoundsTests.test_gate_changes_command_as_well_as_cue_eligibility`
+
+<a id="ice-start"></a>
+
+## X3 · Late terrain sampling delays the first X3 slope displacement
+
+[Native evidence](../native-code/x3/x3-shared-04c719.md)
+
+**Setup**
+
+Use the stage 02 foreground and $00:D957 with no input, floor bit 4, standing action and both walking speeds zero. The rightward case starts at X 872.25 with foot 682.5. The leftward case uses X 3288.25 with foot 1530.5. Leave $0A7F and $0A8C at zero.
+
+**Native result**
+
+Visits to $04:B876, $04:B892 and $04:B8AC precede $00:D9F7. The first pass does not change X. The late terrain pass stores signed 1024. The second pass moves 1016 subpixels in the downhill direction.
+
+**XSharp**
+
+The [recorded visits](../native-ice-handoff/README.md) show changes of +1016 and -1016 on visit one in the reference controller. Its terrain sampling can establish and consume slope drift during a single update.
+
+**Scope**
+
+Standing contact and exact foot coordinates are prepared explicitly. Entry after a previous terrain pass has its own control.
+
+**Next check**
+
+Compare positions as well as stored velocities for the first two visits. With a previous sample, rightward positions match all 13 updates.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/PlayerTerrainMotion.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice`
+- `test_native_ice_handoff.IceHandoffTests.test_late_sample_separates_starting_and_prepared_motion`
+
+<a id="ice-left"></a>
+
+## X3 · The leftward ice transition preserves a final full displacement
+
+[Native evidence](../native-code/x3/x3-shared-04c7ff.md)
+
+**Setup**
+
+Use stage 02, X 3288.25, foot 1530.5 and zero input. Execute the late terrain pass at $00:D9F7 before the first $00:D957 update or initialize signed slope drift to -1024 in the managed trial.
+
+**Native result**
+
+After six visits with a one-pixel downward displacement, visit seven still moves -1016 horizontally, without vertical movement. The transfer leaves -1016 at $0A8C. On visit eight the flat path reduces the magnitude by 17 to 999.
+
+**XSharp**
+
+In the [paired trial](../native-ice-handoff/README.md) the reference build first disagrees in X on visit seven with -1000. It then decreases the magnitude by 16 to 984. The positive slope is an independent control.
+
+**Scope**
+
+Only neutral ticks are measured. The walking velocity remains zero throughout. The flat and slope terms are internal and can be sampled at different phases.
+
+**Next check**
+
+Check the timing of the slope-to-flat transfer independently of the carry entering level-ice decay. Test mirrored motion with the correct material cells.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/PlayerTerrainMotion.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice`
+- `test_native_ice_handoff.IceHandoffTests.test_prepared_movements_and_internal_speeds`
+
+<a id="crab-line"></a>
+
+## X2 · Bubble Crab compares the shared waterline before publishing its first step
+
+[Native evidence](../native-code/x2/x2-pool-f653-1c.md)
+
+**Setup**
+
+Run $04:D924 in D=$1818 with variant 4, camera Y 1024 and shared word $1F40 set to 1136. Repeat at 1392 and use 0, 1135 and 1137 as controls.
+
+**Native result**
+
+The first motion visit at $04:D9E6 tests the low byte of the shared height relative to the camera. Both 1136 and 1392 give 112. The controller waits 180, holds private Y 1264 and leaves the shared word unchanged.
+
+**XSharp**
+
+The [paired controls](../native-crab-waterline/README.md) find that Start has no shared height input. It moves to 1263 on the first motion visit for all five cases. With shared Y zero the normalized state agrees across 4,600 updates and 18 holds.
+
+**Scope**
+
+The inputs isolate a dependency. The two exceptional starting heights still need a reachable room entrance.
+
+**Next check**
+
+Log $1F40 at allocation, after initialization and before the first store. Keep the complete private Y and residual fraction separate from the shared integer word.
+
+### Files and tests
+
+- `XSharp.Bosses.X2/Controllers/BubbleCrabWater.cs`
+- `XSharp.Bosses.X2/BubbleCrab.cs`
+- `test_x2_water.X2Water.test_bubble_compare_uses_shared_low_byte_before_first_local_publication`
+- `test_x2_water.X2Water.test_bubble_all_sixteen_targets_and_fractional_holds`
+- `test_native_crab_waterline.CrabWaterlineTests.test_inherited_value_is_tested_before_the_first_local_store`
+- `test_native_crab_waterline.CrabWaterlineTests.test_long_run_is_an_independent_cycle_control`

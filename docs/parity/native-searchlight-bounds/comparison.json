@@ -1,0 +1,534 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerSearchlight.cs": "ec9734630353e417d8b373784a58259b693dc3d337b6bcac34b4792efb11ec0d",
+    "tools/parity/test_x2_bank03_sea_canthller.py": "89aa5a33079b217a35ff58dbd9e75c39dd2d77acc87bae9813d66185fe7aee57",
+    "tools/parity/native_searchlight_bounds.py": "847f9036592494cfbf2fe41e82d38070ee4a079bab71d7df270b0ffd23490c45",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": [
+    {
+      "case": "search-0",
+      "visit": 1,
+      "screen": [
+        0,
+        100
+      ],
+      "aim": false,
+      "cpu": [
+        2,
+        -1,
+        0,
+        223,
+        -1
+      ],
+      "managed": [
+        4,
+        64,
+        0,
+        32,
+        2
+      ],
+      "differing": [
+        "phase",
+        "command",
+        "heading",
+        "turn"
+      ]
+    },
+    {
+      "case": "search-0",
+      "visit": 2,
+      "screen": [
+        1,
+        100
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-0",
+      "visit": 3,
+      "screen": [
+        256,
+        100
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-0",
+      "visit": 4,
+      "screen": [
+        257,
+        100
+      ],
+      "aim": false,
+      "cpu": [
+        2,
+        -1,
+        0,
+        223,
+        -1
+      ],
+      "managed": [
+        4,
+        64,
+        0,
+        32,
+        2
+      ],
+      "differing": [
+        "phase",
+        "command",
+        "heading",
+        "turn"
+      ]
+    },
+    {
+      "case": "search-0",
+      "visit": 5,
+      "screen": [
+        100,
+        0
+      ],
+      "aim": false,
+      "cpu": [
+        2,
+        -1,
+        0,
+        223,
+        -1
+      ],
+      "managed": [
+        4,
+        64,
+        0,
+        32,
+        2
+      ],
+      "differing": [
+        "phase",
+        "command",
+        "heading",
+        "turn"
+      ]
+    },
+    {
+      "case": "search-0",
+      "visit": 6,
+      "screen": [
+        100,
+        1
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-0",
+      "visit": 7,
+      "screen": [
+        100,
+        224
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-0",
+      "visit": 8,
+      "screen": [
+        100,
+        225
+      ],
+      "aim": false,
+      "cpu": [
+        2,
+        -1,
+        0,
+        223,
+        -1
+      ],
+      "managed": [
+        4,
+        64,
+        0,
+        32,
+        2
+      ],
+      "differing": [
+        "phase",
+        "command",
+        "heading",
+        "turn"
+      ]
+    },
+    {
+      "case": "search-0",
+      "visit": 9,
+      "screen": [
+        1,
+        1
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-0",
+      "visit": 10,
+      "screen": [
+        256,
+        224
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        32,
+        2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-1",
+      "visit": 1,
+      "screen": [
+        0,
+        100
+      ],
+      "aim": false,
+      "cpu": [
+        2,
+        -1,
+        0,
+        32,
+        -1
+      ],
+      "managed": [
+        4,
+        64,
+        0,
+        224,
+        -2
+      ],
+      "differing": [
+        "phase",
+        "command",
+        "heading",
+        "turn"
+      ]
+    },
+    {
+      "case": "search-1",
+      "visit": 2,
+      "screen": [
+        1,
+        100
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-1",
+      "visit": 3,
+      "screen": [
+        256,
+        100
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-1",
+      "visit": 4,
+      "screen": [
+        257,
+        100
+      ],
+      "aim": false,
+      "cpu": [
+        2,
+        -1,
+        0,
+        32,
+        -1
+      ],
+      "managed": [
+        4,
+        64,
+        0,
+        224,
+        -2
+      ],
+      "differing": [
+        "phase",
+        "command",
+        "heading",
+        "turn"
+      ]
+    },
+    {
+      "case": "search-1",
+      "visit": 5,
+      "screen": [
+        100,
+        0
+      ],
+      "aim": false,
+      "cpu": [
+        2,
+        -1,
+        0,
+        32,
+        -1
+      ],
+      "managed": [
+        4,
+        64,
+        0,
+        224,
+        -2
+      ],
+      "differing": [
+        "phase",
+        "command",
+        "heading",
+        "turn"
+      ]
+    },
+    {
+      "case": "search-1",
+      "visit": 6,
+      "screen": [
+        100,
+        1
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-1",
+      "visit": 7,
+      "screen": [
+        100,
+        224
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-1",
+      "visit": 8,
+      "screen": [
+        100,
+        225
+      ],
+      "aim": false,
+      "cpu": [
+        2,
+        -1,
+        0,
+        32,
+        -1
+      ],
+      "managed": [
+        4,
+        64,
+        0,
+        224,
+        -2
+      ],
+      "differing": [
+        "phase",
+        "command",
+        "heading",
+        "turn"
+      ]
+    },
+    {
+      "case": "search-1",
+      "visit": 9,
+      "screen": [
+        1,
+        1
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "differing": []
+    },
+    {
+      "case": "search-1",
+      "visit": 10,
+      "screen": [
+        256,
+        224
+      ],
+      "aim": true,
+      "cpu": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "managed": [
+        4,
+        64,
+        115,
+        224,
+        -2
+      ],
+      "differing": []
+    }
+  ]
+}

@@ -38,6 +38,8 @@ For title playback, see [attract input counts and reader admission](../native-at
 For text timing, check the [dialogue readers, selectors and waits](../native-dialogue-programs/README.md).
 For X1 movement, compare [held and released wall kicks](../native-wall-dash/README.md).
 For all three inventory paths, check [armor bits and the pause-menu index](../native-pause-armor/README.md).
+In X2 check the [Bubble Crab waterline](../native-crab-waterline/README.md) and [searchlight acquisition](../native-searchlight-bounds/README.md).
+For X3 see [the timing of ice motion](../native-ice-handoff/README.md) on the two stage 02 slopes.
 For X1 defeat effects, check [late smoke and scatter allocation](../native-boss-scatter/README.md).
 For X2 opening contacts, check the [Pararoid corner and floor probes](../native-pararoid-surfaces/README.md).
 For X3 swimming, compare [Frog renewal and surface acceleration](../native-frog-swim/README.md).
