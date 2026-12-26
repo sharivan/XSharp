@@ -723,36 +723,40 @@ Startup copy establishing the executable WRAM bridge.
 
 ROM source of the branch at WRAM $7E:2683.
 
+Executed from `7E:2683` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CCF5   8   8   BRL $00:CD47      ; BRL targets copied $7E:26D5. The listing shows ROM alias $00:CD47.
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CCF5  7E:2683   8   8   BRL $00:CD47      ; BRL targets copied $7E:26D5. The listing shows ROM alias $00:CD47.
 ```
 
 ### 00:CD47
 
 ROM source of the relocated Cx4 command bridge.
 
+Executed from `7E:26D5` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CD47   8   8   PHA               ; Called from the projectile with byte A=$02 and Y=$10.
-00:CD48   8   8   LDA $007F5E
-00:CD4C   8   8   AND #$40
-00:CD4E   8   8   BNE $00:CD48      ; Wait while status bit 6 is high.
-00:CD50   8   8   PLA
-00:CD51   8   8   STA $007F4D       ; Write the saved input and clear the next byte.
-00:CD55   8   8   LDA #$00
-00:CD57   8   8   STA $007F4E
-00:CD5B   8   8   LDA $0000C3
-00:CD5F   8   8   AND #$01
-00:CD61   8   8   STA $004200       ; Temporarily restrict $4200 to saved bit 0.
-00:CD65   8   8   TYA
-00:CD66   8   8   STA $007F4F       ; Write the command from Y.
-00:CD6A   8   8   LDA $007F5E
-00:CD6E   8   8   AND #$40
-00:CD70   8   8   BNE $00:CD6A      ; Wait until busy clears.
-00:CD72   8   8   LDA $0000C3
-00:CD76   8   8   STA $4200         ; Restore $4200 from $C3.
-00:CD79   8   8   RTL               ; No width change in this helper.
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CD47  7E:26D5   8   8   PHA               ; Called from the projectile with byte A=$02 and Y=$10.
+00:CD48  7E:26D6   8   8   LDA $007F5E
+00:CD4C  7E:26DA   8   8   AND #$40
+00:CD4E  7E:26DC   8   8   BNE $00:CD48      ; Wait while status bit 6 is high.
+00:CD50  7E:26DE   8   8   PLA
+00:CD51  7E:26DF   8   8   STA $007F4D       ; Write the saved input and clear the next byte.
+00:CD55  7E:26E3   8   8   LDA #$00
+00:CD57  7E:26E5   8   8   STA $007F4E
+00:CD5B  7E:26E9   8   8   LDA $0000C3
+00:CD5F  7E:26ED   8   8   AND #$01
+00:CD61  7E:26EF   8   8   STA $004200       ; Temporarily restrict $4200 to saved bit 0.
+00:CD65  7E:26F3   8   8   TYA
+00:CD66  7E:26F4   8   8   STA $007F4F       ; Write the command from Y.
+00:CD6A  7E:26F8   8   8   LDA $007F5E
+00:CD6E  7E:26FC   8   8   AND #$40
+00:CD70  7E:26FE   8   8   BNE $00:CD6A      ; Wait until busy clears.
+00:CD72  7E:2700   8   8   LDA $0000C3
+00:CD76  7E:2704   8   8   STA $4200         ; Restore $4200 from $C3.
+00:CD79  7E:2707   8   8   RTL               ; No width change in this helper.
 ```
 
 ### 00:D9AF

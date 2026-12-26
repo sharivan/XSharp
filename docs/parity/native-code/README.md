@@ -342,7 +342,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 80,601 distinct instruction addresses covering 183,378 bytes, 10,147 pointer locations and 9,018 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 80,704 distinct instruction addresses covering 183,637 bytes, 10,153 pointer locations and 9,028 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -415,7 +415,9 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Crystal Snail shell recovery, kick dispatch and time gates](x2/x2-crystal-snail.md) | 504 | 27 | 42 |
 | [Crystal Snail shell rotation and six-record transfer queue](x2/x2-service-07bdc6.md) | 321 | 20 | 14 |
 | [Crystal Snail shot $0C, active counts and the final buffer byte](x2/x2-pool-fa37-0c.md) | 314 | 19 | 27 |
+| [Cx4 command vectors, busy polling and interrupt control in WRAM](x2/x2-service-7e2686.md) | 103 | 8 | 5 |
 | [Dash Buster admission, reflected motion and two impact states](x2/x2-pool-f90d-06.md) | 727 | 31 | 45 |
+| [Default IRQ target, its self-loop and the alternate trampoline](x2/x2-service-7e23c0.md) | 10 | 2 | 3 |
 | [Defeat setup, actor scheduling and player requests](x2/x2-shared-2ac082.md) | 659 | 24 | 80 |
 | [Dialogue request $02:E7B4, small actor $2A and caller completion signals](x2/x2-shared-02e7b4.md) | 913 | 36 | 105 |
 | [Dialogue task registration, ten request sites and thirteen command handlers](x2/x2-shared-00ea07.md) | 763 | 30 | 122 |
@@ -685,7 +687,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 84,051 distinct instruction addresses covering 189,098 bytes, 10,926 pointer locations and 8,926 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 84,219 distinct instruction addresses covering 189,531 bytes, 10,931 pointer locations and 8,939 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -754,6 +756,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Crush Crawfish detached pincer and owner acknowledgment](x3/x3-crush-crawfish.md) | 300 | 32 | 28 |
 | [Crush Crawfish floor gate for the Vile route](x3/x3-actor-3b.md) | 255 | 25 | 24 |
 | [Crush Crawfish room selection, capture and claw return](x3/x3-actor-54.md) | 1139 | 42 | 116 |
+| [Cx4 command vectors, busy polling and interrupt control in WRAM](x3/x3-service-7e26a0.md) | 150 | 8 | 7 |
 | [Dash buster in player weapon slot $06, including reflection and impact](x3/x3-pool-f7a8-06.md) | 421 | 26 | 23 |
 | [Dash effect $0B allocation, scheduling and retirement](x3/x3-service-04b497.md) | 186 | 26 | 15 |
 | [Deferred object loads and scatter transfers at boss transitions](x3/x3-service-00b1dc.md) | 303 | 31 | 23 |
@@ -851,6 +854,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Notor Banger volley interruption and launch offsets](x3/x3-actor-notor-banger.md) | 698 | 20 | 34 |
 | [OAM source selection, palette requests and HDMA mask](x3/x3-service-7e2043.md) | 153 | 23 | 2 |
 | [One-shot map patch with a selectable origin](x3/x3-event-1b.md) | 366 | 16 | 19 |
+| [One-shot VRAM transfer following the paired Cx4 record consumer](x3/x3-service-7e2388.md) | 23 | 5 | 2 |
 | [Opening actor $07, long render entry, queue order and optional transfer](x3/x3-shared-00dd55.md) | 317 | 12 | 23 |
 | [Ordered headroom probes and jump priority across airborne actions](x3/x3-service-04c988.md) | 330 | 28 | 17 |
 | [Ordinary Acid Burst $07 launch branches, impact and linked droplets](x3/x3-pool-f7a8-07.md) | 575 | 34 | 73 |

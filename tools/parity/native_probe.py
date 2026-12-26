@@ -3,8 +3,8 @@
 Feed a reviewed entry and explicit setup to Probe.run. Trace addresses and
 bus writes in a private scratch map. There is no console, scheduler, interrupt,
 device, cycle or media simulation. Hook calls only for stated dependencies.
-Uninitialised WRAM is zero. Device reads require a fixture. Code fetches use the
-same LoROM decoder as annotated_routines, with the *executed* M and X widths.
+Uninitialised WRAM data is zero. Device reads require a fixture. Code fetches use
+the *executed* M and X widths and require ROM or explicitly populated WRAM bytes.
 """
 import annotated_routines as asm
 
@@ -159,6 +159,15 @@ class Probe:
             return self._pointer(arg, long=True)
         raise ValueError(f"Unsupported jump mode {mode}")
 
+    @classmethod
+    def _wram_code(cls, memory, pc, size):
+        if (pc & 0xFFFF) + size > 0x10000:
+            raise ValueError(f"Instruction crosses a bank at {asm.label(pc)}")
+        try:
+            return bytes(memory[cls._address(pc + i)] for i in range(size))
+        except KeyError as ex:
+            raise ValueError(f"Uninitialised instruction byte at {asm.label(ex.args[0])}") from ex
+
     def run(self, start, *, stop=(), hooks=None, limit=1000):
         """Stop before a named boundary or at the outer RTS/RTL, without popping it.
 
@@ -176,7 +185,10 @@ class Probe:
             if len(self.trace) >= limit:
                 raise ValueError(f"Instruction limit reached at {asm.label(self.pc)}")
             pc = self.pc
-            item = asm.decode(self.image, pc, self.m, self.ix)
+            if pc >> 16 in (0x7E, 0x7F) or (pc >> 16 & 0x7F < 0x40 and pc & 0xFFFF < 0x2000):
+                item = asm.decode(self._ram, pc, self.m, self.ix, reader=self._wram_code)
+            else:
+                item = asm.decode(self.image, pc, self.m, self.ix)
             self.trace.append(pc)
             name = item.mnemonic
             mode = asm.OPCODES[item.raw[0]][1]

@@ -1052,36 +1052,40 @@ Relocation supporting both Cx4 calls.
 
 Source of the relocated branch.
 
+Executed from `7E:2683` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CCF5   8   8   BRL $00:CD47      ; Executing at $7E:2683, BRL reaches $7E:26D5, corresponding to $00:CD47.
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CCF5  7E:2683   8   8   BRL $00:CD47      ; Executing at $7E:2683, BRL reaches $7E:26D5, corresponding to $00:CD47.
 ```
 
 ### 00:CD47
 
 Relocated command handshake, decoded at ROM source.
 
+Executed from `7E:26D5` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CD47   8   8   PHA
-00:CD48   8   8   LDA $007F5E
-00:CD4C   8   8   AND #$40
-00:CD4E   8   8   BNE $00:CD48      ; Wait for bit 6 to clear before writing input count.
-00:CD50   8   8   PLA
-00:CD51   8   8   STA $007F4D
-00:CD55   8   8   LDA #$00
-00:CD57   8   8   STA $007F4E
-00:CD5B   8   8   LDA $0000C3
-00:CD5F   8   8   AND #$01
-00:CD61   8   8   STA $004200
-00:CD65   8   8   TYA
-00:CD66   8   8   STA $007F4F       ; Submit Y at $00:7F4F.
-00:CD6A   8   8   LDA $007F5E
-00:CD6E   8   8   AND #$40
-00:CD70   8   8   BNE $00:CD6A      ; Wait again and restore the control register before RTL.
-00:CD72   8   8   LDA $0000C3
-00:CD76   8   8   STA $4200
-00:CD79   8   8   RTL
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CD47  7E:26D5   8   8   PHA
+00:CD48  7E:26D6   8   8   LDA $007F5E
+00:CD4C  7E:26DA   8   8   AND #$40
+00:CD4E  7E:26DC   8   8   BNE $00:CD48      ; Wait for bit 6 to clear before writing input count.
+00:CD50  7E:26DE   8   8   PLA
+00:CD51  7E:26DF   8   8   STA $007F4D
+00:CD55  7E:26E3   8   8   LDA #$00
+00:CD57  7E:26E5   8   8   STA $007F4E
+00:CD5B  7E:26E9   8   8   LDA $0000C3
+00:CD5F  7E:26ED   8   8   AND #$01
+00:CD61  7E:26EF   8   8   STA $004200
+00:CD65  7E:26F3   8   8   TYA
+00:CD66  7E:26F4   8   8   STA $007F4F       ; Submit Y at $00:7F4F.
+00:CD6A  7E:26F8   8   8   LDA $007F5E
+00:CD6E  7E:26FC   8   8   AND #$40
+00:CD70  7E:26FE   8   8   BNE $00:CD6A      ; Wait again and restore the control register before RTL.
+00:CD72  7E:2700   8   8   LDA $0000C3
+00:CD76  7E:2704   8   8   STA $4200
+00:CD79  7E:2707   8   8   RTL
 ```
 
 ### 03:AD7B

@@ -1,0 +1,115 @@
+{
+  "id": "x2-service-7e23c0",
+  "game": "X2",
+  "title": "Default IRQ target, its self-loop and the alternate trampoline",
+  "summary": "The X2 native IRQ vector at $00:FFEE contains $1FF3. The reset-time copy from $06:8079 installs JML $7E:23C0 there. At file $0403C0 the three source bytes decode as NOP followed by BRA back to the branch itself. With no outside intervention there is no fallthrough, return, counter or register change. The command reader at $7E:23C3 is a distinct entry reached by JSR from $7E:202F. Neither the branch nor the jump depends on M, X, D, DBR or incoming arithmetic flags. The M8/X8 columns show one decode context, not an interrupt precondition.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "tools/parity/test_native_relocation.py"
+  ],
+  "blocks": [
+    {
+      "at": "068079",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Template for the second stub, executed at $00:1FF3 after reset.",
+      "notes": {
+        "068079": "Use the three-byte destination in place at IRQ time. JML adds no return address."
+      }
+    },
+    {
+      "at": "0883C0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the short gap before the separate reader.",
+      "notes": {
+        "0883C0": "No width change or status write.",
+        "0883C1": "The signed displacement is minus two. The next PC is $7E:23C1 again, without reaching $7E:23C3."
+      }
+    },
+    {
+      "at": "078035",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate handler selection, expanding the existing $07:D081 review only at its IRQ boundary.",
+      "notes": {
+        "078035": "Byte A, DBR in a low-WRAM mirror. The second byte of the destination still reads $23.",
+        "078037": "First write changes the low byte to $68. After this store the destination would be $7E:2368.",
+        "07803C": "Now the destination is $7E:2468. The bank stays $7E."
+      }
+    },
+    {
+      "at": "00885F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Word restoration from the normal task path.",
+      "notes": {
+        "00885F": "Widen A only.",
+        "008861": "Address word for the NOP entry.",
+        "008864": "Restore both address bytes. The continuation narrows A, updates $00C3 and enables NMI before SEI."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FF3",
+      "size": 4,
+      "meaning": "JML opcode and three-byte operand. Only the low and high bytes of the destination are changed by these writers.",
+      "refs": [
+        "068079",
+        "078037",
+        "07803C",
+        "008864"
+      ]
+    },
+    {
+      "base": "Copied instructions",
+      "offset": "$7E:23C0",
+      "size": 3,
+      "meaning": "Default target. There are two instruction starts and no state-dependent exit.",
+      "refs": [
+        "0883C0",
+        "0883C1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FFEE",
+      "width": 2,
+      "bank": "00",
+      "target": "001FF3",
+      "use": "068079",
+      "meaning": "Hardware IRQ vector to the execution address of the copied second stub. The use column identifies the relocated JML, not a CPU load of the vector."
+    },
+    {
+      "at": "06807A",
+      "width": 3,
+      "target": "7E23C0",
+      "use": "068079",
+      "meaning": "Unmodified IRQ template. A prior patch can select a different address."
+    },
+    {
+      "at": "008862",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23C0",
+      "use": "008861",
+      "meaning": "Immediate destination word. The retained high bank byte in WRAM is $7E."
+    }
+  ],
+  "gaps": [
+    "The bounded probe runs both boot copies and all twelve stub bytes. It follows the unmodified jump to the loop, redirects it to $7E:2468 through the two real stores, then restores it via $00:885F. It never injects an interrupt or assumes one is enabled between those stores.",
+    "X3 uses $00:1FF7 for IRQ. Its $7E:23C0 begins REP #$38 and enters the handler reviewed in x3-interrupts. The identical long target in the two ROM templates does not imply the same routine.",
+    "Do not infer a gameplay hang or add a stall to XSharp from the unmodified template alone. An actual IRQ while that template is selected and the conditions for leaving a preempted wait remain unmeasured."
+  ]
+}

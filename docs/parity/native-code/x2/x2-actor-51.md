@@ -973,36 +973,40 @@ Identify the ROM source of the WRAM projection service.
 
 The second relocated entry is a relative branch.
 
+Executed from `7E:2683` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CCF5   8   8   BRL $00:CD47      ; Displacement $004F leads to source $00:CD47 or runtime $7E:26D5.
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CCF5  7E:2683   8   8   BRL $00:CD47      ; Displacement $004F leads to source $00:CD47 or runtime $7E:26D5.
 ```
 
 ### 00:CD47
 
 Submit mode and command through the relocated code. Addresses shown are the ROM source.
 
+Executed from `7E:26D5` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CD47   8   8   PHA               ; Preserve mode 2 during the initial poll.
-00:CD48   8   8   LDA $007F5E
-00:CD4C   8   8   AND #$40
-00:CD4E   8   8   BNE $00:CD48      ; Wait for bit 6 of $007F5E to clear.
-00:CD50   8   8   PLA
-00:CD51   8   8   STA $007F4D       ; Write mode 2.
-00:CD55   8   8   LDA #$00
-00:CD57   8   8   STA $007F4E       ; Clear the next register.
-00:CD5B   8   8   LDA $0000C3
-00:CD5F   8   8   AND #$01
-00:CD61   8   8   STA $004200       ; Temporarily forward just bit 0 of the control shadow.
-00:CD65   8   8   TYA
-00:CD66   8   8   STA $007F4F       ; Command comes from Y. Here it is $10.
-00:CD6A   8   8   LDA $007F5E
-00:CD6E   8   8   AND #$40
-00:CD70   8   8   BNE $00:CD6A      ; Poll bit 6 again before reading the output registers in the caller.
-00:CD72   8   8   LDA $0000C3
-00:CD76   8   8   STA $4200         ; Restore the control shadow through the DB mirror. Widths remain M8/X8.
-00:CD79   8   8   RTL
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CD47  7E:26D5   8   8   PHA               ; Preserve mode 2 during the initial poll.
+00:CD48  7E:26D6   8   8   LDA $007F5E
+00:CD4C  7E:26DA   8   8   AND #$40
+00:CD4E  7E:26DC   8   8   BNE $00:CD48      ; Wait for bit 6 of $007F5E to clear.
+00:CD50  7E:26DE   8   8   PLA
+00:CD51  7E:26DF   8   8   STA $007F4D       ; Write mode 2.
+00:CD55  7E:26E3   8   8   LDA #$00
+00:CD57  7E:26E5   8   8   STA $007F4E       ; Clear the next register.
+00:CD5B  7E:26E9   8   8   LDA $0000C3
+00:CD5F  7E:26ED   8   8   AND #$01
+00:CD61  7E:26EF   8   8   STA $004200       ; Temporarily forward just bit 0 of the control shadow.
+00:CD65  7E:26F3   8   8   TYA
+00:CD66  7E:26F4   8   8   STA $007F4F       ; Command comes from Y. Here it is $10.
+00:CD6A  7E:26F8   8   8   LDA $007F5E
+00:CD6E  7E:26FC   8   8   AND #$40
+00:CD70  7E:26FE   8   8   BNE $00:CD6A      ; Poll bit 6 again before reading the output registers in the caller.
+00:CD72  7E:2700   8   8   LDA $0000C3
+00:CD76  7E:2704   8   8   STA $4200         ; Restore the control shadow through the DB mirror. Widths remain M8/X8.
+00:CD79  7E:2707   8   8   RTL
 ```
 
 ### 00:DB94

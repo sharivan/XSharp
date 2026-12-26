@@ -27,20 +27,28 @@ def opcode_table():
     return table
 
 
-# Both loaders at $00:801A copy words into bank $7E before installing
-# interrupt handlers. Only the verified source interval is relocated.
+# $00:801A copies words to $7E:2000. The preceding JSL at $00:8016
+# copies a distinct block in descending bytes, with no intervening gap
+# included in either mapping. Bounds are exclusive at the source end.
 COPY_END = {"X2": 0x0885DE, "X3": 0x088624}
+COPIES = {
+    "X2": ((0x088000, COPY_END["X2"], 0x7E2000), (0x00CCF2, 0x00CE41, 0x7E2680)),
+    "X3": ((0x088000, COPY_END["X3"], 0x7E2000), (0x00D770, 0x00D8BF, 0x7E26A0)),
+}
 
 
 def runtime(game, bus):
-    if 0x088000 <= bus < COPY_END.get(game, 0):
-        return bus - 0x088000 + 0x7E2000
+    for start, end, target in COPIES.get(game, ()):
+        if start <= bus < end:
+            return target + bus - start
     return bus
 
 
 def storage(game, pc):
-    src = pc - 0x7E2000 + 0x088000
-    return src if 0x088000 <= src < COPY_END.get(game, 0) else pc
+    for start, end, target in COPIES.get(game, ()):
+        if 0 <= pc - target < end - start:
+            return start + pc - target
+    return pc
 
 
 OPCODES = opcode_table()
@@ -95,10 +103,11 @@ class Instruction(NamedTuple):
     comment: str
 
 
-def decode(image, bus, m, x, comment=""):
+def decode(image, bus, m, x, comment="", *, reader=read):
+    """Use the LoROM reader by default. Probes may supply an initialized WRAM reader."""
     if m not in (8, 16) or x not in (8, 16):
         raise ValueError("M and X must each specify 8 or 16 bits")
-    op, mode = OPCODES[read(image, bus, 1)[0]]
+    op, mode = OPCODES[reader(image, bus, 1)[0]]
     if mode in ("m", "x"):
         length = 1 + (m if mode == "m" else x) // 8
     elif mode in ("i", "a"):
@@ -109,7 +118,7 @@ def decode(image, bus, m, x, comment=""):
         length = 4
     else:
         length = 2
-    raw = read(image, bus, length)
+    raw = reader(image, bus, length)
     number = int.from_bytes(raw[1:], "little")
     if mode in ("r", "R"):
         delta = int.from_bytes(raw[1:], "little", signed=True)
@@ -289,7 +298,7 @@ class Review:
                  "The first column gives the runtime destination. The middle column links to the "
                  "review that contains the destination, when available. The final column links to "
                  "the source instruction in one of its reviews. Addresses in RAM are mapped to their "
-                 "ROM source only for the interrupt copy established by the reset code.", "",
+                 "ROM sources only for the interrupt and cartridge service copies established at reset.", "",
                  "The counts fold LoROM mirrors and overlapping reviews. An instruction reached with "
                  "different register widths counts once when its bytes agree. The table covers direct "
                  "JSR, JSL, JMP and JML instructions. Relative branches are checked for landing inside "
@@ -334,7 +343,10 @@ def render_note(note, image, revision, review=None):
             raise ValueError(f"Missing commentary for {label(start)}")
         decoded = list(walk(image, start, block["count"], block["m"], block["x"], block["notes"]))
         pc = runtime(game, start)
-        if runtime(game, decoded[-1].bus) != pc + decoded[-1].bus - start:
+        last = decoded[-1].bus + len(decoded[-1].raw) - 1
+        if (runtime(game, last) != pc + last - start or
+                any(start < boundary <= last for lo, hi, _ in COPIES.get(game, ())
+                    for boundary in (lo, hi))):
             raise ValueError("Split the block at the boundary of the relocated code")
         heading = "; Source    M   X   Instruction       Interpretation"
         assembly += [f"### {label(start)}", "", text(block["role"]), ""]
