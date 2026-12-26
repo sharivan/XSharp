@@ -84,6 +84,30 @@ $07:FE19 rolls both coordinates. Phase 05 hides the body and queues
 cue 29. After 32 fade steps and a final 60-count hold, the controller
 rolls row 01 at $06:B47B and removes the body.
 
+Hell Crusher and Hotareeca share this schedule. The first two palette
+ramps advance the phase before the following flashes. Actor $3F:E34A
+therefore sees a new radius even while the screen is still flashing.
+
+~~~asm
+00:9747 INC $0058   ; publish the phase to the actor
+00:974A JSR $9948   ; three flash intervals follow
+3F:E34A DEC $36     ; decrement the actor's independent effect timer
+3F:E352 LDX $0058   ; sample the phase again at expiry
+3F:E355 LDA $B7C1,X ; DB=$06, delays 16, 14, 12, 10, 10
+3F:E358 STA $36
+~~~
+
+| First visit | Requests | Spacing | Offset range |
+| ---: | ---: | ---: | --- |
+| 94 | 4 | 16 | -7 to 8 |
+| 158 | 7 | 14 | -15 to 16 |
+| 256 | 7 | 12 | -23 to 24 |
+| 340 | 25 | 10 | -31 to 32 |
+
+The normal sequence issues 43 periodic requests, ending at 580. The
+body hides at 582 and the worker finishes at 674. These counts exclude
+the separate moving effects. `X3RoomDefeatTests` checks every visit.
+
 Focused regressions in X3HotareecaReviewTests read the level placement,
 simulate the resource gate and rise, check both boxes and terrain response,
 sample damage columns, exercise lethal and rejected contacts, and check

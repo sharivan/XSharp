@@ -5,7 +5,7 @@
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
   "historicalReceiptCount": 102,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 1029,
+  "managedTestFileCount": 1030,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -1040,7 +1040,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 908
+      "testFileCount": 909
     }
   ],
   "managedTestFiles": [
@@ -2032,6 +2032,7 @@
     "XSharp.Tests/X3RideArmorShotTests.cs",
     "XSharp.Tests/X3RideArmorSlotTests.cs",
     "XSharp.Tests/X3RollingRockTests.cs",
+    "XSharp.Tests/X3RoomDefeatTests.cs",
     "XSharp.Tests/X3SaberSlotTests.cs",
     "XSharp.Tests/X3SaberTargetTests.cs",
     "XSharp.Tests/X3SemanticPlacementTests.cs",

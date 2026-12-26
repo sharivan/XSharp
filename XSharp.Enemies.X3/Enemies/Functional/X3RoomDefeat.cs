@@ -19,11 +19,13 @@ internal static class X3RoomDefeat
         if (tick <= burstDuration)
         {
             if (--nextBurst != 0) return Step.Active;
-            int stage = tick <= band ? 0 : tick <= 2 * band ? 1 :
-                tick <= 2 * band + ramp ? 2 : tick <= burstDuration - 120 ? 3 : 4;
-            // $06:B799 and $06:B7C1, indexed by the task's phase.
-            radius = 8 * (1 + System.Math.Min(stage, 3));
-            nextBurst = 16 - 2 * System.Math.Min(stage, 3);
+            // $00:9747 increments $58 BEFORE calling the flash routine.
+            // $3F:E352 reads it again on each expiry, not when the delay starts.
+            // Phases 3 and 4 have identical rows at $06:B799 and $06:B7C1.
+            int stage = tick <= ramp ? 0 : tick <= band + ramp ? 1 :
+                tick <= 2 * band + ramp ? 2 : 3;
+            radius = 8 * (1 + stage);
+            nextBurst = 16 - 2 * stage;
             return Step.Active;
         }
         if (tick == burstDuration + 1) return Step.Hide;

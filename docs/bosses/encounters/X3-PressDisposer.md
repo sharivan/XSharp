@@ -21,8 +21,8 @@ The object directory $06:CE9D contains their initial relative positions.
 * $13:C6AC waits 30 ticks and increments HP every two ticks. On tick
   94 the room enables the conveyor through program 12 and starts music
   $1A. Program 13 restores the 14 cells after flooding or defeat.
-* $13:C86F checks the player against (208,128) and the load against
-  column 192. The warning toggles a two-pixel offset for 48 updates.
+* $13:C86F selects a player or cargo test by the player's column.
+  The warning toggles a two-pixel offset for 48 updates.
   The press descends 80 pixels over 20 updates, requests sound $49
   and a 60-tick shake, waits 120 updates and retracts over 80 updates.
   The contact records at $06:CE57 separate core, guard and crush damage.
@@ -41,6 +41,38 @@ The object directory $06:CE9D contains their initial relative positions.
   nozzle destruction. $08:D42C advances BG3 scroll from $138 to $150
   during the 96-tick pour. The final surface is at local Y 176. The belt
   stops and the press waits 50 ticks before rising.
+
+### Warning threshold and shared request
+
+The room starts at ($1600, $0600). At local column 208 and beyond,
+the player must be at or below row 128. To the left, cargo at column
+192 or beyond can activate the press. Cargo cannot start a warning
+when the player is at (208, 127).
+
+~~~asm
+13:CEEC LDA $09DD     ; integer player X
+13:CEEF CMP #$16D0
+13:CEF2 BPL $CF07     ; skip cargo entirely on the right
+13:CEF4 REP #$10
+13:CEF6 LDA $7FCD92   ; pointer to cargo actor
+13:CEFA TAX
+13:CEFB LDA $0005,X   ; cargo X
+13:CEFE SEP #$10
+13:CF00 CMP #$16C0
+13:CF03 BPL $CF11     ; request warning or recall
+13:CF05 BRA $CF48     ; no change
+13:CF07 LDA $09E0     ; integer player Y
+13:CF0A CMP #$0680
+13:CF0D BPL $CF11
+13:CF0F BRA $CF48
+~~~
+
+The idle timer at actor +$39 advances only when $7F:CD90 is zero
+($13:C87D). Requests 1 and 2 become 6 and 5 to recall the tether
+and nozzle. Request 3 sets the broken nozzle flag at $7F:CD96
+and asks the tether to return first. Once the shared byte clears,
+the next decision can post 4 and start the 48-update warning.
+The actor reads the player and cargo positions in room coordinates.
 
 ## Packaged resources
 
