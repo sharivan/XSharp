@@ -1,0 +1,651 @@
+{
+  "id": "x3-shared-009043",
+  "game": "X3",
+  "title": "Opening map uploads, discarded queue entry and repeated palette setup",
+  "summary": "$00:9043 (headerless file offset $001043). With M8/X8, D zero, DBR=$06 and binary arithmetic, $00:9043 calls $9050, then $9070 and tail-jumps to the one-count suspension. The $8F06 site follows it with another $9050 before activating actor $07. The $898B site proceeds to request $1C. Group $28 prepares one map at $7F:0000. The code backs the published cursor up by eight bytes, writes two differently masked copies through the VRAM ports, then fills a third area directly. The final group $78 reuses the withdrawn slot. A separate long entry $904C calls only the suffix at $9061.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0084ca.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-shared-00816e.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "docs/parity/native-code/x3/x3-shared-13e3bf.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs",
+    "XSharpShared/Engine/Parity/SnesDmaTiming.cs"
+  ],
+  "blocks": [
+    {
+      "at": "009043",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Outer sequence.",
+      "notes": {
+        "009043": "Palette, group and shared suffix.",
+        "009046": "Map preparation and direct transfers.",
+        "009049": "Tail-jump to the one-count wait. The caller’s return address is still on the stack. There is no local flag test."
+      }
+    },
+    {
+      "at": "00904C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long entry into the shared suffix.",
+      "notes": {
+        "00904C": "Skip the first palette, group $26 and the entire $9070 service.",
+        "00904F": "Return long after the suffix resumes."
+      }
+    },
+    {
+      "at": "009050",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Palette and group before the shared suffix.",
+      "notes": {
+        "009052": "Directory $06:8192 resolves to $06:83BB. One 32-word record writes $0300..$033F.",
+        "009056": "Yield with palette work pending.",
+        "00905B": "Group $26 resolves to $06:F511. Selector $13 requests $2600 bytes at VRAM word $1100.",
+        "00905E": "Yield after the group publishes its queue entry. The group also waited internally for its worker."
+      }
+    },
+    {
+      "at": "009061",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Shared suffix.",
+      "notes": {
+        "009063": "Directory $06:81AE resolves to $06:83F0. One 48-word record writes $0320..$037F, overlapping the first 32-byte tail.",
+        "009069": "An independent directory at $06:97AD uses the same numeric selector $12. The list requests $0800 bytes from $3E:8900 at VRAM word $5800.",
+        "00906C": "The palette and this transfer share the next explicit yield.",
+        "00906F": "Resume with byte widths. The suspension contract is covered by the scheduler review."
+      }
+    },
+    {
+      "at": "009070",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Withdraw a queued command and write three maps directly.",
+      "notes": {
+        "009072": "Group $28 yields one command for $0800 bytes to $5000, sourced from $7F:0000.",
+        "009079": "Subtract one eight-byte command from the published cursor modulo 256. No bounds test guards this operation.",
+        "00907B": "Do not erase the command bytes or decoded page. With an initially empty queue the new end is zero.",
+        "00907E": "Write shadow bit zero only to $4200 after publishing the shorter queue.",
+        "009089": "First copy to VRAM word $5000, replacing bits two through four of the high byte with $08.",
+        "009091": "Second copy of the same page to $5800, with those bits set to $0C.",
+        "009094": "Use another 1024 words for the final fill.",
+        "00909C": "Set the address to $3800. The earlier helper left increment mode $80.",
+        "0090A1": "Write low byte $20 and high byte zero for every word.",
+        "0090AA": "Narrow the indexes before the next long call.",
+        "0090AC": "Write the shadow OR $80 to $4200.",
+        "0090B2": "Group $78 requests $0780 bytes to $3100. With an unchanged queue end it overwrites the discarded command.",
+        "0090B5": "For this one-record group B:A=$00FF, X is the committed end, Y six, C and Z set, N clear. DBR, D and byte widths are preserved. V can depend on the preceding eight-byte addition."
+      }
+    },
+    {
+      "at": "0090B6",
+      "m": 8,
+      "x": 16,
+      "count": 17,
+      "role": "Copy the page with a constant attribute replacement.",
+      "notes": {
+        "0090B6": "Save A low as the bits to insert.",
+        "0090BA": "Increment after the high port.",
+        "0090BD": "Store the initial word address from 16-bit Y into $2116 and $2117.",
+        "0090C0": "Exactly 1024 iterations, Y counted in words.",
+        "0090CA": "Low byte unchanged.",
+        "0090D1": "Clear $1C only. The other five high bits survive on the two reviewed calls.",
+        "0090D5": "One high write after each low write.",
+        "0090DB": "X counts bytes, Y counts words.",
+        "0090DD": "M8/X16, X=$0800, Y zero, Z set and N clear from DEY. A low holds the last transformed high byte. C, V, B, D and DBR survive."
+      }
+    },
+    {
+      "at": "00897F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "First site in the stage-request review.",
+      "notes": {
+        "008987": "The setup helper can redirect control. Follow the ordinary return here.",
+        "00898B": "Run the full sequence once.",
+        "008990": "Request $1C after resumption."
+      }
+    },
+    {
+      "at": "008F02",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Second site before the actor warm-up.",
+      "notes": {
+        "008F06": "Run the same full sequence.",
+        "008F09": "Repeat the three explicit waits in $9050, including the external-source request to $5800.",
+        "008F13": "Only after that second pass assign actor ID seven."
+      }
+    },
+    {
+      "at": "00969D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Caller of the long shortcut.",
+      "notes": {
+        "00969D": "JSL reaches the suffix through the short call at $904C.",
+        "0096A3": "Set the screen enable shadow after returning."
+      }
+    },
+    {
+      "at": "04DA74",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "First gate write.",
+      "notes": {
+        "04DA79": "Read $00C3 without modifying it. Keep only bit zero."
+      }
+    },
+    {
+      "at": "04DA6B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Second gate write.",
+      "notes": {
+        "04DA70": "Set bit seven in the write value, independently of the original bit seven."
+      }
+    },
+    {
+      "at": "01805B",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Palette directory in the shared loader.",
+      "notes": {
+        "01805F": "Use Y as a zero-extended byte displacement.",
+        "01806B": "Fetch the address from $06:8180 + Y.",
+        "018077": "The long source bank is $0C."
+      }
+    },
+    {
+      "at": "018083",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Palette count and source.",
+      "notes": {
+        "018083": "Count in words.",
+        "018088": "Read the source word from list bytes one and two."
+      }
+    },
+    {
+      "at": "00873B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "List directory from the transfer review.",
+      "notes": {
+        "00873D": "Selector $12 reaches $06:97BF.",
+        "00874D": "The odd byte $FF ends this list after the first seven-byte item.",
+        "00874F": "The single item does not cross a bank boundary."
+      }
+    },
+    {
+      "at": "00879E",
+      "m": 16,
+      "x": 8,
+      "count": 14,
+      "role": "Relevant operands of the list reader.",
+      "notes": {
+        "0087A2": "Destination word.",
+        "0087A8": "Low source word.",
+        "0087AE": "Read the bank and the adjacent byte. Only the bank is later emitted."
+      }
+    },
+    {
+      "at": "00B47A",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Group directory and worker boundary from the earlier boot analysis.",
+      "notes": {
+        "00B47C": "The first record in each group uses output offset zero.",
+        "00B47E": "Selector is a byte displacement into $06:F3C3.",
+        "00B490": "Each reviewed group has one selector, one terminal destination and the $FF sentinel.",
+        "00B498": "Start the worker at $00:B730 through task $60.",
+        "00B49B": "At least one suspension. A nonzero word at $F5 after resumption repeats it."
+      }
+    },
+    {
+      "at": "00B4AC",
+      "m": 16,
+      "x": 16,
+      "count": 15,
+      "role": "Queue source and requested size.",
+      "notes": {
+        "00B4AC": "Read the saved output offset for the selector.",
+        "00B4B7": "Clear the local source displacement.",
+        "00B4BD": "Queue the requested byte count. For $78 it is shorter than the worker output.",
+        "00B4C2": "Read the destination with bit fifteen marking the last transfer."
+      }
+    },
+    {
+      "at": "00B4ED",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Advance one complete record.",
+      "notes": {
+        "00B4EF": "Advance by eight in byte mode.",
+        "00B4F6": "The three reviewed destinations have their terminal bit set."
+      }
+    },
+    {
+      "at": "00B4FA",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Commit group.",
+      "notes": {
+        "00B4FC": "Publish X on the $FF sentinel."
+      }
+    },
+    {
+      "at": "00B730",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Worker metadata before decoding.",
+      "notes": {
+        "00B73E": "X is twice the selector for the offset table.",
+        "00B740": "With $99 zero, Y becomes five times the selector.",
+        "00B745": "Publish the output start before consuming the stream.",
+        "00B74A": "Source word from the five-byte directory entry.",
+        "00B74E": "Overlapping word fetch supplies the source bank in its high byte.",
+        "00B755": "Expected output sizes for $13, $14 and $0F are $2600, $0800 and $0A00."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D zero",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Attribute insertion bits $08 then $0C during direct publication.",
+      "refs": [
+        "0090B6",
+        "0090D3"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "+$98",
+      "size": 2,
+      "meaning": "Low selector and adjacent high byte. The worker’s second access adds the full word.",
+      "refs": [
+        "00B494",
+        "00B736",
+        "00B740"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "+$F5",
+      "size": 2,
+      "meaning": "Worker wait tested as a word.",
+      "refs": [
+        "00B49B",
+        "00B49E",
+        "00B4A0"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "+$F9",
+      "size": 2,
+      "meaning": "Output offset starts at zero for each group.",
+      "refs": [
+        "00B47C",
+        "00B743"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Committed byte cursor for eight-byte commands. The $28 command is withdrawn before the first gate write.",
+      "refs": [
+        "009076",
+        "00907B",
+        "00B485",
+        "00B4FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Unchanged control shadow read for both $4200 writes.",
+      "refs": [
+        "04DA74",
+        "04DA6B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 128,
+      "meaning": "Two palette requests share the middle 32 bytes of their combined span.",
+      "refs": [
+        "009052",
+        "009063",
+        "018083"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500",
+      "size": 8,
+      "meaning": "First command when the initial queue is empty. The next request can overwrite the unpublished record.",
+      "refs": [
+        "00B4BD",
+        "00B4FC",
+        "00907B"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$0000",
+      "size": 2048,
+      "meaning": "One page read twice in two-byte steps. This is worker output in RAM.",
+      "refs": [
+        "0090C6",
+        "0090CD",
+        "0090D8",
+        "0090D9"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2115",
+      "size": 5,
+      "meaning": "Increment mode, two address bytes and two data ports. Three direct spans of 1024 words each.",
+      "refs": [
+        "0090BA",
+        "0090BD",
+        "0090CA",
+        "0090D5",
+        "00909C",
+        "0090A1",
+        "0090A4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00898C",
+      "width": 2,
+      "bank": "00",
+      "target": "009043",
+      "use": "00898B",
+      "meaning": "First full call."
+    },
+    {
+      "at": "008F07",
+      "width": 2,
+      "bank": "00",
+      "target": "009043",
+      "use": "008F06",
+      "meaning": "Second full call."
+    },
+    {
+      "at": "008F0A",
+      "width": 2,
+      "bank": "00",
+      "target": "009050",
+      "use": "008F09",
+      "meaning": "Repeat setup before actor creation."
+    },
+    {
+      "at": "00969E",
+      "width": 3,
+      "target": "00904C",
+      "use": "00969D",
+      "meaning": "Long shortcut."
+    },
+    {
+      "at": "009044",
+      "width": 2,
+      "bank": "00",
+      "target": "009050",
+      "use": "009043",
+      "meaning": "Setup."
+    },
+    {
+      "at": "009047",
+      "width": 2,
+      "bank": "00",
+      "target": "009070",
+      "use": "009046",
+      "meaning": "Direct page copies."
+    },
+    {
+      "at": "00904A",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "009049",
+      "meaning": "Tail wait."
+    },
+    {
+      "at": "00904D",
+      "width": 2,
+      "bank": "00",
+      "target": "009061",
+      "use": "00904C",
+      "meaning": "Setup suffix."
+    },
+    {
+      "at": "009053",
+      "width": 3,
+      "target": "01805B",
+      "use": "009052",
+      "meaning": "First palette."
+    },
+    {
+      "at": "009057",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "009056",
+      "meaning": "Wait after first palette."
+    },
+    {
+      "at": "00905C",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00905B",
+      "meaning": "Group $26."
+    },
+    {
+      "at": "00905F",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00905E",
+      "meaning": "Wait after group."
+    },
+    {
+      "at": "009064",
+      "width": 3,
+      "target": "01805B",
+      "use": "009063",
+      "meaning": "Second palette."
+    },
+    {
+      "at": "00906A",
+      "width": 2,
+      "bank": "00",
+      "target": "00873B",
+      "use": "009069",
+      "meaning": "List $12."
+    },
+    {
+      "at": "00906D",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00906C",
+      "meaning": "Shared wait."
+    },
+    {
+      "at": "009073",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "009072",
+      "meaning": "Group $28."
+    },
+    {
+      "at": "00907F",
+      "width": 3,
+      "target": "04DA74",
+      "use": "00907E",
+      "meaning": "Restrict interrupts."
+    },
+    {
+      "at": "00908A",
+      "width": 2,
+      "bank": "00",
+      "target": "0090B6",
+      "use": "009089",
+      "meaning": "First page."
+    },
+    {
+      "at": "009092",
+      "width": 2,
+      "bank": "00",
+      "target": "0090B6",
+      "use": "009091",
+      "meaning": "Second page."
+    },
+    {
+      "at": "0090AD",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "0090AC",
+      "meaning": "Set interrupt enable."
+    },
+    {
+      "at": "0090B3",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "0090B2",
+      "meaning": "Group $78."
+    },
+    {
+      "at": "068192",
+      "width": 2,
+      "bank": "06",
+      "target": "0683BB",
+      "use": "01806B",
+      "meaning": "Palette list."
+    },
+    {
+      "at": "0681AE",
+      "width": 2,
+      "bank": "06",
+      "target": "0683F0",
+      "use": "01806B",
+      "meaning": "Palette list."
+    },
+    {
+      "at": "0683BC",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CB2C0",
+      "use": "018088",
+      "meaning": "Palette source with bank fixed by the loader."
+    },
+    {
+      "at": "0683F1",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CB300",
+      "use": "018088",
+      "meaning": "Palette source with bank fixed by the loader."
+    },
+    {
+      "at": "0697BF",
+      "width": 2,
+      "bank": "06",
+      "target": "069891",
+      "use": "00873D",
+      "meaning": "Transfer list $12."
+    },
+    {
+      "at": "069895",
+      "width": 3,
+      "target": "3E8900",
+      "use": "0087A8",
+      "meaning": "External source. High bank byte is read separately."
+    },
+    {
+      "at": "06F3E9",
+      "width": 2,
+      "bank": "06",
+      "target": "06F511",
+      "use": "00B47E",
+      "meaning": "One-selector group."
+    },
+    {
+      "at": "06F3EB",
+      "width": 2,
+      "bank": "06",
+      "target": "06F517",
+      "use": "00B47E",
+      "meaning": "One-selector group."
+    },
+    {
+      "at": "06F43B",
+      "width": 2,
+      "bank": "06",
+      "target": "06F50B",
+      "use": "00B47E",
+      "meaning": "One-selector group."
+    },
+    {
+      "at": "06F791",
+      "width": 3,
+      "target": "1D84B3",
+      "use": "00B74A",
+      "meaning": "Worker stream address. The bank is part of the overlapping word fetch."
+    },
+    {
+      "at": "06F796",
+      "width": 3,
+      "target": "1D9FC3",
+      "use": "00B74A",
+      "meaning": "Worker stream address. The bank is part of the overlapping word fetch."
+    },
+    {
+      "at": "06F77D",
+      "width": 3,
+      "target": "1C9CA4",
+      "use": "00B74A",
+      "meaning": "Worker stream address. The bank is part of the overlapping word fetch."
+    }
+  ],
+  "gaps": [
+    "Regression. Run the sequence with synthetic worker completion and a known 2048-byte page. Verify the queue drops the $5000 request, both attribute substitutions, the fixed $3800 fill and the shorter $0780 transfer from the $0A00 output. Check $8F09 repeats the setup and $904C enters only its suffix.",
+    "X3StageOpening counts stage-five checkpoint-zero READY work using group zero. Those timings cannot be applied to this actor $07 preparation. SnesDmaTiming.GetWork accepts general DMA byte counts. The two transformed maps and the fill here are CPU stores, so charging them as queued DMA would misstate the bus work.",
+    "The synthetic worker boundary supplies the published offset and clears the busy word. No decode duration or NMI schedule is inferred. Capture actual queue consumption between publication, withdrawal and reuse, especially since masking $4200 follows the withdrawal. Verify the overwritten $5800 range at each resume point."
+  ]
+}

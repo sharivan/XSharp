@@ -1,0 +1,371 @@
+{
+  "id": "x3-shared-0181d3",
+  "game": "X3",
+  "title": "Optional stage entry, two palette requests and the three command positions",
+  "summary": "$01:81D3 (headerless file offset $0081D3). The two calls pass M8/X8, D=$0D18 and DBR=$06. The helper forces the actor X word to zero or 255 according to A low and always writes 128 into the player X word before the shared positional request. Command $2B reaches the CPU queue with companion $C0 on the first call and $3F on the second. Between them, a separate nonpositional call uses companion zero on the same command. The two palette copies at $01:81A6 and $01:81BC increment the pending byte before the corresponding positional calls. This covers request order only.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-shared-01819a.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-018000.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "docs/parity/native-code/x3/x3-actor-69.md",
+    "XSharp/Engine/NativeSounds.cs",
+    "XSharp/Engine/Sound/NativeSoundPlayback.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0181D3",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Test only the caller’s low byte.",
+      "notes": {
+        "0181D5": "Clear B before testing. A high alone cannot select the second position.",
+        "0181DA": "For low zero clear the entire route X word."
+      }
+    },
+    {
+      "at": "0181DE",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Nonzero position and common command.",
+      "notes": {
+        "0181DE": "Any nonzero input gives positive 255, including $80 and $FF.",
+        "0181E6": "Assign the player X word 128 on both paths. Neither previous X word is restored.",
+        "0181EB": "Use the same command number regardless of the selector.",
+        "0181ED": "Tail-transfer to the reviewed signed-offset entry. Its RTL returns directly to the route."
+      }
+    },
+    {
+      "at": "80C01A",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "First setup after the phase-six countdown.",
+      "notes": {
+        "80C029": "Start the fixed-color countdown at 31.",
+        "80C02B": "Publish the initial intensity.",
+        "80C02F": "Stage the first 32-byte row. The mirrored bank-zero continuation changes D for a group load and yields before the command."
+      }
+    },
+    {
+      "at": "00C033",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "First request and next state.",
+      "notes": {
+        "00C036": "D zero for the group request.",
+        "00C03F": "The first command follows this synchronization point.",
+        "00C045": "Restore D=$0D18 before touching the route X word.",
+        "00C048": "Selector zero gives difference minus 128, halved to minus 64.",
+        "00C04E": "Continue at state eight."
+      }
+    },
+    {
+      "at": "80C052",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "State eight in the fixed-color review.",
+      "notes": {
+        "80C054": "After 32 decrements the negative path runs on visit 33.",
+        "80C05A": "Publish before the decrement."
+      }
+    },
+    {
+      "at": "80C05D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "State-eight exit.",
+      "notes": {
+        "80C05F": "Transient value 48.",
+        "80C063": "Replace it with 255 before entering state $0A.",
+        "80C067": "Use the pre-decrement path next."
+      }
+    },
+    {
+      "at": "80C06B",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "State $0A before expiry.",
+      "notes": {
+        "80C06D": "A decrement to zero selects the second setup.",
+        "80C071": "At remaining 24, visit 231 from 255, request the last actor group.",
+        "80C07F": "Create subtypes two, one and zero as reviewed under actor $69.",
+        "80C085": "Use the nonpositional entry for the intervening command. It supplies Y zero."
+      }
+    },
+    {
+      "at": "80C08B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "State $0A on expiry.",
+      "notes": {
+        "80C092": "On visit 255 reload the fixed-color countdown.",
+        "80C098": "Stage the next row before replacing the two X words.",
+        "80C09E": "Selector one gives difference 127 and companion 63.",
+        "80C0A4": "State $0C follows immediately, without another yield inside this block."
+      }
+    },
+    {
+      "at": "0181A6",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "First row.",
+      "notes": {
+        "0181A9": "Source $0C:B180.",
+        "0181AC": "Destination $00:0320.",
+        "0181B2": "Move 32 bytes. The count register starts at 31.",
+        "0181B7": "Restore DBR after the move.",
+        "0181B8": "Increment the pending byte modulo 256. N/Z reflect the result.",
+        "0181BB": "B:A=$FFFF, X=$A0, Y=$40 and both widths eight. D, C and V survive."
+      }
+    },
+    {
+      "at": "0181BC",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Second row.",
+      "notes": {
+        "0181BF": "Source $0C:B1A0.",
+        "0181C2": "Destination $00:0340.",
+        "0181C8": "Move the adjacent 32 bytes.",
+        "0181CE": "Increment the pending byte again, including possible wrap to zero.",
+        "0181D1": "B:A=$FFFF, X=$C0 and Y=$60. Same widths and status contract as the previous entry."
+      }
+    },
+    {
+      "at": "018000",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Inputs to the previously reviewed signed-offset calculation.",
+      "notes": {
+        "018002": "Save incoming status after stacking the indexes.",
+        "018008": "Read the selected zero or 255.",
+        "01800B": "Subtract 128 as a word.",
+        "01800E": "Use the positive half for the second call."
+      }
+    },
+    {
+      "at": "018010",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Negative path.",
+      "notes": {
+        "018011": "Restore the sign bit after LSR to form $FFC0.",
+        "018017": "No saturation is needed here."
+      }
+    },
+    {
+      "at": "01801E",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Positive path and common positional transfer.",
+      "notes": {
+        "01801E": "127 shifts to 63.",
+        "018027": "Y is a byte, either $C0 or $3F on the two calls.",
+        "018028": "Restore the command word. Its high byte is zero."
+      }
+    },
+    {
+      "at": "01802B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Separate zero-companion request.",
+      "notes": {
+        "018030": "The earlier call at remaining 24 selects zero without inspecting positions."
+      }
+    },
+    {
+      "at": "018032",
+      "m": 16,
+      "x": 8,
+      "count": 11,
+      "role": "Shared ring writer shown with the positional widths.",
+      "notes": {
+        "018032": "Force both widths to bytes. The nonpositional path arrives with M8.",
+        "018037": "Write command before companion at the old cursor.",
+        "01803B": "Companion byte.",
+        "018041": "Advance by two and keep the even low five bits.",
+        "018046": "Restore the pre-calculation status."
+      }
+    },
+    {
+      "at": "018047",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Return directly through the original long-call frame.",
+      "notes": {
+        "018048": "The final index pull sets N/Z from the caller’s X.",
+        "018049": "Positional return leaves A equal to the new byte cursor, B zero, X/Y restored. C, V, D, DBR and stack depth survive."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Route D=$0D18",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Synthetic X coordinate. The helper overwrites the whole word on each call.",
+      "refs": [
+        "0181DA",
+        "0181E1",
+        "018008"
+      ]
+    },
+    {
+      "base": "Route D=$0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "31 for the fixed-color ramp, then 255 for the phase with the nonpositional call.",
+      "refs": [
+        "80C029",
+        "80C05A",
+        "80C063",
+        "80C06B",
+        "80C092"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X replaced by 128 and left at that value.",
+      "refs": [
+        "0181E6",
+        "01800B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09A2",
+      "size": 32,
+      "meaning": "Sixteen command and companion pairs for the ordinary even cursor range.",
+      "refs": [
+        "018037",
+        "01803B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D3",
+      "size": 1,
+      "meaning": "Even byte cursor. Initial 30 wraps to zero after one pair.",
+      "refs": [
+        "018034",
+        "018041",
+        "018043"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending palette work byte. Both row helpers increment it.",
+      "refs": [
+        "0181B8",
+        "0181CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0320",
+      "size": 64,
+      "meaning": "Two adjacent 32-byte rows staged at different route boundaries.",
+      "refs": [
+        "0181AC",
+        "0181B2",
+        "0181C2",
+        "0181C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Primary state advances from six to eight, then $0A and $0C.",
+      "refs": [
+        "00C04E",
+        "80C067",
+        "80C0A4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80C030",
+      "width": 3,
+      "target": "0181A6",
+      "use": "80C02F",
+      "meaning": "First palette row."
+    },
+    {
+      "at": "00C049",
+      "width": 3,
+      "target": "0181D3",
+      "use": "00C048",
+      "meaning": "First position."
+    },
+    {
+      "at": "80C080",
+      "width": 3,
+      "target": "018129",
+      "use": "80C07F",
+      "meaning": "Last actor group."
+    },
+    {
+      "at": "80C086",
+      "width": 3,
+      "target": "01802B",
+      "use": "80C085",
+      "meaning": "Zero companion."
+    },
+    {
+      "at": "80C099",
+      "width": 3,
+      "target": "0181BC",
+      "use": "80C098",
+      "meaning": "Second palette row."
+    },
+    {
+      "at": "80C09F",
+      "width": 3,
+      "target": "0181D3",
+      "use": "80C09E",
+      "meaning": "Second position."
+    },
+    {
+      "at": "0181EE",
+      "width": 3,
+      "target": "018000",
+      "use": "0181ED",
+      "meaning": "Positional queue entry."
+    },
+    {
+      "at": "00C040",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00C03F",
+      "meaning": "First synchronization."
+    }
+  ],
+  "gaps": [
+    "Regression. Use ring offset 28 and leave consumption disabled. Run the two positional calls with the intervening countdown. Check companion order $C0, $00, $3F and final cursor two. Exercise high-only selector bits, all 16 valid cursors, transfer bounds and pending-byte overflow.",
+    "NativeSoundRequest carries a command, context and host metadata. There is no explicit signed companion byte on that record. Preserve the CPU-visible byte separately when comparing requests, including the intermediate zero. No playback or audible positioning is inferred.",
+    "The fixture resumes at the post-yield PC with the staging buffer intact. Verify the actual reader schedule, palette consumption and any intervening coordinate writes in a live optional stage entry."
+  ]
+}

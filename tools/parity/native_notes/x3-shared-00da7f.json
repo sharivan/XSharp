@@ -1,0 +1,357 @@
+{
+  "id": "x3-shared-00da7f",
+  "game": "X3",
+  "title": "Three fixed armor records, one-time assembly setup and live pose mirroring",
+  "summary": "$00:DA7F (headerless file offset $005A7F). The stage scheduler and the independent $00:A5F0 route call with byte registers and DBR=$06. The sweep overwrites D and visits $0AE8, $0B08 and $0B28 in that order. Every nonzero status admits a dispatch. The known ID zero leads to $01:836B. A negative control byte hides the record, zero initializes its assembly and a positive control skips initialization. The latter two paths refresh four bytes and two coordinates from the player. This connects the existing family and capsule producers to the earlier opening-render review.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0081c0.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "docs/parity/native-code/x3/x3-actor-4e.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "XSharp/Engine/PlayerArmorGraphics.cs",
+    "XSharp/Engine/PlayerArmor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DA7F",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Three-record sweep.",
+      "notes": {
+        "00DA81": "Ignore the incoming direct page.",
+        "00DA84": "Install the next 32-byte record as D.",
+        "00DA89": "Only zero is inactive. Negative status is admitted too.",
+        "00DA8D": "Double the ID modulo 256. The known initializer writes zero.",
+        "00DA8F": "Use the program-bank directory, independent of DBR. No bounds check here.",
+        "00DA92": "Normalize to word A and clear carry even after the negative control path returns M8.",
+        "00DA94": "Advance from the callee’s current D. The ID-zero handler preserves it.",
+        "00DA98": "The first excluded address is $0B48.",
+        "00DA9F": "M8/X8, B:A=$0B48, D=$0B28, C and Z set, N and V clear. Y and DBR survive. X retains the last dispatched control or the incoming X if all records were empty."
+      }
+    },
+    {
+      "at": "00F6CA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Single known bridge at offset zero.",
+      "notes": {
+        "00F6CA": "The adjacent word after $F6C8 belongs to this JSL. It cannot be assumed to be another pointer.",
+        "00F6CE": "The normal handler returns M16. The suppressed path returns M8. RTS is width independent."
+      }
+    },
+    {
+      "at": "01836B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Control sign check.",
+      "notes": {
+        "01836B": "Load X from the control byte, independently of the live status.",
+        "01836D": "Nonnegative branches with the zero flag from LDX intact.",
+        "01836F": "Hide a suppressed record by clearing only +$0E. Coordinates, selector and control remain stale.",
+        "018371": "Negative control leaves A low zero from the ID-zero dispatch."
+      }
+    },
+    {
+      "at": "018372",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Initialize only at control zero. Copy pose on every nonnegative visit.",
+      "notes": {
+        "018372": "A positive control skips all four initialization operations.",
+        "018374": "Control zero becomes one. X retains the old value.",
+        "018376": "Clear the local byte at +$18 once.",
+        "01837B": "Add part index to assembly base modulo 256.",
+        "01837D": "Ordinary base $5D yields $5D, $5E and $5F.",
+        "018382": "Copy the full player visibility byte, including any high bits.",
+        "018387": "Mirror the image byte, with no mask.",
+        "01838C": "Mirror attributes including facing.",
+        "018391": "Mirror the separate player +$19 byte.",
+        "018398": "Copy integer X. The fractional byte at +$04 survives.",
+        "01839D": "Copy integer Y. The fractional byte at +$07 also survives.",
+        "01839F": "Returns M16, X8 with A equal to the player Y word."
+      }
+    },
+    {
+      "at": "00DA23",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "The two preceding event passes.",
+      "notes": {
+        "00DA26": "Zero selects the regular type two pass.",
+        "00DA2B": "The restricted pass converges on the same equipment sweep."
+      }
+    },
+    {
+      "at": "00DA2D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Later stage-scheduler path from the dispatch review.",
+      "notes": {
+        "00DA30": "Both preceding paths reach the armor sweep.",
+        "00DA35": "Clear bit six after all three records.",
+        "00DA38": "Restore the outer page saved at $00:D958.",
+        "00DA39": "Only the enclosing scheduler restores the original P."
+      }
+    },
+    {
+      "at": "00A5E4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Alternate caller under $00:A5C5.",
+      "notes": {
+        "00A5E8": "A nonzero +$34 skips these passes.",
+        "00A5F0": "Update armor between the $1818 and $0B48 sweeps.",
+        "00A5FC": "This route explicitly selects page zero after the following sweep."
+      }
+    },
+    {
+      "at": "04B5BB",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Producer retained from the family review.",
+      "notes": {
+        "04B5C2": "Bit zero affects the player base assembly, outside the three records.",
+        "04B5CC": "Begin at the arms record.",
+        "04B5D2": "Consume original bits one, two and three in order.",
+        "04B5D5": "A clear bit skips initialization without erasing an older status.",
+        "04B5D7": "Increment status. A prior $FF would wrap to zero.",
+        "04B5DA": "ID zero selects the only verified bridge.",
+        "04B5DD": "First eligible visit initializes assembly.",
+        "04B5E1": "Part numbers zero, one and two.",
+        "04B5E6": "Common base $5D."
+      }
+    },
+    {
+      "at": "04A650",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Other character from the existing family review.",
+      "notes": {
+        "04A650": "Control $FF suppresses all three records without clearing their status."
+      }
+    },
+    {
+      "at": "04A675",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Ordinary family reset.",
+      "notes": {
+        "04A675": "Restore the base even for empty records.",
+        "04A680": "Reset the three controls to zero. Occupied records reinitialize on the next sweep."
+      }
+    },
+    {
+      "at": "038F3F",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "A consumer from the opening-render review.",
+      "notes": {
+        "038F44": "Require nonzero status and copied visibility on the body.",
+        "038F4C": "Body first.",
+        "038F5C": "Then legs.",
+        "038F6C": "Arms last among the three equipment records."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0AE8",
+      "size": 96,
+      "meaning": "Three 32-byte records for arms, body and legs. A fourth record would overlap a different sweep.",
+      "refs": [
+        "00DA81",
+        "00DA95",
+        "00DA98",
+        "04B5CC"
+      ]
+    },
+    {
+      "base": "Equipment record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero occupancy. The initializer increments this byte even when already active.",
+      "refs": [
+        "00DA87",
+        "04B5D7"
+      ]
+    },
+    {
+      "base": "Equipment record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes once. A positive value keeps the existing assembly. A negative value clears only visibility.",
+      "refs": [
+        "01836B",
+        "018374",
+        "04B5DD",
+        "04A652",
+        "04A680"
+      ]
+    },
+    {
+      "base": "Equipment record at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from $09DD.",
+      "refs": [
+        "018395",
+        "018398"
+      ]
+    },
+    {
+      "base": "Equipment record at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from $09E0.",
+      "refs": [
+        "01839A",
+        "01839D"
+      ]
+    },
+    {
+      "base": "Equipment record at D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID zero followed by part index. Only the ID participates in dispatch.",
+      "refs": [
+        "00DA8B",
+        "018378",
+        "04B5DA",
+        "04B5E1"
+      ]
+    },
+    {
+      "base": "Equipment record at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility copied from $09E6 or suppressed. The separate submission order tests this after status.",
+      "refs": [
+        "01836F",
+        "018382",
+        "038F44",
+        "038F54",
+        "038F64"
+      ]
+    },
+    {
+      "base": "Equipment record at D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Assembly base and separate attribute byte copied from $09E9.",
+      "refs": [
+        "01837B",
+        "01838C",
+        "04A677"
+      ]
+    },
+    {
+      "base": "Equipment record at D",
+      "offset": "+$16",
+      "size": 4,
+      "meaning": "Resolved assembly, image copied from $09EF, initialization-only clear, then copy of $09F1.",
+      "refs": [
+        "01837D",
+        "018387",
+        "018376",
+        "018391"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 5,
+      "meaning": "X word, intervening fraction and Y word. The middle byte is skipped.",
+      "refs": [
+        "018395",
+        "01839A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Inventory bits one, two and three enable the initialized records.",
+      "refs": [
+        "04B5BF",
+        "04B5C2",
+        "04B5D2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F6C8",
+      "width": 2,
+      "bank": "00",
+      "target": "00F6CA",
+      "use": "00DA8F",
+      "meaning": "ID zero. The next bytes are executable code."
+    },
+    {
+      "at": "00A5F1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7F",
+      "use": "00A5F0",
+      "meaning": "Alternate route."
+    },
+    {
+      "at": "00DA31",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7F",
+      "use": "00DA30",
+      "meaning": "After either event pass."
+    },
+    {
+      "at": "00F6CB",
+      "width": 3,
+      "target": "01836B",
+      "use": "00F6CA",
+      "meaning": "Mirror the player or suppress the record."
+    },
+    {
+      "at": "038F4D",
+      "width": 2,
+      "bank": "03",
+      "target": "038F70",
+      "use": "038F4C",
+      "meaning": "Submit body."
+    },
+    {
+      "at": "038F5D",
+      "width": 2,
+      "bank": "03",
+      "target": "038F70",
+      "use": "038F5C",
+      "meaning": "Submit legs."
+    },
+    {
+      "at": "038F6D",
+      "width": 2,
+      "bank": "03",
+      "target": "038F70",
+      "use": "038F6C",
+      "meaning": "Submit arms."
+    }
+  ],
+  "gaps": [
+    "Regression. Sweep all sixteen lower equipment masks through $04:B5BB and $00:DA7F. Check initialization, changing live fields, untouched fractions, repeated positive controls and the $FF suppression from $04:A63C. Exercise both scheduler gates and compare submission order at $03:8F3F.",
+    "PlayerArmorGraphics.RenderNativePlayerArmor draws the base, arms, legs and body from the current pose and equipment. The opening CPU path submits body, legs and arms before the separate player pass. Priority, device processing and painter order determine the final image. A different list order alone does not establish a rendering mismatch.",
+    "Compare an actor record already occupied during a family change and a repeated capsule marker with a live capture. A clear equipment bit in the initializer alone leaves old occupancy intact. No meaning is assigned to unobserved nonzero IDs."
+  ]
+}

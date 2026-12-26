@@ -1,0 +1,281 @@
+{
+  "id": "x1-shared-80a441",
+  "game": "X1",
+  "title": "Fixed scene record and its position behind the small-record queue",
+  "summary": "X1 USA v1.0, $80:A441 at headerless file offset $002441. The last companion binds D to $0EE8 and tests only its phase byte. On zero it chooses pose eight of group $AD at integer (93,223). Every call attempts the standard view gate. The initial negative marker never releases this record and its duration never ticks here. A visible actor joins the same pointer list as the earlier small records, after them and before the display pass.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp/Engine/Entities/Effects/X1SmallExplosionEffect.cs",
+    "XSharp/Engine/X1TransferTiming.cs",
+    "tools/parity/test_x1_scene_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80A054",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "End of the enclosing dispatch under DBR $86 and M8/X8.",
+      "notes": {
+        "80A054": "Earlier small records can each claim one entry in $09A0.",
+        "80A057": "The follower uses a different list, $0960.",
+        "80A05A": "Fixed actor attempts $09A0 last.",
+        "80A060": "Install D zero.",
+        "80A061": "Consume the lists before testing the scene latch.",
+        "80A067": "The fixed actor's final attempt is still made when the enclosing scene has just cleared its active byte."
+      }
+    },
+    {
+      "at": "80A441",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Byte accumulator and indexes, binary arithmetic for the standard view test. No incoming register or flag value selects the path.",
+      "notes": {
+        "80A444": "D = $0EE8 until the caller restores zero.",
+        "80A445": "Only the local byte at $0EE9 gates setup. There is no status test.",
+        "80A447": "Any nonzero value bypasses all initialization.",
+        "80A449": "Zero becomes one.",
+        "80A44D": "Display attribute byte one.",
+        "80A451": "Displacement two selects $09A0, count $E9.",
+        "80A453": "No additional tile displacement.",
+        "80A457": "Pose group $AD.",
+        "80A45B": "Selector eight initializes a single marked row at $AF:E938.",
+        "80A464": "Integer X = 93. Retain the fractional byte.",
+        "80A469": "Integer Y = 223. Retain its fraction too.",
+        "80A46D": "Attempt submission on setup and every later call. No frame step or sign test on the pose marker.",
+        "80A471": "M8/X8 and D = $0EE8. Register and flag details depend on the view and capacity results. The caller immediately changes D."
+      }
+    },
+    {
+      "at": "8280DF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Queue dispatch after acceptance, detailed in x1-service-8280b4.",
+      "notes": {
+        "8280E1": "Select by the byte written to +$12.",
+        "8280E7": "Offset two uses the second word."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The list shared by the small records and the fixed actor.",
+      "notes": {
+        "828123": "At count 32 return with C set. The actor's accepted view byte remains $81.",
+        "828127": "A smaller count leaves C clear after doubling.",
+        "82812B": "B:A becomes the pointer $0EE8.",
+        "82812C": "Write only a pointer, no copied coordinates.",
+        "828131": "N and Z clear after incrementing the count into 1..32."
+      }
+    },
+    {
+      "at": "80D623",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Display consumer under D zero and DBR $8D, after the preceding queue.",
+      "notes": {
+        "80D623": "Start from index zero.",
+        "80D62A": "Stop at count $E9.",
+        "80D630": "Reload the actor address, in insertion order.",
+        "80D633": "Output still performs item clipping and shared capacity checks.",
+        "80D638": "Proceed in pointer order."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0EE8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Setup latch, zero to one.",
+      "refs": [
+        "80A445",
+        "80A449"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, initialized once.",
+      "refs": [
+        "80A464"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, initialized once.",
+      "refs": [
+        "80A469"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "View result, zero on rejection and $81 on acceptance, including full lists.",
+      "refs": [
+        "80A46D",
+        "828123"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Initial animation marker $80. This handler ignores the sign.",
+      "refs": [
+        "80A45B",
+        "80A46D"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Output attributes.",
+      "refs": [
+        "80A44D"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Word-table offset two.",
+      "refs": [
+        "80A451",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Initial duration 16 survives repeated submissions.",
+      "refs": [
+        "80A45B",
+        "80A46D"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $AD.",
+      "refs": [
+        "80A457",
+        "80A45B"
+      ]
+    },
+    {
+      "base": "D = $0EE8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Zero additional displacement.",
+      "refs": [
+        "80A453"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Count 0..32 before the display pass.",
+      "refs": [
+        "828120",
+        "828131",
+        "80D62A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09A0",
+      "size": 64,
+      "meaning": "32 pointer words. If all 31 small records submit and no other writer uses this list, the last word at $09DE receives $0EE8.",
+      "refs": [
+        "82812C",
+        "80D630"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$0010",
+      "size": 2,
+      "meaning": "Selector $08. Add the word to the group base for $AF:E938. Initial duration 16, marker $80 and image $21.",
+      "refs": [
+        "80A45B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80A05B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A441",
+      "use": "80A05A",
+      "meaning": "Last companion."
+    },
+    {
+      "at": "80A062",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80A061",
+      "meaning": "Display pass."
+    },
+    {
+      "at": "80A45C",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A45B",
+      "meaning": "Select pose."
+    },
+    {
+      "at": "80A46E",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A46D",
+      "meaning": "Standard gate."
+    },
+    {
+      "at": "80D634",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D633",
+      "meaning": "Process the next pointer."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Queue displacement two."
+    },
+    {
+      "at": "AFA207",
+      "width": 3,
+      "target": "AFE88C",
+      "use": "80A45B",
+      "meaning": "Group $AD. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Seed 31 visible small records. The final queue word then holds $0EE8. Check consumer order and repeat starting at capacity 32. Move the camera across the Y boundary and confirm that even a rejected submission leaves the negative marker, phase and duration intact.",
+    "Sprite.OutsideX1Viewport matches the integer origin margins for 256 by 224. X1SmallExplosionEffect can kill on view loss. This fixed record simply retries. Use a persistent scene lifetime and distinguish an accepted origin from a pointer insertion and from actual output.",
+    "The full-list test is synthetic. Verify live occupancy and output clipping separately. No matching fixed record was established in X2 or X3."
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "id": "x3-shared-00a3ae",
+  "game": "X3",
+  "title": "Fresh inventory, eleven descending clears and the final high-byte seed",
+  "summary": "$00:A3AE (headerless file offset $0023AE). The life-cycle dispatcher reaches the initializer with D zero, DBR=$06, byte A and byte indexes. The helper itself uses only absolute indexed stores. It clears the eleven words from $1FCF down to $1FBB and returns before the caller sets $1FD0 to $40. The immediately observable final word is therefore $4000. The fresh reserve-tank clears precede the call and belong to the caller.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-46.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x1/x1-shared-809f01.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/Demos/BizHawkImport.cs",
+    "XSharp/Engine/PlayerWeapons.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00A3AE",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Clear complete words with a byte index.",
+      "notes": {
+        "00A3AE": "Set M16 but leave X8. A and its hidden high byte are never loaded.",
+        "00A3B0": "The immediate is a byte. Offset 20 selects the eleventh word.",
+        "00A3B2": "Zero both bytes even if no ownership or energy bits are set.",
+        "00A3B7": "Repeat at offsets 20, 18, …, 0. The last two decrements produce $FF then $FE.",
+        "00A3B9": "Restore byte A without changing the last decrement flags.",
+        "00A3BB": "X=$FE, N set and Z clear. B:A, Y, D, DBR, C and V survive."
+      }
+    },
+    {
+      "at": "00997F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Fresh outer dispatch.",
+      "notes": {
+        "00997F": "Start at the first outer table entry.",
+        "009989": "Offset zero selects $9995."
+      }
+    },
+    {
+      "at": "009995",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Initializer in the original life-cycle review.",
+      "notes": {
+        "009995": "Clear the stage selector first.",
+        "0099B2": "Two reserve lives.",
+        "0099B7": "Initial health capacity 16.",
+        "0099CB": "First tank pair.",
+        "0099CE": "Second tank pair ends at $1FBA, immediately before the new range.",
+        "0099D3": "Clear all eleven words.",
+        "0099D8": "Replace only the final high byte. The paired low byte was just cleared.",
+        "0099DD": "Select the active directory for the next dispatch."
+      }
+    },
+    {
+      "at": "00C5C7",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Later pause reset from the existing review.",
+      "notes": {
+        "00C5C7": "The tenth word at $1FCD has a separate reset. The eleventh word survives this pair."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB7",
+      "size": 4,
+      "meaning": "Four tank bytes just below the first cleared word. Only the caller clears them.",
+      "refs": [
+        "0099CB",
+        "0099CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB",
+      "size": 16,
+      "meaning": "First eight resource words used by inventory checks.",
+      "refs": [
+        "00A3B0",
+        "00A3B2",
+        "00A3B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCB",
+      "size": 2,
+      "meaning": "Ninth word, the Hyper Charge resource.",
+      "refs": [
+        "00A3B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCD",
+      "size": 2,
+      "meaning": "Tenth word. Pause initialization separately clears its two bytes.",
+      "refs": [
+        "00A3B2",
+        "00C5C7",
+        "00C5CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCF",
+      "size": 2,
+      "meaning": "Eleventh word. The first store clears both bytes, then the caller sets only bit 14.",
+      "refs": [
+        "00A3B0",
+        "00A3B2",
+        "0099D8"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "+$D0",
+      "size": 3,
+      "meaning": "Outer selector and two nested selectors after initialization.",
+      "refs": [
+        "00997F",
+        "009987",
+        "0099DD",
+        "0099DF",
+        "0099E1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009991",
+      "width": 2,
+      "bank": "00",
+      "target": "009995",
+      "use": "009989",
+      "meaning": "First outer dispatch."
+    },
+    {
+      "at": "0099D4",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3AE",
+      "use": "0099D3",
+      "meaning": "Clear inventory after the four tank bytes."
+    }
+  ],
+  "gaps": [
+    "Regression. Check descending word order and both neighboring bytes in isolation. Then start at $00:997F and stop at $00:99E3. Verify the final high byte was written twice, first zero then $40. Continue through the refill test to distinguish the new $4000 from the later $DC00.",
+    "X1 clears nine words from $1F87. X2 also clears eleven, starting one byte below X3 at $1FBA. In XSharp, GameManager holds a dictionary of energy values and RestoreMovieWeapons reads only the eight boss records. An empty weapon dictionary does not encode the final $4000 seed. Establish the eleventh word’s downstream role before assigning a weapon or menu action to it."
+  ]
+}

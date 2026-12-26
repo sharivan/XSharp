@@ -1,0 +1,258 @@
+{
+  "id": "x2-shared-008a8d",
+  "title": "Three direct HDMA tables for the point-five opening scene",
+  "game": "X2",
+  "summary": "Entry `$00:8A8D` at file offset `$000A8D` in the unheadered image. The JSR at $00:8A37 follows $00:A151 and precedes $00:A1F0. The three channel records address $00:0952, $00:0962 and $00:0972 themselves. The later conditional copy to $0902..$0951 does not rebase these pointers. Two mode-zero channels each carry a single byte to a BG register. A mode-three channel sends two bytes each to $2111 and $2112. All three use lengths 84, 84, 1, then a zero terminator. The first two four-byte scroll payloads are left untouched here. The existing $7E:2043 review identifies the optional writer for those exact holes. The caller has D=0, DBR=$06 and M8/X8. The producer uses absolute byte writes and no direct-page data.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-shared-04cb8e.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharpShared/Graphics/Snes/SnesHdmaTable.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_scene_services.py"
+  ],
+  "gaps": [
+    "SnesHdmaTable.Decode accepts widths one and four and retains the last value after the zero descriptor. It needs complete row bytes supplied by its caller. The two inherited payloads and the $1F75 gate are absent from that API. X2NormalNmiWorkPlanner explicitly assumes no HDMA. Verify the caller supplies the right table generation before assessing visual parity.",
+    "Regression seeds every byte across the descriptor and staging areas, checks that the last three writes set only the activity flags and compares the untouched bytes. A second probe runs the real $8A30 sequence through $8A3A and the relocated ordinary interrupt with both values of the duplication gate. The channel addresses still reference the upper interval after the 80-byte copy.",
+    "These CPU tests do not run an HDMA engine. Capture the first visible row, the final register state beyond the third record and the correlation between actor $6D, $1F75 and the two payloads on this exact scene. A compatible writer alone does not prove admission or exact scanline alignment."
+  ],
+  "blocks": [
+    {
+      "at": "008A33",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Opening scene after the VRAM word clear.",
+      "notes": {
+        "008A33": "Populate the $7F:D000 work buffer.",
+        "008A37": "Install the records below.",
+        "008A3A": "Continue into the common checkpoint load."
+      }
+    },
+    {
+      "at": "008A8D",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Construct the five active configuration bytes of three seven-byte descriptors. Their enable flags are written later.",
+      "notes": {
+        "008A8D": "Channel 4, direct mode 0.",
+        "008A92": "Byte port $2109, BG3 screen layout.",
+        "008A97": "Low address $52.",
+        "008A9C": "High address $09.",
+        "008AA1": "Table bank zero. Leave the indirect-bank field at $08EC unchanged.",
+        "008AA4": "Channel 3, also direct mode 0.",
+        "008AA9": "Byte port $210C, BG3 and BG4 character base.",
+        "008AAE": "Low address $62.",
+        "008AB8": "Complete $00:0962. Retain $08F3.",
+        "008ABD": "Channel 2, direct mode 3.",
+        "008AC2": "Start at $2111. The transfer order is $2111 twice then $2112 twice.",
+        "008AC7": "Low address $72.",
+        "008AD1": "Complete $00:0972. Retain $08FA."
+      }
+    },
+    {
+      "at": "008AD4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Screen layout stream. Bit seven is clear on every count.",
+      "notes": {
+        "008AD6": "First span of 84 lines.",
+        "008AD9": "Second span of 84.",
+        "008ADE": "One last transfer.",
+        "008AE1": "Terminate after those three records.",
+        "008AE6": "Use $31 for both long spans.",
+        "008AEE": "Final span writes $0A."
+      }
+    },
+    {
+      "at": "008AF1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Character base stream.",
+      "notes": {
+        "008AF3": "Same pair of 84-line spans.",
+        "008AFB": "Same single-line tail.",
+        "008AFE": "Zero terminator.",
+        "008B03": "Both long payloads are one.",
+        "008B0B": "Last payload is zero."
+      }
+    },
+    {
+      "at": "008B0E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "BG3 scroll stream and final activation. There is no bulk clear of this table.",
+      "notes": {
+        "008B10": "First 84-line record retains $0973..$0976.",
+        "008B13": "Second retains $0978..$097B.",
+        "008B18": "One trailing record of four bytes.",
+        "008B1B": "Set the terminator before writing the last payload.",
+        "008B1E": "Begin clearing only the final horizontal and vertical words.",
+        "008B27": "Fourth and last zero payload byte.",
+        "008B2C": "Enable channel 4.",
+        "008B2F": "Enable channel 3.",
+        "008B32": "Enable channel 2. The flags trigger programming when the interrupt processes work.",
+        "008B35": "RTS leaves A low one, N and Z clear, B, C, V, X, Y, D and DBR unchanged. No hardware store or $C4 write here."
+      }
+    },
+    {
+      "at": "08813D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional payload replacement just before the existing seven-record programmer. D=0, byte A and word indexes on entry.",
+      "notes": {
+        "08813D": "Read the gate also incremented by actor $6D at $02:D4D0.",
+        "088140": "Skip both copies when the gate is zero.",
+        "088144": "Load the first word from the pair written at $04:CC1C and $04:CC2D.",
+        "088147": "First span horizontal word.",
+        "08814A": "Second span horizontal word.",
+        "088150": "First span vertical word.",
+        "088153": "Second span vertical word."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$08E6",
+      "size": 7,
+      "meaning": "Channel 4. Enable, mode, port, 24-bit table address and inherited indirect bank.",
+      "refs": [
+        "008A8D",
+        "008A92",
+        "008A97",
+        "008A9C",
+        "008AA1",
+        "008B2C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$08ED",
+      "size": 7,
+      "meaning": "Channel 3 with the same layout.",
+      "refs": [
+        "008AA4",
+        "008AA9",
+        "008AAE",
+        "008AB3",
+        "008AB8",
+        "008B2F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$08F4",
+      "size": 7,
+      "meaning": "Channel 2 with the same layout. Mode 3 has a four-byte direct payload.",
+      "refs": [
+        "008ABD",
+        "008AC2",
+        "008AC7",
+        "008ACC",
+        "008AD1",
+        "008B32"
+      ]
+    },
+    {
+      "base": "Table bank $00",
+      "offset": "$0952",
+      "size": 7,
+      "meaning": "Three count and BG3SC byte pairs followed by zero.",
+      "refs": [
+        "008AD6",
+        "008AD9",
+        "008ADE",
+        "008AE1",
+        "008AE6",
+        "008AE9",
+        "008AEE"
+      ]
+    },
+    {
+      "base": "Table bank $00",
+      "offset": "$0962",
+      "size": 7,
+      "meaning": "Three count and BG34NBA byte pairs followed by zero.",
+      "refs": [
+        "008AF3",
+        "008AF6",
+        "008AFB",
+        "008AFE",
+        "008B03",
+        "008B06",
+        "008B0B"
+      ]
+    },
+    {
+      "base": "Table bank $00",
+      "offset": "$0972",
+      "size": 16,
+      "meaning": "Three five-byte records plus terminator. The first two payloads are inherited or conditionally overwritten.",
+      "refs": [
+        "008B10",
+        "008B13",
+        "008B18",
+        "008B1B",
+        "008B1E",
+        "008B27",
+        "088147",
+        "08814A",
+        "088150",
+        "088153"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F75",
+      "size": 1,
+      "meaning": "Nonzero requests duplication into the first two scroll records before hardware programming.",
+      "refs": [
+        "08813D",
+        "088140"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0992",
+      "size": 4,
+      "meaning": "Horizontal and vertical source words in the same $50-byte interval.",
+      "refs": [
+        "088144",
+        "08814D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008A34",
+      "width": 3,
+      "target": "00A151",
+      "use": "008A33",
+      "meaning": "Populate the $7F:D000 work buffer."
+    },
+    {
+      "at": "008A38",
+      "width": 2,
+      "bank": "00",
+      "target": "008A8D",
+      "use": "008A37",
+      "meaning": "Install the records below."
+    },
+    {
+      "at": "008A3B",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1F0",
+      "use": "008A3A",
+      "meaning": "Continue into the common checkpoint load."
+    }
+  ]
+}

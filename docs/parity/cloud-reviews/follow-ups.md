@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 98 additional test methods exercise the 51 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 169 additional test methods exercise the 78 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -84,5 +84,47 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`00:1FF3`](../native-code/x3/x3-boot-scheduler.md) | `06:8075` | `030075` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
 | X3 | [`00:1FF7`](../native-code/x3/x3-boot-scheduler.md) | `06:8079` | `030079` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
 | X3 | [`00:1FFB`](../native-code/x3/x3-boot-scheduler.md) | `06:807D` | `03007D` | 8/8 | 1 | — | Reset, hardware setup stream and the first task switch |
+
+## X1 scene transitions and demonstration inputs
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:A1CA`](../native-code/x1/x1-shared-80a1ca.md) | `80:A1CA` | `0021CA` | 8/8 | 4 | — | First post-Sigma record, equipment transfer and the enclosing scene clock |
+| X1 | [`80:A258`](../native-code/x1/x1-shared-80a258.md) | `80:A258` | `002258` | 8/8 | 4 | — | Moving scene record and the four random draws after each successful allocation |
+| X1 | [`80:A2CD`](../native-code/x1/x1-shared-80a2cd.md) | `80:A2CD` | `0022CD` | 8/8 | 6 | — | Dedicated 31-record pass and retirement on the first negative marker |
+| X1 | [`80:A371`](../native-code/x1/x1-shared-80a371.md) | `80:A371` | `002371` | 8/8 | 5 | — | Delayed follower, five pose scripts and the post-submission X copy |
+| X1 | [`80:A441`](../native-code/x1/x1-shared-80a441.md) | `80:A441` | `002441` | 8/8 | 4 | — | Fixed scene record and its position behind the small-record queue |
+| X1 | [`80:A520`](../native-code/x1/x1-shared-80a520.md) | `80:A520` | `002520` | 8/8 | 2 | — | Stage-zero completion, two text requests and a terminal yielding loop |
+| X1 | [`80:ABB0`](../native-code/x1/x1-shared-80abb0.md) | `80:ABB0` | `002BB0` | 8/8 | 2 | — | Optional weapon demonstration, text waits and scripted player input |
+
+## X2 command ring, scene setup and transfer loops
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:84E3`](../native-code/x2/x2-shared-0084e3.md) | `00:84E3` | `0004E3` | 8/8 | 4 | — | Pause request pair, preserving close call and interrupt gates |
+| X2 | [`00:84E9`](../native-code/x2/x2-shared-0084e3.md) | `00:84E9` | `0004E9` | 8/8 | 4 | — | Pause request pair, preserving close call and interrupt gates |
+| X2 | [`00:84F5`](../native-code/x2/x2-shared-0084f5.md) | `00:84F5` | `0004F5` | 8/8 | 6 | — | Five $F0 call sites and their inherited argument bytes |
+| X2 | [`00:885B`](../native-code/x2/x2-shared-00885b.md) | `00:885B` | `00085B` | 8/8 | 4 | — | Restoring the default IRQ target after two opening phases or a skip |
+| X2 | [`00:8A5D`](../native-code/x2/x2-shared-008a5d.md) | `00:8A5D` | `000A5D` | 8/8 | 4 | — | Opening point five clears 32 VRAM words and defers display release |
+| X2 | [`00:8A8D`](../native-code/x2/x2-shared-008a8d.md) | `00:8A8D` | `000A8D` | 8/8 | 3 | — | Three direct HDMA tables for the point-five opening scene |
+| X2 | [`00:8C80`](../native-code/x2/x2-shared-008c80.md) | `00:8C80` | `000C80` | 8/8 | 3 | — | Opening scroll pair, staggered starts and four palette passes |
+| X2 | [`04:B740`](../native-code/x2/x2-shared-04b740.md) | `04:B740` | `023740` | 8/8 | 2 | — | Magna Centipede transform sampling, Cx4 command and seven transfer records |
+
+## X3 inventory, transfers and actor scheduling
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:9043`](../native-code/x3/x3-shared-009043.md) | `00:9043` | `001043` | 8/8 | 1 | — | Opening map uploads, discarded queue entry and repeated palette setup |
+| X3 | [`00:9050`](../native-code/x3/x3-shared-009043.md) | `00:9050` | `001050` | 8/8 | 2 | — | Opening map uploads, discarded queue entry and repeated palette setup |
+| X3 | [`00:A3AE`](../native-code/x3/x3-shared-00a3ae.md) | `00:A3AE` | `0023AE` | 8/8 | 2 | — | Fresh inventory, eleven descending clears and the final high-byte seed |
+| X3 | [`00:A3BC`](../native-code/x3/x3-shared-00a3bc.md) | `00:A3BC` | `0023BC` | 8/8 | 3 | — | Stage-entry refill, Hyper Charge threshold and the player flag pair |
+| X3 | [`00:D521`](../native-code/x3/x3-shared-00d521.md) | `00:D521` | `005521` | 8/8 | 3 | — | Pause health bar, four-point segments and the short final cell |
+| X3 | [`00:DA7F`](../native-code/x3/x3-shared-00da7f.md) | `00:DA7F` | `005A7F` | 8/8 | 4 | — | Three fixed armor records, one-time assembly setup and live pose mirroring |
+| X3 | [`01:81D3`](../native-code/x3/x3-shared-0181d3.md) | `01:81D3` | `0081D3` | 8/8 | 2 | — | Optional stage entry, two palette requests and the three command positions |
+| X3 | [`01:81A6`](../native-code/x3/x3-shared-0181d3.md) | `01:81A6` | `0081A6` | 8/8 | 2 | — | Optional stage entry, two palette requests and the three command positions |
+| X3 | [`01:81BC`](../native-code/x3/x3-shared-0181d3.md) | `01:81BC` | `0081BC` | 8/8 | 2 | — | Optional stage entry, two palette requests and the three command positions |
+| X3 | [`03:DB75`](../native-code/x3/x3-shared-03db75.md) | `03:DB75` | `01DB75` | 8/8 | 2 | — | Ride Armor station beam, live green samples and deployment timing |
+| X3 | [`03:DB11`](../native-code/x3/x3-shared-03db75.md) | `03:DB11` | `01DB11` | 8/8 | 1 | — | Ride Armor station beam, live green samples and deployment timing |
+| X3 | [`03:DB86`](../native-code/x3/x3-shared-03db75.md) | `03:DB86` | `01DB86` | 8/8 | 2 | — | Ride Armor station beam, live green samples and deployment timing |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

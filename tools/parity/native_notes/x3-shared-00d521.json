@@ -1,0 +1,302 @@
+{
+  "id": "x3-shared-00d521",
+  "game": "X3",
+  "title": "Pause health bar, four-point segments and the short final cell",
+  "summary": "$00:D521 (headerless file offset $005521). Both callers use A=$30, byte indexes, DBR=$06 and binary arithmetic. Reserve transfer has D=$1ED8, opening setup has D zero. Absolute addressing makes the queue producer independent of D. For an ordinary even capacity of 16 through 32 let q be capacity divided by four with the remainder discarded. One inline request targets VRAM word $5953 and carries q plus two words. The cursor grows by 2q plus eight bytes. This extends the reserve and label reviews through the health request and the order of the three outgoing records on a one-tank update.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-shared-00c8e9.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs",
+    "XSharp.Tests/X3PauseMenuTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D521",
+      "m": 8,
+      "x": 8,
+      "count": 39,
+      "role": "Header, count, current health and a partial segment.",
+      "notes": {
+        "00D521": "Remember the attribute byte at absolute $0007.",
+        "00D524": "Prepare the word $3000.",
+        "00D527": "Read the committed end as an eight-bit index.",
+        "00D52C": "Mode $80 increments the destination after the high byte.",
+        "00D534": "Destination word $5953.",
+        "00D53D": "Leading word $3010. B remains the attribute after narrowing.",
+        "00D545": "Keep bit one for the short final cell. Bit zero has no effect.",
+        "00D54F": "q is the number of full-width segment positions.",
+        "00D556": "Byte count 2q + 4 includes both end words and excludes the four-byte header.",
+        "00D55E": "Six increments skip the header and leading word.",
+        "00D55F": "Use the complete health byte, without the admission mask from $00:C8AB.",
+        "00D568": "Zero takes the empty segment path.",
+        "00D56C": "Four or more permits a full segment.",
+        "00D56E": "For one through three clear the residual but keep A unchanged.",
+        "00D572": "Produce $12, $13 or $14."
+      }
+    },
+    {
+      "at": "00D576",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Empty segment.",
+      "notes": {
+        "00D576": "No further reduction is needed."
+      }
+    },
+    {
+      "at": "00D57A",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Full segment, common store and ordinary end.",
+      "notes": {
+        "00D57B": "Spend four points.",
+        "00D580": "Full segment index $15.",
+        "00D582": "Write the segment index and then the saved attribute.",
+        "00D58D": "The loop tests only after emitting a word. A zero initial count would take 256 iterations.",
+        "00D595": "Bit one of capacity chooses the alternate end.",
+        "00D597": "A multiple-of-four capacity ends in $3016 even when the last segment is full."
+      }
+    },
+    {
+      "at": "00D5A4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Short end and common publication.",
+      "notes": {
+        "00D5A7": "For valid even capacities with two extra points, add zero through two. No clamp prevents a larger synthetic remainder.",
+        "00D5B3": "Advance over the last word.",
+        "00D5B5": "Publish only after all payload stores. X wraps independently of absolute indexed addresses.",
+        "00D5B8": "M8/X8, B:A=$3030 at both callers. D, DBR and Y survive. X is the new cursor and sets N/Z. For the 225 valid capacity and health pairs V clears. C is set only for a multiple-of-four capacity and a positive multiple-of-four health."
+      }
+    },
+    {
+      "at": "00C90F",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Reserve transfer from the earlier pause review.",
+      "notes": {
+        "00C915": "Equality skips only the health increment.",
+        "00C918": "Commit new health before scheduling its bar.",
+        "00C91B": "Consume a budget step even when health is full.",
+        "00C92F": "Repack first on the last visit.",
+        "00C938": "Health first, using the post-transfer byte.",
+        "00C93B": "Follow with the pair of reserve records for each owned slot in the prefix."
+      }
+    },
+    {
+      "at": "00CC6E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Opening setup from the label review.",
+      "notes": {
+        "00CC6E": "Refresh reserves before the health request on this route.",
+        "00CC71": "Scheduler boundary.",
+        "00CC76": "Same attribute and health service.",
+        "00CC79": "Another boundary before the label.",
+        "00CC7E": "Set the inactive label."
+      }
+    },
+    {
+      "at": "08827F",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Consumer shared with the reserve queue.",
+      "notes": {
+        "088281": "A zero end cursor suppresses the entire list.",
+        "088290": "Read mode $80 for the health request.",
+        "088296": "Destination low then high.",
+        "0882A2": "Read the byte count, excluding header.",
+        "0882AF": "Channel zero starts at the inline payload.",
+        "0882BC": "Issue the request before advancing to the reserve records.",
+        "0882C3": "A carry here loops locally. There is no producer capacity check.",
+        "0882CA": "Clear the cursor after the last record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Capacity bit one, either zero or two.",
+      "refs": [
+        "00D547",
+        "00D592"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Remaining full-width segment positions.",
+      "refs": [
+        "00D54F",
+        "00D58D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Remaining health after each segment. The short end reads it without further decrement.",
+      "refs": [
+        "00D562",
+        "00D56E",
+        "00D57D",
+        "00D5A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Zero low byte and attribute high byte.",
+      "refs": [
+        "00D521",
+        "00D524",
+        "00D53A",
+        "00D585"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "Committed queue end and next starting offset.",
+      "refs": [
+        "00D527",
+        "00D5B5",
+        "08827F",
+        "0882CA"
+      ]
+    },
+    {
+      "base": "Record at $0600 plus old cursor",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Mode, little-endian VRAM destination, then payload length in bytes.",
+      "refs": [
+        "00D52C",
+        "00D534",
+        "00D556",
+        "088290",
+        "088296",
+        "0882A2"
+      ]
+    },
+    {
+      "base": "Record at $0600 plus old cursor",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Leading word, followed by q segment words and one final word.",
+      "refs": [
+        "00D53D",
+        "00D582",
+        "00D599",
+        "00D5AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Raw current health. The writer never changes it.",
+      "refs": [
+        "00C90F",
+        "00C918",
+        "00D55F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "Maximum health. The producer does no range check.",
+      "refs": [
+        "00C912",
+        "00D542",
+        "00D54A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C930",
+      "width": 2,
+      "bank": "00",
+      "target": "00CEAC",
+      "use": "00C92F",
+      "meaning": "Completion repack."
+    },
+    {
+      "at": "00C939",
+      "width": 2,
+      "bank": "00",
+      "target": "00D521",
+      "use": "00C938",
+      "meaning": "Health after reserve spending."
+    },
+    {
+      "at": "00C93C",
+      "width": 2,
+      "bank": "00",
+      "target": "00D485",
+      "use": "00C93B",
+      "meaning": "Reserve refresh."
+    },
+    {
+      "at": "00CC6F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D485",
+      "use": "00CC6E",
+      "meaning": "Opening reserve refresh."
+    },
+    {
+      "at": "00CC72",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00CC71",
+      "meaning": "Boundary before health."
+    },
+    {
+      "at": "00CC77",
+      "width": 2,
+      "bank": "00",
+      "target": "00D521",
+      "use": "00CC76",
+      "meaning": "Opening health request."
+    },
+    {
+      "at": "00CC7A",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00CC79",
+      "meaning": "Boundary after health."
+    },
+    {
+      "at": "00CC7F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D415",
+      "use": "00CC7E",
+      "meaning": "Opening label."
+    }
+  ],
+  "gaps": [
+    "Regression. Sweep all 225 valid capacity and health pairs. Check the 18-point end at health 16, 17 and 18. Execute the relocated consumer on a health update plus the two records for one reserve. Verify the last-step repack, nonterminal order, cursor wrap and a synthetic zero segment count separately.",
+    "X3PauseMenuRaster uses the same leading word, per-segment clamp and final-word split on the accepted domain. GetNativePauseView bounds health and forces an even capacity within 16 through 32. The CPU accepts malformed inputs, including a raw $FF health byte. At capacity 18 that yields final word $3006 through byte wrap. Establish reachability before treating any malformed case as a gameplay divergence.",
+    "The consumer test checks programmed DMA registers only. The maximum simultaneous queue size and display timing in a running menu remain unmeasured."
+  ]
+}

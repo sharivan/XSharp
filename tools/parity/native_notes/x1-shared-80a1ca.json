@@ -1,0 +1,696 @@
+{
+  "id": "x1-shared-80a1ca",
+  "game": "X1",
+  "title": "First post-Sigma record, equipment transfer and the enclosing scene clock",
+  "summary": "X1 USA v1.0, $80:A1CA at headerless file offset $0021CA. After all eight progress bits and fortress state four select $80:9C8F, the modal dispatcher runs the record at $1428 first among five companions. The record starts at (160,0), advances eight pixels down and attempts submission on each of ten visits. On the tenth movement it queues five equipment-dependent rows. After a separate 30-visit delay, 64 admitted clock values move horizontal scroll by minus one each. The global controller independently waits for a text task before the stage-zero handoff.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-65.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-808bcb.md",
+    "docs/parity/native-code/x1/x1-shared-808a45.md",
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "docs/parity/native-code/x1/x1-shared-80c8db.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-44.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/X1TransferTiming.cs",
+    "XSharp.Tests/BossVictoryTests.cs",
+    "tools/parity/test_x1_scene_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "809C13",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing eight-bit completion test has succeeded. x1-actor-65 identifies the producer of fortress value four at $88:CE6D.",
+      "notes": {
+        "809C16": "Only value four takes this route.",
+        "809C1A": "Enter the special scene continuation."
+      }
+    },
+    {
+      "at": "809C8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The stage-zero redirect takes place after the modal call.",
+      "notes": {
+        "809C8F": "Wait here for the whole scene.",
+        "809C94": "Route byte one.",
+        "809C97": "Select stage zero.",
+        "809CA0": "Outer mode two, phase $16."
+      }
+    },
+    {
+      "at": "80A045",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "One iteration in x1-shared-80891b. DBR $86, M8/X8. Each companion installs its own D.",
+      "notes": {
+        "80A048": "D = $1E48 for the enclosing phase.",
+        "80A04B": "Dispatch first, including on the pass that eventually clears +$00.",
+        "80A04E": "Replace D with $1428.",
+        "80A051": "Replace D with $0E68.",
+        "80A054": "Scan the small records after possible creation.",
+        "80A057": "Update the linked record at $0EA8.",
+        "80A05A": "Submit the fixed record at $0EE8 last.",
+        "80A060": "D zero for presentation.",
+        "80A067": "The companions and display still ran on the terminating pass.",
+        "80A069": "Only an active scene yields here."
+      }
+    },
+    {
+      "at": "80A099",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase zero. This completes the setup after the three resets reviewed in x1-shared-80891b.",
+      "notes": {
+        "80A099": "Clear transient records, including the five companions' work areas.",
+        "80A0A2": "Mark the scene active after the clear.",
+        "80A0A6": "Select phase two.",
+        "80A0B4": "D zero for the staging sequences.",
+        "80A0B7": "Load byte selectors $6A, $6C, $6E, $70 with one explicit wait after each.",
+        "80A0D5": "Widen indexes before the next pair of selectors.",
+        "80A0E4": "Add displacement $40 in colors.",
+        "80A0F3": "Start the separate $40 task.",
+        "80A0F6": "D returns to $1E48.",
+        "80A0FC": "The first countdown is 720 visits, word-sized. Phase zero does not decrement it."
+      }
+    },
+    {
+      "at": "80A133",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End of phase two. Reuse the 720-count wait, channel search and phase-four pointer updates in x1-shared-808bcb.",
+      "notes": {
+        "80A135": "Issue command $21 after acquiring the slot. Phase four advances on 20 samples with $0B9B divisible by four."
+      }
+    },
+    {
+      "at": "80A165",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase six starts with timer 60 and three color bytes at 31.",
+      "notes": {
+        "80A165": "Only the low timer byte now changes.",
+        "80A16B": "After the initial 60, each additional decrement takes two visits.",
+        "80A171": "Write the same decremented amount to all three components.",
+        "80A180": "31 steps take 120 visits, then enter phase eight.",
+        "80A182": "Clear the color control pair.",
+        "80A18A": "Wait another 60."
+      }
+    },
+    {
+      "at": "80A18D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase eight.",
+      "notes": {
+        "80A193": "Forward command $2C once on expiry.",
+        "80A199": "Reload 60 visits.",
+        "80A19D": "Advance to $0A."
+      }
+    },
+    {
+      "at": "80A1A0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase $0A.",
+      "notes": {
+        "80A1A6": "Request text program $60 using task displacement $30.",
+        "80A1AC": "Override the worker defaults after registration.",
+        "80A1AF": "Set this option to one as well.",
+        "80A1B4": "Enter the completion wait."
+      }
+    },
+    {
+      "at": "80A1B7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase $0C.",
+      "notes": {
+        "80A1B7": "Count even a visit that sees a busy text task.",
+        "80A1BD": "Any nonzero state keeps the scene active.",
+        "80A1BF": "On zero clear the enclosing active byte.",
+        "80A1C5": "Issue command $F6 with Y = 3 before the final companion pass."
+      }
+    },
+    {
+      "at": "80A1CA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First companion, M8/X8, DBR $86. D is replaced, independent of incoming value. Binary arithmetic throughout.",
+      "notes": {
+        "80A1CD": "D = $1428 until the next companion.",
+        "80A1CE": "Read a byte phase from $1429.",
+        "80A1D0": "Jump by even displacement to a local RTS. There is no phase bounds check."
+      }
+    },
+    {
+      "at": "80A1DD",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Companion phase zero only initializes and requests transfers.",
+      "notes": {
+        "80A1DF": "Choose phase two.",
+        "80A1E3": "Set display attributes.",
+        "80A1E9": "Resource ID $FF selects the source displacement at $7F:81FE.",
+        "80A1EB": "Pose group zero.",
+        "80A1F2": "Image directory pointer in bank $85.",
+        "80A1F4": "Set integer Y to zero. Fractions come from the previous transient clear.",
+        "80A1F9": "Integer X = 160.",
+        "80A1FE": "Vertical 8.8 value minus eight. Movement subtracts it.",
+        "80A204": "Pose $47 selects $AF:A345. Its first marker is already negative.",
+        "80A208": "Consume the image request. No frame-advance service runs in this record.",
+        "80A20E": "Ten motion visits.",
+        "80A212": "Issue command $0E. No actor submission on setup."
+      }
+    },
+    {
+      "at": "80A217",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Companion phase two.",
+      "notes": {
+        "80A217": "Subtract signed vertical speed from the 16.8 coordinate.",
+        "80A21B": "Count down after each move.",
+        "80A221": "On zero enter phase four.",
+        "80A225": "Set a distinct 30-visit timer.",
+        "80A227": "Append five equipment rows before the last submission.",
+        "80A22A": "Try the standard queue even on the tenth move to Y = 80."
+      }
+    },
+    {
+      "at": "80A22F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Companion phase four.",
+      "notes": {
+        "80A22F": "No submissions during this delay.",
+        "80A235": "Prepare 64 accepted scroll writes.",
+        "80A239": "Enable the scheduler gate on later visits."
+      }
+    },
+    {
+      "at": "80A23C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Companion phase six.",
+      "notes": {
+        "80A23F": "Only the low two scheduler bits matter.",
+        "80A241": "No change on three of four counts.",
+        "80A248": "Decrement the scroll shadow as a word, including wrap at zero.",
+        "80A24E": "Only a real scroll write spends a count.",
+        "80A254": "Finish at phase eight. No global completion test uses this byte."
+      }
+    },
+    {
+      "at": "80A257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Companion phase eight.",
+      "notes": {
+        "80A257": "Idle. All phases return M8/X8 and D = $1428, without a stable arithmetic result. In idle X = 8, N/Z clear from LDX."
+      }
+    },
+    {
+      "at": "80A472",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Equipment rows at file offset $002472. The absolute scratch accesses deliberately ignore D = $1428.",
+      "notes": {
+        "80A475": "Keep native helmet bit zero and body bit two.",
+        "80A477": "Shift the body bit down to bit one.",
+        "80A47A": "Put the old helmet bit back at bit zero via carry.",
+        "80A47E": "Index zero through three.",
+        "80A484": "First multiply by eight.",
+        "80A48A": "Now 32 + 8 bytes per index.",
+        "80A48E": "First source byte $86:88E8 + 40 times the index.",
+        "80A497": "Destination starts at VRAM word $5172.",
+        "80A49D": "Five rows.",
+        "80A4A0": "Start at the live byte cursor.",
+        "80A4AC": "Advance 32 VRAM words per row.",
+        "80A4B5": "Each row is eight bytes.",
+        "80A4BF": "Advance the low source word by eight.",
+        "80A4C9": "Transfer mode byte $80.",
+        "80A4CE": "Fixed bank $86.",
+        "80A4D3": "Advance cursor modulo 256 without checking capacity.",
+        "80A4D6": "Only decrement the low byte of the counter.",
+        "80A4DB": "Publish once after 40 descriptor bytes. Z set by the last DEC. C/V come from the final cursor addition."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1428",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even local phase 0, 2, 4, 6, 8.",
+      "refs": [
+        "80A1CE",
+        "80A1DF",
+        "80A221",
+        "80A239",
+        "80A254"
+      ]
+    },
+    {
+      "base": "D = $1428",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, fixed at 160.",
+      "refs": [
+        "80A1F9"
+      ]
+    },
+    {
+      "base": "D = $1428",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical 16.8 position, fractional byte first.",
+      "refs": [
+        "80A1F4",
+        "80A217"
+      ]
+    },
+    {
+      "base": "D = $1428",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Staging displacement selector.",
+      "refs": [
+        "80A1E9",
+        "80A208"
+      ]
+    },
+    {
+      "base": "D = $1428",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Pose group zero.",
+      "refs": [
+        "80A1EB",
+        "80A204"
+      ]
+    },
+    {
+      "base": "D = $1428",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical 8.8 speed subtracted each move.",
+      "refs": [
+        "80A1FE",
+        "80A217"
+      ]
+    },
+    {
+      "base": "D = $1428",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "30-visit delay.",
+      "refs": [
+        "80A225",
+        "80A22F"
+      ]
+    },
+    {
+      "base": "D = $1428",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Motion count ten and later accepted scroll count 64.",
+      "refs": [
+        "80A20E",
+        "80A21B",
+        "80A235",
+        "80A24E"
+      ]
+    },
+    {
+      "base": "D = $1428",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Image directory in bank $85.",
+      "refs": [
+        "80A1F2",
+        "80A208"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E48",
+      "size": 2,
+      "meaning": "Scene activity and even phase. The low byte controls looping after the display pass.",
+      "refs": [
+        "80A064",
+        "80A0A2",
+        "80A0A6",
+        "80A1BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E58",
+      "size": 2,
+      "meaning": "Scene countdown, word 720 then only the low byte for the later waits.",
+      "refs": [
+        "80A0FC",
+        "80A165",
+        "80A1A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Worker status. Zero releases the modal dispatcher.",
+      "refs": [
+        "80A1BA",
+        "80A1BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Separate stage clock incremented during the final wait.",
+      "refs": [
+        "80A1B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9B",
+      "size": 1,
+      "meaning": "Scheduler counter gates horizontal scrolling separately from the outer channel sequence.",
+      "refs": [
+        "80A23C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 2,
+      "meaning": "Horizontal scroll shadow. Decremented modulo 65536.",
+      "refs": [
+        "80A245",
+        "80A249"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Raw X1 equipment flags. Native mask $05 is helmet and body.",
+      "refs": [
+        "80A472",
+        "80A475"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 6,
+      "meaning": "Three word scratch locations for source, destination and row count.",
+      "refs": [
+        "80A491",
+        "80A497",
+        "80A49D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Exclusive byte offset of transfer list at $0500.",
+      "refs": [
+        "80A4A0",
+        "80A4DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500 + X",
+      "size": 8,
+      "meaning": "Control $80, destination word, byte count, source word and bank $86.",
+      "refs": [
+        "80A4C9",
+        "80A4A8",
+        "80A4B5",
+        "80A4BB",
+        "80A4CE"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$008E",
+      "size": 2,
+      "meaning": "Selector $47. Add the word to the group base for $AF:A345. Initial duration 255, marker $80 and image $3C.",
+      "refs": [
+        "80A204"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80A08B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A099",
+      "use": "80A04B",
+      "meaning": "Offset $00. Clear and stage."
+    },
+    {
+      "at": "80A08D",
+      "width": 2,
+      "bank": "80",
+      "target": "80A101",
+      "use": "80A04B",
+      "meaning": "Offset $02. Wait 720."
+    },
+    {
+      "at": "80A08F",
+      "width": 2,
+      "bank": "80",
+      "target": "80A13A",
+      "use": "80A04B",
+      "meaning": "Offset $04. Update HDMA."
+    },
+    {
+      "at": "80A091",
+      "width": 2,
+      "bank": "80",
+      "target": "80A165",
+      "use": "80A04B",
+      "meaning": "Offset $06. Reduce fixed color."
+    },
+    {
+      "at": "80A093",
+      "width": 2,
+      "bank": "80",
+      "target": "80A18D",
+      "use": "80A04B",
+      "meaning": "Offset $08. Wait 60."
+    },
+    {
+      "at": "80A095",
+      "width": 2,
+      "bank": "80",
+      "target": "80A1A0",
+      "use": "80A04B",
+      "meaning": "Offset $0A. Wait 60 and start text."
+    },
+    {
+      "at": "80A097",
+      "width": 2,
+      "bank": "80",
+      "target": "80A1B7",
+      "use": "80A04B",
+      "meaning": "Offset $0C. Wait for release."
+    },
+    {
+      "at": "80A1D3",
+      "width": 2,
+      "bank": "80",
+      "target": "80A1DD",
+      "use": "80A1D0",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "80A1D5",
+      "width": 2,
+      "bank": "80",
+      "target": "80A217",
+      "use": "80A1D0",
+      "meaning": "Offset $02. Move and submit."
+    },
+    {
+      "at": "80A1D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80A22F",
+      "use": "80A1D0",
+      "meaning": "Offset $04. Delay."
+    },
+    {
+      "at": "80A1D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80A23C",
+      "use": "80A1D0",
+      "meaning": "Offset $06. Clocked scroll."
+    },
+    {
+      "at": "80A1DB",
+      "width": 2,
+      "bank": "80",
+      "target": "80A257",
+      "use": "80A1D0",
+      "meaning": "Offset $08. Idle."
+    },
+    {
+      "at": "809C90",
+      "width": 2,
+      "bank": "80",
+      "target": "80A03E",
+      "use": "809C8F",
+      "meaning": "Enclosing modal task."
+    },
+    {
+      "at": "80A04F",
+      "width": 2,
+      "bank": "80",
+      "target": "80A1CA",
+      "use": "80A04E",
+      "meaning": "First companion."
+    },
+    {
+      "at": "80A052",
+      "width": 2,
+      "bank": "80",
+      "target": "80A258",
+      "use": "80A051",
+      "meaning": "Moving record."
+    },
+    {
+      "at": "80A055",
+      "width": 2,
+      "bank": "80",
+      "target": "80A2CD",
+      "use": "80A054",
+      "meaning": "Small record pass."
+    },
+    {
+      "at": "80A058",
+      "width": 2,
+      "bank": "80",
+      "target": "80A371",
+      "use": "80A057",
+      "meaning": "Follower."
+    },
+    {
+      "at": "80A05B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A441",
+      "use": "80A05A",
+      "meaning": "Fixed record."
+    },
+    {
+      "at": "80A062",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80A061",
+      "meaning": "Consume the pointer lists."
+    },
+    {
+      "at": "80A1A7",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "80A1A6",
+      "meaning": "Text registration."
+    },
+    {
+      "at": "80A205",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A204",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "80A209",
+      "width": 3,
+      "target": "848FCA",
+      "use": "80A208",
+      "meaning": "Queue the image."
+    },
+    {
+      "at": "80A218",
+      "width": 3,
+      "target": "82825D",
+      "use": "80A217",
+      "meaning": "Move vertically."
+    },
+    {
+      "at": "80A228",
+      "width": 2,
+      "bank": "80",
+      "target": "80A472",
+      "use": "80A227",
+      "meaning": "Equipment transfer."
+    },
+    {
+      "at": "80A22B",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A22A",
+      "meaning": "Standard view test."
+    },
+    {
+      "at": "80A1F0",
+      "width": 2,
+      "bank": "85",
+      "target": "85A597",
+      "use": "80A1EF",
+      "meaning": "Image directory. Add the word at offset $78 for the image $3C list at $85:A7F0."
+    },
+    {
+      "at": "80A48F",
+      "width": 2,
+      "bank": "86",
+      "target": "8688E8",
+      "use": "80A48E",
+      "meaning": "First of four 40-byte sources."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "target": "AFA210",
+      "use": "80A204",
+      "meaning": "Group $00. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. The ten moves end at Y = 80 on local visit eleven. For every native armor nibble verify five records starting at VRAM word $5172. A starting cursor of $D8 wraps to zero. After 30 unsubmitted visits, only 64 zero residues of the scheduler byte advance the scroll.",
+    "ArmorParts uses Helmet = 1, Body = 2 and Arms = 4. The raw native test uses Helmet = 1 and Body = 4. NativePauseMenu constructs yet another order for its view. Derive the two scene bits by part identity. Reusing either managed mask verbatim would select the wrong source for some combinations.",
+    "Check actual DMA consumption, the scheduler residue after the setup waits and live text duration. The isolated counters do not date the scene in display frames. X2 and X3 scene equivalents are unconfirmed."
+  ]
+}

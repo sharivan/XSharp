@@ -1,0 +1,1470 @@
+{
+  "id": "x1-shared-80abb0",
+  "game": "X1",
+  "title": "Optional weapon demonstration, text waits and scripted player input",
+  "summary": "X1 USA v1.0, $80:ABB0 at headerless file offset $002BB0. The completion path checks $1FA0 before entering this scene. On the reviewed new-stage route the eligible indices are one through eight with no prior clear. The scene reuses a cleared actor record as a controller, substitutes a resource stage twice and eventually selects the stage weapon directly. It pulses the mapped player input six times, or 51 times for stage four, if the 240-visit demonstration runs without interruption. Any held input sampled after a play step requests an early fade.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "docs/parity/native-code/x1/x1-shared-809f0f.md",
+    "docs/parity/native-code/x1/x1-shared-80bad7.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x1/x1-service-80b087.md",
+    "docs/parity/native-code/x1/x1-service-80b58d.md",
+    "docs/parity/native-code/x1/x1-service-828011.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-event-0d.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-shared-80c8db.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-07.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0b.md",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "tools/parity/test_x1_scene_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "8095A6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stage entry gate. D zero and DBR $86.",
+      "notes": {
+        "8095A6": "Default to permitting the later demonstration.",
+        "8095AC": "Stage zero bypasses it.",
+        "8095B0": "Select outer phase $16.",
+        "8095B2": "The same nonzero value suppresses the scene."
+      }
+    },
+    {
+      "at": "8095B6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only the ordinary first-clear path leaves $1FA0 zero here.",
+      "notes": {
+        "8095B6": "Read the stage-enable byte before the range test.",
+        "8095BD": "Stage nine and above select the bypass.",
+        "8095BF": "Pack bit six of the eight weapon high bytes into the clear mask.",
+        "8095C5": "Test 1 shifted left by stage minus one.",
+        "8095C8": "Already cleared selects the bypass.",
+        "8095CC": "Otherwise continue at phase two."
+      }
+    },
+    {
+      "at": "809B0A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative exit. This path can still disable the demonstration during gameplay.",
+      "notes": {
+        "809B0C": "Phase $0A.",
+        "809B10": "Override the earlier decision."
+      }
+    },
+    {
+      "at": "809BD5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Stage completion transition. M8/X8 and D zero. Transient resets straddle the optional call.",
+      "notes": {
+        "809BDF": "Clear transient records, including the $0E68 controller.",
+        "809BEB": "Recheck the suppression byte.",
+        "809BF0": "Enter only on zero.",
+        "809BF3": "Common reset on both paths."
+      }
+    },
+    {
+      "at": "80ABB0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Main scene dispatcher. M8/X8, DBR $86, binary mode. Even offsets are trusted and the scene requires a zeroed controller.",
+      "notes": {
+        "80ABB3": "Install D = $0E68. The player remains at $0BA8.",
+        "80ABB4": "Increment this byte once per outer visit. Nested service waits do not execute this increment.",
+        "80ABB9": "Three program-bank words indexed by +$01.",
+        "80ABBE": "Any nonzero completion byte finishes the scene.",
+        "80ABC0": "Yield with D zero, then restore the controller.",
+        "80ABC3": "Repeat."
+      }
+    },
+    {
+      "at": "80ABC5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Exit.",
+      "notes": {
+        "80ABC8": "Force D zero, setting Z and clearing N. M8/X8. No preserved A, X, Y or carry contract.",
+        "80ABC9": "Resume at $80:9BF3."
+      }
+    },
+    {
+      "at": "80ABD0",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero, initial resources.",
+      "notes": {
+        "80ABD2": "Advance before waiting.",
+        "80ABD7": "D zero until the setup returns.",
+        "80ABDA": "Write BGMODE directly.",
+        "80ABE7": "Set both layer controls to four.",
+        "80ABEC": "Issue command $27.",
+        "80ABF4": "Wide selector $0170.",
+        "80ABFC": "Byte selector $12.",
+        "80AC02": "Stage list $20, then wait.",
+        "80AC0A": "Stage list $54, then wait.",
+        "80AC15": "Add twice the real stage to $56.",
+        "80AC18": "Indices $58..$66 at stride two all select the same list.",
+        "80AC24": "First substitution. Use stage + $1A.",
+        "80AC27": "Load the alternate level data. See x1-shared-80bad7.",
+        "80AC30": "Restore by subtraction."
+      }
+    },
+    {
+      "at": "80AC33",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Optional map patch and initial integer camera positions.",
+      "notes": {
+        "80AC38": "Test mask $0002 in the armor word.",
+        "80AC40": "Top pair, four bytes between words.",
+        "80AC4E": "Second pair, $20 bytes farther on.",
+        "80AC59": "Foreground X and Y start at zero.",
+        "80AC65": "Background starts at (0,$0200)."
+      }
+    },
+    {
+      "at": "80AC68",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Continue in M8/X8 after setting the camera origins.",
+      "notes": {
+        "80AC6D": "Prepare foreground.",
+        "80AC70": "Prepare background.",
+        "80AC7B": "Foreground phase four.",
+        "80AC80": "Background phase $0C.",
+        "80AC92": "Group zero.",
+        "80AC9B": "Second substitution. The alternate stage must persist across the waits.",
+        "80AC9E": "Queue the object group task.",
+        "80ACA1": "Yield at least once.",
+        "80ACA7": "Remain here until the task byte is zero.",
+        "80ACAF": "Add $E6 modulo 256 to recover the real stage.",
+        "80ACB2": "Fade in.",
+        "80ACB8": "Install the controller again."
+      }
+    },
+    {
+      "at": "80ACBA",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two, one scene update.",
+      "notes": {
+        "80ACBF": "Snapshot foreground integer X and Y before moving either plane.",
+        "80ACCB": "Also snapshot background X and Y.",
+        "80ACD8": "Call one of 16 local steps.",
+        "80ACDB": "Only now sample the first controller. This uses both held bytes.",
+        "80ACE1": "Zero still runs the update tail.",
+        "80ACE5": "Even a held button selects phase four.",
+        "80ACEB": "Request $F6 with argument four on the skip path.",
+        "80ACEF": "Always process actors and display for this visit."
+      }
+    },
+    {
+      "at": "80AD12",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero.",
+      "notes": {
+        "80AD18": "Eight calls per palette toggle.",
+        "80AD1A": "First toggle sets bit seven.",
+        "80AD21": "Foreground Y plus eight.",
+        "80AD26": "Background Y minus eight."
+      }
+    },
+    {
+      "at": "80AD2B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Step two.",
+      "notes": {
+        "80AD2B": "Move the planes toward each other.",
+        "80AD36": "Unsigned. Stay here if background Y remains greater than $0100.",
+        "80AD38": "Clamp both integer Y coordinates at equality on move 32.",
+        "80AD46": "Counter $E0 for the first ramp.",
+        "80AD4F": "Issue $2D with parameter zero."
+      }
+    },
+    {
+      "at": "80AD56",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step four.",
+      "notes": {
+        "80AD5B": "Count $E1..$FF inclusive.",
+        "80AD61": "Choose step six after 31 visits.",
+        "80AD69": "All three fixed color shadows receive the counter."
+      }
+    },
+    {
+      "at": "80AD6D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Step six.",
+      "notes": {
+        "80AD72": "Place the two X positions at zero and $0200.",
+        "80AD7D": "Ask the background worker for a transition.",
+        "80AD83": "Advance before touching the small records.",
+        "80AD85": "Tail call the armor projection."
+      }
+    },
+    {
+      "at": "80E02E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Transition entry.",
+      "notes": {
+        "80E02E": "Short call into the same program bank."
+      }
+    },
+    {
+      "at": "80E032",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Background request.",
+      "notes": {
+        "80E03A": "Do not overwrite the resume byte if already in phase six.",
+        "80E03C": "Save the previous phase.",
+        "80E041": "Enter phase six and restart at step zero.",
+        "80E047": "Publish six as the pending byte.",
+        "80E04A": "Restore flags."
+      }
+    },
+    {
+      "at": "80E04B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request exit.",
+      "notes": {
+        "80E04B": "Return to the long-call wrapper."
+      }
+    },
+    {
+      "at": "80AD88",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step eight, completion.",
+      "notes": {
+        "80AD8B": "Any nonzero status keeps scrolling.",
+        "80AD93": "Change the layer mask.",
+        "80AD9D": "Snap foreground X to $0100 in two byte stores."
+      }
+    },
+    {
+      "at": "80ADA1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step eight, pending.",
+      "notes": {
+        "80ADA1": "Clear carry and select word A.",
+        "80ADA9": "Advance by 16. There is no local bound or timeout."
+      }
+    },
+    {
+      "at": "80ADAF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Step $0A.",
+      "notes": {
+        "80ADB4": "Reverse the earlier ramp in 31 visits.",
+        "80ADBF": "On the last visit request text $C2.",
+        "80ADC3": "Restore the fixed color byte.",
+        "80ADCD": "Count a palette tick on every visit including the transition."
+      }
+    },
+    {
+      "at": "80ADD0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Step $0C.",
+      "notes": {
+        "80ADD3": "Even a busy wait counts a palette tick.",
+        "80ADDF": "Form $C0 OR (stage + 2).",
+        "80ADE1": "Request the stage-dependent text."
+      }
+    },
+    {
+      "at": "80ADE8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Step $0E.",
+      "notes": {
+        "80ADEB": "Wait for the second task.",
+        "80ADEF": "Jump ahead to step $1C, outside the sequential order of the table.",
+        "80ADF3": "Start a four-visit delay.",
+        "80ADFD": "Restore all three components to 31."
+      }
+    },
+    {
+      "at": "80AE08",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Step $1C.",
+      "notes": {
+        "80AE0A": "Spend four ticks.",
+        "80AE0E": "Advance to step $1E.",
+        "80AE19": "The mask ensures ASL clears carry. Add $01AE to the doubled stage.",
+        "80AE1D": "Apply this selector before the palette toggle.",
+        "80AE25": "Sixty visits.",
+        "80AE32": "Use control $B5 with fixed color zero."
+      }
+    },
+    {
+      "at": "80AE38",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step $1E.",
+      "notes": {
+        "80AE3A": "Wait for exact zero.",
+        "80AE3E": "Return to the earlier table slot $10.",
+        "80AE42": "Start the shorter ramp at $E0."
+      }
+    },
+    {
+      "at": "80AE47",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Step $10.",
+      "notes": {
+        "80AE4C": "Sixteen increments to $F0.",
+        "80AE52": "Layer mask $13.",
+        "80AE57": "Enter step $12.",
+        "80AE62": "Last palette tick."
+      }
+    },
+    {
+      "at": "80AE65",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Step $12.",
+      "notes": {
+        "80AE6A": "Subtract 16 via ADC with carry clear.",
+        "80AE73": "Unsigned. Equality keeps waiting. From $0200 this requires 17 visits.",
+        "80AE7C": "Clamp back to $0100.",
+        "80AE7F": "Enter the player initializer with M16/X8 and D = $0E68."
+      }
+    },
+    {
+      "at": "80AE85",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Step $14.",
+      "notes": {
+        "80AE87": "Update the player first, with word A.",
+        "80AE91": "Advance only if player Y is strictly greater than $0180.",
+        "80AE93": "Clamp integer Y.",
+        "80AEA3": "First pulse after 20 visits, even for stage four.",
+        "80AEA7": "Start a 240-visit demonstration."
+      }
+    },
+    {
+      "at": "80AEAC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step $16, expiry.",
+      "notes": {
+        "80AEAE": "Decrement before deciding whether to call the player.",
+        "80AEB6": "Force player action $34 and substep zero.",
+        "80AEC0": "Issue $F6 with argument two. No player call on the final visit."
+      }
+    },
+    {
+      "at": "80AEC5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Step $16, scripted control.",
+      "notes": {
+        "80AEC5": "Clear this input byte on each of the first 239 visits.",
+        "80AECA": "Count down independently.",
+        "80AED0": "Below 120 remaining, suppress both the pulse and reload. The byte wraps on the following decrement.",
+        "80AEDB": "Stage four reloads two instead of 20.",
+        "80AEE1": "Input $40 at remaining counts 220 through 120 inclusive, stride two or 20.",
+        "80AEE4": "One player call per nonfinal visit with M8/X8."
+      }
+    },
+    {
+      "at": "80AEE9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Step $18.",
+      "notes": {
+        "80AEE9": "Run the player before testing integer Y.",
+        "80AEF7": "SEP preserves carry. Require player Y strictly below $0100.",
+        "80AEFF": "Start 32 departure ticks.",
+        "80AF0B": "Same signed velocities as step two."
+      }
+    },
+    {
+      "at": "80AF10",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step $1A.",
+      "notes": {
+        "80AF12": "Spend one tick.",
+        "80AF16": "On zero choose the final outer phase.",
+        "80AF18": "Move even on the transition visit."
+      }
+    },
+    {
+      "at": "80AF1B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase four.",
+      "notes": {
+        "80AF1B": "Increment completion from zero to one.",
+        "80AF22": "Fade with D zero.",
+        "80AF27": "Cancel scheduler slot $30. Clear both bytes at $0060 as documented in x1-shared-808147.",
+        "80AF2A": "Restore D = $0E68 before the outer test."
+      }
+    },
+    {
+      "at": "80AF2C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Shared 16.8 motion. High-byte extensions are fixed for the two signs used here.",
+      "notes": {
+        "80AF31": "Add the 8.8 step to fraction and low pixel byte.",
+        "80AF3B": "Propagate carry into the high pixel byte with zero extension.",
+        "80AF45": "Repeat for the opposing plane with a fresh carry.",
+        "80AF4F": "Here the high extension is $FF."
+      }
+    },
+    {
+      "at": "80AF55",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Yield wrapper.",
+      "notes": {
+        "80AF5A": "Call the scheduler with D zero.",
+        "80AF5D": "Restore controller D."
+      }
+    },
+    {
+      "at": "80AF5F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Common update tail.",
+      "notes": {
+        "80AF61": "Weapon records, then small records.",
+        "80AF67": "Foreground, then background.",
+        "80AF6D": "Remaining actor passes.",
+        "80AF77": "Compose display data with D zero.",
+        "80AF7B": "Restore saved flags."
+      }
+    },
+    {
+      "at": "80AF7C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the outer dispatch.",
+      "notes": {
+        "80AF7C": "Clear $1F0D. Caller uses +$35, ignoring the restored flags."
+      }
+    },
+    {
+      "at": "80AF80",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed small-record projection. The ordinary vacancy allocator is bypassed.",
+      "notes": {
+        "80AF87": "Keep four equipment bits in absolute scratch.",
+        "80AF8D": "First record at $1928.",
+        "80AF90": "Process bits zero through three in ascending order.",
+        "80AF95": "Increment the low status byte without checking occupancy.",
+        "80AF9F": "Set +$02 to six.",
+        "80AFA6": "Variant $24 minus the bit index.",
+        "80AFB3": "X = $0148 for every record.",
+        "80AFBE": "Only bit three gets Y = $019E. The others use $016E.",
+        "80AFCA": "Advance by $20 even for a missing bit.",
+        "80AFD1": "Signed Y16 loop ends at $FFFF."
+      }
+    },
+    {
+      "at": "80AFD6",
+      "count": 53,
+      "m": 16,
+      "x": 8,
+      "role": "Player initialization in controller context. M16/X8 on entry and return.",
+      "notes": {
+        "80AFDB": "Save the real stage over the expired ramp byte.",
+        "80AFDD": "Force stage zero for one player update.",
+        "80AFE0": "Reset the player phase.",
+        "80AFE5": "Merge mask $10.",
+        "80AFE8": "Invoke with M8/X8.",
+        "80B000": "Set player HP to 16.",
+        "80B006": "Equipped byte is twice the saved stage.",
+        "80B00C": "Overwrite only the high byte with $FF. Both flags and six integer energy bits become one. The fractional byte survives.",
+        "80B011": "Restore stage before the subsequent resource calls.",
+        "80B01B": "Select $3E plus the equipped byte.",
+        "80B024": "Read the per-weapon parameter with the undoubled index.",
+        "80B027": "Publish the shot limit.",
+        "80B033": "X = $30, Y = $40 plus the equipped byte.",
+        "80B043": "Word selector $0100 plus the equipped byte.",
+        "80B04C": "Player X = $0140.",
+        "80B052": "Player Y = $0100."
+      }
+    },
+    {
+      "at": "80B056",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Shared palette tick from steps $0A,$0C,$0E,$1C,$1E,$10.",
+      "notes": {
+        "80B058": "Only expiry acts.",
+        "80B05C": "Reload eight.",
+        "80B064": "Toggle bit seven and use the resulting N.",
+        "80B073": "Negative selects $01C0 plus twice the stage, M16/X16.",
+        "80B079": "Rejoin the common return."
+      }
+    },
+    {
+      "at": "80B07B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Positive half of the toggle.",
+      "notes": {
+        "80B080": "Use selector $01C0 with M8/X16.",
+        "80B086": "RTS with both registers narrow."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E68",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase 0, 2 or 4.",
+      "refs": [
+        "80ABB7",
+        "80ABD2",
+        "80ACE5",
+        "80AF16"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even local step $00..$1E. The $0E to $1C and $1E to $10 edges change the table order.",
+      "refs": [
+        "80ACD6",
+        "80ADEF",
+        "80AE3E"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Foreground signed 8.8 Y increment.",
+      "refs": [
+        "80AD21",
+        "80AF06",
+        "80AF31"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Background signed 8.8 Y increment.",
+      "refs": [
+        "80AD26",
+        "80AF0B",
+        "80AF45"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Ramp, delay, saved stage and finally pulse countdown.",
+      "refs": [
+        "80AD46",
+        "80AD59",
+        "80AE25",
+        "80AFDB",
+        "80B003",
+        "80AEA3",
+        "80AEC8"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "240 demonstration visits, later 32 departure visits.",
+      "refs": [
+        "80AEA7",
+        "80AEAC",
+        "80AEFF",
+        "80AF10"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Scene completion.",
+      "refs": [
+        "80ABBC",
+        "80AF1B"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Palette phase byte and separate eight-tick counter.",
+      "refs": [
+        "80AD18",
+        "80AD1A",
+        "80B056",
+        "80B062"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA0",
+      "size": 1,
+      "meaning": "Nonzero suppresses this scene.",
+      "refs": [
+        "8095A6",
+        "8095B2",
+        "809B10",
+        "809BEB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Real stage, alternate resource stage or temporary player stage zero.",
+      "refs": [
+        "80AC24",
+        "80AC30",
+        "80AC9B",
+        "80ACAF",
+        "80AFDD",
+        "80B011"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Armor bits select the map patch and four fixed small records.",
+      "refs": [
+        "80AC35",
+        "80AC38",
+        "80AF82"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Background service status. Six when requested.",
+      "refs": [
+        "80E047",
+        "80AD88"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Object staging status.",
+      "refs": [
+        "80AC9E",
+        "80ACA4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 2,
+      "meaning": "Text slot. Poll the first byte and clear both on exit.",
+      "refs": [
+        "80ADD0",
+        "80ADE8",
+        "80AF27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A7",
+      "size": 2,
+      "meaning": "Held input. Either byte nonzero requests exit after the local step.",
+      "refs": [
+        "80ACDB",
+        "80ACDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Outer iteration counter, wraps at 256.",
+      "refs": [
+        "80ABB4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed color components.",
+      "refs": [
+        "80AC89",
+        "80AD63",
+        "80ADC4",
+        "80ADF7",
+        "80AE27",
+        "80AE59"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4C",
+      "size": 6,
+      "meaning": "Foreground X and Y, each a fractional byte followed by an integer word.",
+      "refs": [
+        "80ACBF",
+        "80ACC5",
+        "80AF31",
+        "80AF3D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6A",
+      "size": 4,
+      "meaning": "Foreground snapshots, integer X and Y only.",
+      "refs": [
+        "80ACBF",
+        "80ACC5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E8C",
+      "size": 6,
+      "meaning": "Background X and Y, each a fractional byte followed by an integer word.",
+      "refs": [
+        "80ACCB",
+        "80ACD1",
+        "80AF45",
+        "80AF51"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EAA",
+      "size": 4,
+      "meaning": "Background snapshots, integer X and Y only.",
+      "refs": [
+        "80ACCB",
+        "80ACD1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1928",
+      "size": 128,
+      "meaning": "First four small records, stride 32. Status +0, mode +2, integer X/Y +5/+8, selectors +$0A/$0B and parameter +$11.",
+      "refs": [
+        "80AF8D",
+        "80AF95",
+        "80AF9A",
+        "80AF9F",
+        "80AFA6",
+        "80AFAB",
+        "80AFB3",
+        "80AFC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 2,
+      "meaning": "Player action and nested step during departure.",
+      "refs": [
+        "80AEB6",
+        "80AEB9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y. Thresholds use unsigned word comparisons.",
+      "refs": [
+        "80B052",
+        "80AE8E",
+        "80AEF2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Equipped even offset.",
+      "refs": [
+        "80B006",
+        "80B014",
+        "80B01F",
+        "80B039"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F87",
+      "size": 16,
+      "meaning": "Eight packed weapon words. High byte is written at $1F86 plus the equipped offset.",
+      "refs": [
+        "80B00C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C0F",
+      "size": 1,
+      "meaning": "Weapon parameter indexed by stage.",
+      "refs": [
+        "80B024",
+        "80B027"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BE3",
+      "size": 1,
+      "meaning": "Mapped player input byte during the demonstration.",
+      "refs": [
+        "80AEC5",
+        "80AEE1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80ABCA",
+      "width": 2,
+      "bank": "80",
+      "target": "80ABD0",
+      "use": "80ABB9",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "80ABCC",
+      "width": 2,
+      "bank": "80",
+      "target": "80ACBA",
+      "use": "80ABB9",
+      "meaning": "Offset $02. Update."
+    },
+    {
+      "at": "80ABCE",
+      "width": 2,
+      "bank": "80",
+      "target": "80AF1B",
+      "use": "80ABB9",
+      "meaning": "Offset $04. Fade and cancel."
+    },
+    {
+      "at": "80ACF2",
+      "width": 2,
+      "bank": "80",
+      "target": "80AD12",
+      "use": "80ACD8",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "80ACF4",
+      "width": 2,
+      "bank": "80",
+      "target": "80AD2B",
+      "use": "80ACD8",
+      "meaning": "Offset $02. Move planes."
+    },
+    {
+      "at": "80ACF6",
+      "width": 2,
+      "bank": "80",
+      "target": "80AD56",
+      "use": "80ACD8",
+      "meaning": "Offset $04. Ramp up."
+    },
+    {
+      "at": "80ACF8",
+      "width": 2,
+      "bank": "80",
+      "target": "80AD6D",
+      "use": "80ACD8",
+      "meaning": "Offset $06. Background request and armor."
+    },
+    {
+      "at": "80ACFA",
+      "width": 2,
+      "bank": "80",
+      "target": "80AD88",
+      "use": "80ACD8",
+      "meaning": "Offset $08. Wait for background."
+    },
+    {
+      "at": "80ACFC",
+      "width": 2,
+      "bank": "80",
+      "target": "80ADAF",
+      "use": "80ACD8",
+      "meaning": "Offset $0A. Ramp down."
+    },
+    {
+      "at": "80ACFE",
+      "width": 2,
+      "bank": "80",
+      "target": "80ADD0",
+      "use": "80ACD8",
+      "meaning": "Offset $0C. First text wait."
+    },
+    {
+      "at": "80AD00",
+      "width": 2,
+      "bank": "80",
+      "target": "80ADE8",
+      "use": "80ACD8",
+      "meaning": "Offset $0E. Second text wait."
+    },
+    {
+      "at": "80AD02",
+      "width": 2,
+      "bank": "80",
+      "target": "80AE47",
+      "use": "80ACD8",
+      "meaning": "Offset $10. Short ramp."
+    },
+    {
+      "at": "80AD04",
+      "width": 2,
+      "bank": "80",
+      "target": "80AE65",
+      "use": "80ACD8",
+      "meaning": "Offset $12. Move background left."
+    },
+    {
+      "at": "80AD06",
+      "width": 2,
+      "bank": "80",
+      "target": "80AE85",
+      "use": "80ACD8",
+      "meaning": "Offset $14. Player arrival."
+    },
+    {
+      "at": "80AD08",
+      "width": 2,
+      "bank": "80",
+      "target": "80AEAC",
+      "use": "80ACD8",
+      "meaning": "Offset $16. Scripted input."
+    },
+    {
+      "at": "80AD0A",
+      "width": 2,
+      "bank": "80",
+      "target": "80AEE9",
+      "use": "80ACD8",
+      "meaning": "Offset $18. Player departure."
+    },
+    {
+      "at": "80AD0C",
+      "width": 2,
+      "bank": "80",
+      "target": "80AF10",
+      "use": "80ACD8",
+      "meaning": "Offset $1A. Separate the planes."
+    },
+    {
+      "at": "80AD0E",
+      "width": 2,
+      "bank": "80",
+      "target": "80AE08",
+      "use": "80ACD8",
+      "meaning": "Offset $1C. Four-visit delay."
+    },
+    {
+      "at": "80AD10",
+      "width": 2,
+      "bank": "80",
+      "target": "80AE38",
+      "use": "80ACD8",
+      "meaning": "Offset $1E. Sixty-visit delay."
+    },
+    {
+      "at": "8095C0",
+      "width": 2,
+      "bank": "80",
+      "target": "80A001",
+      "use": "8095BF",
+      "meaning": "Clear mask."
+    },
+    {
+      "at": "809BF1",
+      "width": 2,
+      "bank": "80",
+      "target": "80ABB0",
+      "use": "809BF0",
+      "meaning": "Optional call."
+    },
+    {
+      "at": "80ABC1",
+      "width": 2,
+      "bank": "80",
+      "target": "80AF55",
+      "use": "80ABC0",
+      "meaning": "Yield."
+    },
+    {
+      "at": "80ABED",
+      "width": 2,
+      "bank": "80",
+      "target": "8087B0",
+      "use": "80ABEC",
+      "meaning": "Initial command."
+    },
+    {
+      "at": "80AC03",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80AC02",
+      "meaning": "List $20."
+    },
+    {
+      "at": "80AC0B",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80AC0A",
+      "meaning": "List $54."
+    },
+    {
+      "at": "80AC19",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80AC18",
+      "meaning": "Stage list."
+    },
+    {
+      "at": "80AC28",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "80AC27",
+      "meaning": "Level loader."
+    },
+    {
+      "at": "80AC6E",
+      "width": 2,
+      "bank": "80",
+      "target": "80B584",
+      "use": "80AC6D",
+      "meaning": "Foreground setup."
+    },
+    {
+      "at": "80AC71",
+      "width": 2,
+      "bank": "80",
+      "target": "80B58D",
+      "use": "80AC70",
+      "meaning": "Background setup."
+    },
+    {
+      "at": "80AC9F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B08B",
+      "use": "80AC9E",
+      "meaning": "Group request."
+    },
+    {
+      "at": "80ACB3",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "80ACB2",
+      "meaning": "Fade in."
+    },
+    {
+      "at": "80ACEC",
+      "width": 3,
+      "target": "80887F",
+      "use": "80ACEB",
+      "meaning": "Skip command."
+    },
+    {
+      "at": "80ACF0",
+      "width": 2,
+      "bank": "80",
+      "target": "80AF5F",
+      "use": "80ACEF",
+      "meaning": "Update tail."
+    },
+    {
+      "at": "80AD2C",
+      "width": 2,
+      "bank": "80",
+      "target": "80AF2C",
+      "use": "80AD2B",
+      "meaning": "Converge."
+    },
+    {
+      "at": "80AD7E",
+      "width": 3,
+      "target": "80E02E",
+      "use": "80AD7D",
+      "meaning": "Background change."
+    },
+    {
+      "at": "80AD86",
+      "width": 2,
+      "bank": "80",
+      "target": "80AF80",
+      "use": "80AD85",
+      "meaning": "Armor bits."
+    },
+    {
+      "at": "80ADC0",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "80ADBF",
+      "meaning": "Initial text."
+    },
+    {
+      "at": "80ADCE",
+      "width": 2,
+      "bank": "80",
+      "target": "80B056",
+      "use": "80ADCD",
+      "meaning": "Palette tick."
+    },
+    {
+      "at": "80ADE2",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "80ADE1",
+      "meaning": "Stage text."
+    },
+    {
+      "at": "80AE1E",
+      "width": 3,
+      "target": "828011",
+      "use": "80AE1D",
+      "meaning": "Stage palette."
+    },
+    {
+      "at": "80AE80",
+      "width": 2,
+      "bank": "80",
+      "target": "80AFD6",
+      "use": "80AE7F",
+      "meaning": "Player setup."
+    },
+    {
+      "at": "80AE88",
+      "width": 3,
+      "target": "81812E",
+      "use": "80AE87",
+      "meaning": "Player arrival."
+    },
+    {
+      "at": "80AEE5",
+      "width": 3,
+      "target": "81812E",
+      "use": "80AEE4",
+      "meaning": "Player input."
+    },
+    {
+      "at": "80AEEA",
+      "width": 3,
+      "target": "81812E",
+      "use": "80AEE9",
+      "meaning": "Player departure."
+    },
+    {
+      "at": "80AF19",
+      "width": 2,
+      "bank": "80",
+      "target": "80AF2C",
+      "use": "80AF18",
+      "meaning": "Diverge."
+    },
+    {
+      "at": "80AF23",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80AF22",
+      "meaning": "Fade out."
+    },
+    {
+      "at": "80AF28",
+      "width": 2,
+      "bank": "80",
+      "target": "808147",
+      "use": "80AF27",
+      "meaning": "Task cancellation."
+    },
+    {
+      "at": "80AF5B",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80AF5A",
+      "meaning": "Yield."
+    },
+    {
+      "at": "80AF62",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3F3",
+      "use": "80AF61",
+      "meaning": "Weapon pass."
+    },
+    {
+      "at": "80AF65",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80AF64",
+      "meaning": "Small actor pass."
+    },
+    {
+      "at": "80AF68",
+      "width": 2,
+      "bank": "80",
+      "target": "80DDF1",
+      "use": "80AF67",
+      "meaning": "Foreground."
+    },
+    {
+      "at": "80AF6B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DEF1",
+      "use": "80AF6A",
+      "meaning": "Background."
+    },
+    {
+      "at": "80AF6E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D2D3",
+      "use": "80AF6D",
+      "meaning": "Actor pass."
+    },
+    {
+      "at": "80AF71",
+      "width": 2,
+      "bank": "80",
+      "target": "80D450",
+      "use": "80AF70",
+      "meaning": "Actor pass."
+    },
+    {
+      "at": "80AF78",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80AF77",
+      "meaning": "Display."
+    },
+    {
+      "at": "80AFE9",
+      "width": 3,
+      "target": "81812E",
+      "use": "80AFE8",
+      "meaning": "Initial player update."
+    },
+    {
+      "at": "80B01C",
+      "width": 3,
+      "target": "808A7B",
+      "use": "80B01B",
+      "meaning": "Weapon list."
+    },
+    {
+      "at": "80B034",
+      "width": 3,
+      "target": "828000",
+      "use": "80B033",
+      "meaning": "Weapon palette."
+    },
+    {
+      "at": "80B044",
+      "width": 3,
+      "target": "828011",
+      "use": "80B043",
+      "meaning": "Wide palette."
+    },
+    {
+      "at": "80B074",
+      "width": 3,
+      "target": "828011",
+      "use": "80B073",
+      "meaning": "Alternating stage palette."
+    },
+    {
+      "at": "80B081",
+      "width": 3,
+      "target": "828011",
+      "use": "80B080",
+      "meaning": "Plain palette."
+    },
+    {
+      "at": "86F5C7",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6C1",
+      "use": "80AC18",
+      "meaning": "Staging list at stage 1."
+    },
+    {
+      "at": "86F5C9",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6C1",
+      "use": "80AC18",
+      "meaning": "Staging list at stage 2."
+    },
+    {
+      "at": "86F5CB",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6C1",
+      "use": "80AC18",
+      "meaning": "Staging list at stage 3."
+    },
+    {
+      "at": "86F5CD",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6C1",
+      "use": "80AC18",
+      "meaning": "Staging list at stage 4."
+    },
+    {
+      "at": "86F5CF",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6C1",
+      "use": "80AC18",
+      "meaning": "Staging list at stage 5."
+    },
+    {
+      "at": "86F5D1",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6C1",
+      "use": "80AC18",
+      "meaning": "Staging list at stage 6."
+    },
+    {
+      "at": "86F5D3",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6C1",
+      "use": "80AC18",
+      "meaning": "Staging list at stage 7."
+    },
+    {
+      "at": "86F5D5",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6C1",
+      "use": "80AC18",
+      "meaning": "Staging list at stage 8."
+    }
+  ],
+  "gaps": [
+    "Regression case. Hold a controller byte through setup and verify exactly one local step and update tail before the skip fade. With input clear, keep background X at $0100 for the sixteenth leftward move. Only the next move initializes the player. Count $40 pulses at 220..120 remaining, including both endpoints.",
+    "PlayerX1Victory hands its fade to OnPlayerTeleported. CampaignGameManager.OnBossDefeated records progression. TrySelectWeaponCore checks availability and GetWeaponEnergy clamps the reported value. The scene writes its own even offset and a packed high byte of $FF before sending scripted input. Test this as a temporary scene state separately from the normal $DC00 refill in x1-shared-809f0f.",
+    "The CPU probes substitute player updates, selected staging calls and task completion. They verify pulses delivered to the player boundary. Confirm live shot counts, any persistence of the temporary balance, task latencies, skip input filtering and X2/X3 scene differences with independent traces."
+  ],
+  "dataReads": [
+    {
+      "at": "8688C0",
+      "use": "8095B6",
+      "count": 13,
+      "stride": 1,
+      "meaning": "Stages zero through twelve. Only one through eight have a nonzero enable. Stage zero exits before this load."
+    },
+    {
+      "at": "8688CD",
+      "use": "8095C5",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Zero followed by ascending one-bit masks for stages one through eight. Only the latter are admitted."
+    },
+    {
+      "at": "86BAB8",
+      "use": "80B024",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Per-weapon values 3, 2, 1, 1, 6, 1, 3, 3, 1. Index zero is a synthetic baseline outside the ordinary scene gate."
+    }
+  ]
+}

@@ -1,0 +1,793 @@
+{
+  "id": "x2-shared-04b740",
+  "title": "Magna Centipede transform sampling, Cx4 command and seven transfer records",
+  "game": "X2",
+  "summary": "Entry `$04:B740` at file offset `$023740` in the unheadered image. Event $34 body reaches this worker from three tail jumps and two local calls. The arrival setup and teleport reentry include the last sample at unit scale. Expansion samples before the increments, so its last command uses (2026,2734) even though the following stored pair is (2056,2776). Each accepted transform sets six zero-extended arguments, issues the pose upload and program $0B command, copies $0460 result bytes to $7F:C040 and queues seven $A0-byte records. These edges extend the existing body and upload studies. D points to the large actor. Use DBR=$06, M8/X8 and binary arithmetic. The word operands are little-endian.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-16.md",
+    "docs/parity/native-code/x2/x2-shared-08ca5c.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-shared-03b364.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/bosses/review/X2-MagnaCentipede.md",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "XSharp.Bosses.X2/MagnaCentipede.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs",
+    "tools/parity/test_x2_scene_services.py"
+  ],
+  "gaps": [
+    "MagnaCentipedeControl.Begin, Teleport and Shrink match the observed sample order, delay and independent direction draws for normal inputs. SyncBody applies 256 divided by each sampled scale and sets visibility from Hidden. These values do not model Cx4 rasterization, transfer stalls or queue contention. Capture visible bounds and latency across the last expansion and the first visible reentry before asserting display parity.",
+    "The regression runs the real $00:CE41 loader, both pose descriptors, both WRAM command vectors and the seven-record builder with a ready status and synthetic device output. With initial $A4=0 the copied consumer requests seven transfers. With $A4=$C8 it sees an empty queue after wrap, leaving $1F38 unchanged. With $A4=$D0 only the seventh new record drains. Verify which initial cursors occur in play.",
+    "Separate caller probes intercept the worker or stop at the tail jump to measure the 31 arrival samples including setup, 60 expansion samples and 30 qualifying reentry samples. Synthetic inputs select both tail states, simultaneous contacts and both retry outcomes. The tests do not reproduce a full fight, the random stream or the Cx4 result."
+  ],
+  "blocks": [
+    {
+      "at": "04B740",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Shared worker. The two JSR sites resume locally. The JMP sites return through the enclosing state call.",
+      "notes": {
+        "04B740": "Widen the accumulator. Keep indexes in byte mode.",
+        "04B745": "First argument word 20.",
+        "04B74B": "Second word 28.",
+        "04B750": "Third argument is the sampled horizontal scale.",
+        "04B755": "Write the vertical scale to the sixth slot before filling slots four and five.",
+        "04B75B": "Fourth argument word 40.",
+        "04B761": "Fifth word 56.",
+        "04B764": "Narrow for the high bytes and subsequent command ABI.",
+        "04B766": "Clear the upper byte of each three-byte argument independently.",
+        "04B775": "The vertical word is also zero-extended.",
+        "04B778": "Resolve the pose through bank $05 and launch its $0460-byte transfer through $7E:2689. Return DBR=$06.",
+        "04B782": "A=$0B, X=1, Y=0 reach the relocated program vector. It polls bit six of $7F5E.",
+        "04B788": "Copy $0460 bytes from bank-zero offset $6000 with template $0B.",
+        "04B78E": "Append seven rows using template byte offset $20.",
+        "04B792": "RTS with D unchanged, DBR=$06, M8/X8, X=$20, Y=A low equal to the published cursor. B=$C4. Z set, N clear. C and V reflect the final cursor addition."
+      }
+    },
+    {
+      "at": "04AB95",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction selector from x2-magna-centipede.",
+      "notes": {
+        "04AB97": "Byte offsets zero and two reach the two early tail jumps."
+      }
+    },
+    {
+      "at": "04ABA8",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Arrival setup. This is already a sampled update.",
+      "notes": {
+        "04ABA8": "Run the actor initialization helper.",
+        "04ABB0": "Next call enters the contraction phase.",
+        "04ABB4": "Select assembly $42.",
+        "04ABBD": "Initial horizontal word $0808.",
+        "04ABC2": "Initial vertical word $0AD8.",
+        "04ABC7": "Pose directory base in bank $05.",
+        "04ABCB": "Run shared introduction setup.",
+        "04ABD1": "Send command $5B through the long wrapper.",
+        "04ABD9": "Only a nonzero gate permits the next request.",
+        "04ABDD": "Conditional command $27.",
+        "04ABE3": "Initialize script zero and pose byte $80.",
+        "04ABE9": "Submit command $70.",
+        "04ABED": "First tail jump samples before either subtraction."
+      }
+    },
+    {
+      "at": "04ABF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Arrival updates. Horizontal scale alone determines the branch.",
+      "notes": {
+        "04ABF0": "Use 16-bit arithmetic with initial carry clear.",
+        "04ABF4": "Subtract 84 modulo 65536.",
+        "04ABFC": "Subtract 60 with a new clear carry.",
+        "04AC01": "Unsigned comparison includes equality.",
+        "04AC06": "After 31 subtractions X scale is 196, so the next code bypasses the worker.",
+        "04AC08": "Second tail jump. The 30th subtraction still submits (256,256)."
+      }
+    },
+    {
+      "at": "04AC0B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Arrival branch below unit size. The remainder is outside this transfer.",
+      "notes": {
+        "04AC0D": "Next introduction offset is four.",
+        "04AC11": "Return to assembly $3F.",
+        "04AC21": "Clear the tail-loss latch.",
+        "04AC27": "Save the current slot address.",
+        "04AC3C": "Initialize the next wait to sixty."
+      }
+    },
+    {
+      "at": "04B0C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Combat action $12. Select a handler by even byte offset.",
+      "notes": {
+        "04B0CA": "The five existing dispatch words are also covered in the body study."
+      }
+    },
+    {
+      "at": "04B0D7",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Setup falls through to delay. Subsequent phase-two visits enter at $B102.",
+      "notes": {
+        "04B0D9": "Select the delay phase.",
+        "04B0DF": "Use $42 for both assembly and the weapon gate.",
+        "04B0EA": "Reset both sample words to 256.",
+        "04B0F5": "Zero tail-loss latch selects script zero. Otherwise increment to one.",
+        "04B0F8": "Assembly $42 selects pose zero or one, initially marked pending.",
+        "04B0FC": "Set bit six of the linked slot +$2C and the body +$36.",
+        "04B0FF": "First JSR samples unit size once.",
+        "04B102": "This first decrement consumes one of the ordinary 30 ticks, or the only tick of a retry.",
+        "04B104": "Keep waiting without resubmitting the transform.",
+        "04B108": "Select expansion on expiry.",
+        "04B10C": "Submit command $71."
+      }
+    },
+    {
+      "at": "04B111",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Expansion. Sixty calls starting at unit size.",
+      "notes": {
+        "04B111": "Second JSR publishes the old pair.",
+        "04B118": "Add 42 to the vertical scale.",
+        "04B120": "Add 30 horizontally.",
+        "04B12A": "Repeat while the updated unsigned word remains below $0800.",
+        "04B12E": "The first crossing selects phase six.",
+        "04B132": "Set the body draw-suppression bit.",
+        "04B13C": "Set integer X to camera left plus 128. Keep the fractional byte.",
+        "04B145": "Set integer Y to camera top plus 112.",
+        "04B147": "First independent direction draw.",
+        "04B14F": "Select +$0400 or -$0400 with bit one.",
+        "04B154": "Second independent direction draw.",
+        "04B15C": "Same choice for vertical velocity."
+      }
+    },
+    {
+      "at": "04B164",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Movement state, including simultaneous contact priority.",
+      "notes": {
+        "04B168": "Test ground bit two first.",
+        "04B16A": "Ground wins a tie and chooses clear bit seven.",
+        "04B170": "Neither contact reaches the movement path.",
+        "04B17C": "Set inversion only for ceiling without ground.",
+        "04B180": "Select reentry for the next visit.",
+        "04B184": "Clear the draw-suppression bit.",
+        "04B188": "Submit command $70 without a transform on this visit."
+      }
+    },
+    {
+      "at": "04B18D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No contact.",
+      "notes": {
+        "04B18D": "Advance the motion before returning."
+      }
+    },
+    {
+      "at": "04B192",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Reentry subtracts before the comparison. The retry draw occurs only below unit size.",
+      "notes": {
+        "04B196": "Subtract 84 from the vertical scale.",
+        "04B19E": "Subtract 60 horizontally.",
+        "04B1A8": "Unsigned equality at $0100 still reaches the tail jump.",
+        "04B1AA": "First smaller value invokes the retry draw.",
+        "04B1B0": "Any nonzero low two bits release the attack.",
+        "04B1B2": "Zero chooses phase zero again.",
+        "04B1B6": "Retry setup will consume this one immediately."
+      }
+    },
+    {
+      "at": "04B1B9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Exit without another command.",
+      "notes": {
+        "04B1BB": "Return to assembly $3F.",
+        "04B1BD": "Reopen the weapon gate.",
+        "04B1C1": "Seed the attack timer with one.",
+        "04B1C5": "Select action zero and clear the local phase.",
+        "04B1C8": "Clear the two linked bit-six flags."
+      }
+    },
+    {
+      "at": "04B1CB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reentry sample.",
+      "notes": {
+        "04B1CB": "Third tail jump uses the already decremented words."
+      }
+    },
+    {
+      "at": "08E39B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Use the existing block-copy helper with this worker’s row.",
+      "notes": {
+        "08E39B": "Preserve the ROM parameter bank.",
+        "08E3A4": "$0B times eight equals $58.",
+        "08E3A5": "Read source $6000.",
+        "08E3A9": "Destination $C040.",
+        "08E3AC": "Count minus one is $045F.",
+        "08E3B0": "Read $00:6000..$645F and write $7F:C040..$C49F.",
+        "08E3B5": "Restore DBR before reading the queue template."
+      }
+    },
+    {
+      "at": "08E303",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Queue template header. x2-shared-03b364 covers the loop with a different count and stride.",
+      "notes": {
+        "08E303": "$B156+$20 supplies stride $00A0.",
+        "08E30F": "Y begins at the exclusive byte cursor.",
+        "08E319": "First destination is VRAM word $7000.",
+        "08E31C": "$B150+$20 selects seven rows.",
+        "08E322": "Low byte of source $7F:C040.",
+        "08E32E": "Source bank stays fixed when the low word advances.",
+        "08E334": "Row size equals stride for this template."
+      }
+    },
+    {
+      "at": "08E366",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Loop tail. No capacity check against the pending consumer.",
+      "notes": {
+        "08E36D": "Add five units per record. Seven records add 35 modulo 256.",
+        "08E375": "Write a VRAM destination word.",
+        "08E37B": "Write byte count $00A0.",
+        "08E385": "Advance only the source low word by $A0.",
+        "08E38A": "Advance the VRAM word destination by $100.",
+        "08E38F": "Increment the byte cursor by eight. On the last row this sets final C and V.",
+        "08E392": "DEC sets N and Z from the count.",
+        "08E397": "Publish the new exclusive end after the seventh row."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Introduction selector or combat action followed by the intra-action phase.",
+      "refs": [
+        "04AB95",
+        "04ABB0",
+        "04AC0D",
+        "04B0C8",
+        "04B0D9",
+        "04B108",
+        "04B12E",
+        "04B180",
+        "04B1B2"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Assembly $42 for transforms, followed by pose with a pending bit cleared by $08:CA5C.",
+      "refs": [
+        "04ABB4",
+        "04ABE3",
+        "04B0DD",
+        "04B0F8",
+        "04B778",
+        "04B1BB"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed movement increments selected independently after the last expansion sample.",
+      "refs": [
+        "04B14F",
+        "04B152",
+        "04B15C",
+        "04B15F"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Ground bit two overrides ceiling bit three.",
+      "refs": [
+        "04B166",
+        "04B168",
+        "04B16E"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon gate set on teleport and cleared on return to idle.",
+      "refs": [
+        "04B0DF",
+        "04B1BD"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Pose directory $05:A4B1. Relative entries 4 and 10 select the two descriptors documented in x2-shared-08ca5c.",
+      "refs": [
+        "04ABC4",
+        "04ABC7",
+        "04B778"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Predecremented teleport delay. Retry sets one.",
+      "refs": [
+        "04B102",
+        "04B1B6"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bit one suppresses draw during movement. Bit six tracks the linked suppression path.",
+      "refs": [
+        "04B0FC",
+        "04B132",
+        "04B184",
+        "04B1C8"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Horizontal scale. Compared unsigned after each update.",
+      "refs": [
+        "04ABBD",
+        "04ABFF",
+        "04AC01",
+        "04B0EA",
+        "04B123",
+        "04B1A1",
+        "04B74E"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Vertical scale. The threshold test uses only the horizontal word.",
+      "refs": [
+        "04ABC2",
+        "04ABF7",
+        "04B0EC",
+        "04B11B",
+        "04B199",
+        "04B753"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Tail-loss latch selects the transform script on teleport setup.",
+      "refs": [
+        "04AC21",
+        "04B0F2",
+        "04B0F5"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F80",
+      "size": 18,
+      "meaning": "Six zero-extended three-byte arguments in memory order. Values 20, 28, horizontal word, 40, 56, vertical word.",
+      "refs": [
+        "04B745",
+        "04B74B",
+        "04B750",
+        "04B75B",
+        "04B761",
+        "04B755",
+        "04B766",
+        "04B775"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B1F8",
+      "size": 6,
+      "meaning": "Three consumed words from an eight-byte copy row. Last word is $045F.",
+      "refs": [
+        "08E3A5",
+        "08E3A9",
+        "08E3AC"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B170",
+      "size": 8,
+      "meaning": "Count seven, 24-bit source $7F:C040, size $A0 and stride $A0.",
+      "refs": [
+        "08E31C",
+        "08E322",
+        "08E328",
+        "08E32E",
+        "08E334",
+        "08E33A",
+        "08E303",
+        "08E309"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$C040",
+      "size": 1120,
+      "meaning": "Result staging span, seven adjacent rows of 160 bytes.",
+      "refs": [
+        "08E3A9",
+        "08E3B0",
+        "08E322",
+        "08E385"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Exclusive byte end for $0500, advanced by 56 modulo 256.",
+      "refs": [
+        "08E30F",
+        "08E38F",
+        "08E397"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$0500+Y",
+      "size": 8,
+      "meaning": "Control $80, destination word $7000+i*$100, count word $A0 and three-byte source $7F:C040+i*$A0.",
+      "refs": [
+        "04B78E",
+        "08E375",
+        "08E37B"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Transfer work units. Add 35 modulo 256 before consumption.",
+      "refs": [
+        "08E366",
+        "08E36A",
+        "08E36D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AB9E",
+      "width": 2,
+      "bank": "04",
+      "target": "04ABA8",
+      "use": "04AB97",
+      "meaning": "Arrival setup."
+    },
+    {
+      "at": "04ABA0",
+      "width": 2,
+      "bank": "04",
+      "target": "04ABF0",
+      "use": "04AB97",
+      "meaning": "Arrival contraction."
+    },
+    {
+      "at": "04ABC5",
+      "width": 2,
+      "bank": "05",
+      "target": "05A4B1",
+      "use": "04ABC4",
+      "meaning": "Relative pose directory for the two assembly-$42 scripts."
+    },
+    {
+      "at": "04B0CD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0D7",
+      "use": "04B0CA",
+      "meaning": "Setup and first delay decrement."
+    },
+    {
+      "at": "04B0CF",
+      "width": 2,
+      "bank": "04",
+      "target": "04B102",
+      "use": "04B0CA",
+      "meaning": "Delay only."
+    },
+    {
+      "at": "04B0D1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B111",
+      "use": "04B0CA",
+      "meaning": "Expansion before recentering."
+    },
+    {
+      "at": "04B0D3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B164",
+      "use": "04B0CA",
+      "meaning": "Movement and contact."
+    },
+    {
+      "at": "04B0D5",
+      "width": 2,
+      "bank": "04",
+      "target": "04B192",
+      "use": "04B0CA",
+      "meaning": "Contraction and retry."
+    },
+    {
+      "at": "06B1F8",
+      "width": 2,
+      "bank": "00",
+      "target": "006000",
+      "use": "08E3A5",
+      "meaning": "Source word for MVN from bank zero."
+    },
+    {
+      "at": "06B1FA",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC040",
+      "use": "08E3A9",
+      "meaning": "Destination word for MVN into bank $7F."
+    },
+    {
+      "at": "06B171",
+      "width": 3,
+      "target": "7FC040",
+      "use": "08E322",
+      "meaning": "Base of the seven rows just copied from device memory."
+    },
+    {
+      "at": "04B779",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "04B778",
+      "meaning": "Resolve the pose through bank $05 and launch its $0460-byte transfer through $7E:2689. Return DBR=$06."
+    },
+    {
+      "at": "04B783",
+      "width": 3,
+      "target": "7E2680",
+      "use": "04B782",
+      "meaning": "A=$0B, X=1, Y=0 reach the relocated program vector. It polls bit six of $7F5E."
+    },
+    {
+      "at": "04B789",
+      "width": 3,
+      "target": "08E39B",
+      "use": "04B788",
+      "meaning": "Copy $0460 bytes from bank-zero offset $6000 with template $0B."
+    },
+    {
+      "at": "04B78F",
+      "width": 3,
+      "target": "08E303",
+      "use": "04B78E",
+      "meaning": "Append seven rows using template byte offset $20."
+    },
+    {
+      "at": "04ABA9",
+      "width": 3,
+      "target": "00DA22",
+      "use": "04ABA8",
+      "meaning": "Run the actor initialization helper."
+    },
+    {
+      "at": "04ABCC",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "04ABCB",
+      "meaning": "Run shared introduction setup."
+    },
+    {
+      "at": "04ABD2",
+      "width": 3,
+      "target": "00849D",
+      "use": "04ABD1",
+      "meaning": "Send command $5B through the long wrapper."
+    },
+    {
+      "at": "04ABDE",
+      "width": 3,
+      "target": "008457",
+      "use": "04ABDD",
+      "meaning": "Conditional command $27."
+    },
+    {
+      "at": "04ABE4",
+      "width": 3,
+      "target": "08C690",
+      "use": "04ABE3",
+      "meaning": "Initialize script zero and pose byte $80."
+    },
+    {
+      "at": "04ABEA",
+      "width": 3,
+      "target": "00851E",
+      "use": "04ABE9",
+      "meaning": "Submit command $70."
+    },
+    {
+      "at": "04ABEE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B740",
+      "use": "04ABED",
+      "meaning": "First tail jump samples before either subtraction."
+    },
+    {
+      "at": "04AC09",
+      "width": 2,
+      "bank": "04",
+      "target": "04B740",
+      "use": "04AC08",
+      "meaning": "Second tail jump. The 30th subtraction still submits (256,256)."
+    },
+    {
+      "at": "04B0F9",
+      "width": 3,
+      "target": "08C690",
+      "use": "04B0F8",
+      "meaning": "Assembly $42 selects pose zero or one, initially marked pending."
+    },
+    {
+      "at": "04B0FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B42C",
+      "use": "04B0FC",
+      "meaning": "Set bit six of the linked slot +$2C and the body +$36."
+    },
+    {
+      "at": "04B100",
+      "width": 2,
+      "bank": "04",
+      "target": "04B740",
+      "use": "04B0FF",
+      "meaning": "First JSR samples unit size once."
+    },
+    {
+      "at": "04B10D",
+      "width": 3,
+      "target": "00851E",
+      "use": "04B10C",
+      "meaning": "Submit command $71."
+    },
+    {
+      "at": "04B112",
+      "width": 2,
+      "bank": "04",
+      "target": "04B740",
+      "use": "04B111",
+      "meaning": "Second JSR publishes the old pair."
+    },
+    {
+      "at": "04B148",
+      "width": 3,
+      "target": "08CB42",
+      "use": "04B147",
+      "meaning": "First independent direction draw."
+    },
+    {
+      "at": "04B155",
+      "width": 3,
+      "target": "08CB42",
+      "use": "04B154",
+      "meaning": "Second independent direction draw."
+    },
+    {
+      "at": "04B189",
+      "width": 3,
+      "target": "00851E",
+      "use": "04B188",
+      "meaning": "Submit command $70 without a transform on this visit."
+    },
+    {
+      "at": "04B18E",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "04B18D",
+      "meaning": "Advance the motion before returning."
+    },
+    {
+      "at": "04B1AB",
+      "width": 3,
+      "target": "08CB42",
+      "use": "04B1AA",
+      "meaning": "First smaller value invokes the retry draw."
+    },
+    {
+      "at": "04B1C6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04B1C5",
+      "meaning": "Select action zero and clear the local phase."
+    },
+    {
+      "at": "04B1C9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B43F",
+      "use": "04B1C8",
+      "meaning": "Clear the two linked bit-six flags."
+    },
+    {
+      "at": "04B1CC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B740",
+      "use": "04B1CB",
+      "meaning": "Third tail jump uses the already decremented words."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06CEFE",
+      "use": "04B14F",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Horizontal signed word alternatives. Bit one selects the negative entry."
+    },
+    {
+      "at": "06CF02",
+      "use": "04B15C",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Vertical signed word alternatives. The second draw is independent."
+    }
+  ]
+}

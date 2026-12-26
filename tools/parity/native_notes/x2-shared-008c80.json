@@ -1,0 +1,771 @@
+{
+  "id": "x2-shared-008c80",
+  "title": "Opening scroll pair, staggered starts and four palette passes",
+  "game": "X2",
+  "summary": "Entry `$00:8C80` at file offset `$000C80` in the unheadered image. The loop at $00:8BE2 advances two 32-byte records before projecting the integer scroll words and yielding through the Start guard. With the $8BCC initialization, the first entry waits 16 updates and the second waits 24. Each then executes four passes from (-79,71). Each pass has a setup, 21 integrations while the vertical step is negative, and one final palette update before testing the repeat budget. Eleven attenuation updates separate successive passes. The first record retires on visit 142, the second on 150. A record active on entry still publishes the final integer pair on its retirement visit. The branch to the $6C handoff follows the last yield. The normal setup uses D=0, DBR=$06, M8/X8 and binary arithmetic. The worker saves D, temporarily points it at each record and restores it on return.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "XSharp.Gameplay.X2/X2PlayerAnimationControl.cs",
+    "XSharp/Engine/Entities/Logical/CameraIntro.cs",
+    "tools/parity/test_x2_scene_services.py"
+  ],
+  "gaps": [
+    "The engine idle importer X2PlayerAnimationControl.ImportInitialState treats $09D8 as a gameplay player record. Here those bytes hold three pairs of scroll accumulators. CameraIntro.Step moves one horizontal coordinate toward a checkpoint. Its inputs omit these two independent records, their palette snapshot and the transition guard. Keep the opening interpretation local to this phase.",
+    "The regression runs $8BCC through the first $8BF4 boundary with only the input guard intercepted, no asynchronous palette consumption and a synthetic color source. It checks all 150 projections, 168 integration visits, one snapshot, 244 calls to the palette writer and both retirement visits. Another test verifies retained fractions and the inactive path with nonzero D.",
+    "The table has eight entries. The observed start-and-repeat path uses only zero through four. Tests force entries five through seven to verify their dispatch semantics. Locate a live writer before treating them as normal states. Measure actual accepted calls per video frame, visible palette publication and the effect of the Start escape separately."
+  ],
+  "blocks": [
+    {
+      "at": "008B92",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The earlier inner scene phase initializes the first two scroll pairs.",
+      "notes": {
+        "008B94": "Set horizontal shadows one and two to zero.",
+        "008B9D": "Both vertical shadows begin at 256.",
+        "008BA5": "Clear all three accumulator pairs.",
+        "008BAA": "Set only the high byte of the first vertical integer.",
+        "008BAD": "Mirror that initial 256 in the second pair."
+      }
+    },
+    {
+      "at": "078074",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A later bank-$07 caller uses the same reset before seeding the third pair.",
+      "notes": {
+        "078074": "Far reset entry, separate from the two-record dispatcher.",
+        "07807D": "Third horizontal integer zero.",
+        "078083": "Third vertical integer -128."
+      }
+    },
+    {
+      "at": "008DB8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long wrapper for the shared clear.",
+      "notes": {
+        "008DB8": "Call the near body before RTL."
+      }
+    },
+    {
+      "at": "008DBC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Clear six four-byte accumulators with 12 word stores.",
+      "notes": {
+        "008DBE": "First eight-byte pair begins at $09D8.",
+        "008DCA": "Second pair at $09E0.",
+        "008DD6": "Third pair at $09E8.",
+        "008DDF": "Last store ends at $09EF.",
+        "008DE2": "Return with byte A."
+      }
+    },
+    {
+      "at": "008BCC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Inner phase two. The $6C actor study continues from the following reset.",
+      "notes": {
+        "008BCC": "Assign record zero to output pair zero.",
+        "008BD1": "Assign record one to output pair one.",
+        "008BD6": "Enable both workers.",
+        "008BDC": "Clear both phase numbers.",
+        "008BE2": "Update both active records in ascending address order.",
+        "008BE5": "Copy integer pairs to the six BG scroll shadows.",
+        "008BE8": "Wait once and test the Start escape even on the last iteration.",
+        "008BF2": "Repeat if either worker remains active."
+      }
+    },
+    {
+      "at": "008C80",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Iterator. The final comparison sets C. The final PLD sets N and Z from the restored direct page.",
+      "notes": {
+        "008C80": "Save D including its high byte.",
+        "008C83": "Set B=$0A for the full-width transfer to D.",
+        "008C86": "Begin with D=$0A18.",
+        "008C89": "An inactive entry leaves its projection untouched.",
+        "008C8B": "Update the selected worker. There is no second activity check.",
+        "008C8E": "Multiply the lane byte by eight.",
+        "008C96": "Project the first integer word as two byte stores. Leave the fraction and fourth byte untouched.",
+        "008CA0": "Project the second integer at offset five.",
+        "008CAB": "Use the full current D for the next slot address.",
+        "008CAC": "Advance by 32 bytes in binary mode.",
+        "008CB0": "The first address beyond the two slots is $0A58.",
+        "008CB5": "Loop under M8. The comparison survives SEP.",
+        "008CB7": "Restore the incoming D.",
+        "008CB8": "B:A=$0A58, C set, V clear. X is the last projected offset or unchanged. Y depends on the worker, remaining unchanged on a fully inactive pass."
+      }
+    },
+    {
+      "at": "008CB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First program-bank selection.",
+      "notes": {
+        "008CBB": "Double the lane index.",
+        "008CBD": "Both legal entries share the same second dispatch."
+      }
+    },
+    {
+      "at": "008CC4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second selection. Both tables assume a valid index.",
+      "notes": {
+        "008CC6": "Double the compact phase index.",
+        "008CC8": "Choose the worker without creating another return address."
+      }
+    },
+    {
+      "at": "008CDB",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero. The first record snapshots a shared source before either record darkens its destination.",
+      "notes": {
+        "008CDB": "Set just the integer positions.",
+        "008CE0": "Four passes to complete.",
+        "008CE4": "Lane selects 16 or 24.",
+        "008CE9": "Destination offset is $40 or $60.",
+        "008CF0": "Only lane zero snapshots the source.",
+        "008CF6": "Save 32 bytes from palette buffer offset $40 and initialize the full offset word.",
+        "008CFC": "Replace only the low byte. Both workers rely on $08C1=0.",
+        "008D03": "Apply maximum attenuation to the selected destination.",
+        "008D07": "Advance to the delay phase."
+      }
+    },
+    {
+      "at": "008D0A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase one or five. The same handler increments the active phase.",
+      "notes": {
+        "008D0A": "Decrement before testing. A forced initial zero wraps to $FF.",
+        "008D0E": "Enter phase two or six on zero."
+      }
+    },
+    {
+      "at": "008D11",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two or six. This tick resets without integrating or rewriting the palette.",
+      "notes": {
+        "008D13": "Set attenuation to 31.",
+        "008D15": "Reset both integer words.",
+        "008D18": "Clear both fractional bytes separately.",
+        "008D1E": "Initialize horizontal increment $0003CF, or 975 units of 1/256.",
+        "008D2A": "Initialize vertical increment $FFF983, or -1661 units of 1/256.",
+        "008D34": "The next state is three on the ordinary path."
+      }
+    },
+    {
+      "at": "008DE5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared position setup.",
+      "notes": {
+        "008DEA": "Horizontal integer -79.",
+        "008DEF": "Vertical integer 71."
+      }
+    },
+    {
+      "at": "008D37",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Phase three publishes color first. Only a strictly negative vertical increment integrates this visit.",
+      "notes": {
+        "008D39": "Select the destination using the lane offset low byte.",
+        "008D40": "Apply the old attenuation before reducing it.",
+        "008D46": "Subtract two modulo 256.",
+        "008D4C": "Clamp negative results to zero.",
+        "008D50": "Use the sign of the current 24-bit increment, before acceleration.",
+        "008D55": "Integrate the first three-byte position, starting with its fraction.",
+        "008D61": "Propagate carry into the high byte.",
+        "008D65": "Reset carry between the two additions.",
+        "008D68": "Integrate the second position with the old vertical step.",
+        "008D74": "Finish at the high byte.",
+        "008D7B": "Accelerate by 80 units of 1/256 after both position updates.",
+        "008D89": "After 21 additions the vertical step is +19. The next visit reaches the budget check."
+      }
+    },
+    {
+      "at": "008D8C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First nonnegative vertical step. The position remains unchanged.",
+      "notes": {
+        "008D8C": "Consume one of four passes.",
+        "008D8E": "The last one clears activity.",
+        "008D90": "Otherwise enter phase four."
+      }
+    },
+    {
+      "at": "008D93",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final pass.",
+      "notes": {
+        "008D93": "Leave phase three and both integers intact. The iterator publishes them once more."
+      }
+    },
+    {
+      "at": "008D96",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four. Eleven submissions at 0, 3, ..., 30 precede the motion reset.",
+      "notes": {
+        "008D98": "Restore this record’s low destination byte.",
+        "008D9F": "Publish from the shared snapshot with the current attenuation.",
+        "008DA6": "Increase by three only after the call.",
+        "008DAC": "Stay in phase four below 32.",
+        "008DB0": "At 33 switch to phase two. The next visit resets to 31 without submitting 33."
+      }
+    },
+    {
+      "at": "008DB3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Extra handler selected at index seven.",
+      "notes": {
+        "008DB5": "Force phase three and return without integrating."
+      }
+    },
+    {
+      "at": "08E3B7",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot helper. The examined caller supplies A=2, Y=$20. Word strides assume an even nonzero byte count.",
+      "notes": {
+        "08E3B9": "Discard B before multiplying the palette index by 32.",
+        "08E3C2": "Store the full offset $0040. This initializes the high byte for later low-byte writes.",
+        "08E3C5": "Save the caller byte count in absolute low RAM.",
+        "08E3CB": "Read from bank zero at $0340 plus the running displacement.",
+        "08E3CF": "Copy sixteen words into the shared buffer.",
+        "08E3D9": "Stop on equality with the even length.",
+        "08E3DB": "Narrow both register classes before RTL."
+      }
+    },
+    {
+      "at": "08E3DE",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the snapshot to a selected palette destination. Each pass recomputes from the same source.",
+      "notes": {
+        "08E3E0": "Attenuation comes from the low byte only.",
+        "08E3E6": "Save the byte length, here 32.",
+        "08E3E9": "Use all sixteen destination bits.",
+        "08E3EF": "Read the unmodified source color.",
+        "08E3F2": "Subtract from the three color components independently.",
+        "08E3F5": "Write the new word into the lower palette buffer at offset X.",
+        "08E400": "Advance by words to the exact byte count.",
+        "08E404": "Increment the pending palette byte once per call. A wrap to zero is possible."
+      }
+    },
+    {
+      "at": "08E408",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Color calculation for amounts zero through 31. Each negative subtraction is replaced by zero. Bit 15 is discarded.",
+      "notes": {
+        "08E408": "Keep the source word for all three masks.",
+        "08E40E": "Stage the scalar at bit zero.",
+        "08E414": "First field, bits zero through four.",
+        "08E41D": "Clamp the first result.",
+        "08E423": "Align the scalar with bits five through nine.",
+        "08E429": "Mask the second field before subtracting.",
+        "08E435": "Combine the two independently clamped fields.",
+        "08E43B": "Align once more to bits ten through fourteen.",
+        "08E441": "Mask the third field.",
+        "08E44D": "Combine the clamped third field with the first two."
+      }
+    },
+    {
+      "at": "08E451",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Word alignment helper.",
+      "notes": {
+        "08E451": "Five left shifts move the scalar one field."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Record D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero admits a visit. Fourth budget expiry clears the byte after the last palette write.",
+      "refs": [
+        "008BD6",
+        "008BD9",
+        "008C87",
+        "008D93"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Compact lane 0 or 1, also multiplied by eight for the projection.",
+      "refs": [
+        "008BCC",
+        "008BD1",
+        "008CB9",
+        "008C8E"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$02",
+      "size": 3,
+      "meaning": "Horizontal position in 1/256 units. Low byte fractional, upper word projected.",
+      "refs": [
+        "008D18",
+        "008DEA",
+        "008D57",
+        "008D5D",
+        "008D63",
+        "008C94",
+        "008C99"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Vertical position with the same layout.",
+      "refs": [
+        "008D1A",
+        "008DEF",
+        "008D6A",
+        "008D70",
+        "008D76",
+        "008C9E",
+        "008CA3"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Compact state. Ordinary path 0 to 1 to 2 to 3, repeating through 4 and 2 or retiring in 3.",
+      "refs": [
+        "008BDC",
+        "008BDF",
+        "008CC4",
+        "008D07",
+        "008D0E",
+        "008D34",
+        "008D90",
+        "008DB0"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$09",
+      "size": 3,
+      "meaning": "Signed vertical step with acceleration +$50.",
+      "refs": [
+        "008D2A",
+        "008D2E",
+        "008D32",
+        "008D4E",
+        "008D7D",
+        "008D83",
+        "008D89"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$0C",
+      "size": 3,
+      "meaning": "Positive horizontal step $0003CF.",
+      "refs": [
+        "008D1E",
+        "008D22",
+        "008D26",
+        "008D55",
+        "008D5B",
+        "008D61"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Initial update delay.",
+      "refs": [
+        "008CE4",
+        "008CE7",
+        "008D0A"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Low byte of palette destination offset.",
+      "refs": [
+        "008CE9",
+        "008CEC",
+        "008CFA",
+        "008D37",
+        "008D96"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current attenuation per color field.",
+      "refs": [
+        "008D13",
+        "008D3C",
+        "008D44",
+        "008D46",
+        "008D4C",
+        "008D9B",
+        "008DA8"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining passes. Initial four, tested after decrement.",
+      "refs": [
+        "008CE0",
+        "008D8C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D8",
+      "size": 24,
+      "meaning": "Three pairs of four-byte accumulators. The iterator updates only the two middle bytes of each accumulator in pairs zero and one.",
+      "refs": [
+        "008DBE",
+        "008DCA",
+        "008DD6",
+        "008DDF",
+        "008C96",
+        "008C9B",
+        "008CA0",
+        "008CA5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Absolute scratch words, first snapshot byte count or aligned attenuation, then output byte count.",
+      "refs": [
+        "08E3C5",
+        "08E40E",
+        "08E451",
+        "08E3E6",
+        "08E3FD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0340",
+      "size": 64,
+      "meaning": "First 32 bytes also provide the single common snapshot. Both halves are rewritten independently.",
+      "refs": [
+        "08E3CB",
+        "08E3F5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0880",
+      "size": 32,
+      "meaning": "Sixteen frozen source colors for this sequence.",
+      "refs": [
+        "08E3CF",
+        "08E3EF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$08C0",
+      "size": 2,
+      "meaning": "Destination palette byte offset. The low byte changes per lane.",
+      "refs": [
+        "08E3C2",
+        "008CFC",
+        "008D39",
+        "008D98",
+        "08E3E9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$08C2",
+      "size": 6,
+      "meaning": "Three words holding scalar, original color and partially recombined result.",
+      "refs": [
+        "08E3E3",
+        "08E408",
+        "08E420",
+        "08E438"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending palette byte. An asynchronous consumer may clear it between visits.",
+      "refs": [
+        "08E404"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008CC0",
+      "width": 2,
+      "bank": "00",
+      "target": "008CC4",
+      "use": "008CBD",
+      "meaning": "Lane 0, common phase dispatcher."
+    },
+    {
+      "at": "008CC2",
+      "width": 2,
+      "bank": "00",
+      "target": "008CC4",
+      "use": "008CBD",
+      "meaning": "Lane 1, common phase dispatcher."
+    },
+    {
+      "at": "008CCB",
+      "width": 2,
+      "bank": "00",
+      "target": "008CDB",
+      "use": "008CC8",
+      "meaning": "Index 0. Initialize."
+    },
+    {
+      "at": "008CCD",
+      "width": 2,
+      "bank": "00",
+      "target": "008D0A",
+      "use": "008CC8",
+      "meaning": "Index 1. Wait."
+    },
+    {
+      "at": "008CCF",
+      "width": 2,
+      "bank": "00",
+      "target": "008D11",
+      "use": "008CC8",
+      "meaning": "Index 2. Reset motion."
+    },
+    {
+      "at": "008CD1",
+      "width": 2,
+      "bank": "00",
+      "target": "008D37",
+      "use": "008CC8",
+      "meaning": "Index 3. Integrate or retire."
+    },
+    {
+      "at": "008CD3",
+      "width": 2,
+      "bank": "00",
+      "target": "008D96",
+      "use": "008CC8",
+      "meaning": "Index 4. Increase attenuation."
+    },
+    {
+      "at": "008CD5",
+      "width": 2,
+      "bank": "00",
+      "target": "008D0A",
+      "use": "008CC8",
+      "meaning": "Index 5. Reuse wait and advance to six."
+    },
+    {
+      "at": "008CD7",
+      "width": 2,
+      "bank": "00",
+      "target": "008D11",
+      "use": "008CC8",
+      "meaning": "Index 6. Reuse motion reset and advance to seven."
+    },
+    {
+      "at": "008CD9",
+      "width": 2,
+      "bank": "00",
+      "target": "008DB3",
+      "use": "008CC8",
+      "meaning": "Index 7. Jump back to phase three on the next call."
+    },
+    {
+      "at": "008BA6",
+      "width": 2,
+      "bank": "00",
+      "target": "008DBC",
+      "use": "008BA5",
+      "meaning": "Clear all three accumulator pairs."
+    },
+    {
+      "at": "078075",
+      "width": 3,
+      "target": "008DB8",
+      "use": "078074",
+      "meaning": "Far reset entry, separate from the two-record dispatcher."
+    },
+    {
+      "at": "008DB9",
+      "width": 2,
+      "bank": "00",
+      "target": "008DBC",
+      "use": "008DB8",
+      "meaning": "Call the near body before RTL."
+    },
+    {
+      "at": "008BE3",
+      "width": 2,
+      "bank": "00",
+      "target": "008C80",
+      "use": "008BE2",
+      "meaning": "Update both active records in ascending address order."
+    },
+    {
+      "at": "008BE6",
+      "width": 2,
+      "bank": "00",
+      "target": "008DF8",
+      "use": "008BE5",
+      "meaning": "Copy integer pairs to the six BG scroll shadows."
+    },
+    {
+      "at": "008BE9",
+      "width": 3,
+      "target": "008832",
+      "use": "008BE8",
+      "meaning": "Wait once and test the Start escape even on the last iteration."
+    },
+    {
+      "at": "008C8C",
+      "width": 2,
+      "bank": "00",
+      "target": "008CB9",
+      "use": "008C8B",
+      "meaning": "Update the selected worker. There is no second activity check."
+    },
+    {
+      "at": "008CDC",
+      "width": 2,
+      "bank": "00",
+      "target": "008DE5",
+      "use": "008CDB",
+      "meaning": "Set just the integer positions."
+    },
+    {
+      "at": "008CF7",
+      "width": 3,
+      "target": "08E3B7",
+      "use": "008CF6",
+      "meaning": "Save 32 bytes from palette buffer offset $40 and initialize the full offset word."
+    },
+    {
+      "at": "008D04",
+      "width": 3,
+      "target": "08E3DE",
+      "use": "008D03",
+      "meaning": "Apply maximum attenuation to the selected destination."
+    },
+    {
+      "at": "008D16",
+      "width": 2,
+      "bank": "00",
+      "target": "008DE5",
+      "use": "008D15",
+      "meaning": "Reset both integer words."
+    },
+    {
+      "at": "008D41",
+      "width": 3,
+      "target": "08E3DE",
+      "use": "008D40",
+      "meaning": "Apply the old attenuation before reducing it."
+    },
+    {
+      "at": "008DA0",
+      "width": 3,
+      "target": "08E3DE",
+      "use": "008D9F",
+      "meaning": "Publish from the shared snapshot with the current attenuation."
+    },
+    {
+      "at": "08E3F3",
+      "width": 2,
+      "bank": "08",
+      "target": "08E408",
+      "use": "08E3F2",
+      "meaning": "Subtract from the three color components independently."
+    },
+    {
+      "at": "08E424",
+      "width": 2,
+      "bank": "08",
+      "target": "08E451",
+      "use": "08E423",
+      "meaning": "Align the scalar with bits five through nine."
+    },
+    {
+      "at": "08E43C",
+      "width": 2,
+      "bank": "08",
+      "target": "08E451",
+      "use": "08E43B",
+      "meaning": "Align once more to bits ten through fourteen."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06873E",
+      "use": "008CE4",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Delays for lane zero and one are 16 and 24."
+    },
+    {
+      "at": "068740",
+      "use": "008CE9",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Palette byte offsets $40 and $60 from $0300."
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "id": "x2-shared-008a5d",
+  "title": "Opening point five clears 32 VRAM words and defers display release",
+  "game": "X2",
+  "summary": "Entry `$00:8A5D` at file offset `$000A5D` in the unheadered image. The opening task calls this short helper once after selecting stage $00 checkpoint $05. The earlier $87AF pair targets words $1000 and $0000. This additional pass targets $2000 through $201F by alternating low and high CPU stores. NMI is masked, the display is forced blank and HDMA is disabled before the first address write. Only the display shadow loses its blank bit at the end. The observed caller has D=0, DBR=$06, M8/X8. The helper uses absolute addresses only. Its immediate operands require byte A and indexes.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-shared-0087af.md",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp.Gameplay.X2/X2SpriteGraphicsControl.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_scene_services.py"
+  ],
+  "gaps": [
+    "X2SpriteGraphicsControl emits cached player transfer requests with a source address and a byte count. This opening clear instead consists of 64 CPU data writes without a source buffer or a DMA trigger. X2NormalNmiWorkPlanner models ordinary interrupt work. Neither interface specifies this task-side interval of forced blank.",
+    "Regression varies $4210 bit seven and two independent shadows. It checks every port write and runs the copied interrupt branch with each work gate set. Both skipped-work cases still publish $B4 to $2100. The probe supplies fixed status reads without simulating register side effects.",
+    "The word interval follows the VMAIN increment rule. Capture the VRAM contents and the first visible scanline on real hardware or a revision-matched emulator. An intervening mode switch or another $B4 write could alter display timing."
+  ],
+  "blocks": [
+    {
+      "at": "0088C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Inner scene dispatch detailed in the checkpoint study.",
+      "notes": {
+        "0088C4": "Load an even byte offset in D=0.",
+        "0088C6": "Offset $18 selects the fourth setup pass."
+      }
+    },
+    {
+      "at": "0089F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Beginning of the selected handler.",
+      "notes": {
+        "0089FA": "Set the next offset before any of the setup calls."
+      }
+    },
+    {
+      "at": "008A20",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "After the opening reset and group $20 load, continue into point five.",
+      "notes": {
+        "008A20": "Stage zero.",
+        "008A25": "Request resource group four.",
+        "008A2A": "Select point five.",
+        "008A2D": "Yield before the dedicated CPU clear.",
+        "008A30": "Only direct caller found for $8A5D in this image.",
+        "008A33": "Build the $7F:D000 buffer through the long entry.",
+        "008A37": "Install the three direct HDMA descriptors.",
+        "008A3A": "Proceed to checkpoint preload."
+      }
+    },
+    {
+      "at": "008A5D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The three long helpers are decoded in x2-shared-0087af. Here they bracket a different clear.",
+      "notes": {
+        "008A5D": "$08:E484 writes $00C3 AND 1 to $4200 without updating the shadow.",
+        "008A61": "$08:E461 reads $4210 once, twice if initially negative. Set bit 7 in both $2100 and $00B4.",
+        "008A65": "Write zero to HDMAEN. No matching write to the shadow $C4.",
+        "008A6A": "VMAIN=$80 requests a one-word step after the high data port.",
+        "008A6D": "Low address byte zero.",
+        "008A72": "High address byte $20 gives word $2000.",
+        "008A75": "32 iterations, one word each.",
+        "008A77": "Zero the low byte without a step.",
+        "008A7A": "Zero the high byte and advance the VRAM address.",
+        "008A7E": "X reaches zero after the high write for word $201F.",
+        "008A83": "Keep all seven low bits even if bits four through six are set.",
+        "008A85": "Release forced blank in WRAM only.",
+        "008A88": "Write current $00C3 OR $80 to $4200. The saved control shadow itself is unchanged.",
+        "008A8C": "A low equals that hardware value. N set, Z clear, C and V unchanged. B and Y survive. X=0 and M8/X8 remain active."
+      }
+    },
+    {
+      "at": "08832B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary interrupt continuation. Either work gate at $7E:2303 can bypass uploads and reach this point.",
+      "notes": {
+        "08832B": "Read the current display byte through D=0.",
+        "08832D": "Write the then-current value to the hardware display port.",
+        "088330": "Continue to layer-mask publication."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D=0",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Opening scene byte offset. $18 selects the pass and $1A is published immediately.",
+      "refs": [
+        "0088C4",
+        "0089FA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Opening stage number.",
+      "refs": [
+        "008A20"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint five before the scheduler yield.",
+      "refs": [
+        "008A2A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Display shadow forced high by the helper, then masked to seven bits and published at the later interrupt continuation.",
+      "refs": [
+        "008A61",
+        "008A80",
+        "008A85",
+        "08832B",
+        "08832D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Control source, read twice by distinct calls.",
+      "refs": [
+        "008A5D",
+        "008A88"
+      ]
+    },
+    {
+      "base": "CPU registers",
+      "offset": "$420C",
+      "size": 1,
+      "meaning": "HDMAEN cleared independently of $C4.",
+      "refs": [
+        "008A65"
+      ]
+    },
+    {
+      "base": "PPU registers",
+      "offset": "$2115",
+      "size": 1,
+      "meaning": "VMAIN, step one after high byte.",
+      "refs": [
+        "008A6A"
+      ]
+    },
+    {
+      "base": "PPU registers",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "Word address, low then high.",
+      "refs": [
+        "008A6D",
+        "008A72"
+      ]
+    },
+    {
+      "base": "PPU registers",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "Alternating zero stores to low and high data ports.",
+      "refs": [
+        "008A77",
+        "008A7A",
+        "008A7E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0088E1",
+      "width": 2,
+      "bank": "00",
+      "target": "0089F8",
+      "use": "0088C6",
+      "meaning": "Stage zero point five setup."
+    },
+    {
+      "at": "008A26",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "008A25",
+      "meaning": "Request resource group four."
+    },
+    {
+      "at": "008A2E",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "008A2D",
+      "meaning": "Yield before the dedicated CPU clear."
+    },
+    {
+      "at": "008A31",
+      "width": 2,
+      "bank": "00",
+      "target": "008A5D",
+      "use": "008A30",
+      "meaning": "Only direct caller found for $8A5D in this image."
+    },
+    {
+      "at": "008A34",
+      "width": 3,
+      "target": "00A151",
+      "use": "008A33",
+      "meaning": "Build the $7F:D000 buffer through the long entry."
+    },
+    {
+      "at": "008A38",
+      "width": 2,
+      "bank": "00",
+      "target": "008A8D",
+      "use": "008A37",
+      "meaning": "Install the three direct HDMA descriptors."
+    },
+    {
+      "at": "008A3B",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1F0",
+      "use": "008A3A",
+      "meaning": "Proceed to checkpoint preload."
+    },
+    {
+      "at": "008A5E",
+      "width": 3,
+      "target": "08E484",
+      "use": "008A5D",
+      "meaning": "$08:E484 writes $00C3 AND 1 to $4200 without updating the shadow."
+    },
+    {
+      "at": "008A62",
+      "width": 3,
+      "target": "08E461",
+      "use": "008A61",
+      "meaning": "$08:E461 reads $4210 once, twice if initially negative. Set bit 7 in both $2100 and $00B4."
+    },
+    {
+      "at": "008A89",
+      "width": 3,
+      "target": "08E47B",
+      "use": "008A88",
+      "meaning": "Write current $00C3 OR $80 to $4200. The saved control shadow itself is unchanged."
+    }
+  ]
+}

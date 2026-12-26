@@ -85,5 +85,50 @@
       "X3 00:1FF7": "x3-boot-scheduler",
       "X3 00:1FFB": "x3-boot-scheduler"
     }
+  },
+  {
+    "title": "X1 scene transitions and demonstration inputs",
+    "tests": "test_x1_scene_services",
+    "targets": {
+      "X1 80:A1CA": "x1-shared-80a1ca",
+      "X1 80:A258": "x1-shared-80a258",
+      "X1 80:A2CD": "x1-shared-80a2cd",
+      "X1 80:A371": "x1-shared-80a371",
+      "X1 80:A441": "x1-shared-80a441",
+      "X1 80:A520": "x1-shared-80a520",
+      "X1 80:ABB0": "x1-shared-80abb0"
+    }
+  },
+  {
+    "title": "X2 command ring, scene setup and transfer loops",
+    "tests": "test_x2_scene_services",
+    "targets": {
+      "X2 00:84E3": "x2-shared-0084e3",
+      "X2 00:84E9": "x2-shared-0084e3",
+      "X2 00:84F5": "x2-shared-0084f5",
+      "X2 00:885B": "x2-shared-00885b",
+      "X2 00:8A5D": "x2-shared-008a5d",
+      "X2 00:8A8D": "x2-shared-008a8d",
+      "X2 00:8C80": "x2-shared-008c80",
+      "X2 04:B740": "x2-shared-04b740"
+    }
+  },
+  {
+    "title": "X3 inventory, transfers and actor scheduling",
+    "tests": "test_x3_scene_services",
+    "targets": {
+      "X3 00:9043": "x3-shared-009043",
+      "X3 00:9050": "x3-shared-009043",
+      "X3 00:A3AE": "x3-shared-00a3ae",
+      "X3 00:A3BC": "x3-shared-00a3bc",
+      "X3 00:D521": "x3-shared-00d521",
+      "X3 00:DA7F": "x3-shared-00da7f",
+      "X3 01:81D3": "x3-shared-0181d3",
+      "X3 01:81A6": "x3-shared-0181d3",
+      "X3 01:81BC": "x3-shared-0181d3",
+      "X3 03:DB75": "x3-shared-03db75",
+      "X3 03:DB11": "x3-shared-03db75",
+      "X3 03:DB86": "x3-shared-03db75"
+    }
   }
 ]

@@ -1,0 +1,657 @@
+{
+  "id": "x3-shared-03db75",
+  "game": "X3",
+  "title": "Ride Armor station beam, live green samples and deployment timing",
+  "summary": "$03:DB75 (headerless file offset $01DB75). Byte A, byte indexes, DBR=$06 and D on the station at the six verified calls. $03:DB75 replaces the low three bits of the green shadow with the current $09CC sample. The table at $03:D73C orders offsets $1A, $1C and $1E as $DA6A, $DA30 and $DA7B. The last two appear in opposite order in address space. The 120-visit wait leads to a second 30-visit wait before vehicle creation. The following 60 seed drives 61 inward moves, each resampling color. This extends the admission and restore reviews through all eight confirmed deployment states, the shared setup at $03:DB11 and the inclusive row writer at $03:DB86.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-shared-048cd4.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/x3-presentation-checks.md",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/RideArmorStationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03DB75",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "One fresh sample per call.",
+      "notes": {
+        "03DB77": "Clear only bits zero through two in the green shadow. The transient Z test is unused.",
+        "03DB7A": "Read the logic counter independently on every invocation.",
+        "03DB7F": "Combine the sample with the five retained bits. Setup supplies $18.",
+        "03DB82": "Store the combined byte. This routine does not write a PPU port.",
+        "03DB85": "A low and N/Z reflect the result. B, X, Y, D, DBR, C and V survive."
+      }
+    },
+    {
+      "at": "03D737",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Use the existing station selector.",
+      "notes": {
+        "03D737": "Substate is a byte displacement.",
+        "03D739": "The admitted route starts here at offset $10 after the earlier selector closes."
+      }
+    },
+    {
+      "at": "03D979",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Offset $10. Set up the beam.",
+      "notes": {
+        "03D979": "Take a fresh window snapshot before configuring the beam.",
+        "03D97D": "Install fixed colors and enable window clipping.",
+        "03D980": "Increment the live byte for HDMA channel seven.",
+        "03D988": "Station X in screen coordinates.",
+        "03D98C": "For an interior screen X place X plus one in the right byte.",
+        "03D993": "Combine X minus one with the staged right byte. This is a full-word OR, with no edge clamp.",
+        "03D99F": "Subtract eight from the camera-relative station Y.",
+        "03D9A4": "The two vertical edges start at the low byte of this result.",
+        "03D9AA": "Select offset $12.",
+        "03D9AE": "Send the deployment command after preparing the window."
+      }
+    },
+    {
+      "at": "03D9B5",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Offset $12. Test before extending upward.",
+      "notes": {
+        "03D9B7": "Zero or one ends this phase.",
+        "03D9C1": "Load 29, allowing 30 horizontal expansions including the zero visit.",
+        "03D9C3": "The following row copies will include row zero."
+      }
+    },
+    {
+      "at": "03D9C7",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Two more rows of the narrow beam.",
+      "notes": {
+        "03D9CE": "Two bytes per boundary pair.",
+        "03D9D6": "Write the row just above the current top.",
+        "03D9DE": "Then write the preceding row.",
+        "03D9E6": "Move the top up two rows. Leave the green shadow at its initial value."
+      }
+    },
+    {
+      "at": "03D9EB",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Offset $14. Expand the two edges.",
+      "notes": {
+        "03D9ED": "A nonzero countdown keeps the substate.",
+        "03D9F1": "Advance on incoming zero without skipping this expansion.",
+        "03D9F3": "The last decrement wraps to $FF.",
+        "03D9F9": "Rewrite all inclusive rows with the expanded pair.",
+        "03D9FC": "Sample after writing the rows. For center X 128 the last pair is 97 and 159."
+      }
+    },
+    {
+      "at": "03DA02",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Offset $16. Clear the vehicle.",
+      "notes": {
+        "03DA02": "Clear only the status here.",
+        "03DA09": "Update color even without resizing the window."
+      }
+    },
+    {
+      "at": "03DA0F",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Offset $18. Submit the resource request.",
+      "notes": {
+        "03DA15": "Store twice the selected row plus $D0 modulo 256.",
+        "03DA1C": "D zero for the request only.",
+        "03DA21": "Recover the station.",
+        "03DA24": "Load 120 for the first waiting state.",
+        "03DA2A": "Sample again."
+      }
+    },
+    {
+      "at": "03DA6A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Offset $1A. First wait.",
+      "notes": {
+        "03DA6A": "Decrement before testing. All 120 visits resample color.",
+        "03DA70": "Advance to offset $1C on expiration.",
+        "03DA74": "Load 30 for the separate pre-deployment wait.",
+        "03DA76": "The address following $DA65 in ROM runs earlier in the state machine."
+      }
+    },
+    {
+      "at": "03DA30",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Offset $1C. Second wait and vehicle activation from the station review.",
+      "notes": {
+        "03DA32": "The first 29 visits skip vehicle activation.",
+        "03DA36": "Advance to $1E on visit 30.",
+        "03DA3A": "Load 60 for the inward-move test.",
+        "03DA3C": "Increment the vehicle status. With the cleared status this produces one.",
+        "03DA47": "Copy the selected row number.",
+        "03DA54": "Position the vehicle 39 pixels above the station.",
+        "03DA5D": "Set action $2A with primary byte zero.",
+        "03DA65": "Sample on both branches, including the activation visit."
+      }
+    },
+    {
+      "at": "03DA7B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Offset $1E. Stop only on a negative incoming timer.",
+      "notes": {
+        "03DA7D": "Values 60 down through zero admit 61 row updates.",
+        "03DA84": "Clear channel seven after the timer has wrapped.",
+        "03DA87": "Restore the saved green shadow and the rest of the pre-beam state.",
+        "03DA8D": "Go to the separation check at offset $0E.",
+        "03DA93": "Restore the saved camera bound. No new color sample on this cleanup pass."
+      }
+    },
+    {
+      "at": "03DA98",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Offset $1E. Move inward and sample again.",
+      "notes": {
+        "03DA98": "The final admitted visit changes zero to $FF.",
+        "03DA9A": "Increase the left byte even when both edges already met.",
+        "03DA9C": "Decrease the right byte. No ordering check occurs.",
+        "03DA9E": "For center 128, visit 31 writes (128,128). Visits 32 through 61 write inverted pairs through (158,98).",
+        "03DAA1": "Resample the current counter after every admitted contraction.",
+        "03DAA4": "Common actor submission."
+      }
+    },
+    {
+      "at": "03DB11",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Initial beam colors and window masks.",
+      "notes": {
+        "03DB15": "Set BG1 and BG2 selection.",
+        "03DB18": "Set OBJ and color selection.",
+        "03DB20": "Main-screen OBJ window mask.",
+        "03DB25": "Color window control.",
+        "03DB2A": "Color-math selection.",
+        "03DB2F": "Red 24.",
+        "03DB34": "Green starts at 24. The first call to $DB75 is in offset $14.",
+        "03DB39": "Blue zero."
+      }
+    },
+    {
+      "at": "03DB86",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Rebuild the inclusive row interval.",
+      "notes": {
+        "03DB8E": "Save twice the first row for the bank $7F comparison.",
+        "03DB98": "X is twice the bottom row.",
+        "03DB99": "Load the packed edges together.",
+        "03DB9B": "Push $06 then $7F. The next PLB selects $7F and the final PLB selects $06.",
+        "03DBA1": "Always write at least the bottom pair.",
+        "03DBA6": "Compare the decremented word offset against the first row offset.",
+        "03DBA9": "Include an equal row. The valid byte inputs keep the difference within signed word range.",
+        "03DBAB": "Select $06 explicitly. The helper assumes this was the caller’s bank.",
+        "03DBAE": "A low left and B right. X low is two below the first row offset for an ordered span. Y is untouched for the reviewed byte callers."
+      }
+    },
+    {
+      "at": "00D96E",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Clock source in the event scheduler.",
+      "notes": {
+        "00D970": "Increment $09CC before any station update in this pass. Other outer callers can also advance it."
+      }
+    },
+    {
+      "at": "00D9CB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Later actor gate in the same pass.",
+      "notes": {
+        "00D9D0": "Nonzero $1F27 selects the restricted actor sweep."
+      }
+    },
+    {
+      "at": "00DCE2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Restricted path through the first active station fixture.",
+      "notes": {
+        "00DCE4": "First actor at $0D18.",
+        "00DCEE": "Only negative status reaches dispatch on this path.",
+        "00DCF0": "Use the shared actor bridge."
+      }
+    },
+    {
+      "at": "00DD1A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Actor type index.",
+      "notes": {
+        "00DD22": "Station $2F selects byte displacement $5E.",
+        "00DD24": "Program bank zero word."
+      }
+    },
+    {
+      "at": "00FBF2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Station bridge.",
+      "notes": {
+        "00FBF2": "The station review follows the primary phase to the substate dispatcher."
+      }
+    },
+    {
+      "at": "088118",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Relevant portion of the relocated display service.",
+      "notes": {
+        "08811C": "Tag and transfer the red component.",
+        "08811F": "Read the most recent green shadow.",
+        "088123": "Tag the green value with $40 for the fixed-color port.",
+        "08812A": "Finish with the blue value."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Station at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate offsets $10 through $1E followed by $0E for contact separation.",
+      "refs": [
+        "03D737",
+        "03D9AA",
+        "03D9BD",
+        "03D9F1",
+        "03DA07",
+        "03DA28",
+        "03DA70",
+        "03DA36",
+        "03DA8D"
+      ]
+    },
+    {
+      "base": "Station at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Selected zero-based vehicle row, used for request and creation.",
+      "refs": [
+        "03DA0F",
+        "03DA45"
+      ]
+    },
+    {
+      "base": "Station at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shared countdown. Incoming zero admits a last expansion. Both waits test after decrement. Contraction tests sign before decrement.",
+      "refs": [
+        "03D9C1",
+        "03D9EB",
+        "03DA24",
+        "03DA6A",
+        "03DA74",
+        "03DA30",
+        "03DA3A",
+        "03DA7B",
+        "03DA98"
+      ]
+    },
+    {
+      "base": "Station at D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Top and bottom row bytes.",
+      "refs": [
+        "03D9A4",
+        "03D9A6",
+        "03D9C3",
+        "03DB88",
+        "03DB92"
+      ]
+    },
+    {
+      "base": "Station at D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Packed left and right bytes. Crossing does not end the state.",
+      "refs": [
+        "03D996",
+        "03D9F5",
+        "03D9F7",
+        "03DA9A",
+        "03DA9C",
+        "03DB99"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Counter sampled on every expansion, both transition visits, every wait and every contraction.",
+      "refs": [
+        "00D970",
+        "03DB7A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CC",
+      "size": 1,
+      "meaning": "Green fixed-color shadow. Normal beam setup gives a range of 24 through 31.",
+      "refs": [
+        "03DB34",
+        "03DB77",
+        "03DB7F",
+        "03DB82",
+        "08811F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 1,
+      "meaning": "Status cleared before loading and incremented on expiration of the second wait.",
+      "refs": [
+        "03DA02",
+        "03DA3C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D13",
+      "size": 1,
+      "meaning": "Model number written on activation.",
+      "refs": [
+        "03DA47"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 1,
+      "meaning": "HDMA channel seven live byte.",
+      "refs": [
+        "03D980",
+        "03DA84"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B800",
+      "size": 512,
+      "meaning": "Up to 256 rows with two horizontal boundary bytes per row.",
+      "refs": [
+        "03D9D6",
+        "03D9DE",
+        "03DBA1"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD90",
+      "size": 2,
+      "meaning": "Temporary first-row offset for the inclusive downward loop.",
+      "refs": [
+        "03DB8E",
+        "03DBA6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA8D",
+      "width": 2,
+      "bank": "00",
+      "target": "00FBF2",
+      "use": "00DD24",
+      "meaning": "Station ID $2F."
+    },
+    {
+      "at": "03D74C",
+      "width": 2,
+      "bank": "03",
+      "target": "03D979",
+      "use": "03D739",
+      "meaning": "$10 configure."
+    },
+    {
+      "at": "03D74E",
+      "width": 2,
+      "bank": "03",
+      "target": "03D9B5",
+      "use": "03D739",
+      "meaning": "$12 raise."
+    },
+    {
+      "at": "03D750",
+      "width": 2,
+      "bank": "03",
+      "target": "03D9EB",
+      "use": "03D739",
+      "meaning": "$14 expand."
+    },
+    {
+      "at": "03D752",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA02",
+      "use": "03D739",
+      "meaning": "$16 clear vehicle."
+    },
+    {
+      "at": "03D754",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA0F",
+      "use": "03D739",
+      "meaning": "$18 request."
+    },
+    {
+      "at": "03D756",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA6A",
+      "use": "03D739",
+      "meaning": "$1A wait 120."
+    },
+    {
+      "at": "03D758",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA30",
+      "use": "03D739",
+      "meaning": "$1C wait 30 and activate."
+    },
+    {
+      "at": "03D75A",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA7B",
+      "use": "03D739",
+      "meaning": "$1E contract through zero then restore."
+    },
+    {
+      "at": "03D9FD",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB75",
+      "use": "03D9FC",
+      "meaning": "Sample the current green phase."
+    },
+    {
+      "at": "03DA0A",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB75",
+      "use": "03DA09",
+      "meaning": "Sample the current green phase."
+    },
+    {
+      "at": "03DA2B",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB75",
+      "use": "03DA2A",
+      "meaning": "Sample the current green phase."
+    },
+    {
+      "at": "03DA77",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB75",
+      "use": "03DA76",
+      "meaning": "Sample the current green phase."
+    },
+    {
+      "at": "03DA66",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB75",
+      "use": "03DA65",
+      "meaning": "Sample the current green phase."
+    },
+    {
+      "at": "03DAA2",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB75",
+      "use": "03DAA1",
+      "meaning": "Sample the current green phase."
+    },
+    {
+      "at": "00D9D1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCE2",
+      "use": "00D9D0",
+      "meaning": "Restricted actor update."
+    },
+    {
+      "at": "00DCF1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD1A",
+      "use": "00DCF0",
+      "meaning": "Actor dispatch."
+    },
+    {
+      "at": "00FBF3",
+      "width": 3,
+      "target": "03D6B3",
+      "use": "00FBF2",
+      "meaning": "Station entry."
+    },
+    {
+      "at": "03D97A",
+      "width": 3,
+      "target": "048C7F",
+      "use": "03D979",
+      "meaning": "Full save."
+    },
+    {
+      "at": "03D97E",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB11",
+      "use": "03D97D",
+      "meaning": "Beam setup."
+    },
+    {
+      "at": "03D9AF",
+      "width": 3,
+      "target": "01802B",
+      "use": "03D9AE",
+      "meaning": "Deployment command."
+    },
+    {
+      "at": "03D9FA",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB86",
+      "use": "03D9F9",
+      "meaning": "Expand rows."
+    },
+    {
+      "at": "03DA1E",
+      "width": 3,
+      "target": "00B4FF",
+      "use": "03DA1D",
+      "meaning": "Resource request."
+    },
+    {
+      "at": "03DA88",
+      "width": 3,
+      "target": "048CD4",
+      "use": "03DA87",
+      "meaning": "Restore snapshot."
+    },
+    {
+      "at": "03DA90",
+      "width": 3,
+      "target": "04D169",
+      "use": "03DA8F",
+      "meaning": "Release."
+    },
+    {
+      "at": "03DA94",
+      "width": 2,
+      "bank": "03",
+      "target": "03DAA8",
+      "use": "03DA93",
+      "meaning": "Restore camera bound."
+    },
+    {
+      "at": "03DA9F",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB86",
+      "use": "03DA9E",
+      "meaning": "Contract rows."
+    },
+    {
+      "at": "03DAA5",
+      "width": 3,
+      "target": "02D611",
+      "use": "03DAA4",
+      "meaning": "Shared submission."
+    }
+  ],
+  "gaps": [
+    "Regression. Start $00:D957 at counter zero with a synthetic active $2F at $0D18, substate $10, center X 128 and deck row eight. Check all 250 visits through cleanup. The slot first activates on visit 188. The two edges meet on visit 219. The final contraction is visit 249. Confirm all 243 samples and the restore on visit 250.",
+    "RideArmorStation.BeamColor matches the green formula. Its state machine loads 122 visits including the two setup steps, then calls Deploy and assigns 60 to Deploying. The native path waits 30 more visits before activating the slot and moves the edges on the next visit. Managed creation can add a separate wait for an entity to finish spawning.",
+    "RideArmorStation.RenderSceneOverlay uses a captured releaseClock throughout Releasing. The existing presentation note describes a held color. The CPU instead calls $03:DB75 on every inward move, including the 30 inverted pairs after meeting in the centered fixture. Confirm actual $09CC progression and NMI sampling during real station play before comparing displayed frames. A skipped actor pass or another shadow writer can change the sequence."
+  ]
+}
