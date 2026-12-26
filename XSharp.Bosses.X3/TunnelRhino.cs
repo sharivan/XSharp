@@ -131,7 +131,7 @@ public sealed class TunnelRhino : Boss, ICameraShakeSource
         }
         if (output.Music is int music) Engine.PlayNativeMusic(SoundGame, (byte)music);
         foreach (int cue in output.Sounds) PlayCue((byte)cue);
-        if (Exploding) return;
+        if (PresentX3DefeatPose(Control.Frame)) return;
 
         // $3F:EB66 restrains a wall slide ($12). Carry slots can still write XY.
         if (output.LockPlayer && output.EntryCommand == 0) player.BeginEncounterHold(this);

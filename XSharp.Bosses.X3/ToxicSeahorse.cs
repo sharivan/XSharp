@@ -110,7 +110,7 @@ public sealed class ToxicSeahorse : Boss
         }
         if (result.Sound is byte cue) PlayCue(cue);
         if (result.HitSound is byte hit) PlayCue(hit);
-        if (Exploding) return;
+        if (PresentX3DefeatPose(Control.Pose)) return;
         if (result.PollPalette) ApplyPalette();
         SyncPosition();
         ToxicSeahorseProjectile.Launch(this, result.FirstShot);

@@ -13,7 +13,8 @@ using RocketState = XSharp.Bosses.X2.OverdriveRocketControl.State;
 
 internal static class OverdriveRocketSmoke
 {
-    internal static int Run(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    internal static int Run(BaseEngine engine, Action<XSharp.Engine.Keys> input,
+        Func<int[]> readStagePixels, Func<Sprite, int[]> readSpritePixels)
     {
         bool rematch = engine.CurrentStage == 12;
         if (engine.CurrentGame != OriginalGame.X2 || engine.CurrentStage is not (7 or 12) ||
@@ -165,8 +166,9 @@ internal static class OverdriveRocketSmoke
                 "Crystal Hunter damage or recoil mismatch.");
         }
         int defeated = frame;
-        Require(boss.Exploding && player.InputLocked, "Lethal damage did not start the defeat sequence.");
-        Until(() => !boss.Alive, 660, "The defeated boss remained in the arena.");
+        int poseChanges = 0, burstPixels = 0, blackPixels = 0, whitePixels = 0, restoredTiles = 0;
+        VerifyRenderedDefeat();
+        Until(() => !boss.Alive, 4, "The defeated boss remained in the arena.");
         Require(boss.Control.Mode == BossState.Finished && !bar.Alive,
             "The defeated encounter did not retire its HUD.");
         if (rematch)
@@ -177,11 +179,123 @@ internal static class OverdriveRocketSmoke
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             overdriveRocket = !rematch, rematch, boarded, transferred, admitted, landed, filling, battle, hit, defeated, retired = frame,
+            poseChanges, burstPixels, blackPixels, whitePixels, restoredTiles,
             playerX = player.Origin.X.Floor(), playerY = player.Origin.Y.Floor(),
             cameraLeft = camera.Left.Floor(), cameraTop = camera.Top.Floor(),
             admission = boss.Control.Mode.ToString(), player.InputLocked, engine.BossIntroducing, noRom = engine.ROMPath == null
         }));
         return 0;
+
+        void VerifyRenderedDefeat()
+        {
+            // $08:EA29 selects group $49, script $15. The script at $2F:CDD9
+            // shows image 49 for five visits, then image 50 through the hold.
+            // All deadlines below use the lethal contact as the external clock.
+            int firstSound = sounds.Count;
+            Require(player.InputLocked && !boss.Exploding && boss.Control.Script == 0x15 &&
+                boss.Control.Frame == 49 && boss.CurrentAnimation.CurrentFrame == 49,
+                "Lethal damage did not enter the first hurt pose.");
+            At(4);
+            Require(!boss.Exploding && boss.CurrentAnimation.CurrentFrame == 49, "First hurt pose ended early.");
+            var first = BodyPixels();
+            At(5);
+            Require(!boss.Exploding && boss.CurrentAnimation.CurrentFrame == 50, "Second hurt pose missed its deadline.");
+            var second = BodyPixels();
+            poseChanges = Enumerable.Range(0, first.Length).Count(i => first[i] != second[i]);
+            Require(first.Count(Visible) > 64 && second.Count(Visible) > 64 && poseChanges > 8,
+                $"DX9 hurt poses were absent or identical ({poseChanges} changed pixels).");
+
+            // $2A:BFE7 initializes +$34. $2A:BFFC decrements on the next
+            // 60 visits and $2A:C016 requests the task on a separate visit.
+            At(61);
+            Require(player.InputLocked && !boss.Exploding && boss.CurrentAnimation.CurrentFrame == 50,
+                "The shared opening did not preserve the second pose.");
+            At(62);
+            Require(boss.Exploding && boss.ExplodingFrameCounter == 0 && !Commands().Any(),
+                "The task was not requested exactly 62 updates after lethal contact.");
+            var normal = StageAt(0);
+            Require(Commands().SingleOrDefault() is { Command: 0x23 or 0x26 },
+                "The first native burst was not requested at count zero.");
+            var blast = engine.Entities.OfType<Sprite>().SingleOrDefault(s =>
+                s.Alive && !s.MarkedToRemove && s.Visible && s.SpriteSheetName == "Explosion");
+            Require(blast != null, "No live first burst.");
+            var blastImage = NativePixels(readSpritePixels(blast!));
+            burstPixels = Enumerable.Range(0, normal.Length).Count(i => Visible(blastImage[i]) && normal[i] == blastImage[i]);
+            Require(burstPixels > 8, $"The first burst was missing from the composited frame ({burstPixels} pixels).");
+
+            // The upper OBJ banks darken while scenery saturates. Isolate the
+            // body only to locate opaque pixels, then read their real colors
+            // from the full stage, including any overlapped smoke and bursts.
+            var blue = StageAt(62);
+            var flash = StageAt(70);
+            var afterFlash = StageAt(72);
+            var dark = StageAt(246);
+            var silhouette = BodyPixels();
+            blackPixels = Enumerable.Range(0, dark.Length).Count(i => Visible(silhouette[i]) && dark[i] == 0);
+            Require(blackPixels > 16, $"No black body on the white stage ({blackPixels} pixels).");
+            var bright = StageAt(368);
+            silhouette = BodyPixels();
+            whitePixels = Enumerable.Range(0, bright.Length).Count(i => Visible(silhouette[i]) && White(bright[i]));
+            Require(whitePixels > 64, $"The body did not rise to white ({whitePixels} pixels).");
+
+            // At 487 both the boss and the tiles can already be white. Drawing
+            // the actual actor alone distinguishes a late hide from a whiteout.
+            StageAt(487);
+            Require(BodyPixels().Count(Visible) > 64 && Commands().Count() == 63 &&
+                Commands().All(c => c.Command is 0x23 or 0x26), "Early body removal or incorrect burst count.");
+            StageAt(488);
+            Require(!BodyPixels().Any(Visible) && Commands().Count() == 64 && Commands().Last().Command == 0x29,
+                "The last body submission or the $29 cue missed count 488.");
+            var restored = StageAt(520);
+            for (int i = 0; i < normal.Length; i++)
+            {
+                // $00:93A8 raises blue, briefly flashes all channels and
+                // restores the saved scenery. Ignore moving and occluded tiles.
+                if ((normal[i] & 255) < 224 && (normal[i] & 0xFFFF00) == (blue[i] & 0xFFFF00) &&
+                    (blue[i] & 255) >= 247 && White(flash[i]) && afterFlash[i] == blue[i] &&
+                    White(dark[i]) && White(bright[i]) && restored[i] == normal[i])
+                    restoredTiles++;
+            }
+            Require(restoredTiles > 512, $"Too few scenery pixels followed the X2 palette sequence ({restoredTiles}).");
+            At(63 + 580);
+            Require(boss.Exploding && boss.Control.Mode == BossState.Dying && player.InputLocked,
+                "The final hold ended before $2A:C07F wrote the completion byte.");
+            At(63 + 581);
+            Require(!boss.Exploding && boss.Control.Mode == BossState.Finished && Commands().Count() == 64,
+                "Ostrich missed the first completion poll or replayed a cue.");
+
+            void At(int delay)
+            {
+                int target = defeated + delay;
+                Until(() => frame == target, target - frame, $"Missed lethal + {delay}.");
+            }
+
+            int[] StageAt(int count)
+            {
+                At(63 + count);
+                Require(boss.Exploding && boss.ExplodingFrameCounter == count + 1,
+                    $"Incorrect explosion clock at count {count}.");
+                return NativePixels(readStagePixels());
+            }
+
+            IEnumerable<NativeSoundRequest> Commands() => sounds.Skip(firstSound).Where(c =>
+                c.Game == OriginalGame.X2 && c.Source == typeof(OverdriveOstrich).FullName &&
+                c.Command is 0x23 or 0x26 or 0x29);
+            int[] BodyPixels() => NativePixels(readSpritePixels(boss));
+            static bool Visible(int rgb) => rgb != 0x010203;
+            static bool White(int rgb) => (rgb >> 16) >= 247 && ((rgb >> 8) & 255) >= 247 && (rgb & 255) >= 247;
+
+            int[] NativePixels(int[] source)
+            {
+                int scale = (int)Math.Sqrt(source.Length / (256 * 224));
+                Require(scale > 0 && source.Length == 256 * 224 * scale * scale, "Unexpected stage dimensions.");
+                var result = new int[256 * 224];
+                for (int y = 0; y < 224; y++)
+                for (int x = 0; x < 256; x++)
+                    result[y * 256 + x] = source[(y * scale + scale / 2) * 256 * scale + x * scale + scale / 2] & 0xFFFFFF;
+                return result;
+            }
+        }
 
         void VerifyRecoilRestore()
         {

@@ -4092,8 +4092,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
-        foreach (var channel in soundChannels)
-            channel.Deserialize(serializer);
+        RestoreSoundChannels(serializer);
 
         int paletteCount = serializer.ReadInt();
         var paletteNames = new HashSet<string>();

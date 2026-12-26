@@ -97,7 +97,7 @@ public sealed partial class VileMkIIControl
         byte? taskClock = null, byte logicClock = 0)
     {
         if (Phase == VilePhase.Defeated) return default;
-        if (Fortress && (!Pilot || Phase is VilePhase.Retreat or VilePhase.Departure or VilePhase.Explosion or VilePhase.Exit))
+        if (Fortress && !Pilot || Phase is VilePhase.Retreat or VilePhase.Departure or VilePhase.Explosion or VilePhase.Exit)
             return AdvanceFortress(player, read, speaking);
         if (animation.ScriptAddress == 0) Select(VilePhase.Arrival, 0, read, 30);
         var step = default(VileStep);

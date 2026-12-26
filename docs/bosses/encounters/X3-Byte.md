@@ -65,5 +65,5 @@ These are targeted room checks. Remaining gaps include exact wall and
 ceiling contacts in all eight rooms, the native freeze during certain
 impacts, dash dust, sound timing, an independent introduction flag on
 retry, and live original comparisons of carrier and defeat timing.
-The shared explosion is an approximation. Whole-movie parity remains
-unverified.
+The [shared X3 defeat](../review/X3-BossDefeat.md) now follows the
+original dispatch and effect tables. Whole-movie parity remains unverified.

@@ -20,6 +20,9 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
 {
     private const string Overlay = "Overlay-5F";
 
+    // $03:CD87 returns from $02:E0BA into $02:E0E6 on the same visit.
+    protected override X3DefeatSchedule X3Defeat => new(60 + 1);
+
     protected override string DamageFlashPaletteName => BlizzardBuffaloAtlas.Sheet + ".Hit";
 
     protected override int? DamageFlashTicks => Control.FlashTicks;
@@ -123,7 +126,7 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
         if (result.UnlockPlayer) OnStartBattle();
         if (result.Song != 0) Engine.PlayNativeMusic(SoundGame, result.Song);
         PlayCue(result.Cue);
-        if (Exploding) return;
+        if (PresentX3DefeatPose(Control.Frame)) return;
 
         if (result.Shot is { } shot) BlizzardProjectile.TryLaunch(this, shot);
         if (result.Shake) shake.Begin(40, 2, 1);

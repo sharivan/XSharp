@@ -40,6 +40,10 @@ public abstract partial class BaseEngine
     // Trim transparent margins without shifting the original scroll origin.
     public void PrecacheBackgroundPages(string sheet, byte[] data, int firstTile, int tileCount,
         ushort[][] pages, int anchorX, int anchorY)
+        => PrecacheBackgroundPages(sheet, data, firstTile, tileCount, pages, anchorX, anchorY, false);
+
+    public void PrecacheBackgroundPages(string sheet, byte[] data, int firstTile, int tileCount,
+        ushort[][] pages, int anchorX, int anchorY, bool indexed)
     {
         if (GetSpriteSheetByName(sheet) != null) return;
         using var reader = new BinaryReader(new MemoryStream(data, false));
@@ -48,7 +52,16 @@ public abstract partial class BaseEngine
         var frames = new NativeObjectArt.Frame[pages.Length];
         for (int i = 0; i < pages.Length; i++)
             frames[i] = NativeObjectArt.ReadBackgroundPage(pages[i], colors, tiles, firstTile, anchorX, anchorY);
-        UploadObjectGroup(CreateSpriteSheet(sheet, true, true), new("Original", frames));
+        var target = CreateSpriteSheet(sheet, true, true);
+        if (indexed) target.CurrentPalette = PrecacheObjectPalette(sheet, colors);
+        UploadObjectGroup(target, new("Original", frames));
+    }
+
+    private Graphics.Palette PrecacheObjectPalette(string name, int[] palette)
+    {
+        var colors = Array.ConvertAll(palette, color => XSharp.Graphics.Color.FromBgra(unchecked((uint)color)));
+        colors[0] = new XSharp.Graphics.Color(colors[0].R, colors[0].G, colors[0].B, (byte)0);
+        return PrecachePalette(name, colors, raiseExceptionIfNameAlreadyExists: false);
     }
 
     // Contiguous OBJ transfers followed by one shared assembly directory.
@@ -84,11 +97,7 @@ public abstract partial class BaseEngine
             if (GetSpriteSheetByName(sheetNames[i]) != null) continue;
             var sheet = CreateSpriteSheet(sheetNames[i], true, true);
             if (i < indexedSheetCount)
-            {
-                var colors = Array.ConvertAll(palettes[i], color => XSharp.Graphics.Color.FromBgra(unchecked((uint)color)));
-                colors[0] = new XSharp.Graphics.Color(colors[0].R, colors[0].G, colors[0].B, (byte)0);
-                sheet.CurrentPalette = PrecachePalette(sheetNames[i], colors, raiseExceptionIfNameAlreadyExists: false);
-            }
+                sheet.CurrentPalette = PrecacheObjectPalette(sheetNames[i], palettes[i]);
             UploadObjectGroup(sheet, group);
         }
         return poses.ReadBytes(scriptLength);

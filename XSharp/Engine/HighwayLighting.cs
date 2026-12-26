@@ -34,13 +34,13 @@ public abstract partial class BaseEngine
     private void PrepareHighwayLighting()
     {
         DisposeHighwayLighting();
-        if (Entities.OfType<Boss>().Any(boss => boss.UsesX2Defeat))
+        if (Entities.OfType<Boss>().Any(boss => boss.UsesX2Defeat || boss.UsesX3Defeat))
         {
             // Tile planes, four OBJ banks and the boss's combined atlas.
             x2DefeatPalettes = new HighwayPalette[7];
             for (int i = 0; i < x2DefeatPalettes.Length; i++)
                 x2DefeatPalettes[i] = new HighwayPalette(CreatePalette(
-                    CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, $"X2 defeat {i}", 256));
+                    CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, $"Boss defeat {i}", 256));
         }
         if (Entities.OfType<IStagePaletteFlash>().Any())
         {
@@ -149,9 +149,19 @@ public abstract partial class BaseEngine
             RenderForegroundPalette = highwayPalettes[0].Apply(ForegroundPalette, level);
     }
 
+    private static bool HasDefeatPalette(Boss boss)
+    {
+        if (boss == null || !(boss.UsesX2Defeat || boss.UsesX3Defeat)) return false;
+        if (boss.Exploding) return true;
+        // $05:926F lets Godkarmachine release its room on task count
+        // 519. The final +1 still belongs to the release update.
+        return boss.Alive && boss.UsesX3Defeat && boss.X3Defeat.ExitFromHide &&
+            boss.ExplodingFrameCounter == boss.X3Defeat.ExitVisit;
+    }
+
     internal int[] CaptureX2DefeatTiles()
     {
-        if (x2DefeatOwner == null || x2DefeatOwner != Boss || !x2DefeatOwner.Exploding)
+        if (x2DefeatOwner != Boss || !HasDefeatPalette(x2DefeatOwner))
             return null;
         var saved = new int[256];
         x2DefeatPalettes[0].SaveColors(saved.AsSpan(0, 128));
@@ -162,10 +172,10 @@ public abstract partial class BaseEngine
     internal void RestoreX2DefeatTiles(LevelPaletteSnapshot snapshot)
     {
         if (snapshot?.X2DefeatTiles is not { } saved || x2DefeatPalettes == null ||
-            Boss is not { Exploding: true, UsesX2Defeat: true } boss)
+            Boss is not { } boss || !HasDefeatPalette(boss))
             return;
         x2DefeatOwner = boss;
-        x2DefeatCount = boss.ExplodingFrameCounter - 1;
+        x2DefeatCount = boss.DefeatPaletteTick;
         if (ForegroundPalette != null) x2DefeatPalettes[0].RestoreColors(ForegroundPalette, saved.AsSpan(0, 128));
         if (BackgroundPalette != null) x2DefeatPalettes[1].RestoreColors(BackgroundPalette, saved.AsSpan(128));
     }
@@ -173,13 +183,16 @@ public abstract partial class BaseEngine
     private void BeginX2DefeatPalette()
     {
         x2ActorTint = default;
-        if (Boss is not { Exploding: true, UsesX2Defeat: true, ExplodingFrameCounter: <= 521 } boss)
+        // X3 $00:96F6 uses the same CGRAM ranges and channel operations
+        // as X2 $00:93A8. Snapshot only when the palette task actually starts.
+        if (Boss is not { } boss || !HasDefeatPalette(boss) ||
+            boss.DefeatPaletteTick is < 0 or > 520)
         {
             x2DefeatOwner = null;
             return;
         }
 
-        int count = boss.ExplodingFrameCounter - 1;
+        int count = boss.DefeatPaletteTick;
         if (boss != x2DefeatOwner || count < x2DefeatCount)
             foreach (var entry in x2DefeatPalettes) entry.ResetSnapshot();
         x2DefeatOwner = boss;
@@ -198,7 +211,13 @@ public abstract partial class BaseEngine
         if (x2ActorTint is { } tint && source != null)
         {
             if (sprite == x2DefeatOwner)
+            {
+                // Kurageil moves a BG2 page as a sprite. It keeps the tile
+                // colors while upper OBJ banks fade to black.
+                if (x2DefeatOwner.UsesX3BackgroundPage)
+                    tint = X2DefeatPalette.At(x2DefeatCount).Tiles;
                 return x2DefeatPalettes[6].ApplyDefeat(source, tint, 256);
+            }
             if (sprite.OriginalObjectPalette is byte obj && obj is >= 4 and <= 7)
                 return x2DefeatPalettes[obj - 2].ApplyDefeat(source, tint, 16);
         }

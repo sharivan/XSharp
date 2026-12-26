@@ -35,13 +35,14 @@ public sealed partial class VileMkIIControl
         _ => throw new InvalidDataException("Unexpected Kangaroo pose.")
     };
 
-    // $05:A553 uses the final weapon column, independently of the first life bar.
+    // $05:A553 classifies the final weapon independently of the first life
+    // bar. $05:A899 permits withdrawal only in the stage $09 fortress.
     public void FinishPilot(int column)
     {
-        if (!Fortress || !Pilot || !Fighting) return;
-        Destroyed = column is 0x0A or 0x13 or 0x0B or 0x14 or 0x1C;
+        if (!Pilot || !Fighting) return;
+        Destroyed = !Fortress || column is 0x0A or 0x13 or 0x0B or 0x14 or 0x1C;
         Phase = VilePhase.Retreat;
-        Timer = 30;
+        Timer = 0;
         vx = vy = 0;
     }
 
@@ -135,16 +136,25 @@ public sealed partial class VileMkIIControl
                 }
                 break;
             case VilePhase.Retreat:
-                if (Y < 168)
+                // $05:A8C6 waits for ground, then selects pose zero and
+                // seeds +$39. $05:A922 first decrements on the next visit.
+                if (Timer == 0)
                 {
-                    vy += FixedSingle.FromSubpixels(64);
-                    Y = FixedSingle.Min(168, Y + vy);
+                    if (Y < 168)
+                    {
+                        vy += FixedSingle.FromSubpixels(64);
+                        Y = FixedSingle.Min(168, Y + vy);
+                        if (Y < 168) break;
+                        vy = 0;
+                    }
+                    Right = player.X.Floor() >= X.Floor(); // $02:E13F compares integer words.
+                    Timer = 30;
                     break;
                 }
                 if (--Timer == 0)
                 {
                     Phase = VilePhase.Departure;
-                    Timer = Destroyed ? 0 : 80;
+                    Timer = Destroyed ? 0 : 79; // $05:A918 immediately decrements 80.
                     distance = speed = 1;
                     count = 0;
                 }

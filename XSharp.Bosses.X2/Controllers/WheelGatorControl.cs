@@ -35,6 +35,7 @@ public sealed class WheelGatorControl
 
     // Damage is the resolved result of the common weapon service, after its
     // availability and resistance checks. Interception precedes that service.
+    [XSharp.Serialization.Serializable]
     public readonly record struct Hit(byte Weapon, byte Damage, bool FromRight);
     // Supply live samples at the instruction that consumes them. Isolated replays
     // may instead inject resolved values directly in Input.
@@ -185,6 +186,7 @@ public sealed class WheelGatorControl
             if (Health == 0)
             {
                 Captured = false;
+                FacingRight = hit.FromRight; // $03:B840..B847 replaces bit 6 from the accepted hit.
                 Current = Phase.Defeat;
                 result.Signals |= Signal.StartDefeat | Signal.LockPlayer;
                 Select(10);

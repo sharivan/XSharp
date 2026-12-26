@@ -152,7 +152,8 @@ internal static class WireSpongeSmoke
         Require(boss.Control.State == Body.Phase.Defeat && player.InputLocked, "X was not locked on defeat.");
         int lethal = frame;
         Until(() => boss.Exploding, 90, "Explosion never began.");
-        Require(frame == lethal + 60 && boss.Control.State == Body.Phase.Explosion, "Incorrect standard defeat hold.");
+        // Branch selector, shared initialization, 60 decrements, task request.
+        Require(frame == lethal + 63 && boss.Control.State == Body.Phase.Explosion, "Incorrect standard defeat hold.");
         Until(() => !boss.Alive, 620, "Boss did not clear.");
         Require(!engine.Entities.OfType<WireSpongeShot>().Any(s => s.Alive), "Stray child after defeat.");
         Console.WriteLine(JsonSerializer.Serialize(new

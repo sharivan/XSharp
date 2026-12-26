@@ -29,7 +29,7 @@ public sealed class BitOfficer : PoliceOfficer
     internal static void Precache()
     {
         bank = Engine.PrecacheObjectBank("Objects/X3/Bit.bin", [Sheet, Sheet + ".Shot"], 167, 23,
-            BitControl.ScriptLength + 95 + 142 + 105);
+            BitControl.ScriptLength + 95 + 142 + 105, dynamicTileCount: 0, maxHeight: 64, indexedSheetCount: 1);
         int cursor = BitControl.ScriptLength;
         introduction = DopplerDialogue.Decode(bank, ref cursor);
         retreat = DopplerDialogue.Decode(bank, ref cursor);

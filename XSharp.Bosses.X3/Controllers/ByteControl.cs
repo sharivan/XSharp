@@ -58,7 +58,7 @@ public sealed class ByteControl
     {
         Destroyed = destroyed;
         Phase = BytePhase.Defeated;
-        Timer = 30;
+        Timer = 0;
     }
 
     public ByteAction Advance(Vector target, int hp, bool contact, bool speaking, Func<int, bool, int> read)
@@ -160,9 +160,14 @@ public sealed class ByteControl
                 if (end) { Timer = 60; Select(BytePhase.AimRush, 0); }
                 break;
             case BytePhase.Defeated:
-                Right = target.X > X;
-                if (Pose != 0) animation.Set(Script, 0, read);
-                if (--Timer == 0) Phase = BytePhase.Farewell;
+                // $3C:C894 branches around DEC $39. Bit falls through it.
+                if (Timer == 0)
+                {
+                    Right = target.X.Floor() >= X;
+                    animation.Set(Script, 0, read);
+                    Timer = 30;
+                }
+                else if (--Timer == 0) Phase = BytePhase.Farewell;
                 break;
             case BytePhase.Farewell:
                 if (!speaking)

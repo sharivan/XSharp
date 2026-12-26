@@ -28,7 +28,11 @@ public sealed class MorphMothControl
         BeginDeath, RemoveWings, StageClear, RematchClear
     }
 
-    public readonly record struct Hit(byte Damage, bool Weakness);
+    [XSharp.Serialization.Serializable]
+    public readonly record struct Hit(byte Damage, bool Weakness)
+    {
+        public bool? FacingRight { get; init; }
+    }
     public readonly record struct Signal(Event Kind, int Value = 0, int Detail = 0);
 
     /// <summary>Only fields relevant to the current update are read. Terrain positions
@@ -89,6 +93,7 @@ public sealed class MorphMothControl
     public Contact LastContact { get; private set; }
     public bool Burning => burn != 0;
     private bool skip, previousSide, reverseSpin;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool? deathFacingRight;
     private byte slice, burn, baseScript;
     private const int Mask = 0xFFFFFF;
     private const Contact Walls = Contact.Left | Contact.Right;
@@ -737,6 +742,7 @@ public sealed class MorphMothControl
             Sound(0x21, emit);
             if (Health == 0)
             {
+                deathFacingRight = hit.FacingRight ?? Right;
                 State = Phase.StartDeath;
                 return;
             }
@@ -756,6 +762,9 @@ public sealed class MorphMothControl
         switch (State)
         {
             case Phase.StartDeath:
+        // $29:8CE4 consumes the lethal direction on the next dispatch.
+        // Saves predating that latch already carry the facing on the actor.
+        Right = deathFacingRight ?? Right;
                 Shape = 3;
                 emit?.Invoke(new(Event.BeginDeath));
                 emit?.Invoke(new(Event.StopRay));

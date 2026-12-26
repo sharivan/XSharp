@@ -16,11 +16,10 @@ using Contact = XSharp.Bosses.X2.WireSpongeContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class WireSponge : Boss
+public sealed class WireSponge : Boss, XSharp.Serialization.ISerializableListener
 {
     private const string Overlay = "Overlay-58";
     private bool outside;
-    private int defeatDelay;
     private bool landingEnd, fullRed;
     private byte signal;
     internal WireSpongeSplit? Split { get; private set; }
@@ -31,6 +30,19 @@ public sealed class WireSponge : Boss
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
+
+    // Older named saves counted elapsed visits on this actor. Keep the
+    // original field identity for those records, including the first visit.
+    [XSharp.Serialization.NamedSnapshotOnly] private int defeatDelay = -1;
+
+    void XSharp.Serialization.ISerializableListener.OnSerialized(XSharp.Serialization.Serializer serializer) { }
+
+    void XSharp.Serialization.ISerializableListener.OnDeserialized(XSharp.Serialization.Serializer serializer)
+    {
+        if (defeatDelay >= 0 && Control?.State == Phase.Explosion)
+            RestoreX2Opening(defeatDelay, motionFirst: false);
+        defeatDelay = -1;
+    }
 
     [Precache]
     internal static void Precache()
@@ -62,7 +74,6 @@ public sealed class WireSponge : Boss
         Control = new(cleared: cleared);
         AnimationAge = signal = 0;
         landingEnd = fullRed = false;
-        defeatDelay = 0;
         Split = null;
         pendingHit = null;
         outside = true;
@@ -163,6 +174,7 @@ public sealed class WireSponge : Boss
                 Split = new(Control);
             else
             {
+                if (Split.Opening) FreezeX2Defeat();
                 if (Split.Advance(MaterialAt) && !Exploding) Explode();
                 if (Split.SpawnDebris)
                 {
@@ -178,7 +190,9 @@ public sealed class WireSponge : Boss
         }
         else
         {
-            if (Control.State == Phase.Explosion && !Exploding && ++defeatDelay == 60) Explode();
+            // $04:A6F3 chooses the branch and returns. Only the following
+            // $04:A722 update reaches the shared opening at $2A:BFE7.
+            if (previous == Phase.Defeat && Control.State == Phase.Explosion) BeginX2Opening();
             SyncPosition();
             int pose = Timeline.Pose(Control.Animation, AnimationAge);
             if (Control.State == Phase.Charging)
@@ -192,7 +206,7 @@ public sealed class WireSponge : Boss
         HitResponse = !outside && Control.State is >= Phase.Choose and < Phase.Defeat ? HitResponse.ACCEPT : HitResponse.IGNORE;
         if (!Exploding)
             PaletteName = Control.State == Phase.Charging ? WireSpongeAtlas.ChargePalette :
-                Control.HitTime > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" :
+                Control.State < Phase.Defeat && Control.HitTime > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" :
                 WireSpongeAtlas.Palette(fullRed);
     }
 
@@ -266,13 +280,8 @@ public sealed class WireSponge : Boss
 
     // Finish the current contact pass before starting the shared victory sequence.
     protected override bool OnBreak() => false;
-    protected override void OnDying()
-    {
-        HitResponse = HitResponse.IGNORE;
-        ContactDamage = 0;
-        Engine.Player.Invincible = Engine.Player.InputLocked = true;
-        Engine.FreezeSprites(60, this);
-    }
+    // Wait for $04:A6F3 to distinguish the split route from normal defeat.
+    protected override void OnDying() { }
 
     private void ClearChildren()
     {

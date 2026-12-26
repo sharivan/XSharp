@@ -25,6 +25,7 @@ public sealed class WireSpongeSplit
     public int AnimationAge { get; private set; }
     public int Pose => Clock.Pose(Animation, AnimationAge);
     public bool Exploding => phase == Phase.Explosion;
+    internal bool Opening => phase == Phase.Start;
     public byte Cue => 0;
 
     public bool SpawnDebris { get; private set; }

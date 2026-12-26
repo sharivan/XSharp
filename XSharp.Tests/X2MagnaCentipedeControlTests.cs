@@ -334,8 +334,11 @@ public sealed class X2MagnaCentipedeControlTests
     public void DefeatRequiresTheHostSequenceAndCommitsTheCorrectRouteOnlyOnce(int stage)
     {
         var body = Fighting(stage);
-        Assert.True(body.Advance(new(HitHealth: 0)).BeginDefeat);
+        Assert.True(body.Advance(new(HitHealth: 0) { HitFacingRight = stage == 5 }).BeginDefeat);
         Assert.Equal(State.Defeat, body.State);
+        Assert.Equal(stage == 5, body.FacingRight);
+        Assert.False(body.Inverted);
+        Assert.Equal(0x12, body.Animation);
         Assert.False(body.Advance(default).CompleteStage);
         var result = body.Advance(new(DefeatComplete: true));
         Assert.Equal(stage == 5, result.CompleteStage);

@@ -215,6 +215,35 @@ public sealed class VileMkIITests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(10)]
+    public void X3BossDefeatDopplerPilotAlwaysLandsAndWaitsForTheFarewell(int column)
+    {
+        var c = Start();
+        void Tick(bool speaking = false) => c.Advance((120, 175), () => 0, Read, speaking);
+        c.BreakArmor(Read, 0, 0);
+        for (int i = 0; i < 500 && (!c.Pilot || c.Y >= 150); i++) Tick();
+        Assert.True(c.Pilot);
+        Assert.True(c.Y < 150);
+        var x = c.X;
+        c.FinishPilot(column);
+        Assert.True(c.Destroyed);
+        Assert.False(c.Fighting);
+        Assert.Equal(Vector.NULL_VECTOR, c.Velocity);
+        for (int i = 0; i < 60 && c.Y < 168; i++) Tick();
+        Assert.Equal(new Vector(x, 168), new Vector(c.X, c.Y));
+        Assert.Equal(30, c.Timer);
+        for (int i = 0; i < 29; i++) Tick();
+        Assert.Equal(VilePhase.Retreat, c.Phase);
+        Tick();
+        Assert.Equal(VilePhase.Departure, c.Phase);
+        for (int i = 0; i < 8; i++) Tick(speaking: true);
+        Assert.Equal(VilePhase.Departure, c.Phase);
+        Tick();
+        Assert.Equal(VilePhase.Explosion, c.Phase);
+    }
+
+    [Theory]
     [InlineData(0, false)]
     [InlineData(9, false)]
     [InlineData(10, true)]
@@ -255,6 +284,8 @@ public sealed class VileMkIITests
         if (destroyed)
         {
             for (int i = 0; i < 30; i++) Tick();
+            Assert.Equal(VilePhase.Retreat, c.Phase);
+            Tick();
             Assert.Equal(VilePhase.Departure, c.Phase);
             c.Advance(new Vector(50, 175), () => 0, Read, speaking: true);
             Assert.Equal(VilePhase.Departure, c.Phase);
@@ -335,6 +366,9 @@ public sealed class VileMkIITests
                 Assert.Equal(rom.Number(row + i), VileMkIIControl.Damage(receiver == 0x1C, i));
         }
         Assert.True(rom.Read(VileMkIIControl.ArmorScript, 0x2F8).SequenceEqual(Armor[..0x2F8]));
+        int farewell = 0x390000 + rom.Number(0x39C1BC + 2 * 0x1B, 2);
+        Assert.Equal(0x39D511, farewell);
+        Assert.Equal(rom.Read(farewell, 101), Armor[0x3EC..0x451]);
         Assert.True(rom.Read(VileMkIIControl.PilotScript, Pilot.Length).SequenceEqual(Pilot));
         void Check(int address, int length, string expected) =>
             Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(rom.Read(address, length))));

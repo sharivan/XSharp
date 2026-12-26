@@ -45,6 +45,10 @@ the pilot controller. This page covers stage 14, event $63.
   hovering burst. The variant at $05:A765 fires the snare. The capture
   test at $39:B335 counts eight input edges in a 30-update window.
   $05:A81F and $05:A873 control the two hits and the 60-update hold.
+- $05:A895 always selects destruction for the stage 14 pilot. The
+  pilot lands, holds for 30 decrements and waits for the existing $1B
+  farewell before the [shared X3 defeat](../review/X3-BossDefeat.md).
+  Only the stage 9 encounter can select retreat.
 - $05:B523 dispatches armor projectiles and $39:AE36 dispatches pilot
   projectiles. The moving flame emits an effect at the previous position
   after traversing 32 pixels ($39:B01D). The effect uses selector 4 of
@@ -66,7 +70,8 @@ and waits for the defeat sequence to remove the boss and its parts. It
 uses controlled damage to end each fight and GodMode to keep X alive.
 Repeat with `--original-object-slots` to exercise the slot limits.
 
-Both local runs at checkpoint 2 reached armor destruction on update
+Before the pilot farewell and shared X3 defeat were integrated, both
+local runs at checkpoint 2 reached armor destruction on update
 1356, the first stage color step on 1420 and the pilot handoff on 1669.
 Restoring the seventh color step reproduced the following 16 updates'
 final clocks, step count and one burst command. Defeat was requested

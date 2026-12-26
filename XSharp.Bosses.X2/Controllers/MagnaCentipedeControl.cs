@@ -14,7 +14,10 @@ public readonly record struct MagnaCentipedeInput(
     int PlayerX = 0, int PlayerY = 0, byte Marker = 0, bool Ground = false, bool Ceiling = false,
     byte? HitHealth = null, byte Weapon = 0, bool OddFrame = false, bool TailVolleyComplete = false,
     bool CaptiveArrived = false, bool Struggle = false, int CameraLeft = 0, int CameraTop = 0,
-    bool DefeatComplete = false);
+    bool DefeatComplete = false)
+{
+    public bool HitFacingRight { get; init; }
+}
 
 /// <summary>One update's requests. The host owns allocation, collision, animation scripts and sound.</summary>
 public sealed class MagnaCentipedeStep
@@ -107,6 +110,9 @@ public sealed class MagnaCentipedeControl
         return step;
     }
 
+    // $04:ACC0..ACCA takes bit 6 from $1F2D, independently of inversion.
+    internal void ApplyDefeatDirection(bool right) => FacingRight = right;
+
     internal void ApplyTerrain(int x256, int y256)
     {
         X256 = x256 & 0xFFFFFF;
@@ -183,7 +189,10 @@ public sealed class MagnaCentipedeControl
         if (resolveContacts?.Invoke() is { } hit)
             Hit(hit.Health, hit.Weapon, step);
         else if (input.HitHealth is byte health)
+        {
+            if (health == 0) ApplyDefeatDirection(input.HitFacingRight);
             Hit(health, input.Weapon, step);
+        }
         if (State != MagnaCentipedeState.Defeat && HitWait > 0) HitWait--;
         return step;
     }
@@ -390,7 +399,7 @@ public sealed class MagnaCentipedeControl
         if (health == 0)
         {
             Enter(MagnaCentipedeState.Defeat);
-            FacingRight = Inverted = false;
+            Inverted = false;
             Select(0x12, step);
             step.BeginDefeat = true;
             step.BreakTail = !TailHidden && !TailBroken;

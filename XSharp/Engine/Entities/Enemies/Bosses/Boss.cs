@@ -28,7 +28,7 @@ public abstract class FortressBoss : Boss
     }
 }
 
-public abstract class Boss : Enemy
+public abstract partial class Boss : Enemy, IStageMusicEffect
 {
     protected override byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1
         ? (byte) 0x13 : base.NativeDamageCommand;
@@ -318,12 +318,17 @@ public abstract class Boss : Enemy
         KillOnOffscreen = false;
         bossPaletteName = PaletteName;
         Exploding = false;
+        ExplodingFrameCounter = 0;
+        defeatMusic = null;
+        x2Opening = 0;
+        ResetX3Defeat();
 
         HealthHUD.Spawn();
     }
 
     protected override void OnDeath()
     {
+        StopDefeatMusic();
         HealthHUD.Kill();
 
         base.OnDeath();
@@ -359,10 +364,18 @@ public abstract class Boss : Enemy
 
             HealthFillingFrameCounter++;
         }
+        else if (x2Opening != 0)
+            AdvanceX2Opening();
         else if (Exploding)
         {
-            if (UseX1DefeatSequence)
+            bool x1 = UseX1DefeatSequence;
+            bool mixedLoop = !UsesX2Defeat && !UsesX3Defeat;
+            if (x1)
                 AdvanceX1Explosions();
+            else if (UsesX2Defeat)
+                AdvanceX2Defeat();
+            else if (UsesX3Defeat)
+                AdvanceX3Defeat();
             else if (ExplodingFrameCounter % 5 == 0)
             {
                 int index = ExplodingFrameCounter / 5;
@@ -373,30 +386,21 @@ public abstract class Boss : Enemy
                 }
             }
 
-            bool x1 = UseX1DefeatSequence;
-            if (!UsesX2Defeat)
+            if (mixedLoop)
                 AdvanceDefeatFading(x1, ExplodingFrameCounter);
 
             if (ExplosionFinished)
-            {
-                Exploding = false;
-                if (holdingDefeatedPlayer)
-                {
-                    holdingDefeatedPlayer = false;
-                    Engine.Player.ForcedState = PlayerState.NONE;
-                }
-                NotifyDefeated();
-                if (UseX1DefeatSequence)
-                    KillOnNextFrame();
-            }
+                FinishExplosion();
 
             ExplodingFrameCounter++;
-            if (ExplodingFrameCounter == (x1 ? 314 : EXPLOSION_ORIGIN_OFFSETS.Length * 5))
+            if (mixedLoop && ExplodingFrameCounter == (x1 ? 314 : EXPLOSION_ORIGIN_OFFSETS.Length * 5))
                 PlayExplosionEnd();
         }
     }
 
     internal bool UsesX2Defeat => !UseX1DefeatSequence && SoundGame == XSharp.Engine.Content.OriginalGame.X2;
+
+    internal int DefeatPaletteTick => UsesX3Defeat ? X3DefeatPaletteTick : ExplodingFrameCounter - 1;
 
     // The encounter reads $0058 after the base update increments the counter.
     protected byte X2DefeatStatus => X2DefeatPalette.Status(ExplodingFrameCounter - 1);
@@ -404,7 +408,7 @@ public abstract class Boss : Enemy
     public override void Render(IRenderTarget target)
     {
         // $2A:C02C stops submitting the body when the task reaches five.
-        if (Exploding && UsesX2Defeat && X2DefeatStatus >= 5)
+        if (Exploding && (UsesX2Defeat && X2DefeatStatus >= 5 || UsesX3Defeat && HideX3DefeatBody))
             return;
         base.Render(target);
     }
@@ -463,16 +467,20 @@ public abstract class Boss : Enemy
 
     private void AdvanceX1Explosions()
     {
+        int tick = ExplodingFrameCounter;
         // $84:A762 restores player control briefly before requesting wait.
         // $84:9FB2 also advances the generator once.
-        if (ExplodingFrameCounter == 0 && Engine.Player.Health > 0)
+        if (tick == 0 && Engine.Player.Health > 0)
             Engine.RNG.NextValue();
 
-        // $84:AA8F and $84:A4D0 share the same global four-update gate.
-        if (ExplodingFrameCounter > 312 || !Engine.Player.X1FourTickBoundary)
+        // $84:AA85 and $84:A4C9 share the global four-update gate.
+        // $84:A95A still attempts scatter on the final palette change.
+        if (tick > 313 || !Engine.Player.X1FourTickBoundary)
             return;
         Vector center = Origin.RoundToFloor();
-        if (ExplodingFrameCounter < 132 && Engine.FindFreeX1SmallEffectSlot(31) is { } slot)
+        // $84:A836 also tries smoke on the waits between the 31 changes.
+        bool checkSmoke = tick < 132 || (tick < 192 && (tick & 1) != 0);
+        if (checkSmoke && Engine.FindFreeX1SmallEffectSlot(31) is { } slot)
         {
             X1BossSmoke smoke = Engine.Entities.Create<X1BossSmoke>();
             if (smoke != null)
@@ -514,7 +522,24 @@ public abstract class Boss : Enemy
 
     protected virtual void NotifyDefeated() => BossDefeatedEvent?.Invoke(this, Engine.Player);
 
+    // Some actors poll their final latch after movement in their own update.
+    protected void FinishExplosion()
+    {
+        if (!Exploding) return;
+        Exploding = false;
+        if (holdingDefeatedPlayer)
+        {
+            holdingDefeatedPlayer = false;
+            Engine.Player.ForcedState = PlayerState.NONE;
+        }
+        NotifyDefeated();
+        if (UseX1DefeatSequence)
+            KillOnNextFrame();
+    }
+
     protected virtual bool ExplosionFinished =>
+        UsesX2Defeat ? ExplodingFrameCounter >= X2CompletionPoll :
+        UsesX3Defeat ? X3DefeatFinished :
         ExplodingFrameCounter >= (UseX1DefeatSequence ? 443 : 78 * 5 + 32 + 2 * 60);
 
     protected virtual void PlayExplosionLoop() => Engine.PlayBossExplosionLoop();
@@ -548,11 +573,22 @@ public abstract class Boss : Enemy
     protected internal virtual bool UseX1DefeatSequence => false;
 
     // A mid-stage refight temporarily borrows the room slot from the dormant final boss.
+    [field: XSharp.Serialization.NamedSnapshotOnly]
     internal EntityReference<Boss> SuspendedBoss { get; set; }
     private bool holdingDefeatedPlayer;
 
     protected virtual void OnDying()
     {
+        if (UsesX2Defeat)
+        {
+            BeginX2Opening();
+            return;
+        }
+        if (UsesX3Defeat)
+        {
+            BeginX3Dying();
+            return;
+        }
         Engine.StopAllSounds();
         Explode();
     }
@@ -564,7 +600,10 @@ public abstract class Boss : Enemy
         Engine.StopBossBattleOST();
         if (LockPlayerOnDefeat && Engine.Player is { Alive: true } player)
             player.BeginBossDefeatHold(UseX1DefeatSequence);
-        Engine.FreezeSprites(60, Explode);
+        if (UsesX2Defeat)
+            PrepareX2Defeat();
+        else if (!UsesX3Defeat)
+            Engine.FreezeSprites(60, Explode);
 
         OnDying();
     }
@@ -590,7 +629,12 @@ public abstract class Boss : Enemy
 
             Exploding = true;
             ExplodingFrameCounter = 0;
-            PlayExplosionLoop();
+            if (UsesX2Defeat)
+                StartX2Defeat();
+            else if (UsesX3Defeat)
+                StartX3Defeat();
+            else
+                PlayExplosionLoop();
         }
     }
 }

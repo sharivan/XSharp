@@ -7,14 +7,13 @@ using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
-using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Body = XSharp.Bosses.X2.OverdriveOstrichControl;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class OverdriveOstrich : Boss, IStageMusicEffect
+public sealed class OverdriveOstrich : Boss
 {
     private const string Overlay = "Overlay-5E";
 
@@ -35,13 +34,10 @@ public sealed class OverdriveOstrich : Boss, IStageMusicEffect
     public override bool OwnsWeaponCollisionPass => true;
     private bool outside;
     private int carryTicks, carrySpeed;
-    private NativeMusicFadeControl musicFade;
     private string ownedTrack;
 
     private bool OwnsMusic => ownedTrack != null &&
         Engine.GetSoundChannelByIndex(3)?.Stream.Source?.Names.Contains(ownedTrack) == true;
-    public float StageMusicGain => musicFade != null && OwnsMusic ? musicFade.Gain : 1;
-    public void AdvanceAudioFrame() => musicFade?.Advance();
 
     protected override void OnCreate()
     {
@@ -66,7 +62,6 @@ public sealed class OverdriveOstrich : Boss, IStageMusicEffect
         Runner = new();
         outside = true;
         carryTicks = 0;
-        musicFade = null;
         ownedTrack = null;
     }
 
@@ -88,14 +83,17 @@ public sealed class OverdriveOstrich : Boss, IStageMusicEffect
 
     protected override void OnThink()
     {
-        bool dying = Exploding;
+        bool dying = X2Dying;
         base.OnThink();
         if (dying)
         {
-            var end = Control.Advance(default(Body.Input) with { DefeatComplete = !Exploding }, Terrain, NextRandom);
+            // $08:F08D steps the hurt animation before $2A:BFCB, including
+            // the opening wait. Group $49 script 21 changes image at tick 5.
+            var end = Control.Advance(default(Body.Input) with { DefeatComplete = !X2Dying }, Terrain, NextRandom);
             if (end.Room == Body.Request.FinishRematch)
                 Engine.PlayNativeMusic(SoundGame, 0x2C);
-            if (!Exploding) KillOnNextFrame();
+            if (X2Dying) SyncBody();
+            else KillOnNextFrame();
             return;
         }
 
@@ -205,7 +203,7 @@ public sealed class OverdriveOstrich : Boss, IStageMusicEffect
     {
         PlaceWithoutCollision(Control.Origin);
         Direction = Control.Right ? Direction.RIGHT : Direction.LEFT;
-        Velocity = Control.Velocity;
+        Velocity = Control.Mode == Body.State.Dying ? Vector.NULL_VECTOR : Control.Velocity;
         SetCurrentAnimationByName("Body", Control.Frame);
         Animating = false;
     }
@@ -304,33 +302,14 @@ public sealed class OverdriveOstrich : Boss, IStageMusicEffect
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         if (damage <= 0) return;
-        Control.AcceptHit(new(Health.Floor(), attacker.Origin.X > Origin.X, attacker is X2CrystalHunterWeapon));
+        Control.AcceptHit(new(Health.Floor(), X2HitFacesRight(attacker), attacker is X2CrystalHunterWeapon));
         PlayCue(0x21);
         if (Control.Mode != Body.State.Recoil && Health > 0)
             MakeBlinking(60);
     }
 
-    protected override void OnDying()
-    {
-        musicFade = new();
-        musicFade.Submit(0xF6, 3);
-        HitResponse = HitResponse.IGNORE;
-        ContactDamage = 0;
-        Explode();
-    }
-
-    // Keep the music channel available for F6/03 during the explosion loop.
-    protected override void PlayExplosionLoop() => Engine.PlaySound(2, "Boss Explosion", 5.651, 0.323);
-
-    protected override void PlayExplosionEnd()
-    {
-        Engine.StopSound(2, "Boss Explosion");
-        base.PlayExplosionEnd();
-    }
-
     protected override void OnDeath()
     {
-        if (Exploding) Engine.StopSound(2, "Boss Explosion");
         if (OwnsMusic) Engine.GetSoundChannelByIndex(3).Stop();
         base.OnDeath();
     }

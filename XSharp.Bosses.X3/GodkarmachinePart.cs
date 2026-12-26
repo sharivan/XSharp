@@ -38,6 +38,7 @@ public sealed class GodkarmachinePart : Enemy
             FusionPart.Cannon => Godkarmachine.ShotSheet,
             _ => Godkarmachine.Sheet
         };
+        child.PaletteName = child.SpriteSheetName == Godkarmachine.Sheet ? Godkarmachine.Sheet : null;
         child.Origin = body.Origin + (part switch
         {
             FusionPart.Hook => new Vector(-16, 3),

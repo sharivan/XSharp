@@ -20,11 +20,11 @@ using Contact = XSharp.Bosses.X2.MorphMothContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class MorphMoth : Boss, ICameraShakeSource
+public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.ISerializableListener
 {
     private const string Overlay = "Overlay-5A";
     private bool outside, ray, hideWings;
-    private int defeatDelay, wingAge, wingScript;
+    private int wingAge, wingScript;
     private SteppedShakeControl shakeX = new(), shakeY = new();
     public Vector CameraShakeOffset => new(shakeX.Offset, shakeY.Offset);
     public int AnimationAge { get; private set; }
@@ -35,6 +35,19 @@ public sealed class MorphMoth : Boss, ICameraShakeSource
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
+
+    // Older named saves counted elapsed visits on this actor. Keep the
+    // original field identity for those records, including the first visit.
+    [XSharp.Serialization.NamedSnapshotOnly] private int defeatDelay = -1;
+
+    void XSharp.Serialization.ISerializableListener.OnSerialized(XSharp.Serialization.Serializer serializer) { }
+
+    void XSharp.Serialization.ISerializableListener.OnDeserialized(XSharp.Serialization.Serializer serializer)
+    {
+        if (defeatDelay >= 0 && (Control?.State is Phase.DeathFall or Phase.DeathWait))
+            RestoreX2Opening(defeatDelay, motionFirst: true);
+        defeatDelay = -1;
+    }
 
     [Precache]
     internal static void Precache()
@@ -69,7 +82,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource
         Thread = new();
         shakeX = new();
         shakeY = new();
-        AnimationAge = wingAge = wingScript = defeatDelay = 0;
+        AnimationAge = wingAge = wingScript = 0;
         ray = hideWings = false;
         pendingHit = null;
         outside = true;
@@ -100,13 +113,10 @@ public sealed class MorphMoth : Boss, ICameraShakeSource
     {
         bool exploding = Exploding;
         base.OnThink();
-        if (exploding)
+        if (exploding && !Exploding)
         {
-            if (!Exploding)
-            {
-                Control.Advance(new() { DeathComplete = true }, Handle);
-                KillOnNextFrame();
-            }
+            Control.Advance(new() { DeathComplete = true }, Handle);
+            KillOnNextFrame();
             return;
         }
 
@@ -128,8 +138,10 @@ public sealed class MorphMoth : Boss, ICameraShakeSource
             OnScreen = !outside,
             AimAngle = (ushort)(X2Cx4Geometry.Heading(x - (Control.X >> 8), y - (Control.Y >> 8)) & 511),
             BeamBlocked = player.IsDamageImmune,
-            DeathMotionEnabled = previous == Phase.DeathFall && ++defeatDelay >= 60,
-            DeathBurst = previous == Phase.DeathWait
+            // $29:8D1A continues the shared task DURING the fall. Landing
+            // only changes which local handler consumes +$33 = 1.
+            DeathMotionEnabled = X2MotionReleased,
+            DeathBurst = Exploding && X2DefeatStatus >= 5
         });
         Control.Advance(input, Handle);
         if (Control.State == Phase.Inactive) return;
@@ -146,12 +158,11 @@ public sealed class MorphMoth : Boss, ICameraShakeSource
         if (Control.State == Phase.DeathFinish)
         {
             Animations[1].Visible = false;
-            Explode();
             return;
         }
 
         Visible = !outside && Control.State is not (Phase.LoadCocoon or Phase.RequestMoth or Phase.LoadMoth);
-        PaletteName = Control.Recovery > 0 && !Control.Burning && (frame & 2) != 0
+        PaletteName = Control.State < Phase.StartDeath && Control.Recovery > 0 && !Control.Burning && (frame & 2) != 0
             ? "flashingPalette" : MorphMothAtlas.Palette(Group);
         var cocoon = Animations[0];
         var wings = Animations[1];
@@ -234,7 +245,8 @@ public sealed class MorphMoth : Boss, ICameraShakeSource
     {
         PlaceWithoutCollision(FromQ8(Control.X, Control.Y));
         Direction = Control.Adult && Control.Right ? Direction.RIGHT : Direction.LEFT;
-        Velocity = Control.State >= Phase.StartDeath ? Vector.NULL_VECTOR : FromQ8(Control.Horizontal, -Control.Upward);
+        Velocity = Control.State is Phase.StartDeath or >= Phase.DeathWait
+            ? Vector.NULL_VECTOR : FromQ8(Control.Horizontal, -Control.Upward);
         ContactDamage = Control.State >= Phase.StartDeath ? 0 : Contact.ContactDamage(Control.Adult);
     }
 
@@ -306,17 +318,16 @@ public sealed class MorphMoth : Boss, ICameraShakeSource
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         if (damage > 0)
-            pendingHit = new((byte)System.Math.Min(127, damage.Floor()), Contact.IsWeakness(Column(attacker)));
+            pendingHit = new((byte)System.Math.Min(127, damage.Floor()), Contact.IsWeakness(Column(attacker)))
+                { FacingRight = X2HitFacesRight(attacker) };
     }
 
     // Finish the current contact pass before starting the shared victory sequence.
     protected override bool OnBreak() => false;
+    protected override bool ExplosionFinished => ExplodingFrameCounter >= X2CompletionWrite;
     protected override void OnDying()
     {
-        HitResponse = HitResponse.IGNORE;
-        ContactDamage = 0;
-        Engine.Player.Invincible = Engine.Player.InputLocked = true;
-        Engine.FreezeSprites(60, this);
+        base.OnDying();
         ClearChildren();
     }
 

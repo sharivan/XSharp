@@ -4,15 +4,8 @@ using System.Buffers.Binary;
 namespace XSharp.Engine.Entities.Effects;
 
 /// <summary>X3 small effect 02, sheet 08, selector 05. The caller owns the cue.</summary>
-internal sealed class X3SmallExplosionEffect : ExplosionEffect
+internal sealed class X3SmallExplosionEffect : BossDefeatExplosion
 {
-    private int age;
-    private bool submitted;
-
-    public X3SmallExplosionEffect() => EffectSound = ExplosionEffectSound.NONE;
-    public override bool InitializeInCurrentUpdate => true;
-    public override bool UpdateAfterCamera => true;
-
     internal static bool TryRead(ReadOnlySpan<byte> row, out int age)
     {
         age = -1;
@@ -32,58 +25,4 @@ internal sealed class X3SmallExplosionEffect : ExplosionEffect
         for (int i = 0; i <= step; i++) age += durations[i];
         return true;
     }
-
-    protected override void OnPostSpawn()
-    {
-        base.OnPostSpawn();
-        KillOnOffscreen = Animating = false;
-        CheckCollisionWithSolidSprites = false;
-        age = 0;
-        Present();
-    }
-
-    internal void RestoreMotion(int elapsed, byte flags)
-    {
-        age = elapsed;
-        RestoreImportedAge(elapsed + 1);
-        submitted = elapsed >= 0 && (flags & 127) != 0;
-        Visible = elapsed >= 0 && (flags & 128) != 0;
-        CurrentAnimation.CurrentFrame = System.Math.Max(0, elapsed);
-    }
-
-    private void Present()
-    {
-        CurrentAnimation.CurrentFrame = age;
-        var camera = Engine.Camera;
-        if (camera == null)
-        {
-            submitted = Visible = true;
-            return;
-        }
-        var view = Engine.EffectCameraLeftTop;
-        int x = Origin.X.Floor() - view.X.Floor(), y = Origin.Y.Floor() - view.Y.Floor();
-        submitted = Visible = x >= -32 && x < camera.Width.Floor() + 32 &&
-            y >= -32 && y < camera.Height.Floor() + 32;
-    }
-
-    protected override void OnThink()
-    {
-        base.OnThink();
-        AdvanceBurst();
-    }
-
-    internal void AdvanceBurst()
-    {
-        // $00:DB07 clears bit 7. $01:F342 tests the previous submission
-        // before advancing the script, including after a failed draw.
-        if ((age >= 0 && !submitted) || age == 21)
-        {
-            Kill();
-            return;
-        }
-        age++;
-        Present();
-    }
-
-    protected override void DoPhysics() { }
 }

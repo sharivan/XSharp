@@ -728,7 +728,11 @@ internal static class Program
             if (args.Contains("--flame-stag"))
                 return FlameStagSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--volt-kurageil"))
-                return VoltKurageilSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            {
+                var host = (ScriptedLevelEngine)engine;
+                return VoltKurageilSmoke.Run(engine, keys => host.Input = keys, host.ReadStagePixels,
+                    callback => host.BeforePresent = callback);
+            }
             if (args.Contains("--vile-escape"))
                 return VileEscapeSmoke.Run(engine, file!, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--unpowered"));
             if (args.Contains("--vile-countdown"))
@@ -762,7 +766,10 @@ internal static class Program
             if (args.Contains("--blizzard-buffalo"))
                 return BlizzardBuffaloSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--ostrich-rocket"))
-                return OverdriveRocketSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            {
+                var host = (ScriptedLevelEngine)engine;
+                return OverdriveRocketSmoke.Run(engine, keys => host.Input = keys, host.ReadStagePixels, host.ReadSpritePixels);
+            }
             if (args.Contains("--idle-unreviewed"))
                 return UnreviewedIdleSmoke.Run(engine);
             if (level.PrepareSubTanks)
@@ -1959,7 +1966,7 @@ internal static class Program
 
         // Draw the real actor to a clean target. No simulation step, file output
         // or controller input is involved, and other actors cannot hide errors.
-        public void CheckRenderedSprite(XSharp.Engine.Entities.Sprite actor, string expected)
+        public int[] ReadSpritePixels(XSharp.Engine.Entities.Sprite actor)
         {
             if (!BeginScene()) throw new InvalidOperationException("No DX9 scene for sprite verification.");
             var backBuffer = GetRenderTarget(0);
@@ -1976,6 +1983,12 @@ internal static class Program
                 EndScene();
             }
 
+            return ReadStagePixels();
+        }
+
+        public void CheckRenderedSprite(XSharp.Engine.Entities.Sprite actor, string expected)
+        {
+            var pixels = ReadSpritePixels(actor);
             // SHA-256 over visible pixels of a single actor in scanline
             // order, each encoded as x+128, y+128 relative to the actor, R, G, B.
             // Unlike a crop hash this covers the pivot, flips and overlap priority.
@@ -1983,7 +1996,6 @@ internal static class Program
             int width = stageTexture.Width, scale = width / 256;
             if (scale < 1 || width != 256 * scale || stageTexture.Height != 224 * scale)
                 throw new InvalidOperationException("Expected an integer-scaled native test surface.");
-            var pixels = ReadStagePixels();
             var sample = new List<byte>();
             for (int y = 0; y < 224; y++)
                 for (int x = 0; x < 256; x++)

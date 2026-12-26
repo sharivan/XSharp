@@ -21,7 +21,10 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
     private EntityReference<MagnaCentipedeTail>? tail;
     private MagnaCentipedeCapture capture = new();
     private bool ground, ceiling, flight;
-    private (byte Health, byte Weapon)? pendingHit;
+    private PendingHit? pendingHit;
+
+    [XSharp.Serialization.Serializable]
+    private readonly record struct PendingHit(byte Health, byte Weapon, bool FacingRight);
 
     public MagnaCentipedeControl Control { get; private set; } = new();
     public FixedSingle? VerticalScale { get; private set; }
@@ -88,11 +91,11 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
 
     protected override void OnThink()
     {
-        bool exploding = Exploding;
+        bool dying = X2Dying;
         base.OnThink();
-        if (exploding)
+        if (dying)
         {
-            if (!Exploding)
+            if (!X2Dying)
             {
                 Control.Advance(new(DefeatComplete: true));
                 KillOnNextFrame();
@@ -183,7 +186,8 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
             VerticalScale = null;
         }
         Animating = false;
-        PaletteName = Control.HitWait > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" : MagnaCentipedeAtlas.Sheet;
+        PaletteName = combat && Control.HitWait > 0 && (Engine.FrameCounter & 2) != 0
+            ? "flashingPalette" : MagnaCentipedeAtlas.Sheet;
     }
 
     private (byte Health, byte Weapon)? ResolveContacts()
@@ -197,9 +201,10 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
             HitResponse = HitResponse.ACCEPT;
             CheckOriginalWeapons();
         }
-        var hit = pendingHit;
+        if (pendingHit is not { } hit) return null;
         pendingHit = null;
-        return hit;
+        if (hit.Health == 0) Control.ApplyDefeatDirection(hit.FacingRight);
+        return (hit.Health, hit.Weapon);
     }
 
     // $04:B2EB requests a single $21 after the weapon sweep, even on a lethal hit.
@@ -240,7 +245,7 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        if (damage > 0) pendingHit = ((byte)Health.Floor(), Column(attacker));
+        if (damage > 0) pendingHit = new((byte)Health.Floor(), Column(attacker), X2HitFacesRight(attacker));
     }
 
     protected override bool OnBreak() => false;

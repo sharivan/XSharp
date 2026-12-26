@@ -28,7 +28,10 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     public bool ControlsBackground => Alive && !MarkedToRemove;
-    public bool BackgroundVisible => !Invincible || (Engine.FrameCounter & 1) == 0;
+    // $13:CCE3 toggles BG2 on each visit until +$34 = 1 at $13:CD13.
+    protected override X3DefeatSchedule X3Defeat => new(1 + 30 + 1);
+    public bool BackgroundVisible => Control.Phase == PressPhase.Defeated ? X3DefeatBackgroundVisible :
+        !Invincible || (Engine.FrameCounter & 1) == 0;
     public bool UpperBackgroundOverTerrain => true;
     public bool RepeatHorizontally => false;
     public Vector BackgroundCameraPosition => Room + (-1792, -256 - Control.Offset);
@@ -223,6 +226,7 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
         if (TetherOpen) SetTether(false);
         Control.Defeat();
         HitResponse = HitResponse.IGNORE;
+        BeginDefeatMusicFade(1); // $13:C83E precedes the worker's F6/03.
         base.OnDying();
     }
 }

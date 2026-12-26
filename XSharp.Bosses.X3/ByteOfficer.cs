@@ -30,7 +30,7 @@ public sealed class ByteOfficer : PoliceOfficer
     internal static void Precache()
     {
         bank = Engine.PrecacheObjectBank("Objects/X3/Byte.bin", [Sheet, Sheet + ".Shot"], 172, 43,
-            ByteControl.ScriptLength + 104 + 120 + 148, 64);
+            ByteControl.ScriptLength + 104 + 120 + 148, 64, maxHeight: 64, indexedSheetCount: 1);
         int cursor = ByteControl.ScriptLength;
         introduction = DopplerDialogue.Decode(bank, ref cursor);
         retreat = DopplerDialogue.Decode(bank, ref cursor);

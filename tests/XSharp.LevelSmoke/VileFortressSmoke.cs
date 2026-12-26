@@ -64,7 +64,8 @@ internal static class VileFortressSmoke
             probe.Hurt(boss, 1);
         }
         else player.Hurt(boss, 32);
-        Require(boss.Control.Destroyed == destroy && boss.Control.Phase == VilePhase.Retreat && player.InputLocked, "retreat");
+        Require(!boss.Blinking && boss.Control.Destroyed == destroy &&
+            boss.Control.Phase == VilePhase.Retreat && player.InputLocked, "retreat");
         if (destroy)
         {
             Until(() => engine.Entities.OfType<Dialogue>().Any(d => d.Active), 100, "farewell");
@@ -94,7 +95,8 @@ internal static class VileFortressSmoke
             Require(cue.Command == 0x23 && escapeCues == 1, "escape cue");
             Require(panels.All(p => Underlay(p.x, p.y) == p.map), "escape cue after foreground writes");
         };
-        Until(() => !boss.Alive, destroy ? 650 : 260, "departure");
+        // $05:A953 flags, $05:A978 worker, then 30 visits before departure.
+        Until(() => !boss.Alive, destroy ? 680 : 260, "departure");
         Require(escapeCues == 1, "missing escape cue");
         if (engine.GameManager != null) Require(engine.GameManager.Context.VileDestroyed == destroy, "progress");
         Require(!player.InputLocked && !engine.BossBattle && !exit.Locked, "escape");

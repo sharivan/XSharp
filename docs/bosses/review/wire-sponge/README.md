@@ -26,8 +26,11 @@ for the following body update. Links read their corresponding hook.
 Projectile and small-effect slots use the optional original slot policy at
 $1318 and $1818. The room uses the common X2 sound bank and overlay $58.
 The $04:A56E and $04:A5B7 cues fire even if the effect cannot allocate.
-The ordinary defeat waits 60 updates before the shared explosion. Column
-$0B uses a separate hold, fall and two-piece drift before handing off.
+On an ordinary defeat, $04:A6F3 selects the pose on the update after
+the hit. The next visit starts a 60-update hold. The palette task starts
+63 body updates after the hit. Column $0B inserts a fall, landing pause,
+cut and two-piece drift before handing off. See the [shared X2 defeat
+timeline](../X2-BossDefeat.md) for the effect and completion clocks.
 
 ## Repeatable checks
 

@@ -45,7 +45,8 @@ internal static class VileMkIISmoke
         Until(() => boss.Control.Phase != VilePhase.Idle, 32, "first attack");
         Until(() => boss.Control.Phase == VilePhase.Idle, 500, "first recovery");
         player.Hurt(boss, 32);
-        Require(!boss.Exploding && boss.Health == 0 && boss.Control.Phase == VilePhase.Wreck && player.InputLocked, "wreck");
+        Require(!boss.Exploding && !boss.Blinking && boss.Health == 0 &&
+            boss.Control.Phase == VilePhase.Wreck && player.InputLocked, "wreck");
         int wreck = frame;
         var parts = engine.Entities.OfType<VileArmorPart>().Where(p => p.Alive).ToArray();
         Require(parts.Length == 2 && parts.All(p => p.Palette != null) && boss.Palette != null, "indexed armor colors");
@@ -79,7 +80,18 @@ internal static class VileMkIISmoke
         Until(() => boss.Control.Phase == VilePhase.Idle, 400, "air attack recovery");
         Require(!player.IsCaptured, "immune capture");
         player.Hurt(boss, 32);
-        Require(boss.Exploding && boss.Health == 0, "defeat");
+        Require(!boss.Exploding && !boss.Blinking && boss.Health == 0 && boss.Control.Phase == VilePhase.Retreat &&
+            boss.Control.Destroyed && player.InputLocked, "pilot defeat");
+        Until(() => engine.Entities.OfType<Dialogue>().Any(d => d.Active), 100, "farewell");
+        Require(!boss.Exploding && boss.Control.Phase == VilePhase.Departure, "premature explosion");
+        for (int i = 0; i < 100 && !boss.Exploding; i++)
+        {
+            input((i & 1) == 0 ? Keys.JUMP : Keys.NONE);
+            BaseEngine.RunSingleFrame();
+            frame++;
+        }
+        input(Keys.NONE);
+        Until(() => boss.Exploding, 400, "explosion after farewell");
         int defeat = frame;
         Until(() => !boss.Alive, 700, "explosion sequence");
         Require(!engine.Entities.OfType<VileArmorPart>().Any(p => p.Alive) &&

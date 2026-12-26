@@ -75,13 +75,7 @@ public sealed class FlameStag : Boss, ICameraShakeSource
 
     protected override void OnThink()
     {
-        bool exploding = Exploding;
         base.OnThink();
-        if (exploding && !Exploding)
-        {
-            KillOnNextFrame();
-            return;
-        }
 
         var player = Engine.Player;
         if (player is not { Alive: true, Dying: false } || player.Health <= 0) return;
@@ -108,12 +102,14 @@ public sealed class FlameStag : Boss, ICameraShakeSource
         var flags = result.Signals;
         if (Control.Mode == Body.Behavior.Removed)
         {
-            if (!Exploding)
+            if (Exploding)
+                FinishExplosion();
+            else
             {
                 EndPlacedIntroduction();
                 NotifyDefeated();
-                KillOnNextFrame();
             }
+            KillOnNextFrame();
             return;
         }
         if ((flags & Signal.SetupStage) != 0)
@@ -141,7 +137,8 @@ public sealed class FlameStag : Boss, ICameraShakeSource
         HitResponse = !outside && Control.Mode is > Body.Behavior.Entry and < Body.Behavior.Defeat
             ? HitResponse.ACCEPT : HitResponse.IGNORE;
         if (!Exploding)
-            PaletteName = Control.Flash > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" : FlameStagAtlas.Sheet;
+            PaletteName = Control.Mode < Body.Behavior.Defeat && Control.Flash > 0 && (Engine.FrameCounter & 2) != 0
+                ? "flashingPalette" : FlameStagAtlas.Sheet;
 
         if (result.Spawn is { } request) FlameStagShot.Launch(this, request);
         ApplyCapture(player, result);
@@ -153,8 +150,8 @@ public sealed class FlameStag : Boss, ICameraShakeSource
         if ((flags & Signal.Shake) != 0) shake.Begin(32, 2, 1);
         shake.Advance();
         if ((flags & Signal.LockPlayer) != 0) Die();
+        if ((flags & Signal.Freeze) != 0) FreezeX2Defeat();
         if ((flags & Signal.RequestExplosion) != 0) Explode();
-        if ((flags & Signal.PlayDefeat) != 0) PlayCue(0x29);
     }
 
     private void ApplyCapture(Player player, Body.Output result)
@@ -246,14 +243,10 @@ public sealed class FlameStag : Boss, ICameraShakeSource
 
     // Finish the current contact pass before starting the shared victory sequence.
     protected override bool OnBreak() => false;
-    protected override bool ExplosionFinished => Control.Mode == Body.Behavior.Removed;
-    protected override void OnDying()
-    {
-        HitResponse = HitResponse.IGNORE;
-        ContactDamage = 0;
-        Engine.Player.Invincible = Engine.Player.InputLocked = true;
-        Engine.FreezeSprites(60, this);
-    }
+    // $04:C294 gates the shared dispatch on BOTH grounded flags after the
+    // hold. The controller owns the opening and the final completion poll.
+    protected override bool ExplosionFinished => false;
+    protected override void OnDying() { }
 
     protected override void OnDeath()
     {

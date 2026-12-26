@@ -182,8 +182,12 @@ public sealed class BitControl
                 }
                 Y = floor;
                 SpeedY = 0;
-                Right = target.X > X;
-                if (Pose != 0) animation.Set(Script, 0, read);
+                if (Timer == 30)
+                {
+                    // $07:9345 calls $02:E13F once, then falls into DEC $39.
+                    Right = target.X.Floor() >= X.Floor();
+                    animation.Set(Script, 0, read);
+                }
                 if (--Timer == 0) Phase = BitPhase.Farewell;
                 break;
             case BitPhase.Farewell:

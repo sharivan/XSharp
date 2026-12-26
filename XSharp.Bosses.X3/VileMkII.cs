@@ -28,6 +28,9 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
     private EntityReference<Dialogue> dialogue;
     public VileMkIIControl Control { get; private set; } = new();
     public int WhiteSteps => Control.WhiteSteps;
+    // After the message clears, $05:A953 handles flags before $A978 can
+    // run. The fortress controller owns the final 30 before opening its door.
+    protected override X3DefeatSchedule X3Defeat => new(2, ExitDelay: Control.Fortress ? 0 : 30);
     public override byte? OriginalObjectPalette => 4;
     public Vector Room { get; private set; }
     public override bool ControlsDoorIntroduction => true;
@@ -48,17 +51,16 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
         Engine.PrecacheEntityAssets<VileFlameTrail>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
         Engine.PrecacheNativeMusic(OriginalGame.X3, 0x22);
-        int cursor = 0x2F8 + 244 + 101;
+        int cursor = 0x2F8;
+        challenge = DopplerDialogue.Decode(armor, ref cursor);
+        farewell = DopplerDialogue.Decode(armor, ref cursor);
         introduction = DopplerDialogue.Decode(armor, ref cursor);
+        Engine.PrecacheDialogue(farewell);
         if (Engine.CurrentStage == 9)
         {
             kangaroo = Engine.PrecacheObjectBank("Objects/X3/VileKangaroo.bin", [Kangaroo], 128, 6, 0xBB);
             fortressRider = Engine.PrecacheObjectBank("Objects/X3/VileRider.bin", [FortressRider], 112, 10, 0x11B);
-            cursor = 0x2F8;
-            challenge = DopplerDialogue.Decode(armor, ref cursor);
-            farewell = DopplerDialogue.Decode(armor, ref cursor);
             Engine.PrecacheDialogue(challenge);
-            Engine.PrecacheDialogue(farewell);
             Engine.PrecacheNativeMusic(OriginalGame.X3, 0x1A);
             Engine.PrecacheNativeMusic(OriginalGame.X3, 0x2C);
         }
@@ -154,7 +156,7 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
                 && Engine.Entities.TryCreate<Dialogue>(out dialogue))
             {
                 var d = dialogue.Target;
-                d.Text = !Control.Fortress ? introduction : Control.Destroyed ? farewell : challenge;
+                d.Text = Control.Destroyed ? farewell : Control.Fortress ? challenge : introduction;
                 d.StartSilent = false;
                 d.UseCameraCoordinates = true;
                 d.PanelBounds = new Box(24, 12, 208, 110);
@@ -181,7 +183,8 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
         Visible = Control.Pilot && !(Control.Destroyed && Control.Phase == VilePhase.Departure && Control.Timer > 0);
         if (Visible)
         {
-            SetCurrentAnimationByName("Original", Control.Phase is VilePhase.Departure or VilePhase.Retreat ? 0 : Control.Pose);
+            bool idle = Control.Phase == VilePhase.Departure || Control.Phase == VilePhase.Retreat && Control.Timer != 0;
+            SetCurrentAnimationByName("Original", idle ? 0 : Control.Pose);
             Animating = false;
         }
         if (fill != Control.Fill) InitializeHealth(Control.Fill);
@@ -196,7 +199,11 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
             else
             {
                 player.InputLocked = player.Invincible = false;
-                if (!Control.Fortress) OnPlayBossBattleOST();
+                if (!Control.Fortress)
+                {
+                    StopDefeatMusic();
+                    OnPlayBossBattleOST();
+                }
             }
         }
         HitResponse = Control.Protected ? HitResponse.REFLECT : HitResponse.ACCEPT;
@@ -251,8 +258,9 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
         if (!Control.Fighting) return false;
         if (Control.Pilot)
         {
-            if (!Control.Fortress) return base.OnBreak();
+            Engine.Player?.ReleaseCaptureIntoFall(this);
             Control.FinishPilot(lastColumn);
+            BeginDefeatMusicFade(1); // $05:A584, before the farewell.
         }
         else if (Control.Fortress) Control.BreakArmor(Read);
         else
@@ -262,11 +270,13 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
             int parts = System.Math.Max(StagePaletteFlash.Distance(Engine.GetPaletteByName(Armor), 0, 16),
                 StagePaletteFlash.Distance(Engine.GetPaletteByName(Rider), 0, 16));
             Control.BreakArmor(Read, stage, parts);
+            BeginDefeatMusicFade(1); // $05:ACB5 fades the armor's track only.
         }
+        // $05:ACB1 / $05:A8E7 restore the body independently of the worker.
+        Blinking = false;
         HitResponse = HitResponse.IGNORE;
         HealthHUD.Visible = false;
         LockPlayer();
-        if (!Control.Fortress || Control.Pilot) Engine.StopBossBattleOST();
         return false;
     }
 

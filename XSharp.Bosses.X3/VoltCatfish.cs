@@ -127,7 +127,7 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
 
         PlayCue(Control.Sound);
         PlayCue(Control.HitSound);
-        if (Exploding) return;
+        if (PresentX3DefeatPose(Control.Pose)) return;
         if (Control.ShakeTicks != 0) shake.Begin((byte)Control.ShakeTicks, (byte)(Control.ShakeTicks == 10 ? 1 : 3), 1);
         shake.Advance();
         if (Control.PlayerDeltaX != 0)

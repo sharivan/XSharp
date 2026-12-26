@@ -101,6 +101,18 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.Equal(3 + roll, dashes);
                 Assert.Equal(hp < 16 ? 2 : 1, rings);
                 Assert.Equal(1, control.Cycle);
+                control.Finish(retry);
+                control.Advance((control.X, control.Y), 0, () => 0, Read);
+                Assert.Equal(29, control.Timer);
+                Assert.True(control.Right);
+                for (int wait = 0; wait < 28; wait++)
+                    control.Advance((control.X - 1, control.Y), 0, () => 0, Read);
+                Assert.Equal(BitPhase.Defeated, control.Phase);
+                Assert.True(control.Right);
+                Tick();
+                Assert.Equal(BitPhase.Farewell, control.Phase);
+                Tick();
+                Assert.Equal(retry ? BitPhase.Explosion : BitPhase.Retreat, control.Phase);
                 return;
             }
         }

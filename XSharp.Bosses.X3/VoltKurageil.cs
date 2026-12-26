@@ -25,6 +25,9 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
     public bool ControlsBackground => Alive && !MarkedToRemove;
     // The encounter replaces the ordinary scenery page at $5800.
     public bool BackgroundVisible => false;
+    protected override bool UsesX3BackgroundPage => true;
+    // $3C:BBDF seeds 30 and $3C:BBE7 toggles the core on every visit.
+    protected override X3DefeatSchedule X3Defeat => new(1 + 30 + 1);
     public bool RepeatHorizontally => false;
     public Vector BackgroundCameraPosition => Engine.Camera.LeftTop - Origin + (128, 107);
 
@@ -36,7 +39,7 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
             207, 78, page + 2048 + 0x480, maxHeight: 128);
         scripts = bank[^0x480..];
         var pages = VoltKurageilControl.BackgroundPages(bank.AsSpan(page, 2048), scripts.AsSpan(0x18C));
-        Engine.PrecacheBackgroundPages(Sheet, bank, 0x1AD, 150, pages, 128, 107);
+        Engine.PrecacheBackgroundPages(Sheet, bank, 0x1AD, 150, pages, 128, 107, indexed: true);
         Engine.PrecacheEntityAssets<KurageilAttachment>();
         Engine.PrecacheEntityAssets<VoltKurageilShot>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
@@ -54,7 +57,7 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
-        SpriteSheetName = Sheet;
+        SpriteSheetName = PaletteName = Sheet;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
         InvincibilityFrames = 60;
@@ -93,6 +96,7 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
         base.OnThink();
         if (dying)
         {
+            Visible = Exploding && X3DefeatBackgroundVisible;
             if (!Exploding) KillOnNextFrame();
             return;
         }

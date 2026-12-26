@@ -26,6 +26,7 @@ public sealed class BubbleCrabControl
         byte Frame, bool Waiting = false, bool PlayerAlive = true, bool ShotDetached = false,
         byte ActiveSummons = 0, bool DefeatComplete = false);
     public readonly record struct Terrain(int X, int Y, byte Contacts);
+    [XSharp.Serialization.Serializable]
     public readonly record struct Hit(byte HealthAfter, bool FaceRight, byte Weapon);
     public readonly record struct Receiver(int X, int Y, bool Barrier, bool Expanded, bool Right,
         byte Health, byte Resistance, byte Damage);

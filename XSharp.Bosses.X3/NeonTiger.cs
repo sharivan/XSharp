@@ -117,7 +117,7 @@ public sealed class NeonTiger : Boss
         }
         PlayCue(output.Sound);
         PlayCue(output.HitSound);
-        if (Exploding) return;
+        if (PresentX3DefeatPose(Control.Pose)) return;
 
         SyncPosition();
         if (output.Projectile is { } shot) NeonTigerShot.Launch(this, shot);
