@@ -1,0 +1,2035 @@
+{
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "emulator": "BizHawk 2.11 Linux",
+  "core": "BSNESv115+",
+  "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "bsnesWbxZstSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "warnings": {
+    "pads": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "no-water": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    }
+  },
+  "routes": {
+    "pads": "3C0ADE89340699EAD2001C676877C8389FFFFAE5B618C08F01F1A58D05401682",
+    "no-water": "3C0ADE89340699EAD2001C676877C8389FFFFAE5B618C08F01F1A58D05401682"
+  },
+  "pads": [
+    {
+      "source": 0,
+      "destination": 1,
+      "padSlot": "1518",
+      "center": [
+        200,
+        410
+      ],
+      "steps": [
+        {
+          "tick": 344,
+          "cpu": "2AF06E",
+          "advance": 1736,
+          "clock": 147,
+          "atPc": [
+            192,
+            415
+          ],
+          "player": [
+            200,
+            410
+          ],
+          "selector": 0,
+          "request": 0
+        },
+        {
+          "tick": 346,
+          "cpu": "2AF084",
+          "advance": 1738,
+          "clock": 149,
+          "atPc": [
+            200,
+            415
+          ],
+          "player": [
+            200,
+            415
+          ],
+          "selector": 0,
+          "request": 0
+        },
+        {
+          "tick": 370,
+          "cpu": "2AF0A0",
+          "advance": 1762,
+          "clock": 173,
+          "atPc": [
+            223,
+            415
+          ],
+          "player": [
+            223,
+            415
+          ],
+          "selector": 0,
+          "request": 0
+        },
+        {
+          "tick": 394,
+          "cpu": "2AF0DB",
+          "advance": 1786,
+          "clock": 197,
+          "atPc": [
+            224,
+            415
+          ],
+          "player": [
+            224,
+            415
+          ],
+          "selector": 1,
+          "request": 128
+        }
+      ],
+      "clearCounters": [
+        1817,
+        1818
+      ]
+    },
+    {
+      "source": 1,
+      "destination": 4,
+      "padSlot": "15D8",
+      "center": [
+        344,
+        890
+      ],
+      "steps": [
+        {
+          "tick": 182,
+          "cpu": "2AF06E",
+          "advance": 2088,
+          "clock": 124,
+          "atPc": [
+            352,
+            894
+          ],
+          "player": [
+            344,
+            890
+          ],
+          "selector": 1,
+          "request": 0
+        },
+        {
+          "tick": 191,
+          "cpu": "2AF084",
+          "advance": 2097,
+          "clock": 133,
+          "atPc": [
+            344,
+            895
+          ],
+          "player": [
+            344,
+            895
+          ],
+          "selector": 1,
+          "request": 0
+        },
+        {
+          "tick": 215,
+          "cpu": "2AF0A0",
+          "advance": 2121,
+          "clock": 157,
+          "atPc": [
+            367,
+            895
+          ],
+          "player": [
+            367,
+            895
+          ],
+          "selector": 1,
+          "request": 0
+        },
+        {
+          "tick": 239,
+          "cpu": "2AF0DB",
+          "advance": 2145,
+          "clock": 181,
+          "atPc": [
+            368,
+            895
+          ],
+          "player": [
+            368,
+            895
+          ],
+          "selector": 4,
+          "request": 128
+        }
+      ],
+      "clearCounters": [
+        2176,
+        2177
+      ]
+    }
+  ],
+  "room": {
+    "firstReaderCounter": 2257,
+    "entryCounter": 2286,
+    "heldClock": 182,
+    "heldAdvances": 30,
+    "records": [
+      {
+        "tick": 1,
+        "advance": 2317,
+        "clock": 183,
+        "order": [
+          "07C0FC",
+          "07C1A5",
+          "02E389",
+          "04D924"
+        ],
+        "previous": 0,
+        "reader": 626,
+        "vofs": "0008",
+        "private": 1264,
+        "shared": 0
+      },
+      {
+        "tick": 2,
+        "advance": 2318,
+        "clock": 184,
+        "order": [
+          "02E389",
+          "04D924",
+          "04DA2D"
+        ],
+        "previous": 0,
+        "reader": 626,
+        "vofs": "0008",
+        "private": 1263,
+        "shared": 1263
+      },
+      {
+        "tick": 3,
+        "advance": 2319,
+        "clock": 185,
+        "order": [
+          "02E389",
+          "04D924",
+          "04DA2D"
+        ],
+        "previous": 1263,
+        "reader": 1263,
+        "vofs": "FF11",
+        "private": 1262,
+        "shared": 1262
+      },
+      {
+        "tick": 4,
+        "advance": 2320,
+        "clock": 186,
+        "order": [
+          "02E389",
+          "04D924",
+          "04DA2D"
+        ],
+        "previous": 1262,
+        "reader": 1262,
+        "vofs": "FF12",
+        "private": 1261,
+        "shared": 1261
+      },
+      {
+        "tick": 128,
+        "advance": 2444,
+        "clock": 54,
+        "order": [
+          "02E389",
+          "04D924",
+          "04DA2D"
+        ],
+        "previous": 1138,
+        "reader": 1138,
+        "vofs": "FF8E",
+        "private": 1137,
+        "shared": 1137
+      },
+      {
+        "tick": 129,
+        "advance": 2445,
+        "clock": 55,
+        "order": [
+          "02E389",
+          "04D924",
+          "04DA2D"
+        ],
+        "previous": 1137,
+        "reader": 1137,
+        "vofs": "FF8F",
+        "private": 1136,
+        "shared": 1136
+      },
+      {
+        "tick": 130,
+        "advance": 2446,
+        "clock": 56,
+        "order": [
+          "02E389",
+          "04D924"
+        ],
+        "previous": 1136,
+        "reader": 1136,
+        "vofs": "FF90",
+        "private": 1136,
+        "shared": 1136
+      },
+      {
+        "tick": 131,
+        "advance": 2447,
+        "clock": 57,
+        "order": [
+          "02E389",
+          "04D924"
+        ],
+        "previous": 1136,
+        "reader": 1136,
+        "vofs": "FF90",
+        "private": 1136,
+        "shared": 1136
+      },
+      {
+        "tick": 176,
+        "advance": 2492,
+        "clock": 102,
+        "order": [
+          "02E389",
+          "04D924",
+          "04D924"
+        ],
+        "previous": 1136,
+        "reader": 1136,
+        "vofs": "FF90",
+        "private": 1136,
+        "shared": 1136
+      }
+    ],
+    "stores": 128
+  },
+  "snapshots": [
+    {
+      "advance": 1735,
+      "room": 0,
+      "clock": 146,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          4,
+          2
+        ],
+        "x": 191,
+        "y": 415,
+        "image": 7,
+        "marker": 4
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 0
+    },
+    {
+      "advance": 1736,
+      "room": 0,
+      "clock": 147,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          4,
+          2
+        ],
+        "x": 200,
+        "y": 410,
+        "image": 7,
+        "marker": 4
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 2
+    },
+    {
+      "advance": 1737,
+      "room": 0,
+      "clock": 148,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 200,
+        "y": 415,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 2
+    },
+    {
+      "advance": 1738,
+      "room": 0,
+      "clock": 149,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 200,
+        "y": 415,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 4
+    },
+    {
+      "advance": 1739,
+      "room": 0,
+      "clock": 150,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 201,
+        "y": 415,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 4
+    },
+    {
+      "advance": 1784,
+      "room": 0,
+      "clock": 195,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 176,
+        "y": 415,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 6
+    },
+    {
+      "advance": 1785,
+      "room": 0,
+      "clock": 196,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 224,
+        "y": 415,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 6
+    },
+    {
+      "advance": 1786,
+      "room": 1,
+      "clock": 197,
+      "task": 14,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 224,
+        "y": 415,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 6
+    },
+    {
+      "advance": 1787,
+      "room": 1,
+      "clock": 197,
+      "task": 14,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 224,
+        "y": 415,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        0,
+        309
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "1518",
+      "step": 6
+    },
+    {
+      "advance": 2087,
+      "room": 1,
+      "clock": 123,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          8,
+          2
+        ],
+        "x": 353,
+        "y": 891,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 0
+    },
+    {
+      "advance": 2088,
+      "room": 1,
+      "clock": 124,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          8,
+          2
+        ],
+        "x": 344,
+        "y": 890,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 2
+    },
+    {
+      "advance": 2089,
+      "room": 1,
+      "clock": 125,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 344,
+        "y": 890,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 2
+    },
+    {
+      "advance": 2090,
+      "room": 1,
+      "clock": 126,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 344,
+        "y": 890,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 2
+    },
+    {
+      "advance": 2091,
+      "room": 1,
+      "clock": 127,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 344,
+        "y": 890,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 2
+    },
+    {
+      "advance": 2143,
+      "room": 1,
+      "clock": 179,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 326,
+        "y": 895,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 6
+    },
+    {
+      "advance": 2144,
+      "room": 1,
+      "clock": 180,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 368,
+        "y": 895,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 6
+    },
+    {
+      "advance": 2145,
+      "room": 4,
+      "clock": 181,
+      "task": 14,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 368,
+        "y": 895,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 6
+    },
+    {
+      "advance": 2146,
+      "room": 4,
+      "clock": 181,
+      "task": 14,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 368,
+        "y": 895,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        783
+      ],
+      "screens": "1700",
+      "math": "0000",
+      "pad": "15D8",
+      "step": 6
+    },
+    {
+      "advance": 2285,
+      "room": 4,
+      "clock": 181,
+      "task": 14,
+      "latch": 0,
+      "player": {
+        "phase": [
+          0,
+          0
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1713",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          0
+        ],
+        "x": 384,
+        "y": 1175,
+        "image": 0,
+        "marker": 0
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 0,
+      "waterY": 0,
+      "scroll": "0008"
+    },
+    {
+      "advance": 2286,
+      "room": 4,
+      "clock": 181,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          0,
+          0
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1713",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          0
+        ],
+        "x": 384,
+        "y": 1175,
+        "image": 0,
+        "marker": 0
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 0,
+      "waterY": 0,
+      "scroll": "0008"
+    },
+    {
+      "advance": 2287,
+      "room": 4,
+      "clock": 182,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          34,
+          0
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 60,
+        "marker": 128
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1513",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          2
+        ],
+        "x": 384,
+        "y": 1175,
+        "image": 0,
+        "marker": 0
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 0,
+      "waterY": 0,
+      "scroll": "0008"
+    },
+    {
+      "advance": 2288,
+      "room": 4,
+      "clock": 182,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          34,
+          0
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 60,
+        "marker": 128
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1513",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          2
+        ],
+        "x": 384,
+        "y": 1175,
+        "image": 0,
+        "marker": 0
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 0,
+      "waterY": 0,
+      "scroll": "0008"
+    },
+    {
+      "advance": 2289,
+      "room": 4,
+      "clock": 182,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          34,
+          0
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 60,
+        "marker": 128
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1513",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          2
+        ],
+        "x": 384,
+        "y": 1175,
+        "image": 0,
+        "marker": 0
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 0,
+      "waterY": 0,
+      "scroll": "0008"
+    },
+    {
+      "advance": 2314,
+      "room": 4,
+      "clock": 182,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          34,
+          0
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 60,
+        "marker": 128
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1513",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          2
+        ],
+        "x": 384,
+        "y": 1175,
+        "image": 0,
+        "marker": 0
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 0,
+      "waterY": 0,
+      "scroll": "0008"
+    },
+    {
+      "advance": 2315,
+      "room": 4,
+      "clock": 182,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          34,
+          0
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 60,
+        "marker": 128
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1513",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          2
+        ],
+        "x": 384,
+        "y": 1175,
+        "image": 0,
+        "marker": 0
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 0,
+      "waterY": 0,
+      "scroll": "0008"
+    },
+    {
+      "advance": 2316,
+      "room": 4,
+      "clock": 182,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          34,
+          0
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 60,
+        "marker": 128
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1513",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          2
+        ],
+        "x": 384,
+        "y": 1175,
+        "image": 0,
+        "marker": 0
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 0,
+      "waterY": 0,
+      "scroll": "0008"
+    },
+    {
+      "advance": 2317,
+      "room": 4,
+      "clock": 183,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1088,
+        "image": 14,
+        "marker": 128
+      },
+      "reader": 626,
+      "shared": 0,
+      "writerPhase": 4,
+      "waterY": 1264,
+      "scroll": "0008",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1088,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2318,
+      "room": 4,
+      "clock": 184,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1088,
+        "image": 14,
+        "marker": 128
+      },
+      "reader": 626,
+      "shared": 1263,
+      "writerPhase": 4,
+      "waterY": 1263,
+      "scroll": "0008",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1088,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2319,
+      "room": 4,
+      "clock": 185,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 304,
+        "y": 1088,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1089,
+        "image": 14,
+        "marker": 128
+      },
+      "reader": 1263,
+      "shared": 1262,
+      "writerPhase": 4,
+      "waterY": 1262,
+      "scroll": "FF11",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1089,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2320,
+      "room": 4,
+      "clock": 186,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 304,
+        "y": 1089,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1090,
+        "image": 14,
+        "marker": 128
+      },
+      "reader": 1262,
+      "shared": 1261,
+      "writerPhase": 4,
+      "waterY": 1261,
+      "scroll": "FF12",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1090,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2321,
+      "room": 4,
+      "clock": 187,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 304,
+        "y": 1090,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1091,
+        "image": 14,
+        "marker": 128
+      },
+      "reader": 1261,
+      "shared": 1260,
+      "writerPhase": 4,
+      "waterY": 1260,
+      "scroll": "FF13",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1091,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2322,
+      "room": 4,
+      "clock": 188,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 304,
+        "y": 1091,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1093,
+        "image": 14,
+        "marker": 128
+      },
+      "reader": 1260,
+      "shared": 1259,
+      "writerPhase": 4,
+      "waterY": 1259,
+      "scroll": "FF14",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1093,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2323,
+      "room": 4,
+      "clock": 189,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          2
+        ],
+        "x": 304,
+        "y": 1093,
+        "image": 27,
+        "marker": 130
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1095,
+        "image": 14,
+        "marker": 128
+      },
+      "reader": 1259,
+      "shared": 1258,
+      "writerPhase": 4,
+      "waterY": 1258,
+      "scroll": "FF15",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1095,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2442,
+      "room": 4,
+      "clock": 52,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 304,
+        "y": 1199,
+        "image": 1,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 6,
+        "marker": 0
+      },
+      "reader": 1140,
+      "shared": 1139,
+      "writerPhase": 4,
+      "waterY": 1139,
+      "scroll": "FF8C",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2443,
+      "room": 4,
+      "clock": 53,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 304,
+        "y": 1199,
+        "image": 1,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 6,
+        "marker": 0
+      },
+      "reader": 1139,
+      "shared": 1138,
+      "writerPhase": 4,
+      "waterY": 1138,
+      "scroll": "FF8D",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2444,
+      "room": 4,
+      "clock": 54,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 304,
+        "y": 1199,
+        "image": 1,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 6,
+        "marker": 0
+      },
+      "reader": 1138,
+      "shared": 1137,
+      "writerPhase": 4,
+      "waterY": 1137,
+      "scroll": "FF8E",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2445,
+      "room": 4,
+      "clock": 55,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 304,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 5,
+        "marker": 0
+      },
+      "reader": 1137,
+      "shared": 1136,
+      "writerPhase": 4,
+      "waterY": 1136,
+      "scroll": "FF8F",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2446,
+      "room": 4,
+      "clock": 56,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 304,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 5,
+        "marker": 0
+      },
+      "reader": 1136,
+      "shared": 1136,
+      "writerPhase": 2,
+      "waterY": 1136,
+      "scroll": "FF90",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2447,
+      "room": 4,
+      "clock": 57,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 304,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 5,
+        "marker": 0
+      },
+      "reader": 1136,
+      "shared": 1136,
+      "writerPhase": 2,
+      "waterY": 1136,
+      "scroll": "FF90",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      }
+    },
+    {
+      "advance": 2448,
+      "room": 4,
+      "clock": 58,
+      "task": 4,
+      "latch": 1,
+      "player": {
+        "phase": [
+          30,
+          4
+        ],
+        "x": 304,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      },
+      "camera": [
+        256,
+        1024
+      ],
+      "screens": "1511",
+      "math": "025F",
+      "body": {
+        "phase": [
+          0,
+          4
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 5,
+        "marker": 0
+      },
+      "reader": 1136,
+      "shared": 1136,
+      "writerPhase": 2,
+      "waterY": 1136,
+      "scroll": "FF90",
+      "barrier": {
+        "phase": [
+          2,
+          0
+        ],
+        "x": 464,
+        "y": 1199,
+        "image": 0,
+        "marker": 0
+      }
+    }
+  ],
+  "images": [
+    {
+      "advance": 1735,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 1736,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 1737,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 1738,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 1739,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 1784,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 1785,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 1786,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 1787,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2087,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2088,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2089,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2090,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2091,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2143,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2144,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2145,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2146,
+      "firstChangedRow": null
+    },
+    {
+      "advance": 2285,
+      "firstChangedRow": 0
+    },
+    {
+      "advance": 2286,
+      "firstChangedRow": 0
+    },
+    {
+      "advance": 2287,
+      "firstChangedRow": 0
+    },
+    {
+      "advance": 2288,
+      "firstChangedRow": 0
+    },
+    {
+      "advance": 2289,
+      "firstChangedRow": 0
+    },
+    {
+      "advance": 2314,
+      "firstChangedRow": 0
+    },
+    {
+      "advance": 2315,
+      "firstChangedRow": 0
+    },
+    {
+      "advance": 2316,
+      "firstChangedRow": 0
+    },
+    {
+      "advance": 2317,
+      "firstChangedRow": 0,
+      "previousScroll": "0008",
+      "currentScroll": "0008",
+      "previousSub": "13",
+      "changedDots": 56596,
+      "fullWater": 1264,
+      "mixedWithBg2": 658,
+      "previousMisses": 0,
+      "currentMisses": 0
+    },
+    {
+      "advance": 2318,
+      "firstChangedRow": 0,
+      "previousScroll": "0008",
+      "currentScroll": "0008",
+      "previousSub": "11",
+      "changedDots": 56606,
+      "fullWater": 1904,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 0
+    },
+    {
+      "advance": 2319,
+      "firstChangedRow": 0,
+      "previousScroll": "0008",
+      "currentScroll": "FF11",
+      "previousSub": "11",
+      "changedDots": 56606,
+      "fullWater": 1904,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 56606
+    },
+    {
+      "advance": 2320,
+      "firstChangedRow": null,
+      "previousScroll": "FF11",
+      "currentScroll": "FF12",
+      "previousSub": "11",
+      "changedDots": 0,
+      "fullWater": 0,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 0
+    },
+    {
+      "advance": 2321,
+      "firstChangedRow": null,
+      "previousScroll": "FF12",
+      "currentScroll": "FF13",
+      "previousSub": "11",
+      "changedDots": 0,
+      "fullWater": 0,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 0
+    },
+    {
+      "advance": 2322,
+      "firstChangedRow": null,
+      "previousScroll": "FF13",
+      "currentScroll": "FF14",
+      "previousSub": "11",
+      "changedDots": 0,
+      "fullWater": 0,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 0
+    },
+    {
+      "advance": 2323,
+      "firstChangedRow": null,
+      "previousScroll": "FF14",
+      "currentScroll": "FF15",
+      "previousSub": "11",
+      "changedDots": 0,
+      "fullWater": 0,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 0
+    },
+    {
+      "advance": 2442,
+      "firstChangedRow": 116,
+      "previousScroll": "FF8B",
+      "currentScroll": "FF8C",
+      "previousSub": "11",
+      "changedDots": 27155,
+      "fullWater": 1228,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 1387
+    },
+    {
+      "advance": 2443,
+      "firstChangedRow": 115,
+      "previousScroll": "FF8C",
+      "currentScroll": "FF8D",
+      "previousSub": "11",
+      "changedDots": 27397,
+      "fullWater": 1228,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 1389
+    },
+    {
+      "advance": 2444,
+      "firstChangedRow": 114,
+      "previousScroll": "FF8D",
+      "currentScroll": "FF8E",
+      "previousSub": "11",
+      "changedDots": 27648,
+      "fullWater": 1230,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 1389
+    },
+    {
+      "advance": 2445,
+      "firstChangedRow": 113,
+      "previousScroll": "FF8E",
+      "currentScroll": "FF8F",
+      "previousSub": "11",
+      "changedDots": 27914,
+      "fullWater": 1232,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 1390
+    },
+    {
+      "advance": 2446,
+      "firstChangedRow": 112,
+      "previousScroll": "FF8F",
+      "currentScroll": "FF90",
+      "previousSub": "11",
+      "changedDots": 28172,
+      "fullWater": 1236,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 1394
+    },
+    {
+      "advance": 2447,
+      "firstChangedRow": 111,
+      "previousScroll": "FF90",
+      "currentScroll": "FF90",
+      "previousSub": "11",
+      "changedDots": 28429,
+      "fullWater": 1244,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 0
+    },
+    {
+      "advance": 2448,
+      "firstChangedRow": 111,
+      "previousScroll": "FF90",
+      "currentScroll": "FF90",
+      "previousSub": "11",
+      "changedDots": 28429,
+      "fullWater": 1244,
+      "mixedWithBg2": 0,
+      "previousMisses": 0,
+      "currentMisses": 0
+    }
+  ],
+  "observations": {
+    "samples": 40,
+    "frameTableSha256": "FF0B409408DD013BBA253622C74CDF4849C697589A13C4B0A51EAFBAD6AFF8DF",
+    "rgbaSequences": {
+      "normal": "50E82CFD4DF332F36962153B798D657DA5B7019C5BDA4287FA6569D8A2174DF8",
+      "no-water": "A1E9803E225420FAA14C74DCC798418C486D84E4AE13A6AE102D725CC7BB495F"
+    }
+  }
+}

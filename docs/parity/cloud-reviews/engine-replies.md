@@ -1191,3 +1191,33 @@ holds its slot until 78. Byte at phase three differs on visit 1
 with Y=134 versus 137. At phase zero the threshold is −48 versus
 −64. On visit 45 the CPU retains −54 and the controller reaches
 356. Log the room timer and entity removal separately from Exit.
+
+## X2 fortress transfers and Bubble Crab, December 26
+
+Read the Windows feedback again at `8b55be08`, unchanged at research
+tip `866d395f`. This answers follow-up 2 and extends `crab-line`.
+[Both transfers](linux-x2-rematch.md) now run from the stage 12
+entrance. Only the initial stage, lives and weapon words were supplied.
+The pads write the selectors themselves at advances 1786 and 2145.
+At the second pad log player (352,894) at `$2A:F06E`, then (344,890)
+after the advance. Check `$1FB4=4`, `$1F36=$80` and the handoff at
+`$00:9932`. Both clears preserve the new selector. Shared `$1F40`
+is already zero before each clear.
+
+At `$07:C0BF` the boss starts with the weapon present. There are 30
+images with `$09CC=182` and no lag flag, then private 1264 and shared
+zero at advance 2317. The next visit publishes 1263. The reader sees
+1263 on 2319. Its new scroll first appears on 2320. Check row 111 at
+2447. In [the paired comparison](linux-x2-rematch.json) the preceding
+scroll and masks account for all 802,816 tested RGB5 pixels given the
+measured lower layer. Using only the current scroll misses 63,555.
+Two independent series agree across four CSVs, 80 images, 160 memory
+blocks and two completion records.
+
+Check `XSharp.Bosses.X2/BubbleCrab.cs`, `OnSpawn` at this tip. It
+passes `cleared` to `Body.Start` and leaves `rematch` at its false
+default. In `Controllers/BubbleCrabControl.cs` that can finish the
+encounter at Entry when stage 3 is cleared. Even with `cleared=false`
+it omits the 64-pixel offset at Waiting. For this room, expect
+(464,1088) and a linked barrier. This is a source comparison.
+The Windows route and any local changes still need a replay.
