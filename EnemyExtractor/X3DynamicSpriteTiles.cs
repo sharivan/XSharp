@@ -44,13 +44,11 @@ internal sealed class X3DynamicSpriteTiles
             throw new InvalidDataException("Invalid X3 pose index.");
         // Assembly order is not animation order. Never carry tiles across unrelated poses.
         var tiles = (byte[][])background.Clone();
-        int list = table + rom.Number(table + pose.Index * 2, 2);
-        if (list > 0x05FFFF)
-            throw new InvalidDataException("X3 pose table left its bank.");
+        int list = rom.RelativeWordTarget(table, pose.Index);
         // Unscripted composite 37 contains every piece of pose 17, but
         // requests no upload. Reconstruct its retained tiles from that pose.
         if (crushCrawfish && pose is { Index: 37, Address: 0x10CB4A } && list == 0x05F1D6)
-            list = table + rom.Number(table + 17 * 2, 2);
+            list = rom.RelativeWordTarget(table, 17);
         if (rom.Number(list) != 0)
             UploadPose(tiles, list);
         foreach (var part in pose.Parts)

@@ -121,6 +121,25 @@ var result = new EnemyExtractorService().Extract(
 
 `RomImage`, `GraphicsDecoder`, `SpriteExtractor`, `Cpu65816` and `PngWriter` expose the individual stages too. ROM bus addresses and file offsets remain separate. `RomImage` accepts only the supported revisions; synthetic unit-test images cannot bypass this through the public API. Cancellation is checked between games and objects; code recovery and sheet generation have explicit budgets. Use `--source-root <repository>` to include existing C# implementation candidates in the game catalogs.
 
+### Reading animation and upload tables
+
+Use `NativeAnimationExtractor.SelectorCount(rom, assemblyId)` to inspect a group's
+selector range before calling `Extract` with the reviewed prefix. The group
+directory ends at its first selector table. Adjacent groups can share tables
+or scripts, so the first script and the next distinct table both bound each
+array of words. The large player groups include 133 selectors on X2 and 136 on
+X3. Supplying an out-of-range group or count throws before script traversal.
+
+The selector and dynamic pose lists use 16-bit displacements within the same
+bank. An upload can precede its pointer table, as with X1 pose 6 at
+`$85:A929` reaching `$85:A7B4`. Keep the table's bank on addition.
+
+With `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and `XSHARP_TEST_ROM_X3` set,
+`AnimationDirectoryTests` checks the ordered group and entry addresses against
+the independent native animation graph at `2c93aabe`. The 176, 182 and 215 group
+IDs include aliases. These checks cover table boundaries and target addresses.
+They do not establish the run-time behavior of every animation script.
+
 ## Future HunterBaseStudio reuse
 
 Ordinary capsule wait graphics can be regenerated without an emulator:

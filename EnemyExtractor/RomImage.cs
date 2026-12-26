@@ -81,6 +81,18 @@ public sealed class RomImage
         return result;
     }
 
+    // These directories add a word to the table base without propagating
+    // carry into the bank. A list may precede the table that reuses it.
+    internal int RelativeWordTarget(int table, int index)
+    {
+        if (index < 0 || index >= (0x10000 - (table & 0xFFFF)) / 2)
+            throw new InvalidDataException("Relative word left its table bank.");
+        int displacement = Number(table + index * 2, 2);
+        int target = (table & 0xFF0000) | ((table + displacement) & 0xFFFF);
+        Offset(target);
+        return target;
+    }
+
     public (int Trampoline, int? Entry) LogicEntry(int eventId)
     {
         int trampoline = 0x800000 | Number(Profile.Logic + eventId * 2, 2);

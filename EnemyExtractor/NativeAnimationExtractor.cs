@@ -8,10 +8,12 @@ public sealed record ExtractedAnimationMetadata(string RomSha1, int AssemblyId, 
 /// This extracts metadata only; it does not generate or translate AI code.</summary>
 public static class NativeAnimationExtractor
 {
-    public static ExtractedAnimationMetadata Extract(RomImage rom, int assemblyId, int selectorCount)
+    private readonly record struct SelectorTable(int Address, int Count);
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RomImage, SelectorTable[]> Directories = new();
+
+    private static SelectorTable[] ReadDirectory(RomImage rom)
     {
-        if (assemblyId is < 0 or > 255 || selectorCount is < 1 or > 128)
-            throw new ArgumentOutOfRangeException(nameof(selectorCount));
         int directory = rom.Profile.Game switch
         {
             "x1" => 0xAFA000,
@@ -19,7 +21,64 @@ public static class NativeAnimationExtractor
             "x3" => 0x3F8000,
             _ => throw new InvalidDataException("Unsupported animation directory.")
         };
-        int table = rom.Number(directory + assemblyId * 3, 3), bank = table & 0xFF0000;
+        // The earliest shared table ends the array of 24-bit group pointers.
+        // Several assembly IDs deliberately reference the same selector table.
+        int bankEnd = (directory & 0xFF0000) + 0x10000;
+        int limit = bankEnd;
+        var groups = new List<int>();
+        for (int cursor = directory; cursor < limit; cursor += 3)
+        {
+            if (groups.Count == 256 || cursor + 3 > limit)
+                throw new InvalidDataException("Invalid animation group directory extent.");
+            int address = rom.Number(cursor, 3);
+            if (address < cursor + 3 || address >= bankEnd)
+                throw new InvalidDataException("Animation table is outside the directory bank.");
+            groups.Add(address);
+            limit = System.Math.Min(limit, address);
+        }
+
+        int[] tables = groups.Distinct().Order().Append(bankEnd).ToArray();
+        var counts = new Dictionary<int, int>();
+        int firstScript = bankEnd;
+        for (int i = 0; i + 1 < tables.Length; i++)
+        {
+            int start = tables[i], next = tables[i + 1];
+            // The selector is a byte doubled at word width. Contiguous tables
+            // can share the same scripts (X3 $3F:D09E/$D0E8), so keep the
+            // earliest script boundary until the entire run of words ends.
+            int count = 0;
+            while (start + count * 2 < System.Math.Min(firstScript, next))
+            {
+                if (count == 256)
+                    throw new InvalidDataException("Animation selector exceeds the byte domain.");
+                int entry = rom.RelativeWordTarget(start, count++);
+                firstScript = System.Math.Min(firstScript, entry);
+            }
+            if (count == 0 || start + count * 2 != System.Math.Min(firstScript, next))
+                throw new InvalidDataException("Invalid animation selector table extent.");
+            counts.Add(start, count);
+            if (firstScript < next)
+                firstScript = bankEnd;
+        }
+        return groups.Select(address => new SelectorTable(address, counts[address])).ToArray();
+    }
+
+    private static SelectorTable GetTable(RomImage rom, int assemblyId)
+    {
+        var tables = Directories.GetValue(rom, ReadDirectory);
+        if ((uint) assemblyId >= tables.Length)
+            throw new ArgumentOutOfRangeException(nameof(assemblyId));
+        return tables[assemblyId];
+    }
+
+    public static int SelectorCount(RomImage rom, int assemblyId) => GetTable(rom, assemblyId).Count;
+
+    public static ExtractedAnimationMetadata Extract(RomImage rom, int assemblyId, int selectorCount)
+    {
+        var group = GetTable(rom, assemblyId);
+        if (selectorCount < 1 || selectorCount > group.Count)
+            throw new ArgumentOutOfRangeException(nameof(selectorCount));
+        int table = group.Address, bank = table & 0xFF0000;
         var bytes = new SortedDictionary<int, byte>();
         void Retain(int address, int count)
         {
@@ -32,7 +91,7 @@ public static class NativeAnimationExtractor
         var entries = new int[selectorCount];
         for (int selector = 0; selector < selectorCount; selector++)
         {
-            int pointer = bank | ((table + rom.Number(table + selector * 2, 2)) & 65535);
+            int pointer = rom.RelativeWordTarget(table, selector);
             entries[selector] = pointer;
             while (seen.Add(pointer))
             {

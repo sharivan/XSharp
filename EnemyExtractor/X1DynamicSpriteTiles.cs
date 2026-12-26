@@ -22,11 +22,13 @@ public static class X1DynamicSpriteTiles
         var tiles = Enumerable.Range(0, 512).Select(_ => cached == null ? new byte[64] : Array.Empty<byte>()).ToArray();
         void Apply(int index)
         {
-            int pointer = table + rom.Number(table + index * 2, 2);
+            int pointer = rom.RelativeWordTarget(table, index);
             if (rom.Number(pointer) == 0)
                 return;
             for (int record = 0; record < 32; record++, pointer += 5)
             {
+                if (pointer > 0x85FFFB)
+                    throw new InvalidDataException("X1 pose uploads left their bank.");
                 int count = rom.Number(pointer) * 16;
                 int source = rom.Number(pointer + 1, 3);
                 int destination = rom.Number(pointer + 4);
