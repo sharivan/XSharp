@@ -20,14 +20,30 @@ public sealed class HeadGunner : HeadGunnerBase
     // $07:C475 skips the standard gun's reinforcement after Blast Hornet.
     // The custom gun always receives the bonus and the reinforced cycle.
     private static readonly EnemyProfile AfterHornet = Data.Profile with { Health = 12, Damage = 4 };
-    protected override bool Reinforced => SimulationProfile != AfterHornet;
-    protected override EnemyProfile SelectProfile() =>
-        Engine.HasNativeStageExitWeapon(OriginalGame.X3, 1) ? AfterHornet : Data.Profile;
+    private enum SpawnModel : byte { Unspecified, Masspro, Customer }
+
+    // The native +38 flag outlives later changes in progress or console settings.
+    // ContentEnemy rebuilds its transient profile after a snapshot. Older saves
+    // without the flag retain their original progress-based lookup.
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private SpawnModel model;
+    protected override bool Reinforced => model == SpawnModel.Customer ||
+        model == SpawnModel.Unspecified && Engine.ShouldReinforceX3HeadGunner();
+    protected override EnemyProfile SelectProfile() => Reinforced ? Data.Profile : AfterHornet;
+
+    protected override void OnSpawn()
+    {
+        model = Engine.ShouldReinforceX3HeadGunner() ? SpawnModel.Customer : SpawnModel.Masspro;
+        base.OnSpawn();
+    }
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        // An ordinary placement can load the Customer palette even on maps
+        // with no fixed Customer actors. Prepare it before the first spawn.
+        Engine.CallPrecacheAction<HeadGunnerCustomer>();
         Engine.CallPrecacheAction<HeadGunnerShot>();
         Engine.CallPrecacheAction<HeadGunnerFragment>();
         Engine.CallPrecacheAction<X3MovementTrail>();
@@ -60,6 +76,9 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
 
     public HeadGunnerFacing InitialFacing { get; set; }
     public bool IsCustom => this is HeadGunnerCustomer;
+    internal static string PaletteFor(bool reinforced) =>
+        reinforced ? HeadGunnerCustomer.Data.Key : HeadGunner.Data.Key;
+    internal string GunnerPalette => PaletteFor(Reinforced);
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
     public int AttackTicks { get; private set; }
@@ -85,6 +104,9 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        // $07:C48E..C4A3 loads palette $01D2 into this OBJ row for either
+        // reinforced path. Keep the placement's sheet and its indexed poses.
+        PaletteName = GunnerPalette;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Direction = InitialFacing switch
         {

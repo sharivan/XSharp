@@ -172,6 +172,7 @@ try {
         $prior = @{}
         try {
             $keys = @('XSHARP_PLAYER','XSHARP_PHYSICS','XSHARP_BUSTER','XSHARP_COMMON_AUDIO','XSHARP_PAUSE_MENU',
+                'XSHARP_X3_HEAD_GUNNER','XSHARP_CVAR_SV_X3_HEAD_GUNNER',
                 'XSHARP_CVAR_PLAYER_PROFILE','XSHARP_CVAR_PLAYER_PHYSICS','XSHARP_CVAR_PLAYER_BUSTER',
                 'XSHARP_CVAR_COMMON_AUDIO','XSHARP_CVAR_PAUSE_MENU',
                 'XSHARP_WEAPONS','XSHARP_WEAPON','XSHARP_ARMOR_ABILITY','XSHARP_MUTE_AUDIO','XSHARP_CVAR_SV_CHEATS',
@@ -486,6 +487,15 @@ try {
         Invoke-PlayerStartupTest 'x3-capsule-solid-contacts' (@($sponge, '0', '--capsule-solid-contacts') + $enemyAssets) $x2Equipment
         Invoke-PlayerStartupTest 'x2-giga-crush' (@($sponge, '0', '--x2-giga-crush') + $enemyAssets) $x2Equipment
         $hornet = Join-Path $sandboxLevels 'X3/01.xlevel'
+        Invoke-PlayerStartupTest 'x3-head-gunner-customer' (@($hornet, '0', '--head-gunner-customer') + $enemyAssets) @{
+            XSHARP_X3_HEAD_GUNNER = 'customer'
+        }
+        Invoke-PlayerStartupTest 'x3-head-gunner-masspro' (@($hornet, '0', '--head-gunner-masspro') + $enemyAssets) @{
+            XSHARP_CVAR_SV_X3_HEAD_GUNNER = 'masspro'
+        }
+        Invoke-PlayerStartupTest 'x3-head-gunner-masspro-slots' (@(
+            $hornet, '0', '--head-gunner-masspro', '--original-object-slots'
+        ) + $enemyAssets) @{ XSHARP_CVAR_SV_X3_HEAD_GUNNER = 'masspro' }
         foreach ($ability in 'x3-hyper-charge', 'x3-helmet-recovery') {
             Invoke-PlayerStartupTest $ability (@($hornet, '0', "--$ability") + $enemyAssets) @{
                 XSHARP_PLAYER = 'x3'

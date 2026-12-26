@@ -92,6 +92,7 @@ public abstract partial class BaseEngine
         Var("volume", "1", "Master sound gain, independent of channel volume.", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
         RegisterGamepadSettings(c);
         RegisterNeonJumpSettings(c);
+        RegisterHeadGunnerSetting(c);
         Var("sv_weapon_multi", "0", "Allow shoulder switches and coexistence of different player weapon families.",
             get: () => AllowSimultaneousWeaponFamilies ? "1" : "0", set: s => AllowSimultaneousWeaponFamilies = B(s));
         c.Register(new ConVar("sv_weapon_preserve_charge", "1",

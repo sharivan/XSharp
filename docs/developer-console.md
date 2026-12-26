@@ -243,6 +243,13 @@ without that override still uses 1 unless you explicitly set a new preference.
 | `XSHARP_CVAR_CON_HISTORY_SIZE` | `con_history_size` | Limit the number of commands retained. |
 | `XSHARP_CVAR_R_DRAWTRIGGERS` | `r_drawtriggers` | Show trigger diagnostics. |
 | `XSHARP_CVAR_R_SHOWINFO` | `r_showinfo` | Show diagnostic text. |
+| `XSHARP_X3_HEAD_GUNNER` or `XSHARP_CVAR_SV_X3_HEAD_GUNNER` | `sv_x3_head_gunner` | Choose `auto` (default), `customer` (red, 18 HP) or `masspro` (green, 12 HP) for new ordinary Head Gunners in X3 Maverick stages 1–8. The first binding takes precedence. |
+
+`sv_x3_head_gunner auto` follows Blast Hornet progress and the selected
+Gravity Beetle stage variant. Changing this setting affects later spawns,
+including respawns. It preserves the weapon inventory, active gunners,
+Intro and the [fixed Customer placements](enemies/native/review/X3-HeadGunner.md)
+in Doppler I.
 
 The other debug rendering switches follow the same uppercase
 `XSHARP_CVAR_` convention. Read-only diagnostics have no environment binding.

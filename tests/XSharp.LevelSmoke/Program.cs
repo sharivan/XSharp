@@ -125,6 +125,8 @@ internal static class Program
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
                     host.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
                 }
+                if (args.Contains("--head-gunner-customer") || args.Contains("--head-gunner-masspro"))
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
                 if (args.Contains("--room-doors"))
                     host.PlayerProfile = Environment.GetEnvironmentVariable("XSHARP_BUSTER") == "x2" ? XSharp.Engine.Players.PlayerProfile.X2 : XSharp.Engine.Players.PlayerProfile.X3;
                 if(args.Contains("--escanail") || args.Contains("--atareeter") || args.Contains("--caterkiller") || args.Contains("--blady") || args.Contains("--earth-commander") || args.Contains("--helit") || args.Contains("--volt-kurageil") || args.Contains("--vile-escape") || args.Contains("--vile-countdown") || args.Contains("--vile-fortress") || args.Contains("--vile-mkii") || args.Contains("--godkarmachine") || args.Contains("--press-disposer") || args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--wind-turbine") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--ray-splasher") || args.Contains("--acid-burst") || args.Contains("--parasitic-bomb") || args.Contains("--spinning-blade") || args.Contains("--rhino-rocks"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
@@ -364,6 +366,9 @@ internal static class Program
             }
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--head-gunner-customer") || args.Contains("--head-gunner-masspro"))
+                return HeadGunnerSmoke.Run(engine, args.Contains("--head-gunner-customer"),
+                    ((ScriptedLevelEngine)engine).CheckRenderedSprite);
             if (args.Contains("--native-camera-bounds") &&
                 !engine.Entities.OfType<XSharp.Gameplay.X2.CameraBoundsController>().Any(c => c.Alive))
                 throw new InvalidOperationException("The X2 camera bounds controller was not installed.");

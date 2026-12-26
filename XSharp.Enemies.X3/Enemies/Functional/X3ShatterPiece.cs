@@ -31,7 +31,7 @@ public abstract class X3ShatterPiece : SpriteEffect
     public override bool InitializeInCurrentUpdate => true;
 
     protected static void EmitPieces<T>(Sprite body, ReadOnlySpan<int> frames, bool randomOrientation = false,
-        bool upsideDown = false, bool mirror = false) where T : X3ShatterPiece, new()
+        bool upsideDown = false, bool mirror = false, string paletteName = null) where T : X3ShatterPiece, new()
     {
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool : null;
         for (int i = 0; i < frames.Length; i++)
@@ -43,6 +43,7 @@ public abstract class X3ShatterPiece : SpriteEffect
             if (pool != null && !pool.TryAllocate(piece.Index, out piece.slot))
                 throw new InvalidOperationException("Shatter slot allocation changed.");
             piece.SpriteSheetName = body.SpriteSheetName;
+            if (paletteName != null) piece.PaletteName = paletteName;
             piece.frame = frames[i];
             piece.alternate = pool == null ? (i & 1) != 0 : ((piece.slot.Address - 0x1818) & 32) != 0;
             piece.Origin = piece.slot.ApplyFractions(body.Origin);
