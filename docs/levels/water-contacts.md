@@ -142,6 +142,11 @@ expanded activation rectangle or disabling the controller during a custom
 warp releases its own hold to prevent a stranded player. Native uninterrupted
 descent and the documented managed cancellation path are distinct cases.
 
+[The X-Hunter event](x2-hunter-water.md) in X2/03 is a separate type 1
+`$36` placement. Its waterline and camera comparisons have a test-only
+reference model. The roaming encounter owns the eventual room release
+and remains outside the gameplay host.
+
 The Speed Burner launch path enters `$02:B018` with the player's tile latch
 from before movement. Later projectile visits enter `$02:B01D` and use the
 shot's position. Only the water comparison masks to six bits (`$02:B023`).
