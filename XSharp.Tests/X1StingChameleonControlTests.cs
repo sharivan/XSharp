@@ -249,7 +249,17 @@ public sealed class X1StingChameleonControlTests
         var target = new Boss.Input(boss.X - 32, boss.Y + 24, Hurtbox: new Boss.PlayerBox());
         Advance(boss, 1, target);
         Assert.Equal(Phase.RevealForTongue, boss.State);
-        Advance(boss, 64 + 1);
+        Assert.Equal(32, boss.Timer);
+        Advance(boss, 31, target);
+        Assert.True(boss.Hidden);
+        Assert.Equal(1, boss.Timer);
+        // On visit 32 even the final aim uses a player hurtbox. A miss
+        // changes facing but must not erase the direction recorded at entry.
+        Advance(boss, 1, new Boss.Input(boss.X + 90, boss.Y + 90, Hurtbox: new Boss.PlayerBox()));
+        Assert.Equal(Phase.StartTongue, boss.State);
+        Assert.False(boss.Hidden);
+        Assert.True(boss.FacingRight);
+        Advance(boss, 1);
         Assert.Equal(Phase.AirTongue, boss.State);
         Assert.Equal(12, boss.Script);
         Assert.Equal(0, Advance(boss, 7).TongueContact);
@@ -259,6 +269,22 @@ public sealed class X1StingChameleonControlTests
         Advance(boss, 7);
         boss.Step(Player, () => 8);
         Assert.Equal(Phase.StartCloak, boss.State);
+    }
+
+    [Fact]
+    public void PursuitReplacesDirectionOnlyOnTheLastRetestBeforeAirTongue()
+    {
+        var boss = Route(6);
+        Advance(boss, 32);
+        Advance(boss, 1, new Boss.Input(boss.X + 29, boss.Y + 32, Hurtbox: new Boss.PlayerBox()));
+        Assert.Equal(Phase.RevealForTongue, boss.State);
+        Advance(boss, 31);
+        Advance(boss, 1, new Boss.Input(boss.X - 52, boss.Y - 18, Hurtbox: new Boss.PlayerBox()));
+        Assert.False(boss.FacingRight);
+        Assert.Equal(Phase.StartTongue, boss.State);
+        Advance(boss, 1);
+        Assert.Equal(Phase.AirTongue, boss.State);
+        Assert.Equal(15, boss.Script);
     }
 
     [Fact]

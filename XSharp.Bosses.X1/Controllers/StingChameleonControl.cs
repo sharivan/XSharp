@@ -511,9 +511,9 @@ internal sealed class StingChameleonControl
                 }
                 break;
             case Phase.RevealForTongue:
-                if (--Timer == 0)
-                    Wait(Phase.TongueWait, 32);
-                break;
+                // $88:8AB1 selects +$03 = $0C directly. $88:8AC6
+                // counts down while the palette returns, then aims once.
+                // Keep the old phase value readable in existing save states.
             case Phase.TongueWait:
                 if (--Timer == 0)
                 {

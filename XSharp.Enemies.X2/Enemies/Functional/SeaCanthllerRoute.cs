@@ -23,9 +23,9 @@ internal sealed class SeaCanthllerRoute
     }
     private readonly record struct Command(int Next, Operation Operation, int First = 0, int Second = 0);
     internal readonly record struct GateMove(int Selector, int X, int Y);
-    internal readonly record struct HealthDrop(Vector Origin, bool Large);
+    internal readonly record struct AmmoDrop(Vector Origin, bool Large);
     internal readonly record struct Update(byte Sound = 0, GateMove? Gate = null, Vector? Trail = null,
-        IReadOnlyList<HealthDrop>? Drops = null);
+        IReadOnlyList<AmmoDrop>? Drops = null);
 
     // $06:CB7D. Offsets are kept as source addresses relative to the table,
     // because the original branches and the speed/teardown gates use the cursor.
@@ -325,14 +325,16 @@ internal sealed class SeaCanthllerRoute
             phase = Phase.FinalGate;
         // $07:DC0B selects four potential drops with table group 5.
         // Each attempt draws both coordinates before the selection, even for a miss.
-        var drops = new List<HealthDrop>(4);
+        var drops = new List<AmmoDrop>(4);
         var baseOrigin = Origin.RoundToFloor();
         for (int attempt = 0; attempt < 4; attempt++)
         {
             var origin = baseOrigin + new Vector((draw() & 0x3F) - 32, (draw() & 0x1F) - 16);
             int selection = draw() & 0xFF;
-            if (selection >= 220)
-                drops.Add(new(origin, selection < 244));
+            // $06:B0BE row five: $B2 misses, $30 small and $1E large
+            // weapon refills. Both paths at $08:E023 request item ID 1.
+            if (selection >= 178)
+                drops.Add(new(origin, selection >= 226));
         }
         return new(Drops: drops);
     }
