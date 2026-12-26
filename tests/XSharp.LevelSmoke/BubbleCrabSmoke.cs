@@ -139,15 +139,22 @@ internal static class BubbleCrabSmoke
         boss.BossDefeatedEvent += (_, _) => defeats++;
         if (rematch)
         {
-            // The transfer leaves X 21 pixels from Crab's guard position.
-            // Holding still there makes him select guard again on each decision.
+            // The first approach leaves X 21 pixels from Crab.
             Until(() => boss.Control.Current == BubbleCrabControl.Action.Guard, 600, "No close guard in the rematch.");
-            Require(System.Math.Abs((player.Origin.X - boss.Origin.X).Floor()) < 24, "Guard outside close range.");
-            input(Keys.RIGHT | Keys.JUMP);
-            try { Until(() => player.Origin.X >= left + 156, 150, "X could not clear the guard."); }
-            finally { input(Keys.NONE); }
+            ClearGuard(150);
         }
-        Until(() => Shots().Any(), 2600, "No linked shot or summon.");
+
+        // Crab can land near X again. An immune player standing still
+        // keeps triggering guard after each vertical jump ($07:C2B7).
+        int shotDeadline = frame + 2600;
+        while (frame < shotDeadline && !Shots().Any())
+        {
+            if (rematch && boss.Control.Current == BubbleCrabControl.Action.Guard && boss.Control.Substate == 0)
+                ClearGuard(System.Math.Min(150, shotDeadline - frame));
+            else
+                Tick();
+        }
+        Require(Shots().Any(), "No linked shot or summon.");
         int firstShot = frame;
         for (int i = 0; i < 160; i++) Tick();
         while (boss.Health > 0)
@@ -180,6 +187,21 @@ internal static class BubbleCrabSmoke
             noRom = engine.ROMPath == null
         }));
         return 0;
+
+        void ClearGuard(int budget)
+        {
+            int crabX = boss.Origin.X.Floor();
+            Require(System.Math.Abs(player.Origin.X.Floor() - crabX) < 24, "Guard outside close range.");
+            // Aim 28 pixels beyond the room midpoint, on the side with more space.
+            bool right = crabX < left + 128;
+            input((right ? Keys.RIGHT : Keys.LEFT) | Keys.JUMP);
+            try
+            {
+                Until(() => right ? player.Origin.X >= left + 156 : player.Origin.X <= left + 100,
+                    budget, "X could not clear the guard.");
+            }
+            finally { input(Keys.NONE); }
+        }
 
         void EnterRematch()
         {

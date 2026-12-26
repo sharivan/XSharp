@@ -37,6 +37,36 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(4, Move.Guard)]
+    [InlineData(-23, Move.Guard)]
+    [InlineData(23, Move.Guard)]
+    [InlineData(-24, Move.Decide)]
+    [InlineData(24, Move.Decide)]
+    public void X2BubbleCrabRechecksDistanceOnTheLastGuardJumpLandingTick(int dx, Move expected)
+    {
+        var player = PrepareGigaPlayer();
+        engine.PlayerGodMode = true;
+        var (body, host, room) = PrepareCrabGuard(player);
+        for (int i = 0; i < 30; i++) body.Advance(room, host);
+        Assert.Equal(Move.GuardJump, body.Current);
+
+        // Stay close through landing. The last landing marker returns to
+        // Decide before the same update's proximity check at $07:C2B7.
+        for (int i = 0; i < 120 && !(body.Substate == 8 && body.Marker); i++)
+            body.Advance(room, host);
+        Assert.Equal(Move.GuardJump, body.Current);
+        Assert.Equal(8, body.Substate);
+        Assert.True(body.Marker);
+        Assert.Equal(0, body.Horizontal);
+
+        player.Origin = (325 + dx, 256);
+        body.Advance(room with { PlayerX = (ushort)(325 + dx) }, host);
+        Assert.Equal(expected, body.Current);
+        Assert.Equal(0, body.Substate);
+        Assert.Equal(16, player.Health.Floor());
+    }
+
+    [Theory]
     [InlineData(21, Move.Guard)]
     [InlineData(24, Move.Decide)]
     public void X2BubbleCrabOneAcceptedHitSurvivesRecoilAndChecksProximityAgain(int distance, Move expected)
