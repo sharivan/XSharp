@@ -1081,5 +1081,84 @@
       "X2 00:ADD3": "x2-shared-0092f2",
       "X2 00:931A": "x2-shared-00931a"
     }
+  },
+  {
+    "title": "X1 RT-55J arm allocation, offsets and delayed capsule",
+    "tests": "test_x1_rt55j",
+    "targets": {
+      "X1 81:AEE5": "x1-shared-81aee5",
+      "X1 81:AF5F": "x1-shared-81af5f",
+      "X1 81:B07E": "x1-shared-81aee5",
+      "X1 81:B0B9": "x1-shared-81aee5",
+      "X1 81:CC0C": "x1-shared-81cc0c",
+      "X1 81:CC4C": "x1-shared-81cc0c",
+      "X1 81:CC54": "x1-shared-81cc0c",
+      "X1 81:CC60": "x1-shared-81cc0c",
+      "X1 81:CF9B": "x1-shared-81cc0c",
+      "X1 81:CD5C": "x1-shared-81cd5c",
+      "X1 81:CE8F": "x1-shared-81ce8f",
+      "X1 81:CE98": "x1-shared-81ce8f",
+      "X1 81:CF74": "x1-shared-81ce8f"
+    }
+  },
+  {
+    "title": "X2 defeat palette sweeps, component arithmetic and return tasks",
+    "tests": "test_x2_bank00_defeat",
+    "targets": {
+      "X2 00:93A8": "x2-shared-0093a8",
+      "X2 00:93AB": "x2-shared-0093a8",
+      "X2 00:94E1": "x2-shared-0095fa",
+      "X2 00:9500": "x2-shared-0095fa",
+      "X2 00:951D": "x2-shared-0095fa",
+      "X2 00:9541": "x2-shared-009545",
+      "X2 00:9545": "x2-shared-009545",
+      "X2 00:957A": "x2-shared-009545",
+      "X2 00:959F": "x2-shared-009545",
+      "X2 00:95A3": "x2-shared-009545",
+      "X2 00:95D8": "x2-shared-009545",
+      "X2 00:95FA": "x2-shared-0095fa",
+      "X2 2F:FB34": "x2-shared-2ffb34",
+      "X2 2F:FB3F": "x2-shared-2ffb34",
+      "X2 2F:FB50": "x2-shared-2ffb34"
+    }
+  },
+  {
+    "title": "X2 checkpoint selection and stage seed transfers",
+    "tests": "test_x2_bank00_checkpoint",
+    "targets": {
+      "X2 00:9823": "x2-shared-009823",
+      "X2 00:9846": "x2-shared-009823",
+      "X2 00:98B7": "x2-shared-0098b7",
+      "X2 00:98C4": "x2-shared-0098b7",
+      "X2 00:9D98": "x2-shared-009d98",
+      "X2 00:9DF6": "x2-shared-009d98",
+      "X2 00:9EEE": "x2-shared-009eee",
+      "X2 00:9F14": "x2-shared-009eee"
+    }
+  },
+  {
+    "title": "X3 Blast Hornet, Snow Rider and late bank dependencies",
+    "tests": "test_x3_banks08_3f",
+    "targets": {
+      "X3 08:972A": "x3-shared-08972a",
+      "X3 08:972E": "x3-shared-08972a",
+      "X3 13:DAA6": "x3-shared-08972a",
+      "X3 08:A55F": "x3-shared-08a55f",
+      "X3 08:A15C": "x3-shared-08a55f",
+      "X3 08:A3D7": "x3-shared-08a55f",
+      "X3 08:A3EA": "x3-shared-08a55f",
+      "X3 08:A426": "x3-shared-08a55f",
+      "X3 39:A091": "x3-shared-08a55f",
+      "X3 39:A09F": "x3-shared-08a55f",
+      "X3 08:BDF5": "x3-shared-08bdf5",
+      "X3 08:BD75": "x3-shared-08bdf5",
+      "X3 08:BE57": "x3-shared-08bdf5",
+      "X3 07:DFD4": "x3-shared-08bdf5",
+      "X3 07:DFF5": "x3-shared-08bdf5",
+      "X3 08:C69C": "x3-shared-08c69c",
+      "X3 08:C4A7": "x3-shared-08c69c",
+      "X3 02:F717": "x3-shared-08c69c",
+      "X3 07:F0E3": "x3-shared-08c69c"
+    }
   }
 ]

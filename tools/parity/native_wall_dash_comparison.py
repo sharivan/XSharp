@@ -2,14 +2,8 @@
 import argparse
 from hashlib import sha256
 import json
-import os
-from pathlib import Path
-import shutil
-import subprocess
-from tempfile import TemporaryDirectory
-import xml.etree.ElementTree as ET
-
 import annotated_routines as asm
+from native_managed_fixture import run_fixture
 from test_x1_bank81_successors import wall_kick_trace
 
 
@@ -60,14 +54,15 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(player.WallJumping);
         Assert.Equal(6, player.WallJumpAge);
         Assert.Equal(held, player.PressingDash);
-        var path = System.Environment.GetEnvironmentVariable("WALL_RESEARCH_RESULTS")!;
+        var path = System.Environment.GetEnvironmentVariable("XSHARP_RESEARCH_RESULTS")!;
         System.IO.File.WriteAllText(System.IO.Path.Combine(path, $"wall-{delay}-{held}.json"),
             JsonSerializer.Serialize(logs));
     }
 }
 """
 FILES = ("XSharp/Engine/Entities/Player.cs", "XSharp.Tests/CommandDashTests.cs",
-         "XSharp.Tests/LadderGapPhysicsTests.cs", "tools/parity/native_wall_dash_comparison.py")
+         "XSharp.Tests/LadderGapPhysicsTests.cs", "tools/parity/native_wall_dash_comparison.py",
+         "tools/parity/native_managed_fixture.py")
 FIELDS = ("x", "y", "vx", "vy", "remaining")
 CASES = [(n, held) for n in (3, 4) for held in (False, True)]
 
@@ -78,37 +73,9 @@ def read_rows(directory):
 
 
 def managed():
-    """Build copies of the tracked C# sources. Skip asset items and extraction imports."""
-    with TemporaryDirectory(prefix="wall-kick-") as directory:
-        root = Path(directory)
-        paths = subprocess.check_output(["git", "ls-files", "-z", "--", "*.cs", "*.csproj", "global.json"],
-                                        cwd=asm.ROOT).decode().rstrip("\0").split("\0")
-        for name in paths:
-            relative = Path(name)
-            if (relative.parts[0] in ("tools", "docs") or relative.is_absolute() or ".." in relative.parts
-                    or not (asm.ROOT/relative).is_file()):
-                continue
-            target = root/relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            if relative.suffix != ".csproj":
-                shutil.copyfile(asm.ROOT/relative, target)
-                continue
-            project = ET.parse(asm.ROOT/relative)
-            for group in project.findall("ItemGroup"):
-                for child in list(group):
-                    if child.tag in ("None", "Content", "EmbeddedResource", "Resource"):
-                        group.remove(child)
-            if relative.parent.name in ("XSharp.Tests", "XSharp.Enemies.X1"):
-                for item in project.findall("Import"):
-                    project.getroot().remove(item)
-            project.write(target)
-        (root/"XSharp.Tests"/"WallResearch.cs").write_text(FIXTURE, encoding="utf-8")
-        env = dict(os.environ, WALL_RESEARCH_RESULTS=str(root), DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1")
-        selection = ("FullyQualifiedName~ResearchStrictX1WallKick|"
-                     "FullyQualifiedName~StrictX1WallDashRequiresEligibleBoots")
-        subprocess.run(["dotnet", "test", "XSharp.Tests/XSharp.Tests.csproj", "-c", "Release", "-m:3",
-                        "--filter", selection], cwd=root, env=env, check=True, timeout=900)
-        return read_rows(root)
+    selection = ("FullyQualifiedName~ResearchStrictX1WallKick|"
+                 "FullyQualifiedName~StrictX1WallDashRequiresEligibleBoots")
+    return run_fixture({"WallResearch.cs": FIXTURE}, selection, read_rows)
 
 
 def report(image, output):

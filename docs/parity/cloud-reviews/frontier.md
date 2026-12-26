@@ -8,9 +8,9 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 62 |
-| X2 | 0 | 0 | 0 | 0 | 0 | 0 | 183 |
-| X3 | 14 | 14 | 1 | 3 | 10 | 0 | 177 |
+| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 55 |
+| X2 | 0 | 0 | 0 | 0 | 0 | 0 | 177 |
+| X3 | 10 | 10 | 1 | 3 | 6 | 0 | 177 |
 
 ## X1
 
@@ -34,10 +34,6 @@ The [call index](../native-code/x3-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `08:972A` | `04172A` | unaccounted | 1 | [JSL 13:DAA6](../native-code/x3/x3-actor-48.md) | 8/8 |
-| `08:A55F` | `04255F` | unaccounted | 1 | [JSR 08:A3EA](../native-code/x3/x3-blast-hornet.md) | 8/8 |
-| `08:BDF5` | `043DF5` | unaccounted | 1 | [JSR 08:BDA8](../native-code/x3/x3-actor-snow-rider.md) | 8/8 |
-| `08:C69C` | `04469C` | unaccounted | 1 | [JSR 08:C4CC](../native-code/x3/x3-actor-drill-waying.md) | 8/8 |
 | `13:C591` | `09C591` | documented byte | 1 | [JMP 13:C20C](../native-code/x3/x3-service-04d4c9.md) | 8/8 |
 | `13:D17E` | `09D17E` | local only | 1 | [JSR 13:CA98](../native-code/x3/x3-actor-5a.md) | 8/8 |
 | `13:D1ED` | `09D1ED` | local only | 1 | [JSR 13:C643](../native-code/x3/x3-actor-5a.md) | 8/8 |

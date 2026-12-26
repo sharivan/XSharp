@@ -21,6 +21,9 @@ class Findings(unittest.TestCase):
         for path in sources | {managed.CHIMERA, managed.ENUMS}:
             handoff.check_path(path, handoff.asm.ROOT, ".cs")
         delta = handoff.differences(self.data, self.data["measurements"])
+        self.assertEqual(delta["hornet"]["firstEnd"], dict(native=200, managed=174))
+        self.assertNotIn("bees", delta["hornet"])
+        self.assertEqual(delta["hornet"]["zeroWait"], dict(native=list(range(174, 200)), managed=[]))
         self.assertEqual(delta["pursuit"]["wait"], dict(native=33, managed=65))
         self.assertEqual(delta["reveal"]["defeatVisit"], dict(native=2, managed=3))
         self.assertEqual(delta["reveal"]["contacts"]["native"], [56, 52])

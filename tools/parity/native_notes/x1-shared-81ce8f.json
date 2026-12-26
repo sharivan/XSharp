@@ -1,0 +1,424 @@
+{
+  "id": "x1-shared-81ce8f",
+  "game": "X1",
+  "title": "RT-55J capture poses and the second claw allocation failure",
+  "summary": "X1 USA v1.0, $81:CE8F at headerless file offset $00CE8F. After a captured return, the body can place the player for 23 visits before trying a second projectile. Full-pool failure reads the body's +$38. With that byte zero the call at $81:CE98 (file $00CE98) still computes a position using marker zero. Its wrapped index $FC reads two words outside the four normal pose pairs, placing the player at body X and body Y minus one. The path does not explicitly clear capture.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-81c7cd.md",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/levels/hooks/chameleon.py",
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x1_rt55j.py"
+  ],
+  "blocks": [
+    {
+      "at": "81CDB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight. D the body, DBR $86, binary arithmetic and byte widths. The ordinary and alternate allocation sites are listed in x1-pool-f3cf-0d.",
+      "notes": {
+        "81CDB6": "Six even byte displacements. Offset ten is present but no transition into it was confirmed."
+      }
+    },
+    {
+      "at": "81CDC5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero.",
+      "notes": {
+        "81CDC7": "Advance to step two.",
+        "81CDC9": "Face the current player.",
+        "81CDCF": "Pose one. Nonzero markers keep step two waiting until $81:CDDA falls through to the ordinary request."
+      }
+    },
+    {
+      "at": "81CE19",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Step four after the ordinary allocation attempt.",
+      "notes": {
+        "81CE19": "Advance the body pose.",
+        "81CE1F": "Zero waits for a message from the claw.",
+        "81CE21": "A negative value starts the captured-player sequence.",
+        "81CE25": "A positive message, including allocation failure, returns to phase six.",
+        "81CE29": "Enable the guard.",
+        "81CE2D": "Select pose zero.",
+        "81CE33": "Reload the idle countdown to sixty."
+      }
+    },
+    {
+      "at": "81CE36",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Captured return.",
+      "notes": {
+        "81CE38": "Pose eleven begins at the second cell of pose one with marker two.",
+        "81CE3E": "Step six.",
+        "81CE40": "Enable the guard again.",
+        "81CE42": "The immediate one is overwritten by the next instruction.",
+        "81CE44": "LDA +$38, opcode $A5. This is a read, not a store.",
+        "81CE46": "Apply the first pose displacement immediately."
+      }
+    },
+    {
+      "at": "81CE8F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second request failed at $81:CE5E. $CE8B narrowed both registers, then $CE8D incremented +$36 to one.",
+      "notes": {
+        "81CE91": "The zero case joins the hold path even though the current marker is zero.",
+        "81CE93": "With nonzero +$38, release into action eight instead of moving the player."
+      }
+    },
+    {
+      "at": "81CE98",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Step six with any nonzero marker, also the zero-byte failure path.",
+      "notes": {
+        "81CE98": "Read the displacement using +$0F on this same visit."
+      }
+    },
+    {
+      "at": "81CE9C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step eight after either outcome.",
+      "notes": {
+        "81CE9C": "Advance pose.",
+        "81CEA2": "Zero waits. There is no second allocation attempt.",
+        "81CEA6": "Any completion message returns to idle.",
+        "81CEAA": "Restore the guard.",
+        "81CEAE": "Idle pose.",
+        "81CEB4": "Set sixty visits."
+      }
+    },
+    {
+      "at": "81CEB7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Directory offset ten, reachability unconfirmed.",
+      "notes": {
+        "81CEBD": "Wait for a negative marker.",
+        "81CEC1": "Select phase six without writing its counter here."
+      }
+    },
+    {
+      "at": "81CF74",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Integer hold placement. D remains the body.",
+      "notes": {
+        "81CF78": "Byte X becomes twice (marker - 2) modulo 256. No bounds check.",
+        "81CF7D": "Facing bit six to carry.",
+        "81CF80": "Use X offsets from $86:C70F. Markers two through five use 26, 32, 26 and 17.",
+        "81CF83": "Clear carry preserves the positive offset. A set bit mirrors it.",
+        "81CF8C": "Replace integer player X only.",
+        "81CF8F": "Y offsets for the four markers are -45, -51, -45 and +9.",
+        "81CF95": "Replace integer player Y without mirroring.",
+        "81CF9A": "Return to the phase handler with both widths eight."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $16 at $AF:AD94",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:ADBC. Initial duration 32, marker $01 and image $00.",
+      "refs": [
+        "81CDCF",
+        "81CE38"
+      ]
+    },
+    {
+      "base": "Group $16 at $AF:AD94",
+      "offset": "+$0016",
+      "size": 2,
+      "meaning": "Selector $0B. Add the word to the group base for $AF:ADBF. Initial duration 7, marker $02 and image $04.",
+      "refs": [
+        "81CDCF",
+        "81CE38"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body phase.",
+      "refs": [
+        "81CE25",
+        "81CEA6",
+        "81CEC1"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Claw step.",
+      "refs": [
+        "81CDB4",
+        "81CDC7",
+        "81CE3E",
+        "81CEA8"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current pose marker.",
+      "refs": [
+        "81CEBB",
+        "81CF74"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Idle timer.",
+      "refs": [
+        "81CE33",
+        "81CEB4"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Claw completion status. Zero waiting, positive return, negative captured.",
+      "refs": [
+        "81CE1D",
+        "81CEA0"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Player release guard. No set observed in this body path.",
+      "refs": [
+        "81CE44",
+        "81CE8F"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Guard suppression while the projectile operates.",
+      "refs": [
+        "81CE29",
+        "81CE40",
+        "81CEAA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X. The fraction at $0BAC survives.",
+      "refs": [
+        "81CF8C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y. The fraction at $0BAF survives.",
+      "refs": [
+        "81CF95"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81CDCA",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "81CDC9",
+      "meaning": "Face the current player."
+    },
+    {
+      "at": "81CDD0",
+      "width": 3,
+      "target": "848F07",
+      "use": "81CDCF",
+      "meaning": "Pose one. Nonzero markers keep step two waiting until $81:CDDA falls through to the ordinary request."
+    },
+    {
+      "at": "81CE1A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81CE19",
+      "meaning": "Advance the body pose."
+    },
+    {
+      "at": "81CE2E",
+      "width": 3,
+      "target": "848F07",
+      "use": "81CE2D",
+      "meaning": "Select pose zero."
+    },
+    {
+      "at": "81CE39",
+      "width": 3,
+      "target": "848F07",
+      "use": "81CE38",
+      "meaning": "Pose eleven begins at the second cell of pose one with marker two."
+    },
+    {
+      "at": "81CE47",
+      "width": 2,
+      "bank": "81",
+      "target": "81CF74",
+      "use": "81CE46",
+      "meaning": "Apply the first pose displacement immediately."
+    },
+    {
+      "at": "81CE94",
+      "width": 3,
+      "target": "849F79",
+      "use": "81CE93",
+      "meaning": "With nonzero +$38, release into action eight instead of moving the player."
+    },
+    {
+      "at": "81CE99",
+      "width": 2,
+      "bank": "81",
+      "target": "81CF74",
+      "use": "81CE98",
+      "meaning": "Read the displacement using +$0F on this same visit."
+    },
+    {
+      "at": "81CE9D",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81CE9C",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "81CEAF",
+      "width": 3,
+      "target": "848F07",
+      "use": "81CEAE",
+      "meaning": "Idle pose."
+    },
+    {
+      "at": "81CEB8",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81CEB7",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "81CDB9",
+      "width": 2,
+      "bank": "81",
+      "target": "81CDC5",
+      "use": "81CDB6",
+      "meaning": "Offset $00. Face and ready."
+    },
+    {
+      "at": "81CDBB",
+      "width": 2,
+      "bank": "81",
+      "target": "81CDD4",
+      "use": "81CDB6",
+      "meaning": "Offset $02. Ordinary claw allocation."
+    },
+    {
+      "at": "81CDBD",
+      "width": 2,
+      "bank": "81",
+      "target": "81CE19",
+      "use": "81CDB6",
+      "meaning": "Offset $04. Wait for first result."
+    },
+    {
+      "at": "81CDBF",
+      "width": 2,
+      "bank": "81",
+      "target": "81CE4A",
+      "use": "81CDB6",
+      "meaning": "Offset $06. Hold and try the alternate claw."
+    },
+    {
+      "at": "81CDC1",
+      "width": 2,
+      "bank": "81",
+      "target": "81CE9C",
+      "use": "81CDB6",
+      "meaning": "Offset $08. Wait for second result."
+    },
+    {
+      "at": "81CDC3",
+      "width": 2,
+      "bank": "81",
+      "target": "81CEB7",
+      "use": "81CDB6",
+      "meaning": "Offset $0A. Additional animation wait."
+    },
+    {
+      "at": "AFA042",
+      "width": 3,
+      "target": "AFAD94",
+      "use": "81CE38",
+      "meaning": "Group $16. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start from a negative first return. Check both facings over 7, 11, 3 and 2 visits, then compare empty and full projectile pools on visit 24. With the body at (128,128), a full pool and +$38 zero the effective reads are $86:C80B = 0 and $86:C813 = -1. The player remains in action $16 on the following idle transition in this fixture.",
+    "The XSharp hook has no equivalent capture sequence. A host controller using Player.SetCapturedPose would need to preserve the player fractions across the hold and distinguish the low-slot and full-slot results. The latter is a conditional native observation, not a recommendation to leave input locked.",
+    "The alternate success path and initialization clear body +$38. A nonzero release test deliberately seeds the byte. Confirm whether an external writer and an exhausted projectile pool are reachable during play. The probes do not infer permanent lock, a subsequent interruption or identical loops in X2 or X3."
+  ],
+  "dataReads": [
+    {
+      "at": "86C70F",
+      "use": "81CF80",
+      "count": 4,
+      "stride": 2,
+      "meaning": "X offsets for the four nonzero hold markers."
+    },
+    {
+      "at": "86C70F",
+      "use": "81CF80",
+      "firstIndex": 252,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Separate X read for zero marker on failure. This single word does not extend the normal array."
+    },
+    {
+      "at": "86C717",
+      "use": "81CF8F",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Y offsets for the four nonzero hold markers."
+    },
+    {
+      "at": "86C717",
+      "use": "81CF8F",
+      "firstIndex": 252,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Separate Y read for zero marker on failure. This single word does not extend the normal array."
+    }
+  ]
+}

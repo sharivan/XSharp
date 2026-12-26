@@ -1,0 +1,225 @@
+{
+  "id": "x2-shared-0095fa",
+  "title": "Three palette pulses and the two distinct WRAM snapshots",
+  "game": "X2",
+  "summary": "Entry `$00:95FA` at file offset `$0015FA` in the unheadered image. The two calls at $00:93FC and $9424 use M8/X8, D=0, DBR=$06, binary arithmetic. The helper copies $0300..03FF and $0480..04FF into temporary storage once. In each of three iterations it requests eight counts, adds full white with saturation to both live ranges, requests two counts and restores the temporary copy. All six pulses across both calls therefore reach the second range even if the main task has $1F72 set. The final DEC sets Z and clears N before RTS. Each copy widens A and indexes, saves DBR, uses two forward MVN operations and restores DBR and byte widths.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-0081bd.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "XSharp.Tests/X2FlameStagContactTests.cs",
+    "XSharp.Bosses.X2/FlameStag.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x2_bank00_defeat.py"
+  ],
+  "gaps": [
+    "The isolated regression uses synthetic values across all 512 bytes. Every one of the 576 transformed words is visited by native code. It checks all resulting words, the unchanged gap and the complete original on exit. A separate snapshot test checks both guards and the record order with D=$09D8.",
+    "Boss.OnThink toggles the engine-wide fading level in its non-X1 flash branch. The CPU stores here explicitly omit $0400..047F. Measure CGRAM and layer selection to determine whether the omitted colors are visible when using a global fade. This branch contains three 8+2 groups per call, distinct from the four-tick pulse period in the managed branch.",
+    "The two temporary restores and the final persistent restore share their $A1 publication tail. Live NMI scheduling, overwrites by other actors and any earlier cancellation of the task are unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "0094E1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary copy made at the start of a pulse group.",
+      "notes": {
+        "0094E3": "Save DBR before the paired moves.",
+        "0094ED": "256 bytes from $00:0300 to $7F:A600.",
+        "0094F9": "128 bytes from $00:0480 to $7F:A700.",
+        "0094FC": "Restore the bank. No $A1 publication here.",
+        "0094FF": "B:A=$FFFF, X=0 and Y=$80 after narrowing."
+      }
+    },
+    {
+      "at": "009500",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore after each white pulse.",
+      "notes": {
+        "009502": "Preserve the caller bank.",
+        "00950C": "Restore the first range from $7F:A600.",
+        "009518": "Restore the second range from $7F:A700.",
+        "00951B": "Join the common publication tail in word widths."
+      }
+    },
+    {
+      "at": "00951D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the task-entry colors instead of the temporary copy.",
+      "notes": {
+        "00951F": "Preserve DBR for the same exit.",
+        "009529": "Restore from $7F:A400.",
+        "009535": "Restore from $7F:A500."
+      }
+    },
+    {
+      "at": "009538",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Common restore exit.",
+      "notes": {
+        "009538": "Restore DBR and narrow both A and the indexes.",
+        "00953D": "Set the palette update byte. A.low=1, N=Z=0.",
+        "009540": "Return with X=$80, Y=0 and B=$FF."
+      }
+    },
+    {
+      "at": "0095FA",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot once, then issue three 8+2 groups.",
+      "notes": {
+        "0095FC": "Use the same counter byte as the outer ramps.",
+        "0095FF": "Save the current live colors, including any ramp changes.",
+        "009604": "Eight counts before each pulse.",
+        "00960C": "All three channel deltas are 31.",
+        "009615": "Raise all 128 words to white.",
+        "00961E": "Raise the separate 64-word range to white.",
+        "009625": "Hold for two counts.",
+        "009628": "Reapply the temporary snapshot.",
+        "00962B": "Decrement after restoration. Return immediately on zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0059",
+      "size": 1,
+      "meaning": "Pulse count three down to zero.",
+      "refs": [
+        "0095FC",
+        "00962B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "White delta $7FFF for both ranges.",
+      "refs": [
+        "00960C",
+        "009615",
+        "00961E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Restore path sets one after both copies.",
+      "refs": [
+        "00953D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:A600",
+      "size": 384,
+      "meaning": "Temporary colors, retained across all three pulses within a call.",
+      "refs": [
+        "0094ED",
+        "0094F9",
+        "00950C",
+        "009518"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:A400",
+      "size": 384,
+      "meaning": "Task-entry colors read by the final independent ramp.",
+      "refs": [
+        "009529",
+        "009535"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 256,
+      "meaning": "First live color span.",
+      "refs": [
+        "0094ED",
+        "00950C",
+        "009529",
+        "009615"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0480",
+      "size": 128,
+      "meaning": "Second live color span.",
+      "refs": [
+        "0094F9",
+        "009518",
+        "009535",
+        "00961E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009600",
+      "width": 2,
+      "bank": "00",
+      "target": "0094E1",
+      "use": "0095FF",
+      "meaning": "Save the current live colors, including any ramp changes."
+    },
+    {
+      "at": "009605",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "009604",
+      "meaning": "Eight counts before each pulse."
+    },
+    {
+      "at": "009616",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "009615",
+      "meaning": "Raise all 128 words to white."
+    },
+    {
+      "at": "00961F",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "00961E",
+      "meaning": "Raise the separate 64-word range to white."
+    },
+    {
+      "at": "009626",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "009625",
+      "meaning": "Hold for two counts."
+    },
+    {
+      "at": "009629",
+      "width": 2,
+      "bank": "00",
+      "target": "009500",
+      "use": "009628",
+      "meaning": "Reapply the temporary snapshot."
+    }
+  ]
+}

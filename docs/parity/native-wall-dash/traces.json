@@ -764,6 +764,7 @@
     "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
     "XSharp.Tests/CommandDashTests.cs": "9e50097592bc30c8e565865b3c579504b2737c190b9a25744bbfba2a1024fe17",
     "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
-    "tools/parity/native_wall_dash_comparison.py": "787535f3d811a7063537770a133d4d2c3205d7e2361746a03c192becd0220fd6"
+    "tools/parity/native_wall_dash_comparison.py": "21734e4d9eb668026f21a5b1f26b799d3f1ea74d5764eeafdf434b8a44051186",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
   }
 }

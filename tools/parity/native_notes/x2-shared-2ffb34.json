@@ -1,0 +1,218 @@
+{
+  "id": "x2-shared-2ffb34",
+  "title": "Type $6B role $0C, paired red additions and release",
+  "game": "X2",
+  "summary": "Entry `$2F:FB34` at file offset `$17FB34` in the unheadered image. The third request at $00:A2E6 in the stage five opening sequence passes $0C to $A6C6. On allocation, the type $6B wrapper at $00:FE68 reaches $2F:F887 with D at the actor, DBR=$06, M8/X8 and binary arithmetic. The role selects a three-state table. The first visit zeroes a word at +$33 and sets the countdown to one. Subsequent visits decrement before testing. Every expiry reloads 50 and applies two palette additions using n and floor(n/2) before incrementing n. The fifteen values 0..14 occupy only red bits. The table advances to release after n reaches 15. Release occurs on the following actor dispatch.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00a702.md",
+    "docs/parity/native-code/x2/x2-shared-2ff991.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0a.md",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharpShared/Graphics/Snes/SnesMasterBrightness.cs",
+    "tools/parity/test_x2_bank00_defeat.py"
+  ],
+  "gaps": [
+    "Regression requests the actor through the real constructor with an empty pool. After initialization the 15 applications occur at updates 1, 51, …, 701. The next update dispatches to $2F:F98D and clears the record at $00:DB5C. Including initialization, this is 703 admitted visits. The probe runs both far additions for every expiry and checks all range boundaries with initially black colors.",
+    "The first range is all 128 words at $0300. The second is only 16 words at $0420. Both accumulate changes using the live colors. PaletteAnimation represents a precached sequence with activation policies. Check the presence and update order of this actor and any competing palette writers before equating a fixed sequence with this live accumulation.",
+    "The test isolates role $0C after successful allocation. Other roles, an occupied pool and the actual scene duration can prevent completion. In particular the checkpoint controller sets its own countdown independently. Do not infer 703 uninterrupted displayed frames."
+  ],
+  "blocks": [
+    {
+      "at": "2FF887",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing role selector, repeated to identify the last table word.",
+      "notes": {
+        "2FF887": "Read the actor role as a byte displacement.",
+        "2FF889": "Tail transfer through a program-bank table."
+      }
+    },
+    {
+      "at": "2FFB34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary dispatch by the actor phase byte.",
+      "notes": {
+        "2FFB34": "Even phase displacement.",
+        "2FFB36": "Index the three words in bank $2F."
+      }
+    },
+    {
+      "at": "2FFB3F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization visit.",
+      "notes": {
+        "2FFB3F": "Zero the low and high bytes of the counter word.",
+        "2FFB45": "One decrement is required for the first step.",
+        "2FFB49": "Select the active handler.",
+        "2FFB4B": "Clear both subordinate state bytes.",
+        "2FFB4F": "No color change on the initialization visit."
+      }
+    },
+    {
+      "at": "2FFB50",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated additions in two different palette ranges.",
+      "notes": {
+        "2FFB50": "Decrement before checking for zero.",
+        "2FFB56": "Reload 50 even on the final active step.",
+        "2FFB58": "X16 and Y16, A8.",
+        "2FFB5A": "Read n as a word from the record.",
+        "2FFB5C": "Pass the full value at absolute $0000.",
+        "2FFB65": "Apply n to $0300..03FF through the long adapter. It preserves actor D.",
+        "2FFB6D": "Logical right shift computes floor(n/2).",
+        "2FFB6E": "Replace the packed delta.",
+        "2FFB79": "Apply the half value at offsets $0120..013F.",
+        "2FFB81": "Clear carry before incrementing n as a word.",
+        "2FFB87": "Compare against 15 after writing the incremented word.",
+        "2FFB8A": "Restore byte widths while retaining the comparison flags.",
+        "2FFB90": "The next dispatch releases the actor through displacement four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $6B",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role byte displacement $0C from the checkpoint request.",
+      "refs": [
+        "2FF887",
+        "2FF889"
+      ]
+    },
+    {
+      "base": "Actor $6B",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte, zero then two then four.",
+      "refs": [
+        "2FFB34",
+        "2FFB49",
+        "2FFB90"
+      ]
+    },
+    {
+      "base": "Actor $6B",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Subordinate state bytes cleared on initialization.",
+      "refs": [
+        "2FFB4B",
+        "2FFB4D"
+      ]
+    },
+    {
+      "base": "Actor $6B",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Packed delta n prior to increment, 0..14 on the ordinary path.",
+      "refs": [
+        "2FFB3F",
+        "2FFB41",
+        "2FFB5A",
+        "2FFB6B",
+        "2FFB7F",
+        "2FFB85"
+      ]
+    },
+    {
+      "base": "Actor $6B",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Countdown seeded at one and reloaded to 50 on every expiry.",
+      "refs": [
+        "2FFB45",
+        "2FFB50",
+        "2FFB56"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Packed delta passed to $00:9541, independent of actor D.",
+      "refs": [
+        "2FFB5C",
+        "2FFB6E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 256,
+      "meaning": "First 128 colors, red increment n.",
+      "refs": [
+        "2FFB5F",
+        "2FFB62",
+        "2FFB65"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0420",
+      "size": 32,
+      "meaning": "Sixteen colors, red increment floor(n/2).",
+      "refs": [
+        "2FFB73",
+        "2FFB76",
+        "2FFB79"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FF898",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFB34",
+      "use": "2FF889",
+      "meaning": "Role $0C selects the red-component sequence."
+    },
+    {
+      "at": "2FFB39",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFB3F",
+      "use": "2FFB36",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "2FFB3B",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFB50",
+      "use": "2FFB36",
+      "meaning": "Decrement and apply an update on expiry."
+    },
+    {
+      "at": "2FFB3D",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF98D",
+      "use": "2FFB36",
+      "meaning": "Release through $00:DB5C."
+    },
+    {
+      "at": "2FFB66",
+      "width": 3,
+      "target": "009541",
+      "use": "2FFB65",
+      "meaning": "Apply n to $0300..03FF through the long adapter. It preserves actor D."
+    },
+    {
+      "at": "2FFB7A",
+      "width": 3,
+      "target": "009541",
+      "use": "2FFB79",
+      "meaning": "Apply the half value at offsets $0120..013F."
+    }
+  ]
+}

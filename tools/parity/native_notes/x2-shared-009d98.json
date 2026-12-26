@@ -1,0 +1,213 @@
+{
+  "id": "x2-shared-009d98",
+  "title": "Stage-dependent setup lists and the unconditional final yield",
+  "game": "X2",
+  "summary": "Entry `$00:9D98` at file offset `$001D98` in the unheadered image. The checkpoint reader at $9D67 loads the first four selectors into $1F18..1B and clears $1F1C before this continuation. D=0, DBR=$06, M8/X8, binary arithmetic. Every path resets display and loader controls and the $7F:8000..83FF range, submits list $20 and yields. Stage two then requests $68 and $6E. The existing stage-three path also covers stage ten and stage twelve with selector four. The continuation at $00:9DF6 (file $001DF6) selects another pair only for stage four. The later stage-eight and stage-twelve selector-nine pair uses the unconditional $9E63 yield as its second wait. Every path reaches that wait even when it skips both lists.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-shared-0087af.md",
+    "docs/parity/native-code/x2/x2-shared-00a151.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "tools/parity/native_notes/x2-shared-0092f2.json",
+    "tools/parity/test_x2_bank00_checkpoint.py"
+  ],
+  "gaps": [
+    "Regression runs the real checkpoint reader for all thirteen stage indices, points four, five and nine on stage twelve, and two extra stage-seven cases. It checks list and wait order, the disabled stage-seven path, stage-five helper selection, the bank-$7F guard and the $C1 and $CF outcomes. The test intercepts list execution, waits and the stage-five helper, preserving the explicit stage tests.",
+    "In the selected stage-twelve cases, checkpoint four yields first selector four and requests $6A,$22. Point five takes neither additional pair. Point nine yields selector nine and requests $30,$32. The tests obtain the branch selector from each physical row. The hardware code checks $1F18, so an alternate first selector changes the outcome.",
+    "MMXCore.ObjLoad, TileLoad and PalLoad can select different resources at the same stage. Reconcile those overrides and the exported checkpoint set before deciding that a stage-only resource preload reproduces this order. No upload payload or display timing is reconstructed."
+  ],
+  "blocks": [
+    {
+      "at": "009D98",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Common controls and additional stage-two requests.",
+      "notes": {
+        "009D9A": "Select four in the second display control.",
+        "009D9D": "Clear the first display control.",
+        "009DA0": "Clear the adjoining loader bytes.",
+        "009DA6": "Clear the long bank-$7F range without touching $7F:8400.",
+        "009DAB": "Submit common list $20.",
+        "009DAE": "Wait one count after the common list.",
+        "009DB4": "Only stage two enters this pair.",
+        "009DBA": "Set the main-screen shadow to $13.",
+        "009DBE": "Submit list $68.",
+        "009DC1": "Wait before the second list.",
+        "009DC6": "Submit list $6E.",
+        "009DC9": "Yield before the existing $9DCC tests."
+      }
+    },
+    {
+      "at": "009DF6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Join after the stage-three, ten and twelve checks.",
+      "notes": {
+        "009DF6": "Re-read stage after any preceding requests.",
+        "009DFB": "Only stage four selects this pair.",
+        "009DFF": "Change the mode shadow to one.",
+        "009E04": "Submit list $3A.",
+        "009E07": "Wait between requests.",
+        "009E0C": "Submit list $3C.",
+        "009E0F": "Wait before stage-five handling at $9E12."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 2,
+      "meaning": "Display controls zero and four, written in reverse order.",
+      "refs": [
+        "009D9A",
+        "009D9D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Two separate bytes cleared before the common list.",
+      "refs": [
+        "009DA0",
+        "009DA3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Global stage, checked independently around the list calls.",
+      "refs": [
+        "009DB1",
+        "009DB4",
+        "009DF6",
+        "009DF9"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$C1",
+      "size": 1,
+      "meaning": "TM shadow changed to $13 for stage two.",
+      "refs": [
+        "009DBA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CF",
+      "size": 1,
+      "meaning": "Mode shadow changed to one for stage four.",
+      "refs": [
+        "009DFF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:8000",
+      "size": 1024,
+      "meaning": "Long clear range reset through the helper at $ADD3.",
+      "refs": [
+        "009DA6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009DA7",
+      "width": 2,
+      "bank": "00",
+      "target": "00ADD3",
+      "use": "009DA6",
+      "meaning": "Clear the long bank-$7F range without touching $7F:8400."
+    },
+    {
+      "at": "009DAC",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "009DAB",
+      "meaning": "Submit common list $20."
+    },
+    {
+      "at": "009DAF",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009DAE",
+      "meaning": "Wait one count after the common list."
+    },
+    {
+      "at": "009DBF",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "009DBE",
+      "meaning": "Submit list $68."
+    },
+    {
+      "at": "009DC2",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009DC1",
+      "meaning": "Wait before the second list."
+    },
+    {
+      "at": "009DC7",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "009DC6",
+      "meaning": "Submit list $6E."
+    },
+    {
+      "at": "009DCA",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009DC9",
+      "meaning": "Yield before the existing $9DCC tests."
+    },
+    {
+      "at": "009E05",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "009E04",
+      "meaning": "Submit list $3A."
+    },
+    {
+      "at": "009E08",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009E07",
+      "meaning": "Wait between requests."
+    },
+    {
+      "at": "009E0D",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "009E0C",
+      "meaning": "Submit list $3C."
+    },
+    {
+      "at": "009E10",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009E0F",
+      "meaning": "Wait before stage-five handling at $9E12."
+    }
+  ]
+}

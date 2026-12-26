@@ -128,7 +128,7 @@ def documents(data):
               "so a local fix does not need to preserve the old result. To publish a revised comparison, "
               "review the two sides, update `tools/parity/native_engine_findings.json` and regenerate "
               "with `python -B tools/parity/native_engine_findings.py --write`.", "",
-              "The .NET fixture compiles the three controllers for pursuit, exit drops and Giga Crush, "
+              "The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, "
               "the window controller and the X2 charge policy with their source dependencies. It extracts "
               "two enum declarations from the content registry and the two Chimera counter prefixes. "
               "Inputs use public state restoration or fixture-only field access. No engine assembly, "

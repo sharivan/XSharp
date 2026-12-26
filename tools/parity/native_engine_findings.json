@@ -457,6 +457,163 @@
       "limitations": "Both fixtures track position, velocity and remaining time through impulse preparation beside a fixed right wall. The C# run uses a device-free test player. Subsequent displacement, other profiles, left-wall symmetry and new presses during the jump need separate checks.",
       "nextCheck": "Run native_wall_dash_comparison.py --compare-managed and inspect the reported ticks. Retain the released-button and equipment checks. Verify a fresh edge during preparation separately from a continuous hold.",
       "targets": {}
+    },
+    {
+      "id": "octopus",
+      "title": "Launch Octopus preserves both player fractions throughout the hold",
+      "game": "X1",
+      "scope": "Captured pose",
+      "evidence": "native-code/x1/x1-shared-81c7cd.md",
+      "tests": {
+        "test_x1_bank81_actors": [
+          "test_octopus_capture_holds_player_fractions_and_releases_after_fifteen_drains",
+          "test_octopus_press_mask_word_wrap_and_expiry_precedence",
+          "test_octopus_finishing_hit_bypasses_heal_and_lift_even_with_armor"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Bosses.X1/Octopus.cs",
+        "XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs",
+        "XSharp/Engine/Entities/Player.cs",
+        "XSharp.Tests/PlayerCaptureTests.cs"
+      ],
+      "setup": "Enter capture with boss and player at (128,112), player fractions (17,233), 32 HP and no escape presses. Measure 481 visits in 1/256 pixel units.",
+      "observed": "At 81:C7DA the integer destination is (128,144). The position remains (32785,37097) through 15 drains and the release update.",
+      "implementation": "Octopus.OnThink passes two integer coordinates to SetCapturedPose. Repeating this call in the device-free player test gives (32768,36864) from the first visit. See the [paired X1 traces](../native-player-contacts/README.md).",
+      "limitations": "The managed test isolates the position write with a substitute owner and the legacy player fixture. It keeps control coordinates constant. The CPU fixture omits the vortex child.",
+      "nextCheck": "Check both fractions on admission, release and the lethal branch. Preserve other owners' rules when adjusting captured poses.",
+      "targets": {}
+    },
+    {
+      "id": "intro-stun",
+      "title": "The intro stun shot includes its boundary on both axes",
+      "game": "X1",
+      "scope": "Contact predicate",
+      "evidence": "native-code/x1/x1-shared-81b3f9.md",
+      "tests": {
+        "test_x1_bank81_actors": [
+          "test_stun_inclusive_edges_before_device_boundary_and_previous_visibility",
+          "test_stun_accepted_return_then_attachment_and_zero_hp_slot_release",
+          "test_stun_lifetime_uses_prior_integer_position"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+        "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEncounter.cs"
+      ],
+      "setup": "Set previous visibility. Use a player box with radii (6,14). Sweep its integer center relative to the moved shot at (130,128) over all offsets in [−15,15] × [−23,23].",
+      "observed": "The 84:9C0E test reaches 84:9D07 at 1,305 offsets, including absolute X=14 and absolute Y=22 when the other axis is in range.",
+      "implementation": "IntroStunMotion.Touches accepts 1,161 points. All 144 disagreements lie on the perimeter of the native rectangle. See the [paired X1 traces](../native-player-contacts/README.md).",
+      "limitations": "This comparison stops before the device-dependent contact result and does not imply a successful stun. The managed input fixes the center and half sizes explicitly.",
+      "nextCheck": "Exercise corners and flat edges with adjacent outside points. Test other player postures and the previous-visibility gate separately.",
+      "targets": {}
+    },
+    {
+      "id": "boss-fade",
+      "title": "Defeat palette timing differs from the shared fade controller",
+      "game": "X2",
+      "scope": "Wait counts and level updates",
+      "evidence": "native-code/x2/x2-shared-0093a8.md",
+      "tests": {
+        "test_x2_bank00_defeat": [
+          "test_93a8_normal_colors_and_task_markers",
+          "test_93a8_nonzero_skips_only_selected_ranges_and_retires_at_four",
+          "test_93a8_control_is_sampled_again_after_the_fourth_walk",
+          "test_95fa_three_two_count_flashes_with_full_native_walks"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+        "XSharp/Engine/FadingControl.cs",
+        "XSharp.Bosses.X2/FlameStag.cs"
+      ],
+      "setup": "Start 00:93A8 with control $1F72 clear and two black samples. Count native waits from zero. Start Boss.OnThink at ExplodingFrameCounter=0 with a mock X2 context.",
+      "observed": "White flash requests start at counts 70,80,90 and 162,172,182. Each lasts two counts. Both selected ranges return together over 489 through 520. $0058 reaches FF at 520. With $1F72 held nonzero the task stops at status 4 on count 246.",
+      "implementation": "The shared controller raises its global level at 150,154 and 158. The layout return spans 390 through 421. FlameStag separately derives statuses 5 and FF at 489 and 521 after the base update. See the [counter and position traces](../native-actor-comparison/README.md).",
+      "limitations": "The native test simulates scheduler waits and samples the first word of each range. A separate test checks the full flash. The C# test isolates the shared branch with a silent end callback. Neither run establishes frame or displayed-pixel equivalence.",
+      "nextCheck": "Check both selected ranges and the preserved middle range. Align the task's first visit, counter increment and Flame Stag's read before comparing playback.",
+      "targets": {}
+    },
+    {
+      "id": "hornet",
+      "title": "Blast Hornet waits after a failed tracker and the last bee",
+      "game": "X3",
+      "scope": "Projectile capacity",
+      "evidence": "native-code/x3/x3-shared-08a55f.md",
+      "tests": {
+        "test_x3_banks08_3f": [
+          "test_hornet_failed_tracker_four_bees_and_zero_capacity_wait"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+        "XSharp.Bosses.X3/BlastHornet.cs"
+      ],
+      "setup": "Start TrackerDelay with timer 1, HP 17 and no shot capacity at tick 0. Free the eight dummy slots on tick 1. Leave all four bees outstanding. Supply the tracker-finished notification only on visit 200.",
+      "observed": "The projectile and owner sweeps dispatch bees on ticks 66,93,120 and 147. The body returns to substate 8 at 173 and holds with zero logical capacity on 174 through 199. Setting bit 6 in +3F advances to 0C on the next visit.",
+      "implementation": "BlastHornetControl.AdvanceTracker dispatches on the same four ticks. Its BeesRemaining == 0 branch starts EndSignal at 174 without a notification.",
+      "limitations": "The initial full pool and the next tick's empty pool are controlled inputs. No claim about the probability of the setup in a level follows. The comparison tracks state and shots, excluding flight geometry.",
+      "nextCheck": "Check the zero-capacity guard with no report, an expired tracker and a returned bee. Also check real slot lifetimes at the entry to TrackerDelay.",
+      "targets": {
+        "bees": [
+          66,
+          93,
+          120,
+          147
+        ],
+        "zeroWait": [
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199
+        ],
+        "firstEnd": 200
+      }
+    },
+    {
+      "id": "snow-rider",
+      "title": "Snow Rider stops when the upper probe succeeds",
+      "game": "X3",
+      "scope": "Forward support",
+      "evidence": "native-code/x3/x3-shared-08bdf5.md",
+      "tests": {
+        "test_x3_banks08_3f": [
+          "test_snow_rider_mounted_upper_hit_blocks_lower_probe_and_129_wait_visits",
+          "test_snow_rider_marker_91_stops_on_move_45_with_both_loaded_foregrounds"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Enemies.X3/Enemies/Functional/SnowRider.cs",
+        "XSharp.Tests/X3SnowRiderReviewTests.cs"
+      ],
+      "setup": "Place the mounted rider and target at (100,100) with material 1 at (112,96) and no lower support. Use the first four movement visits.",
+      "observed": "The first visit reaches X=102.5, bypasses the lower probe and selects state 2 with timer 128. The next three positions stay fixed. The native stage test separately checks the stop after 45 movements.",
+      "implementation": "SnowRider.UpdateController continues riding on an upper hit. Position advances by 2.5 per visit through X=110. The managed regression X3SnowRiderChecksBothForwardCellsAfterMoving expects X=105 on the second visit for this vector. See the [counter and position traces](../native-actor-comparison/README.md).",
+      "limitations": "The paired measurement uses the synthetic upper-only terrain case. The stage test uses native foreground data and a fixed camera. It does not run a managed stage.",
+      "nextCheck": "Test both facing directions with neither, either and both cells occupied. Revisit the upper-only assertion and preserve the signed waiting delay.",
+      "targets": {}
     }
   ],
   "measurements": {
@@ -590,6 +747,16 @@
         464,
         465
       ]
+    },
+    "hornet": {
+      "bees": [
+        66,
+        93,
+        120,
+        147
+      ],
+      "zeroWait": [],
+      "firstEnd": 174
     }
   }
 }

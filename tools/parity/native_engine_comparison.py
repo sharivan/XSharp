@@ -14,6 +14,8 @@ ROUTE = "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs"
 SHARED = "XSharpShared/"
 X2 = SHARED+"Engine/Players/X2/"
 SOURCES = [
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetGravityControl.cs",
     BOSS, ROUTE, CHARGE, "XSharp/Engine/Players/X3BusterChargeControl.cs",
     "XSharp.Bosses.X1/Controllers/X1BossCombat.cs",
     SHARED+"Engine/Parity/X2Cx4Geometry.cs", SHARED+"Serialization/SerializableAttribute.cs",
@@ -34,6 +36,7 @@ using XSharp.Enemies.X2;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Gameplay.X2;
 using XSharp.Engine.Players;
+using Hornet = XSharp.Bosses.X3.BlastHornetControl;
 using Boss = XSharp.Bosses.X1.StingChameleonControl;
 
 static void Seed(object instance, string name, object value) =>
@@ -166,6 +169,26 @@ while (v.warningInterval > 0 && calls < 1000) {
     if (v.warningInterval != old) reloads.Add(calls);
 }
 Console.WriteLine(JsonSerializer.Serialize(new {id = "chimera", calls, reloads}));
+
+var hornet = new Hornet((8100,2150));
+Seed(hornet, "State", Hornet.Phase.TrackerDelay);
+Seed(hornet, "Timer", 1);
+Seed(hornet, "Health", 17);
+Seed(hornet, "Animation", 4);
+var bees = new List<int>();
+var zeroWait = new List<int>();
+int firstEnd = -1;
+var available = 0;
+for(int tick = 0; tick <= 200; ++tick) {
+    if (tick == 1) available = 8;
+    var action = hornet.Advance(new((0,0), (0,0), LogicCounter: System.Math.Min(199, tick),
+        FreeShots: available, TrackerFinished: tick == 200));
+    available -= action.Shots.Count;
+    if (action.Shots.Kind == Hornet.ShotKind.Bee && action.Shots.Count == 1) bees.Add(tick);
+    if (hornet.State == Hornet.Phase.Dispatch && hornet.BeesRemaining == 0 && tick >= 174) zeroWait.Add(tick);
+    if (firstEnd < 0 && hornet.State == Hornet.Phase.EndSignal) firstEnd = tick;
+}
+Console.WriteLine(JsonSerializer.Serialize(new {id = "hornet", bees, zeroWait, firstEnd}));
 
 class Warning {
     public int warningInterval, warningTicks;

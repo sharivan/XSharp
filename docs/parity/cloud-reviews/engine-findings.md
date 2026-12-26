@@ -19,6 +19,11 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X3 | [Escape effects and foreground writes reach the same cells in a different order](#vile-passage) | Vile Mk-II | Separate tool |
 | X3 | [The tens digit can initialize a scan after its owner](#vile-digits) | Vile Mk-II | Separate tool |
 | X1 | [Held Dash outlives the original wall-kick reservation](#wall-dash) | Strict player physics | Separate tool |
+| X1 | [Launch Octopus preserves both player fractions throughout the hold](#octopus) | Captured pose | Separate tool |
+| X1 | [The intro stun shot includes its boundary on both axes](#intro-stun) | Contact predicate | Separate tool |
+| X2 | [Defeat palette timing differs from the shared fade controller](#boss-fade) | Wait counts and level updates | Separate tool |
+| X3 | [Blast Hornet waits after a failed tracker and the last bee](#hornet) | Projectile capacity | zeroWait, firstEnd |
+| X3 | [Snow Rider stops when the upper probe succeeds](#snow-rider) | Forward support | Separate tool |
 
 ## Run from the XSharp root
 
@@ -32,7 +37,7 @@ python -B tools/parity/native_engine_comparison.py
 
 The managed comparison prints the current differences from the native targets and flags changed measurements for review. The Python suite checks the historical handoff independently, so a local fix does not need to preserve the old result. To publish a revised comparison, review the two sides, update `tools/parity/native_engine_findings.json` and regenerate with `python -B tools/parity/native_engine_findings.py --write`.
 
-The .NET fixture compiles the three controllers for pursuit, exit drops and Giga Crush, the window controller and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
+The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, the window controller and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
 
 <a id="pursuit"></a>
 
@@ -539,3 +544,174 @@ Run native_wall_dash_comparison.py --compare-managed and inspect the reported ti
 - `test_x1_bank81_successors.X1PlayerSuccessors.test_873c_delay_4_dash_held`
 - `test_x1_bank81_successors.X1PlayerSuccessors.test_873c_delay_4_dash_released`
 - `test_native_wall_dash_comparison.WallChecks.test_native_ticks_and_recorded_comparison`
+
+<a id="octopus"></a>
+
+## X1 · Launch Octopus preserves both player fractions throughout the hold
+
+[Native evidence](../native-code/x1/x1-shared-81c7cd.md)
+
+**Setup**
+
+Enter capture with boss and player at (128,112), player fractions (17,233), 32 HP and no escape presses. Measure 481 visits in 1/256 pixel units.
+
+**Native result**
+
+At 81:C7DA the integer destination is (128,144). The position remains (32785,37097) through 15 drains and the release update.
+
+**XSharp**
+
+Octopus.OnThink passes two integer coordinates to SetCapturedPose. Repeating this call in the device-free player test gives (32768,36864) from the first visit. See the [paired X1 traces](../native-player-contacts/README.md).
+
+**Scope**
+
+The managed test isolates the position write with a substitute owner and the legacy player fixture. It keeps control coordinates constant. The CPU fixture omits the vortex child.
+
+**Next check**
+
+Check both fractions on admission, release and the lethal branch. Preserve other owners' rules when adjusting captured poses.
+
+### Files and tests
+
+- `XSharp.Bosses.X1/Octopus.cs`
+- `XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `XSharp.Tests/PlayerCaptureTests.cs`
+- `test_x1_bank81_actors.Bank81Actors.test_octopus_capture_holds_player_fractions_and_releases_after_fifteen_drains`
+- `test_x1_bank81_actors.Bank81Actors.test_octopus_press_mask_word_wrap_and_expiry_precedence`
+- `test_x1_bank81_actors.Bank81Actors.test_octopus_finishing_hit_bypasses_heal_and_lift_even_with_armor`
+
+<a id="intro-stun"></a>
+
+## X1 · The intro stun shot includes its boundary on both axes
+
+[Native evidence](../native-code/x1/x1-shared-81b3f9.md)
+
+**Setup**
+
+Set previous visibility. Use a player box with radii (6,14). Sweep its integer center relative to the moved shot at (130,128) over all offsets in [−15,15] × [−23,23].
+
+**Native result**
+
+The 84:9C0E test reaches 84:9D07 at 1,305 offsets, including absolute X=14 and absolute Y=22 when the other axis is in range.
+
+**XSharp**
+
+IntroStunMotion.Touches accepts 1,161 points. All 144 disagreements lie on the perimeter of the native rectangle. See the [paired X1 traces](../native-player-contacts/README.md).
+
+**Scope**
+
+This comparison stops before the device-dependent contact result and does not imply a successful stun. The managed input fixes the center and half sizes explicitly.
+
+**Next check**
+
+Exercise corners and flat edges with adjacent outside points. Test other player postures and the previous-visibility gate separately.
+
+### Files and tests
+
+- `XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs`
+- `XSharp.Enemies.X1/Enemies/Functional/IntroArmorEncounter.cs`
+- `test_x1_bank81_actors.Bank81Actors.test_stun_inclusive_edges_before_device_boundary_and_previous_visibility`
+- `test_x1_bank81_actors.Bank81Actors.test_stun_accepted_return_then_attachment_and_zero_hp_slot_release`
+- `test_x1_bank81_actors.Bank81Actors.test_stun_lifetime_uses_prior_integer_position`
+
+<a id="boss-fade"></a>
+
+## X2 · Defeat palette timing differs from the shared fade controller
+
+[Native evidence](../native-code/x2/x2-shared-0093a8.md)
+
+**Setup**
+
+Start 00:93A8 with control $1F72 clear and two black samples. Count native waits from zero. Start Boss.OnThink at ExplodingFrameCounter=0 with a mock X2 context.
+
+**Native result**
+
+White flash requests start at counts 70,80,90 and 162,172,182. Each lasts two counts. Both selected ranges return together over 489 through 520. $0058 reaches FF at 520. With $1F72 held nonzero the task stops at status 4 on count 246.
+
+**XSharp**
+
+The shared controller raises its global level at 150,154 and 158. The layout return spans 390 through 421. FlameStag separately derives statuses 5 and FF at 489 and 521 after the base update. See the [counter and position traces](../native-actor-comparison/README.md).
+
+**Scope**
+
+The native test simulates scheduler waits and samples the first word of each range. A separate test checks the full flash. The C# test isolates the shared branch with a silent end callback. Neither run establishes frame or displayed-pixel equivalence.
+
+**Next check**
+
+Check both selected ranges and the preserved middle range. Align the task's first visit, counter increment and Flame Stag's read before comparing playback.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/Enemies/Bosses/Boss.cs`
+- `XSharp/Engine/FadingControl.cs`
+- `XSharp.Bosses.X2/FlameStag.cs`
+- `test_x2_bank00_defeat.X2Bank00Defeat.test_93a8_normal_colors_and_task_markers`
+- `test_x2_bank00_defeat.X2Bank00Defeat.test_93a8_nonzero_skips_only_selected_ranges_and_retires_at_four`
+- `test_x2_bank00_defeat.X2Bank00Defeat.test_93a8_control_is_sampled_again_after_the_fourth_walk`
+- `test_x2_bank00_defeat.X2Bank00Defeat.test_95fa_three_two_count_flashes_with_full_native_walks`
+
+<a id="hornet"></a>
+
+## X3 · Blast Hornet waits after a failed tracker and the last bee
+
+[Native evidence](../native-code/x3/x3-shared-08a55f.md)
+
+**Setup**
+
+Start TrackerDelay with timer 1, HP 17 and no shot capacity at tick 0. Free the eight dummy slots on tick 1. Leave all four bees outstanding. Supply the tracker-finished notification only on visit 200.
+
+**Native result**
+
+The projectile and owner sweeps dispatch bees on ticks 66,93,120 and 147. The body returns to substate 8 at 173 and holds with zero logical capacity on 174 through 199. Setting bit 6 in +3F advances to 0C on the next visit.
+
+**XSharp**
+
+BlastHornetControl.AdvanceTracker dispatches on the same four ticks. Its BeesRemaining == 0 branch starts EndSignal at 174 without a notification.
+
+**Scope**
+
+The initial full pool and the next tick's empty pool are controlled inputs. No claim about the probability of the setup in a level follows. The comparison tracks state and shots, excluding flight geometry.
+
+**Next check**
+
+Check the zero-capacity guard with no report, an expired tracker and a returned bee. Also check real slot lifetimes at the entry to TrackerDelay.
+
+### Files and tests
+
+- `XSharp.Bosses.X3/Controllers/BlastHornetControl.cs`
+- `XSharp.Bosses.X3/BlastHornet.cs`
+- `test_x3_banks08_3f.X3Banks08To3FTests.test_hornet_failed_tracker_four_bees_and_zero_capacity_wait`
+
+<a id="snow-rider"></a>
+
+## X3 · Snow Rider stops when the upper probe succeeds
+
+[Native evidence](../native-code/x3/x3-shared-08bdf5.md)
+
+**Setup**
+
+Place the mounted rider and target at (100,100) with material 1 at (112,96) and no lower support. Use the first four movement visits.
+
+**Native result**
+
+The first visit reaches X=102.5, bypasses the lower probe and selects state 2 with timer 128. The next three positions stay fixed. The native stage test separately checks the stop after 45 movements.
+
+**XSharp**
+
+SnowRider.UpdateController continues riding on an upper hit. Position advances by 2.5 per visit through X=110. The managed regression X3SnowRiderChecksBothForwardCellsAfterMoving expects X=105 on the second visit for this vector. See the [counter and position traces](../native-actor-comparison/README.md).
+
+**Scope**
+
+The paired measurement uses the synthetic upper-only terrain case. The stage test uses native foreground data and a fixed camera. It does not run a managed stage.
+
+**Next check**
+
+Test both facing directions with neither, either and both cells occupied. Revisit the upper-only assertion and preserve the signed waiting delay.
+
+### Files and tests
+
+- `XSharp.Enemies.X3/Enemies/Functional/SnowRider.cs`
+- `XSharp.Tests/X3SnowRiderReviewTests.cs`
+- `test_x3_banks08_3f.X3Banks08To3FTests.test_snow_rider_mounted_upper_hit_blocks_lower_probe_and_129_wait_visits`
+- `test_x3_banks08_3f.X3Banks08To3FTests.test_snow_rider_marker_91_stops_on_move_45_with_both_loaded_foregrounds`

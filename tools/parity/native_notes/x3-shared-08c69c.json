@@ -1,0 +1,302 @@
+{
+  "id": "x3-shared-08c69c",
+  "game": "X3",
+  "title": "Drill Waying ceiling contact, fixed pose and the base release signal",
+  "summary": "$08:C69C (headerless file offset $04469C). Projectile $14 attempts one small effect after first nonzero ceiling contact. The map sample ignores only bit seven. Failure to reserve a slot still changes the movement step and suppresses another attempt. The admitted $16 child copies the base pointer, not the hub address, and tests the raw signal only after submitting its fixed pose. D is the bit at $1318+$40*n, DBR=$06, native M8/X8, binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-drill-waying.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "docs/parity/native-code/x3/x3-actor-drimole-w.md",
+    "docs/parity/native-code/x3/x3-pool-f527-21.md",
+    "XSharp.Enemies.X3/Enemies/Functional/DrillWaying.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/DrillWayingEffect.cs",
+    "XSharp.Tests/X3DrillWayingReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08C4A7",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Bore step before the first contact.",
+      "notes": {
+        "08C4AA": "A hub already in mode four bypasses motion, map sampling and emission.",
+        "08C4B1": "Subtract the step as a word. It starts at four.",
+        "08C4B7": "Move the hub to the current tip Y plus sixteen before any final alignment.",
+        "08C4BC": "Countdown reaching zero skips the remaining checks.",
+        "08C4C2": "No initial contact yet, so undo the decrement and test Y minus seven.",
+        "08C4C8": "A raw value $80 is clear, $04 is a hit.",
+        "08C4CC": "Return status is ignored. There is no release-effect command at this site.",
+        "08C4D3": "The step low byte becomes two even if the pool was full.",
+        "08C4D5": "The new nonzero contact flag suppresses future probes."
+      }
+    },
+    {
+      "at": "08C4D8",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Seventh two-pixel step.",
+      "notes": {
+        "08C4DC": "Replace the step word with the unaligned Y.",
+        "08C4DE": "Clear bit one. The hub is still at the pre-alignment Y plus sixteen.",
+        "08C4E7": "Set 48 for the next phase."
+      }
+    },
+    {
+      "at": "08C69C",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Ceiling request.",
+      "notes": {
+        "08C69E": "Search forty leading words beginning at $1818.",
+        "08C6A2": "A failed search skips writes and returns low A=1, C set and Z clear.",
+        "08C6A9": "Actor $16, separate from the earlier release plume $21.",
+        "08C6B6": "Use the saved +$10 flags, even if the live +$11 differs.",
+        "08C6BD": "Selector eight.",
+        "08C6C4": "Copy integer X without replacing the existing slot fraction.",
+        "08C6CA": "Subtract twelve from the post-move Y modulo 65536. C/V on success reflect this subtraction.",
+        "08C6D2": "The effect stores the permanent base pointer, independent of the bit and hub.",
+        "08C6D7": "Return low A zero and Z set on success.",
+        "08C6DB": "D and DBR preserved, M8/X8, Y preserved, X truncated to the lookup result low byte."
+      }
+    },
+    {
+      "at": "02F6F6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active small-pool worker.",
+      "notes": {
+        "02F6F8": "Primary phase zero installs the pose, two submits it. Reuse the $16 review for the other producers."
+      }
+    },
+    {
+      "at": "02F702",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "First dispatch after allocation.",
+      "notes": {
+        "02F704": "Reset priority and set phase two.",
+        "02F70C": "Clear bits four and five of the copied flags.",
+        "02F712": "For assembly $58 and selector eight the sequence starts at $3F:9D59. It supplies duration sixteen, marker $80 and image 28."
+      }
+    },
+    {
+      "at": "02F717",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Hold without animation advance.",
+      "notes": {
+        "02F719": "Submit before testing the owner. No step of $04:B94A occurs here.",
+        "02F721": "Read the raw byte at base +$3B. Neither the base occupancy nor its selector is checked.",
+        "02F728": "Blink values zero and one both retain the effect."
+      }
+    },
+    {
+      "at": "02F72B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Effect release.",
+      "notes": {
+        "02F72B": "Exact value two releases the record after that visit’s submission."
+      }
+    },
+    {
+      "at": "07F0E3",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Base collapse.",
+      "notes": {
+        "07F0E3": "The existing review covers the 96-count blink pattern.",
+        "07F0EC": "Publish two once the counter reaches zero.",
+        "07F0EE": "Clear the base header without clearing the signal or invalidating the child pointer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bit D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Countdown and first-contact latch.",
+      "refs": [
+        "08C4BA",
+        "08C4BE",
+        "08C4C2",
+        "08C4D5",
+        "08C4E7"
+      ]
+    },
+    {
+      "base": "Bit D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Step four, then two, finally pre-alignment integer Y.",
+      "refs": [
+        "08C4B1",
+        "08C4CF",
+        "08C4D3",
+        "08C4DC"
+      ]
+    },
+    {
+      "base": "Bit D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Permanent base link used instead of the +$3E hub link.",
+      "refs": [
+        "08C6D0",
+        "08C6D2"
+      ]
+    },
+    {
+      "base": "New effect X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Actor $16 with selector eight.",
+      "refs": [
+        "08C6A9",
+        "08C6BD"
+      ]
+    },
+    {
+      "base": "New effect X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "From bit +$10 and later masked with $CF.",
+      "refs": [
+        "08C6B6",
+        "08C6B8",
+        "02F70A",
+        "02F70C",
+        "02F70E"
+      ]
+    },
+    {
+      "base": "New effect X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Retained pointer read by the hold routine after dispatch changes D.",
+      "refs": [
+        "08C6D2",
+        "02F71F"
+      ]
+    },
+    {
+      "base": "Base",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Exact release value two survives base deallocation.",
+      "refs": [
+        "07F0EC",
+        "07F0EE",
+        "02F721",
+        "02F726"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02F6FC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F702",
+      "use": "02F6F8",
+      "meaning": "Initial pose."
+    },
+    {
+      "at": "02F6FE",
+      "width": 2,
+      "bank": "02",
+      "target": "02F717",
+      "use": "02F6F8",
+      "meaning": "Retained display."
+    },
+    {
+      "at": "08C4A8",
+      "width": 2,
+      "bank": "08",
+      "target": "08C72E",
+      "use": "08C4A7",
+      "meaning": "Hub gate."
+    },
+    {
+      "at": "08C4B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08C71E",
+      "use": "08C4B7",
+      "meaning": "Move hub."
+    },
+    {
+      "at": "08C4C5",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "08C4C4",
+      "meaning": "Sample map."
+    },
+    {
+      "at": "08C4CD",
+      "width": 2,
+      "bank": "08",
+      "target": "08C69C",
+      "use": "08C4CC",
+      "meaning": "Try ceiling pose."
+    },
+    {
+      "at": "08C69F",
+      "width": 3,
+      "target": "02D859",
+      "use": "08C69E",
+      "meaning": "Small effect scan."
+    },
+    {
+      "at": "02F713",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F712",
+      "meaning": "Initialize sequence."
+    },
+    {
+      "at": "02F71A",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F719",
+      "meaning": "Submit pose."
+    },
+    {
+      "at": "02F72C",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F72B",
+      "meaning": "Release effect."
+    },
+    {
+      "at": "07F0E4",
+      "width": 2,
+      "bank": "07",
+      "target": "07F159",
+      "use": "07F0E3",
+      "meaning": "Blink and count down."
+    },
+    {
+      "at": "07F0EF",
+      "width": 3,
+      "target": "02D917",
+      "use": "07F0EE",
+      "meaning": "Release base."
+    }
+  ],
+  "gaps": [
+    "Regression. Vary the material mask, pre-alignment parity and slot capacity. Initial Y 146 and 148 both finish at 128 with different hub coordinates. Run 96 base collapse calls with an ordinary effect pass after each. The pose stays at $3F:9D59 and the final pass submits before clearing.",
+    "DrillWaying.Bore uses the same saved countdown, step change and final alignment. DrillWayingEffect.Emit preserves a base entity reference. Its OnThink checks object lifetime. Native code follows an unchecked address and tests the exact byte two, including after a cleared header.",
+    "The fixture fixes update order and a synthetic material table. Compare slot reuse between base release and the next effect scan, especially if other actors can occupy the address before that scan. Actual rendering and whole-room timing remain open."
+  ]
+}

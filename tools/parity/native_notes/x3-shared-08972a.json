@@ -1,0 +1,274 @@
+{
+  "id": "x3-shared-08972a",
+  "game": "X3",
+  "title": "Dr. Doppler defeat uses a retained two-bit trail phase before the completion test",
+  "summary": "$08:972A (headerless file offset $04172A). The short bridge shares $08:972E (file $04172E) with actor $5B. Every fourth visit spends two draws even with no vacant slot. Dr. Doppler uses +$39 as a general countdown elsewhere. The defeat entry writes +$3B=60 without restarting +$39. A visit beginning with +$3B=0 still runs the effect before examining the two completion bits. D is actor $48 at $0D18+$40*n, DBR=$06, native M8/X8 with binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-48.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-5b.md",
+    "docs/parity/native-code/x3/x3-shared-05b02b.md",
+    "XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs",
+    "XSharp.Bosses.X3/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13DA4C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Separate countdown setup.",
+      "notes": {
+        "13DA4E": "Set the delay independently of the earlier patrol or recovery value at +$39.",
+        "13DA57": "Facing can affect horizontal displacement during later emissions."
+      }
+    },
+    {
+      "at": "13DA9F",
+      "m": 16,
+      "x": 16,
+      "count": 3,
+      "role": "Before the first scheduled visit.",
+      "notes": {
+        "13DAA1": "Clear the completion mask before the animation tail."
+      }
+    },
+    {
+      "at": "13DAA6",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Mandatory call before countdown.",
+      "notes": {
+        "13DAA6": "Even when the current delay is zero the helper runs first.",
+        "13DAAE": "A decrement reaching zero still defers completion to the next visit."
+      }
+    },
+    {
+      "at": "13DAB2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Completion gate.",
+      "notes": {
+        "13DAB5": "Only the low two bits matter. Either missing bit routes to the palette pass.",
+        "13DABD": "On completion set phase four. Stop the probe at the tail destination.",
+        "13DAC4": "Resource ID $11. The resource loader does not form part of the effect itself."
+      }
+    },
+    {
+      "at": "13DAC8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Continue waiting or simply update.",
+      "notes": {
+        "13DAC8": "On incomplete palette work the wait can extend beyond the initial 60 visits.",
+        "13DACC": "Submission and body animation are separate from this emission test."
+      }
+    },
+    {
+      "at": "08972A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long entry to the shared short routine.",
+      "notes": {
+        "08972A": "JSR and RTL add no status changes. The two calls at $08:9675 and $08:96B8 in actor $5B bypass this bridge."
+      }
+    },
+    {
+      "at": "08972E",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Reuse the signed-offset generation documented for $5B.",
+      "notes": {
+        "089731": "Increment then mask. If the starting residue is three, emit on the very first visit.",
+        "089735": "Skipped calls return low A=1..3, N/Z clear, C/V unchanged.",
+        "089739": "First draw, X. The two state updates precede the first pool test.",
+        "089743": "Second draw, Y.",
+        "089758": "Negate only odd values of the first five-bit sample.",
+        "08976A": "Apply the same parity operation independently to Y. The signed set is 0, +2..+30 even and -1..-31 odd.",
+        "089777": "Horizontal velocity zero, upward velocity 192 subpixels.",
+        "08977C": "The allocator additionally reflects X about the source when +$11 bit six is set. Y has no such reflection.",
+        "089780": "M8/X8 and D/DBR restored on all paths. The caller reloads A before branching."
+      }
+    },
+    {
+      "at": "02DFB9",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Shared allocator after the status and assembly fields.",
+      "notes": {
+        "02DFBB": "BIT supplies Z for the branch immediately after widening.",
+        "02DFC7": "Negate the entire scratch X word for the mirrored case.",
+        "02DFC8": "Join the direct addition."
+      }
+    },
+    {
+      "at": "02DFCA",
+      "m": 16,
+      "x": 16,
+      "count": 12,
+      "role": "Position and velocity for this caller.",
+      "notes": {
+        "02DFD0": "Integer owner X plus the reflected or original delta. +$04 remains intact.",
+        "02DFD9": "Integer owner Y plus the signed draw. +$07 remains intact. This sum supplies C/V on the success path.",
+        "02DFE5": "The active effect receives $00C0 upward. The previous factory review documents the remaining animation setup and full-pool exit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Previous countdown now read modulo four after increment.",
+      "refs": [
+        "08972E",
+        "089731",
+        "089733"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Defeat phase and separate byte timer.",
+      "refs": [
+        "13DA4E",
+        "13DAAA",
+        "13DAAE",
+        "13DABD"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Mirror the signed X draw once on bit six.",
+      "refs": [
+        "13DA57",
+        "02DFB9",
+        "02DFBB"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Offset words. Y is independent of orientation.",
+      "refs": [
+        "089740",
+        "08974A",
+        "08975C",
+        "08976E",
+        "02DFCA",
+        "02DFD3"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Zero X and 192 upward, consumed by the shared allocator.",
+      "refs": [
+        "089771",
+        "089777",
+        "02DFDC",
+        "02DFE2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Low two bits permit progress only on a visit beginning with zero delay.",
+      "refs": [
+        "13DAA1",
+        "13DAB2",
+        "13DAB5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13DAA7",
+      "width": 3,
+      "target": "08972A",
+      "use": "13DAA6",
+      "meaning": "Defeat effect bridge."
+    },
+    {
+      "at": "13DAC5",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "13DAC4",
+      "meaning": "Begin the resource step."
+    },
+    {
+      "at": "13DAC9",
+      "width": 3,
+      "target": "02E1FD",
+      "use": "13DAC8",
+      "meaning": "Continue palette progression."
+    },
+    {
+      "at": "13DACD",
+      "width": 3,
+      "target": "02D636",
+      "use": "13DACC",
+      "meaning": "Submit."
+    },
+    {
+      "at": "13DAD1",
+      "width": 3,
+      "target": "04B94A",
+      "use": "13DAD0",
+      "meaning": "Body script."
+    },
+    {
+      "at": "13DAD5",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "13DAD4",
+      "meaning": "Apply frame changes."
+    },
+    {
+      "at": "08972B",
+      "width": 2,
+      "bank": "08",
+      "target": "08972E",
+      "use": "08972A",
+      "meaning": "Near entry for both actors."
+    },
+    {
+      "at": "08973A",
+      "width": 3,
+      "target": "04BE35",
+      "use": "089739",
+      "meaning": "First roll."
+    },
+    {
+      "at": "089744",
+      "width": 3,
+      "target": "04BE35",
+      "use": "089743",
+      "meaning": "Second roll."
+    },
+    {
+      "at": "08977D",
+      "width": 3,
+      "target": "02DF8A",
+      "use": "08977C",
+      "meaning": "Attempt the trail."
+    }
+  ],
+  "gaps": [
+    "Regression. Stop at submission or the resource jump. Hold both completion bits high and run 61 visits. With no other draws, seed $1273 becomes $186F after 15 attempts or $DD95 after 16 when the initial residue is three. Empty and exhausted pools produce the same final RNG state. Test all 32 low samples and both orientations.",
+    "X3MovementTrail.Emit defaults to the matching rise speed and retains slot fractions with native slots enabled. The caller must supply the reflected offset and spend both draws before calling Emit. The reviewed X3BossesModule has no dedicated registration for $48.",
+    "The actor $5B review already lists the short routine. This test isolates $48, gives no timing for the palette handoff and makes no claim that a natural defeat begins with any particular inherited residue."
+  ]
+}

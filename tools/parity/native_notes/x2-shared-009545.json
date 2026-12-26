@@ -1,0 +1,267 @@
+{
+  "id": "x2-shared-009545",
+  "title": "Saturating per-channel palette addition and subtraction",
+  "game": "X2",
+  "summary": "Entry `$00:9545` at file offset `$001545` in the unheadered image. The $00:9541 long entry calls $9545. Its subtracting counterpart at $00:959F calls $95A3. Each uses DBR=$06 for mirrored low RAM, X16 and Y16 as byte offsets from $0300, X inclusive and Y exclusive, binary arithmetic and a packed 15-bit delta at $0000. With M8 on the reviewed calls, the body widens A, saves D and temporarily sets D=0. It reconstructs every word from components masked by $001F, $03E0 and $7C00, so bit 15 is discarded. X advances by two before equality is tested. An empty interval is not recognized. All reviewed spans have positive, even lengths. The return restores D, leaves X=Y and M8/X16, sets $A1 and A.low to one, and retains the high byte of the final result in B. C=1 from CPX, N=Z=0 from LDA. V comes from the blue component arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-shared-00a702.md",
+    "XSharpShared/Graphics/Snes/SnesMasterBrightness.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x2_bank00_defeat.py"
+  ],
+  "gaps": [
+    "Regression drives the two far adapters over all 1024 ordered source and delta pairs in each channel. Adjacent components vary independently. Bit 15 is set in both inputs, guard words surround the interval and D begins at $0D18. Each result matches the three independent clamped operations. The addition path can leave V set after saturating the last blue component, whereas the bounded subtraction cannot overflow signed 16-bit arithmetic.",
+    "The endpoint is checked only after touching one word. With X=Y at entry the probe stops after the first store and checks the failed comparison. Differing parity cannot reach equality by steps of two. No caller with such an invalid span is established. The $959F long subtract adapter is exercised directly. The task itself uses the near call at $9453.",
+    "SnesMasterBrightness.Apply scales post-composite five-bit channels with one brightness value. These helpers mutate selected palette words by distinct saturating deltas before later publication. Compare the actual source indices and component operations before treating a global brightness or white fade as interchangeable."
+  ],
+  "blocks": [
+    {
+      "at": "009541",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Long add adapter.",
+      "notes": {
+        "009541": "Same byte offsets as the direct callers. No argument conversion.",
+        "009544": "Return long after the near call."
+      }
+    },
+    {
+      "at": "009545",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "In-place addition, one word per pass.",
+      "notes": {
+        "009545": "Store Y as an exclusive byte offset before changing D.",
+        "009548": "Save D and widen A.",
+        "00954E": "Set D=0.",
+        "00954F": "Read the packed word at DBR:$0300+X.",
+        "009552": "Preserve the original for all three components.",
+        "009555": "Remove all prior bits, including bit 15.",
+        "00955B": "Add red masked by $001F.",
+        "009561": "Add green masked by $03E0.",
+        "009567": "Add blue masked by $7C00.",
+        "00956C": "Compare only after stepping to the next word.",
+        "009571": "Force M8, keeping X16.",
+        "009573": "Restore the incoming D.",
+        "009576": "Set palette update after the last word."
+      }
+    },
+    {
+      "at": "00957A",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Add one component and limit it to the field maximum.",
+      "notes": {
+        "00957A": "Store the current mask.",
+        "009580": "Extract the source field without shifting.",
+        "009589": "Extract the corresponding delta.",
+        "00958C": "Discard prior carry.",
+        "009590": "The unshifted field sum fits in an unsigned word.",
+        "009593": "Keep sums smaller than the mask.",
+        "009595": "Equal or larger uses the exact mask.",
+        "009598": "Merge into the partially rebuilt word."
+      }
+    },
+    {
+      "at": "00959F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Long subtract adapter.",
+      "notes": {
+        "00959F": "Call the near subtraction body with unchanged offsets.",
+        "0095A2": "Return long."
+      }
+    },
+    {
+      "at": "0095A3",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "In-place subtraction, one word per pass.",
+      "notes": {
+        "0095A3": "Save the exclusive Y offset.",
+        "0095A6": "Preserve D, widen A and select D=0.",
+        "0095AD": "Read the original packed color.",
+        "0095B3": "Clear before recombining the fields.",
+        "0095B9": "Subtract red.",
+        "0095BF": "Subtract green.",
+        "0095C5": "Subtract blue.",
+        "0095CA": "Check equality after both increments.",
+        "0095CF": "M8/X16 on return.",
+        "0095D4": "Notify the palette consumer."
+      }
+    },
+    {
+      "at": "0095D8",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Subtract one component and clamp below zero.",
+      "notes": {
+        "0095D8": "Store the field mask.",
+        "0095DE": "Extract the delta first.",
+        "0095E7": "Extract the source field.",
+        "0095EA": "SEC supplies no incoming borrow.",
+        "0095EE": "The difference lies between −$7C00 and $7C00, so BPL accepts exactly nonnegative values.",
+        "0095F0": "Replace a negative difference with zero.",
+        "0095F3": "Merge the surviving component."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Packed channel delta supplied by the caller.",
+      "refs": [
+        "009586",
+        "0095DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Original color word retained until the three channels have been reconstructed.",
+      "refs": [
+        "009552",
+        "00957D",
+        "0095B0",
+        "0095E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Source component on addition, delta component on subtraction.",
+      "refs": [
+        "009583",
+        "00958D",
+        "0095E1",
+        "0095EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Channel mask and unsigned maximum for the selected component.",
+      "refs": [
+        "00957A",
+        "009590",
+        "009595",
+        "0095D8",
+        "0095E7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Exclusive end byte index, unchanged across words.",
+      "refs": [
+        "009545",
+        "00956C",
+        "0095A3",
+        "0095CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300+X",
+      "size": 2,
+      "meaning": "Live palette word, rewritten for each channel.",
+      "refs": [
+        "00954F",
+        "009555",
+        "00959B",
+        "0095AD",
+        "0095B3",
+        "0095F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Set to one after the final word.",
+      "refs": [
+        "009576",
+        "0095D4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009542",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "009541",
+      "meaning": "Same byte offsets as the direct callers. No argument conversion."
+    },
+    {
+      "at": "00955C",
+      "width": 2,
+      "bank": "00",
+      "target": "00957A",
+      "use": "00955B",
+      "meaning": "Add red masked by $001F."
+    },
+    {
+      "at": "009562",
+      "width": 2,
+      "bank": "00",
+      "target": "00957A",
+      "use": "009561",
+      "meaning": "Add green masked by $03E0."
+    },
+    {
+      "at": "009568",
+      "width": 2,
+      "bank": "00",
+      "target": "00957A",
+      "use": "009567",
+      "meaning": "Add blue masked by $7C00."
+    },
+    {
+      "at": "0095A0",
+      "width": 2,
+      "bank": "00",
+      "target": "0095A3",
+      "use": "00959F",
+      "meaning": "Call the near subtraction body with unchanged offsets."
+    },
+    {
+      "at": "0095BA",
+      "width": 2,
+      "bank": "00",
+      "target": "0095D8",
+      "use": "0095B9",
+      "meaning": "Subtract red."
+    },
+    {
+      "at": "0095C0",
+      "width": 2,
+      "bank": "00",
+      "target": "0095D8",
+      "use": "0095BF",
+      "meaning": "Subtract green."
+    },
+    {
+      "at": "0095C6",
+      "width": 2,
+      "bank": "00",
+      "target": "0095D8",
+      "use": "0095C5",
+      "meaning": "Subtract blue."
+    }
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "id": "x1-shared-81aee5",
+  "game": "X1",
+  "title": "RT-55J alternate claw, wall impact and owner death",
+  "summary": "X1 USA v1.0, $81:AEE5 at headerless file offset $00AEE5. A negative projectile subtype selects phase fourteen after the chain constructor. It immediately moves the player to the claw and converts the existing six-pixel speed to eight while keeping the sign. A later wall hit submits two damage without moving the player to the contact-corrected X. Body death instead sends a surviving claw to phase sixteen and releases an attached player.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-shared-81c7cd.md",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/levels/hooks/chameleon.py",
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Players/ArmorProfile.cs",
+    "tools/parity/test_x1_rt55j.py"
+  ],
+  "blocks": [
+    {
+      "at": "81AE26",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "D the projectile, DBR $86, byte registers in binary mode. The common setup and segment allocation are already in x1-pool-f3cf-0d.",
+      "notes": {
+        "81AE26": "Read the phase through the nine-word table. Its short return resumes at $81:AE29."
+      }
+    },
+    {
+      "at": "81AEE5",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Negative subtype continuation after the ten possible segment allocations.",
+      "notes": {
+        "81AEE7": "Override the ordinary phase two.",
+        "81AEEB": "Record the attachment in claw +$3A.",
+        "81AEEF": "Select pose twelve.",
+        "81AEF7": "Capture horizontal speed sign in carry.",
+        "81AEFB": "Retain +2048 for a nonnegative input.",
+        "81AEFD": "Use -2048 for a negative input.",
+        "81AF00": "The velocity is not integrated on this visit.",
+        "81AF04": "Snap integer player X to the 36-pixel anchor.",
+        "81AF09": "Snap integer player Y to the claw, eleven below its owner at allocation."
+      }
+    },
+    {
+      "at": "81B07E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Phase fourteen.",
+      "notes": {
+        "81B07E": "Integrate only horizontal motion.",
+        "81B082": "Terrain can correct the claw's integer X.",
+        "81B08A": "Both side bits clear allows positioning.",
+        "81B08E": "Either side hit sets pending damage two.",
+        "81B091": "Hurt processing includes the Body armor bit.",
+        "81B097": "Switch to phase six.",
+        "81B09B": "Wait thirty. The other wall path set sixty.",
+        "81B09F": "Request horizontal camera shake with amplitude byte sixteen.",
+        "81B0A5": "Select pose six. No player position write on this branch."
+      }
+    },
+    {
+      "at": "81B0AA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Without a wall.",
+      "notes": {
+        "81B0AE": "Only integer player X changes.",
+        "81B0B3": "Replace integer Y. Neither player fraction is replaced."
+      }
+    },
+    {
+      "at": "81B0B9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase sixteen follows the death test in x1-pool-f3cf-0d.",
+      "notes": {
+        "81B0BB": "Step dispatch via three program-bank words.",
+        "81B0C0": "Test the lower seven bits of the prior visibility status.",
+        "81B0C4": "A hidden claw is released after running its movement this visit."
+      }
+    },
+    {
+      "at": "81B0D1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero.",
+      "notes": {
+        "81B0D3": "Select step two.",
+        "81B0DA": "Set upward rate 1024.",
+        "81B0E0": "Gravity 64.",
+        "81B0E2": "Clear the acceleration byte, retaining horizontal velocity."
+      }
+    },
+    {
+      "at": "81B0E4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Step two, including the fallthrough on setup.",
+      "notes": {
+        "81B0E4": "Check terrain before integrating.",
+        "81B0EC": "Without floor bit two keep the current step.",
+        "81B0F0": "Offset four subsequently skips terrain.",
+        "81B0F7": "Set upward rebound rate 768 before applying gravity."
+      }
+    },
+    {
+      "at": "81B0FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Step four, also reached after either terrain result.",
+      "notes": {
+        "81B0FB": "Integrate with gravity. Initial free motion uses 960 and a rebound uses 704."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $16 at $AF:AD94",
+      "offset": "+$000C",
+      "size": 2,
+      "meaning": "Selector $06. Add the word to the group base for $AF:AE0F. Initial duration 3, marker $00 and image $0E.",
+      "refs": [
+        "81AEEF",
+        "81B0A5"
+      ]
+    },
+    {
+      "base": "Group $16 at $AF:AD94",
+      "offset": "+$0018",
+      "size": 2,
+      "meaning": "Selector $0C. Add the word to the group base for $AF:AE2B. Initial duration 2, marker $80 and image $10.",
+      "refs": [
+        "81AEEF",
+        "81B0A5"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Claw phase.",
+      "refs": [
+        "81AEE7",
+        "81B097"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Death-flight substate.",
+      "refs": [
+        "81B0B9",
+        "81B0D3",
+        "81B0F0"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility status before this visit's presentation.",
+      "refs": [
+        "81B0BE"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal rate.",
+      "refs": [
+        "81AEF5",
+        "81AF00"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward rate.",
+      "refs": [
+        "81B0DA",
+        "81B0F7"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical then horizontal acceleration bytes.",
+      "refs": [
+        "81B0E0",
+        "81B0E2"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact. Side bits zero and one, floor bit two.",
+      "refs": [
+        "81B086",
+        "81B0E8"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Claw wall delay. Distinct from the body's +$38.",
+      "refs": [
+        "81B09B"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Claw holding flag for the post-dispatch release on body death.",
+      "refs": [
+        "81AEEB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "81AF04",
+        "81B0AE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "81AF09",
+        "81B0B3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCE",
+      "size": 1,
+      "meaning": "Damage before optional armor reduction.",
+      "refs": [
+        "81B08E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81AEF0",
+      "width": 3,
+      "target": "848F07",
+      "use": "81AEEF",
+      "meaning": "Select pose twelve."
+    },
+    {
+      "at": "81B07F",
+      "width": 3,
+      "target": "82823E",
+      "use": "81B07E",
+      "meaning": "Integrate only horizontal motion."
+    },
+    {
+      "at": "81B083",
+      "width": 3,
+      "target": "8491BE",
+      "use": "81B082",
+      "meaning": "Terrain can correct the claw's integer X."
+    },
+    {
+      "at": "81B092",
+      "width": 3,
+      "target": "849F2A",
+      "use": "81B091",
+      "meaning": "Hurt processing includes the Body armor bit."
+    },
+    {
+      "at": "81B0A0",
+      "width": 3,
+      "target": "84A311",
+      "use": "81B09F",
+      "meaning": "Request horizontal camera shake with amplitude byte sixteen."
+    },
+    {
+      "at": "81B0A6",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B0A5",
+      "meaning": "Select pose six. No player position write on this branch."
+    },
+    {
+      "at": "81B0C5",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81B0C4",
+      "meaning": "A hidden claw is released after running its movement this visit."
+    },
+    {
+      "at": "81B0E5",
+      "width": 3,
+      "target": "8491BE",
+      "use": "81B0E4",
+      "meaning": "Check terrain before integrating."
+    },
+    {
+      "at": "81B0FC",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81B0FB",
+      "meaning": "Integrate with gravity. Initial free motion uses 960 and a rebound uses 704."
+    },
+    {
+      "at": "81AE78",
+      "width": 2,
+      "bank": "81",
+      "target": "81AE8A",
+      "use": "81AE26",
+      "meaning": "Setup."
+    },
+    {
+      "at": "81AE86",
+      "width": 2,
+      "bank": "81",
+      "target": "81B07E",
+      "use": "81AE26",
+      "meaning": "Carry or impact."
+    },
+    {
+      "at": "81AE88",
+      "width": 2,
+      "bank": "81",
+      "target": "81B0B9",
+      "use": "81AE26",
+      "meaning": "Owner dead."
+    },
+    {
+      "at": "81B0CB",
+      "width": 2,
+      "bank": "81",
+      "target": "81B0D1",
+      "use": "81B0BB",
+      "meaning": "Offset $00. Launch."
+    },
+    {
+      "at": "81B0CD",
+      "width": 2,
+      "bank": "81",
+      "target": "81B0E4",
+      "use": "81B0BB",
+      "meaning": "Offset $02. Terrain."
+    },
+    {
+      "at": "81B0CF",
+      "width": 2,
+      "bank": "81",
+      "target": "81B0FB",
+      "use": "81B0BB",
+      "meaning": "Offset $04. Move."
+    },
+    {
+      "at": "AFA042",
+      "width": 3,
+      "target": "AFAD94",
+      "use": "81AEEF",
+      "meaning": "Group $16. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. After the six stage 02 pieces settle, supply an accepted capture return and run both handlers. The negative subtype initializes at X 1708, reaches side contact after seventeen horizontal moves and leaves the player at the previous X of 1580. Recheck with Body armor and compare the single-point debit against the ordinary two.",
+    "There is no matching RT-55J carry in the temporary hook. Keep the last successful player position on the damage branch. A future host implementation should compare player-mode handoff, position and armor-rounded damage separately, including a body death while the claw is still attached.",
+    "The contact fixture supplies the nonzero return contract at $81:AE31 independently of cartridge feedback. Death movement probes isolate the claw from competing projectile and effect updates. Timing against the full stage and possible analogues in X2 or X3 remain open."
+  ]
+}

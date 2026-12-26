@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 998 additional test methods exercise the 783 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1036 additional test methods exercise the 838 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1036,5 +1036,80 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`00:9306`](../native-code/x2/x2-shared-0092f2.md) | `00:9306` | `001306` | 8/8 | 2 | — | Three menu clear ranges and the forced return data bank |
 | X2 | [`00:ADD3`](../native-code/x2/x2-shared-0092f2.md) | `00:ADD3` | `002DD3` | 8/8 | 2 | — | Three menu clear ranges and the forced return data bank |
 | X2 | [`00:931A`](../native-code/x2/x2-shared-00931a.md) | `00:931A` | `00131A` | 8/8 | 1 | — | Opening task at slot one, fixed-color rise, hold and descent |
+
+## X1 RT-55J arm allocation, offsets and delayed capsule
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:AEE5`](../native-code/x1/x1-shared-81aee5.md) | `81:AEE5` | `00AEE5` | 8/8 | 3 | — | RT-55J alternate claw, wall impact and owner death |
+| X1 | [`81:AF5F`](../native-code/x1/x1-shared-81af5f.md) | `81:AF5F` | `00AF5F` | 8/8 | 1 | — | RT-55J claw return, captured handoff and body pull |
+| X1 | [`81:B07E`](../native-code/x1/x1-shared-81aee5.md) | `81:B07E` | `00B07E` | 8/8 | 3 | — | RT-55J alternate claw, wall impact and owner death |
+| X1 | [`81:B0B9`](../native-code/x1/x1-shared-81aee5.md) | `81:B0B9` | `00B0B9` | 8/8 | 1 | — | RT-55J alternate claw, wall impact and owner death |
+| X1 | [`81:CC0C`](../native-code/x1/x1-shared-81cc0c.md) | `81:CC0C` | `00CC0C` | 8/8 | 9 | — | RT-55J guard, body damage and defeat timing |
+| X1 | [`81:CC4C`](../native-code/x1/x1-shared-81cc0c.md) | `81:CC4C` | `00CC4C` | 8/8 | 2 | — | RT-55J guard, body damage and defeat timing |
+| X1 | [`81:CC54`](../native-code/x1/x1-shared-81cc0c.md) | `81:CC54` | `00CC54` | 8/8 | 3 | — | RT-55J guard, body damage and defeat timing |
+| X1 | [`81:CC60`](../native-code/x1/x1-shared-81cc0c.md) | `81:CC60` | `00CC60` | 8/8 | 9 | — | RT-55J guard, body damage and defeat timing |
+| X1 | [`81:CF9B`](../native-code/x1/x1-shared-81cc0c.md) | `81:CF9B` | `00CF9B` | 8/8 | 9 | — | RT-55J guard, body damage and defeat timing |
+| X1 | [`81:CD5C`](../native-code/x1/x1-shared-81cd5c.md) | `81:CD5C` | `00CD5C` | 8/8 | 4 | — | RT-55J initial fall, jump and claw choice |
+| X1 | [`81:CE8F`](../native-code/x1/x1-shared-81ce8f.md) | `81:CE8F` | `00CE8F` | 8/8 | 1 | — | RT-55J capture poses and the second claw allocation failure |
+| X1 | [`81:CE98`](../native-code/x1/x1-shared-81ce8f.md) | `81:CE98` | `00CE98` | 8/8 | 2 | — | RT-55J capture poses and the second claw allocation failure |
+| X1 | [`81:CF74`](../native-code/x1/x1-shared-81ce8f.md) | `81:CF74` | `00CF74` | 8/8 | 2 | — | RT-55J capture poses and the second claw allocation failure |
+
+## X2 defeat palette sweeps, component arithmetic and return tasks
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:93A8`](../native-code/x2/x2-shared-0093a8.md) | `00:93A8` | `0013A8` | 8/8 | 3 | — | Boss defeat palette task, six flashes and the alternate status-four exit |
+| X2 | [`00:93AB`](../native-code/x2/x2-shared-0093a8.md) | `00:93AB` | `0013AB` | 8/8 | 3 | — | Boss defeat palette task, six flashes and the alternate status-four exit |
+| X2 | [`00:94E1`](../native-code/x2/x2-shared-0095fa.md) | `00:94E1` | `0014E1` | 8/8 | 5 | — | Three palette pulses and the two distinct WRAM snapshots |
+| X2 | [`00:9500`](../native-code/x2/x2-shared-0095fa.md) | `00:9500` | `001500` | 8/8 | 5 | — | Three palette pulses and the two distinct WRAM snapshots |
+| X2 | [`00:951D`](../native-code/x2/x2-shared-0095fa.md) | `00:951D` | `00151D` | 8/8 | 1 | — | Three palette pulses and the two distinct WRAM snapshots |
+| X2 | [`00:9541`](../native-code/x2/x2-shared-009545.md) | `00:9541` | `001541` | 8/16 | 2 | — | Saturating per-channel palette addition and subtraction |
+| X2 | [`00:9545`](../native-code/x2/x2-shared-009545.md) | `00:9545` | `001545` | 8/16 | 7 | — | Saturating per-channel palette addition and subtraction |
+| X2 | [`00:957A`](../native-code/x2/x2-shared-009545.md) | `00:957A` | `00157A` | 16/16 | 7 | — | Saturating per-channel palette addition and subtraction |
+| X2 | [`00:959F`](../native-code/x2/x2-shared-009545.md) | `00:959F` | `00159F` | 8/16 | 1 | — | Saturating per-channel palette addition and subtraction |
+| X2 | [`00:95A3`](../native-code/x2/x2-shared-009545.md) | `00:95A3` | `0015A3` | 8/16 | 4 | — | Saturating per-channel palette addition and subtraction |
+| X2 | [`00:95D8`](../native-code/x2/x2-shared-009545.md) | `00:95D8` | `0015D8` | 16/16 | 4 | — | Saturating per-channel palette addition and subtraction |
+| X2 | [`00:95FA`](../native-code/x2/x2-shared-0095fa.md) | `00:95FA` | `0015FA` | 8/8 | 4 | — | Three palette pulses and the two distinct WRAM snapshots |
+| X2 | [`2F:FB34`](../native-code/x2/x2-shared-2ffb34.md) | `2F:FB34` | `17FB34` | 8/8 | 1 | — | Type $6B role $0C, paired red additions and release |
+| X2 | [`2F:FB3F`](../native-code/x2/x2-shared-2ffb34.md) | `2F:FB3F` | `17FB3F` | 8/8 | 1 | — | Type $6B role $0C, paired red additions and release |
+| X2 | [`2F:FB50`](../native-code/x2/x2-shared-2ffb34.md) | `2F:FB50` | `17FB50` | 8/8 | 1 | — | Type $6B role $0C, paired red additions and release |
+
+## X2 checkpoint selection and stage seed transfers
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:9823`](../native-code/x2/x2-shared-009823.md) | `00:9823` | `001823` | 8/8 | 1 | — | Checkpoint handoff and the stage-five request override |
+| X2 | [`00:9846`](../native-code/x2/x2-shared-009823.md) | `00:9846` | `001846` | 8/8 | 1 | — | Checkpoint handoff and the stage-five request override |
+| X2 | [`00:98B7`](../native-code/x2/x2-shared-0098b7.md) | `00:98B7` | `0018B7` | 8/8 | 2 | — | Ordinary READY updates, release and the isolated seed write |
+| X2 | [`00:98C4`](../native-code/x2/x2-shared-0098b7.md) | `00:98C4` | `0018C4` | 8/8 | 2 | — | Ordinary READY updates, release and the isolated seed write |
+| X2 | [`00:9D98`](../native-code/x2/x2-shared-009d98.md) | `00:9D98` | `001D98` | 8/8 | 1 | — | Stage-dependent setup lists and the unconditional final yield |
+| X2 | [`00:9DF6`](../native-code/x2/x2-shared-009d98.md) | `00:9DF6` | `001DF6` | 8/8 | 1 | — | Stage-dependent setup lists and the unconditional final yield |
+| X2 | [`00:9EEE`](../native-code/x2/x2-shared-009eee.md) | `00:9EEE` | `001EEE` | 8/8 | 1 | — | Common palette calls and two serialized resource tasks |
+| X2 | [`00:9F14`](../native-code/x2/x2-shared-009eee.md) | `00:9F14` | `001F14` | 8/8 | 1 | — | Common palette calls and two serialized resource tasks |
+
+## X3 Blast Hornet, Snow Rider and late bank dependencies
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`08:972A`](../native-code/x3/x3-shared-08972a.md) | `08:972A` | `04172A` | 8/8 | 2 | — | Dr. Doppler defeat uses a retained two-bit trail phase before the completion test |
+| X3 | [`08:972E`](../native-code/x3/x3-shared-08972a.md) | `08:972E` | `04172E` | 8/8 | 2 | — | Dr. Doppler defeat uses a retained two-bit trail phase before the completion test |
+| X3 | [`13:DAA6`](../native-code/x3/x3-shared-08972a.md) | `13:DAA6` | `09DAA6` | 8/8 | 1 | — | Dr. Doppler defeat uses a retained two-bit trail phase before the completion test |
+| X3 | [`08:A55F`](../native-code/x3/x3-shared-08a55f.md) | `08:A55F` | `04255F` | 8/8 | 4 | — | Blast Hornet bee orbit, marker-gated release and missing tracker handoff |
+| X3 | [`08:A15C`](../native-code/x3/x3-shared-08a55f.md) | `08:A15C` | `04215C` | 8/8 | 3 | — | Blast Hornet bee orbit, marker-gated release and missing tracker handoff |
+| X3 | [`08:A3D7`](../native-code/x3/x3-shared-08a55f.md) | `08:A3D7` | `0423D7` | 8/8 | 3 | — | Blast Hornet bee orbit, marker-gated release and missing tracker handoff |
+| X3 | [`08:A3EA`](../native-code/x3/x3-shared-08a55f.md) | `08:A3EA` | `0423EA` | 8/8 | 4 | — | Blast Hornet bee orbit, marker-gated release and missing tracker handoff |
+| X3 | [`08:A426`](../native-code/x3/x3-shared-08a55f.md) | `08:A426` | `042426` | 8/8 | 1 | — | Blast Hornet bee orbit, marker-gated release and missing tracker handoff |
+| X3 | [`39:A091`](../native-code/x3/x3-shared-08a55f.md) | `39:A091` | `1CA091` | 8/8 | 1 | — | Blast Hornet bee orbit, marker-gated release and missing tracker handoff |
+| X3 | [`39:A09F`](../native-code/x3/x3-shared-08a55f.md) | `39:A09F` | `1CA09F` | 8/8 | 1 | — | Blast Hornet bee orbit, marker-gated release and missing tracker handoff |
+| X3 | [`08:BDF5`](../native-code/x3/x3-shared-08bdf5.md) | `08:BDF5` | `043DF5` | 8/8 | 1 | — | Snow Rider ice holds its terminal pose while escape and attachment continue |
+| X3 | [`08:BD75`](../native-code/x3/x3-shared-08bdf5.md) | `08:BD75` | `043D75` | 8/8 | 2 | — | Snow Rider ice holds its terminal pose while escape and attachment continue |
+| X3 | [`08:BE57`](../native-code/x3/x3-shared-08bdf5.md) | `08:BE57` | `043E57` | 8/8 | 1 | — | Snow Rider ice holds its terminal pose while escape and attachment continue |
+| X3 | [`07:DFD4`](../native-code/x3/x3-shared-08bdf5.md) | `07:DFD4` | `03DFD4` | 8/8 | 2 | — | Snow Rider ice holds its terminal pose while escape and attachment continue |
+| X3 | [`07:DFF5`](../native-code/x3/x3-shared-08bdf5.md) | `07:DFF5` | `03DFF5` | 8/8 | 1 | — | Snow Rider ice holds its terminal pose while escape and attachment continue |
+| X3 | [`08:C69C`](../native-code/x3/x3-shared-08c69c.md) | `08:C69C` | `04469C` | 8/8 | 3 | — | Drill Waying ceiling contact, fixed pose and the base release signal |
+| X3 | [`08:C4A7`](../native-code/x3/x3-shared-08c69c.md) | `08:C4A7` | `0444A7` | 8/8 | 3 | — | Drill Waying ceiling contact, fixed pose and the base release signal |
+| X3 | [`02:F717`](../native-code/x3/x3-shared-08c69c.md) | `02:F717` | `017717` | 8/8 | 1 | — | Drill Waying ceiling contact, fixed pose and the base release signal |
+| X3 | [`07:F0E3`](../native-code/x3/x3-shared-08c69c.md) | `07:F0E3` | `03F0E3` | 8/8 | 1 | — | Drill Waying ceiling contact, fixed pose and the base release signal |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.
