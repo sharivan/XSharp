@@ -60,17 +60,27 @@ internal sealed class HangedReploidMotion
     }
     internal Direction Facing { get; private set; } = Direction.LEFT;
     internal NativeSpriteAnimation Animation { get; } = new();
-    internal bool Released => State == 4;
-    internal bool HeadOnly => State == 8;
+    // $01:C19E and $01:C26B reuse action four for $01:C294. Only a dead
+    // head has zero HP here. The live release starts with one and restores eight.
+    internal bool HeadCleanupPending => State == 4 && Health == 0;
+    internal bool Released => State == 4 && !HeadCleanupPending;
+    internal bool HeadOnly => State == 8 || HeadCleanupPending;
     internal bool BodyOnly => State == 6 || BodyCleanupPending;
 
     // $01:C0DD switches to the death dispatcher with state 2 and leaves
     // step 2 intact. The live hanging controller uses state 2, step 0.
     private bool BodyCleanupPending => State == 2 && Step == 2;
 
+    internal static bool PollsHeadFirst(byte state, byte step) => state == 8 && step is 6 or 8;
+
     internal void QueueHit(HangedReploidHitZone zone)
     {
-        if (zone != HangedReploidHitZone.None && (pendingHit == HangedReploidHitZone.None || zone < pendingHit))
+        if (zone == HangedReploidHitZone.None)
+            return;
+        // $01:C18A/$01:C1D8 precede the shared support test even if another
+        // weapon reached the support earlier in the engine's entity order.
+        if (pendingHit == HangedReploidHitZone.None ||
+            (PollsHeadFirst(State, Step) ? zone == HangedReploidHitZone.Head : zone < pendingHit))
             pendingHit = zone;
     }
 
@@ -94,12 +104,14 @@ internal sealed class HangedReploidMotion
         Action<Vector>? checkHangingShots = null)
     {
         Age++;
-        if (BodyCleanupPending)
+        if (BodyCleanupPending || HeadCleanupPending)
         {
-            // $01:C291 calls the five-fragment loop and removes the slot.
-            // This update bypasses the live controller and its animation tick.
+            // $01:C291 scatters the torso. $01:C294 retires the head directly.
+            // Both bypass the live controller and its animation tick.
             pendingHit = HangedReploidHitZone.None;
-            Events = HangedReploidEvents.Fragments | HangedReploidEvents.Destroy;
+            Events = HangedReploidEvents.Destroy;
+            if (BodyCleanupPending)
+                Events |= HangedReploidEvents.Fragments;
             return 0;
         }
         Events = HangedReploidEvents.None;
@@ -313,10 +325,14 @@ internal sealed class HangedReploidMotion
         if (Step < 10 && pendingHit == HangedReploidHitZone.Support)
         {
             horizontal = upward = 0;
+            Health = 0;
             Step = 10;
         }
         else if (pendingHit == HangedReploidHitZone.Head)
+        {
+            Health = 0;
             Step = 12;
+        }
     }
 
     private void Explode(Vector origin)
@@ -328,7 +344,11 @@ internal sealed class HangedReploidMotion
     private void DestroyHead()
     {
         Explode(Origin);
-        Events |= HangedReploidEvents.Destroy;
+        State = 4;
+        Health = 0;
+        // $01:C0F3 still runs. A hit consumed by the early poll cannot
+        // trigger $01:C126 a second time and overwrite the retiring step.
+        pendingHit = HangedReploidHitZone.None;
     }
 
     private void Move(int gravity)
