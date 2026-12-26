@@ -275,6 +275,18 @@ class RegenerationTests(unittest.TestCase):
             with zipfile.ZipFile(tool.ROOT / f"XSharp.LevelSandbox/Assets/Levels/{game}/{stage:02}.xlevel") as archive:
                 entries["layouts/variants.json"] = archive.read("layouts/variants.json")
 
+    def test_x1_camera_placement_uses_the_record_marker_and_requires_the_offset(self):
+        native = [{"type": 2, "id": 0, "x": 4704, "y": 144}]
+        properties = {"boundingBox": {"origin": {"x": 4600, "y": 128}}}
+        entities = [{"ClassName": "trigger_camera_lock", "Properties": properties}]
+        with self.assertRaisesRegex(ValueError, "X1/10.*CameraEntryOffset"):
+            tool.validate_marker_order(native, entities, "X1", 10)
+        properties["CameraEntryOffset"] = {"x": 104, "y": 16}
+        tool.validate_marker_order(native, entities, "X1", 10)
+        properties["CameraEntryOffset"]["x"] += 1
+        with self.assertRaisesRegex(ValueError, "X1/10.*marker order"):
+            tool.validate_marker_order(native, entities, "X1", 10)
+
     def test_foreground_variants_must_survive_conversion(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels"
         for game, stage in tool.FOREGROUND_VARIANTS:
@@ -652,6 +664,38 @@ class RegenerationTests(unittest.TestCase):
         tool.write_package(a, {"b": b"2", "snapshot.xlevel": nested(2025), "a": b"1"})
         tool.write_package(b, {"a": b"1", "snapshot.xlevel": nested(2026), "b": b"2"})
         self.assertEqual(a.getvalue(), b.getvalue())
+
+    def test_build_and_import_use_the_selected_configuration(self):
+        for config, args in [("Debug", []), ("Release", ["--configuration", "Release"])]:
+            with self.subTest(config=config), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "rom").write_bytes(b"test")
+                settings = root / "config.json"
+                settings.write_text(json.dumps({"games": {"X1": {"rom": "rom", "stages": 1,
+                    "sha1": hashlib.sha1(b"test").hexdigest().upper()}}}))
+                path = root / "ROMExporter" / "bin" / config / "net9.0" / "ROMExporter.dll"
+                path.parent.mkdir(parents=True)
+                path.touch()
+                for skip in (False, True):
+                    command = ["regenerate", "--rom-root", str(root), "--output", str(root / "out"), *args]
+                    if skip:
+                        command.append("--no-build")
+                    calls = []
+
+                    def run(arguments):
+                        calls.append(arguments)
+                        if "--rom" in arguments:
+                            raise RuntimeError("end of command check")
+
+                    with mock.patch.object(tool, "CONFIG", settings), mock.patch.object(tool, "ROOT", root), \
+                            mock.patch.object(tool, "run", side_effect=run), mock.patch("sys.argv", command):
+                        with self.assertRaisesRegex(RuntimeError, "end of command check"):
+                            tool.main()
+                    self.assertEqual(len(calls), 1 if skip else 2)
+                    if not skip:
+                        self.assertEqual(calls[0][:2], ["dotnet", "build"])
+                        self.assertEqual(calls[0][calls[0].index("--configuration") + 1], config)
+                    self.assertEqual(calls[-1][:2], ["dotnet", str(path)])
 
     def test_failed_later_extraction_does_not_replace_earlier_destination(self):
         with tempfile.TemporaryDirectory() as temporary:

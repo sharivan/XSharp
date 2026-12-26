@@ -39,9 +39,49 @@ public abstract partial class BaseEngine
             e.Checkpoint?.Point == point && e.Activation == activation);
     }
 
+    private static bool MatchesX1Placement(CameraLockTrigger region, ReadOnlySpan<byte> record)
+    {
+        var marker = region.ProximitySpawnOrigin;
+        return marker.X.Floor() == BinaryPrimitives.ReadUInt16LittleEndian(record[5..]) &&
+            marker.Y.Floor() == BinaryPrimitives.ReadUInt16LittleEndian(record[8..]);
+    }
+
+    private static CameraLockTrigger MatchX1CameraRegion(List<CameraLockTrigger> regions, ReadOnlySpan<byte> slots)
+    {
+        // $81:F6B8 rewrites the placement with a pointer and temporary bounds.
+        // Keep slot order, but reserve exact placements for still pending records
+        // that share a selector with an earlier, already initialized slot.
+        foreach (var region in regions)
+        {
+            if (region.X1RegionIndex != slots[11])
+                continue;
+            if (slots[1] == 0)
+            {
+                if (MatchesX1Placement(region, slots))
+                    return region;
+                continue;
+            }
+
+            bool reserved = false;
+            for (int next = 16; next < slots.Length; next += 16)
+            {
+                var pending = slots.Slice(next, 16);
+                if (pending[0] != 0 && pending[1] == 0 && pending[10] == 0 &&
+                    pending[11] == slots[11] && MatchesX1Placement(region, pending))
+                {
+                    reserved = true;
+                    break;
+                }
+            }
+            if (!reserved)
+                return region;
+        }
+        return null;
+    }
+
     internal void RestoreX1CameraLocks(ReadOnlySpan<byte> ram)
     {
-        if (!UseOriginalObjectSlots || CurrentGame != OriginalGame.X1 || CurrentLevel != 0)
+        if (!UseOriginalObjectSlots || CurrentGame != OriginalGame.X1)
             return;
         var regions = Entities.OfType<CameraLockTrigger>().Where(e =>
             e.X1RegionIndex.HasValue && !e.Alive && !e.Spawning && !e.MarkedToRemove).ToList();
@@ -58,16 +98,13 @@ public abstract partial class BaseEngine
             if (record[0] == 0 || record[1] != 0 && record[1] != activePhase)
                 continue;
 
-            // $81:F6B8 rewrites the placement with a pointer and temporary
-            // bounds. The stage region index at +$0B remains authoritative.
-            int index = record[11];
             Entity actor = record[10] switch
             {
-                0 => regions.FirstOrDefault(e => e.X1RegionIndex == index),
+                0 => MatchX1CameraRegion(regions, ram[address..0x1E08]),
                 0x0B => MatchX1Checkpoint(markers, record),
                 _ => MatchX1DynamicLine(lines, record)
             };
-            if (actor == null || !CameraEventSpawner.IntroEventSlots(this).TryRestoreUntilDeath(actor, address, record))
+            if (actor == null || !CameraEventSpawner.X1EventSlots(this).TryRestoreUntilDeath(actor, address, record))
                 continue;
             if (actor is CameraLockTrigger region)
                 regions.Remove(region);

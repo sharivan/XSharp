@@ -138,6 +138,10 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 
     public void OnCameraUpdated() => Scan(null);
 
+    internal static SnesObjectPoolController X1EventSlots(BaseEngine engine)
+        => engine.CurrentLevel == 0 ? IntroEventSlots(engine)
+            : SnesObjectPoolController.GetOrCreate(engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
+
     internal static SnesObjectPoolController IntroEventSlots(BaseEngine engine)
     {
         // $80:D39B visits sixteen controllers. The highway light is already
@@ -176,8 +180,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             {
                 // X1 type 2 uses the same 16 controllers for crossings,
                 // locks and palette changes. Only the highway preloads a light.
-                var events = Engine.CurrentLevel == 0 ? IntroEventSlots(Engine)
-                    : SnesObjectPoolController.GetOrCreate(Engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
+                var events = X1EventSlots(Engine);
                 if (!events.TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
             }

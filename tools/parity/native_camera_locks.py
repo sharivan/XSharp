@@ -136,10 +136,9 @@ def check_entities(game, level, tables, rows, records, entities):
             raise ValueError(f"Different lock region at {game}/{stage:02X}/{index:02X}")
         x, y = marker["x"], marker["y"]
         outside += int(not (left <= x < right and top <= y < bottom))
-        if game != "X1":
-            offset = props.get("CameraEntryOffset")
-            if not offset or tuple(origin[i] + int(offset[k]) for i, k in enumerate("xy")) != (x, y):
-                raise ValueError(f"Different camera marker at {game}/{stage:02X}/{index:02X}")
+        offset = props.get("CameraEntryOffset")
+        if not offset or tuple(origin[i] + int(offset[k]) for i, k in enumerate("xy")) != (x, y):
+            raise ValueError(f"Different camera marker at {game}/{stage:02X}/{index:02X}")
     return outside
 
 
@@ -260,9 +259,11 @@ def reports(images):
         "Four bounds of `2000` and a zero terminator mark a row with no area or writes. "
         "There are 14 such rows and ten additional nonempty rectangles with no corresponding placement. "
         "Use of these rows outside the stage streams remains unverified.", "",
-        "The check compares all trigger rectangles in stream order. It also checks the X2 and X3 "
-        "entry coordinates by adding `CameraEntryOffset` to the entity origin. X1 uses separate "
-        "event data. This verification does not simulate stream admission, slot order or retirement.", "",
+        "The check compares all trigger rectangles in stream order and verifies the "
+        "entry coordinates by adding `CameraEntryOffset` to the entity origin in all three games. "
+        "The X1 stage `0A` placements at (4704, 144) illustrate why matching by position alone "
+        "would lose a lock. The [source streams](../native-placements/README.md) keep both records. "
+        "This verification does not simulate slot admission or retirement.", "",
         "See the [event inventory](../native-events/README.md) for the package comparison. "
         "Set the [local ROM paths](../native-code/README.md). Run `python -B tools/parity/native_camera_locks.py "
         "--write` to update the reports and [range hashes](ranges.json), or omit `--write` to check them.", ""

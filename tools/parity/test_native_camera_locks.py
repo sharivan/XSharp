@@ -48,6 +48,9 @@ class CameraStructureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Different camera marker"):
             locks.check_entities("X2", level, tables, rows, records, [entity])
         del props["CameraEntryOffset"]
+        with self.assertRaisesRegex(ValueError, "Different camera marker"):
+            locks.check_entities("X1", level, tables, rows, records, [entity])
+        props["CameraEntryOffset"] = {"x": "-12", "y": "-5"}
         self.assertEqual(locks.check_entities("X1", level, tables, rows, records, [entity]), 1)
         box["maxs"]["y"] = "49"
         with self.assertRaisesRegex(ValueError, "Different lock region"):

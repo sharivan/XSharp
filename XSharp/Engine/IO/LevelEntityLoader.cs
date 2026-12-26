@@ -163,7 +163,7 @@ internal static class LevelEntityLoader
         var markers = new Dictionary<(Vector, int), CheckpointActivation>();
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
-        var introRegions = new Dictionary<Vector, byte>();
+        var x1Regions = new Dictionary<Vector, Queue<byte>>();
         var delayedPalettes = package.NativeControllersEnabled && package.Game == Content.OriginalGame.X3 &&
             package.Entries.TryGetValue("events/native.json", out var paletteEvents)
             ? NativePalettePlacement.Read(paletteEvents) : null;
@@ -180,10 +180,13 @@ internal static class LevelEntityLoader
                 if (type != 2)
                     continue;
                 int eventId = record.GetProperty("id").GetInt32();
-                if (eventId == 0 && package.Game == Content.OriginalGame.X1 && package.Stage == 0)
+                if (eventId == 0 && package.Game == Content.OriginalGame.X1)
                 {
+                    // Sigma II has two locks at the same pixel. Reserve them in export order.
                     var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
-                    introRegions[position] = record.GetProperty("subtype").GetByte();
+                    if (!x1Regions.TryGetValue(position, out var regions))
+                        x1Regions.Add(position, regions = new());
+                    regions.Enqueue(record.GetProperty("subtype").GetByte());
                     continue;
                 }
                 if (eventId == 0x20 && package.Game == Content.OriginalGame.X1 && package.Stage is 5 or 10)
@@ -468,17 +471,25 @@ internal static class LevelEntityLoader
                 var extensions = properties.GetProperty("extensions").EnumerateArray().Select(JsonLevelLoader.Position).ToArray();
                 Vector? offset = properties.TryGetProperty("CameraEntryOffset", out var entry) && entry.ValueKind != JsonValueKind.Null
                     ? JsonLevelLoader.Position(entry) : null;
-                // The Intro's placement is the rounded-up middle pixel of the
-                // region. Keep authored regions with no matching event resident.
-                Vector marker = new(bounds.Center.X.Ceil(), bounds.Center.Y.Ceil());
-                bool native = introRegions.Remove(marker, out var region);
+                // Only legacy Intro packages relied on rounded centers. Preserve explicit
+                // offsets on authored locks and leave unmarked rectangles resident.
+                Vector marker = offset.HasValue ? bounds.Origin + offset.Value
+                    : new Vector(bounds.Center.X.Ceil(), bounds.Center.Y.Ceil());
+                byte? region = (offset.HasValue || package.Stage == 0) &&
+                    x1Regions.TryGetValue(marker, out var regions) && regions.TryDequeue(out var sourceRegion)
+                    ? sourceRegion : null;
                 result.Add(engine =>
                 {
-                    bool stream = native && engine.UseOriginalObjectSlots;
-                    var trigger = engine.AddCameraLockTrigger(bounds, extensions, stream ? marker - bounds.Origin : offset);
-                    if (stream)
-                        trigger.Target.X1RegionIndex = region;
+                    bool stream = region.HasValue && engine.UseOriginalObjectSlots;
+                    Vector? activation = stream ? marker - bounds.Origin : region.HasValue ? null : offset;
+                    var trigger = engine.AddCameraLockTrigger(bounds, extensions, activation);
                     ApplyMetadata(trigger, properties, editorTarget, outputIdentity, mapClass, values);
+                    if (region.HasValue)
+                    {
+                        trigger.Target.CameraEntryOffset = activation;
+                        if (stream)
+                            trigger.Target.X1RegionIndex = region;
+                    }
                 });
             }
             else if (name == "env_palette_animation")

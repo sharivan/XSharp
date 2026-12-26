@@ -650,7 +650,7 @@ public partial class MMXCore : SNESCore
         }
         else if (pSpriteAssembly != 0 && pSpriteOffset[e.type] != 0
             && (e.type != 1 || Type == 0 && e.eventId == 0x21)
-            && (e.type != 0 || e.eventId == 0xB && e.eventSubId == 0x4)
+            && (e.type != 0 || e.eventId == 0xB)
             && !(Type == 1 && e.eventId == 0x2) // something near the arm doesn't have graphics
             )
         {
@@ -664,9 +664,9 @@ public partial class MMXCore : SNESCore
                 // X1 highway trucks/cars
                 assemblyNum = (uint) (((e.eventSubId & 0x30) >> 4) + 0x3A);
             }
-            else if (e.type == 0 && e.eventId == 0xB && e.eventSubId == 0x4)
+            else if (e.type == 0 && e.eventId == 0xB)
             {
-                // X1/X2 heart tank
+                // The Heart Tank uses a fixed preview. Its parameter is a stage-specific mask.
                 assemblyNum = 0x38;
             }
 
@@ -1350,9 +1350,6 @@ public partial class MMXCore : SNESCore
                     e.eventId = rom[pevent++];
 
                     e.eventSubId = rom[pevent++];
-                    //temp fix for mmx1/mmx2 to show heart tank graphics
-                    if (e.type == 0x0 && e.eventId == 0xB)
-                        e.eventSubId = 0x4;
 
                     e.xpos = ReadWord(pevent);
                     pevent += 2;

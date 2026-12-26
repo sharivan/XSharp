@@ -1,5 +1,55 @@
 # Reverse engineering coverage
 
+## Local audit, December 26
+
+For the next batch see the [cloud review queue](parity/cloud-reviews/README.md).
+The following counts use `python -B tools/parity/audit_research_symbols.py --all-local`
+after registering the stage and dispatch directories. Each byte counts once
+within its original image. This includes data tables as well as instructions.
+The percentages measure byte coverage and cannot establish gameplay parity
+or the fraction of the implementation that is complete.
+
+| Game | Documented bytes | Documentation | With local tests and catalogs | Local coverage |
+| --- | ---: | ---: | ---: | ---: |
+| X1 | 194,941 | 12.394% | 201,215 | 12.793% |
+| X2 | 228,506 | 14.528% | 244,829 | 15.566% |
+| X3 | 232,206 | 11.072% | 235,400 | 11.225% |
+| Total | 655,653 | 12.506% | 681,444 | 12.998% |
+
+## Event records and dispatch words, December 26
+
+The [stage directory](parity/native-placements/README.md) follows all 48
+stage pointers to 4,211 records. Each record now links to the matching
+word in the [dispatch tables](parity/native-dispatch/README.md). The 20
+directories have 26 verified call sites and 1,001 selectors. They
+reference 883 distinct long-call destinations. The 42 immediate returns
+have no long-call target. Several selectors share either a bridge or a
+target. These counts describe addresses, not the number of active actors.
+
+- The packager compares the position of every camera entry with the source.
+  On X1, 32 of the 165 markers differ from a rounded rectangle center and
+  three are outside the rectangle. Two Sigma II placements share (4704, 144).
+  The engine matches original slots in stream order. Before initialization,
+  a restored record must match the source coordinates and region number.
+  After initialization, the selector survives in the scratch record.
+  When two placements share a selector, a later pending record keeps
+  its exact position even if an active slot appears first.
+- A Heart Tank has one bit per stage. A preview workaround overwrote that
+  bit with 04 in the importer. All 24 source values now survive export
+  and the preview still uses its fixed sprite. Twenty-one records changed.
+- The existing exporter also marks all five X2 stage 08 sunset palette
+  controllers as using an event slot. Regeneration brings the packaged
+  entities in line with that policy.
+- The [lookup examples](parity/native-placements/README.md#look-up-a-record-instruction-or-field)
+  connect exported metadata, assembly and field references using the
+  same image revision. The tool reports a record even if its handler has
+  no annotated listing yet.
+
+The 41 event streams in 40 level packages include the alternate Vile
+stream in X3. These checks verify their serialized content independently
+of the runtime. The slot tests exercise admission and restored state on
+X1. Full camera behavior still requires scene comparisons.
+
 ## Object handlers and shared routines, December 26
 
 Start with the [next review list](parity/cloud-reviews/README.md) for a handoff to another checkout.

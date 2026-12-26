@@ -224,7 +224,12 @@ def validate_marker_order(native, entities, game, stage):
         if stage == 2:
             validate_greenhouse(native, entities)
             classes[12] = "env_background_transition"
-    classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
+    if game == "X1":
+        # The highway and fortress streams use the same source order. Earlier
+        # X1 checkpoints can use other selectors and are validated separately.
+        classes = {0: "trigger_camera_lock"}
+    else:
+        classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
     expected = []
     for e in native:
         if e["type"] != 2 or e["id"] not in classes:
@@ -248,7 +253,10 @@ def validate_marker_order(native, entities, game, stage):
         detail = ()
         if name == "trigger_camera_lock":
             box = p.get("boundingBox") or p["boudingBox"]
-            point = [float(box["origin"][k]) + float(p["CameraEntryOffset"][k]) for k in "xy"]
+            marker = p.get("CameraEntryOffset")
+            if not isinstance(marker, dict) or not {"x", "y"} <= marker.keys():
+                raise ValueError(f"{game}/{stage:02} camera marker {len(actual)} requires CameraEntryOffset")
+            point = [float(box["origin"][k]) + float(marker[k]) for k in "xy"]
         else:
             point = [float(p["origin"][k]) for k in "xy"]
             if name == "trigger_change_dynamic_property":
@@ -449,8 +457,7 @@ def validate_event_placements(game, stage, native, entities, checkpoints, image,
     if expected_splitters != actual_splitters:
         raise ValueError(f"Dynamic splitter mismatch in {game}/{stage:02}: "
                          f"missing {expected_splitters - actual_splitters}, extra {actual_splitters - expected_splitters}")
-    if game in ("X2", "X3"):
-        validate_marker_order(native, entities, game, stage)
+    validate_marker_order(native, entities, game, stage)
     if game == "X3":
         validate_x3_background(stage, native, entities, checkpoints, image)
     expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
@@ -759,6 +766,8 @@ def main():
                         help="Generated .xproject snapshots (default: sibling LevelSources directory)")
     parser.add_argument("--game", choices=["X1", "X2", "X3"], action="append")
     parser.add_argument("--stage", type=int, action="append", help="Optional stage filter, applied to each selected game")
+    parser.add_argument("--configuration", choices=("Debug", "Release"), default="Debug",
+                        help="Build and use this ROMExporter configuration, also respected by --no-build")
     parser.add_argument("--no-build", action="store_true")
     parser.add_argument("--check", action="store_true", help="Extract and validate; report stale output without replacing it")
     args = parser.parse_args()
@@ -782,11 +791,13 @@ def main():
             raise ValueError("Invalid stage for " + game)
         selection.extend((game, stage, rom) for stage in stages)
     if not args.no_build:
-        run(["dotnet", "build", "ROMExporter/ROMExporter.csproj", "--verbosity", "quiet"])
-    importer = ROOT / "ROMExporter/bin/Debug/net9.0/ROMExporter.dll"
+        run(["dotnet", "build", "ROMExporter/ROMExporter.csproj", "--configuration", args.configuration,
+             "--verbosity", "quiet"])
+    directory = ROOT / "ROMExporter/bin" / args.configuration / "net9.0"
+    importer = directory / "ROMExporter.dll"
     if not importer.is_file():
         # The assembly is named XSharp.LevelImporter by the project.
-        importer = ROOT / "ROMExporter/bin/Debug/net9.0/XSharp.LevelImporter.dll"
+        importer = directory / "XSharp.LevelImporter.dll"
     converter_hash = hashlib.sha256()
     for assembly in sorted(importer.parent.glob("*.dll")):
         converter_hash.update(assembly.name.encode("utf-8"))
@@ -825,7 +836,7 @@ def main():
                 validate_scenery_programs(compiled, game, stage)
                 if json.loads(entries["level.json"])["music"] != json.loads(compiled.read("level.json")).get("music"):
                     raise ValueError(f"Music changed during editable round trip for {identity}")
-                if game in ("X2", "X3") and "events/native.json" in entries:
+                if "events/native.json" in entries:
                     validate_marker_order(json.loads(entries["events/native.json"]),
                                           json.loads(compiled.read("entities/entities.json")), game, stage)
                 if (game, stage) in FOREGROUND_VARIANTS:
