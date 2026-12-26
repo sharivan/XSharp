@@ -63,7 +63,11 @@ internal static class BubbleCrabSmoke
         Until(() => boss.Control.State == Phase.Drop, 10, "No descent.");
         int descent = frame;
         Require(boss.Origin == new Vector(left + 208, top + (rematch ? 64 : 0)) &&
-            boss.Waterline == top + 240 && !player.Underwater, "Entry height mismatch.");
+            boss.Waterline == 0 && boss.GetSurfaceY(player.Origin) == null && !player.Underwater,
+            "Direct checkpoint entry exposed the private water position before the first move.");
+        Tick();
+        Require(boss.Waterline == top + 239 && boss.GetSurfaceY(player.Origin) == top + 239,
+            "The first $1C/04 movement did not publish the waterline.");
         Until(() => boss.Control.State == Phase.Landing, 60, "No landing.");
         int landing = frame;
         var fraction = rematch ? (FixedSingle)1 / 2 : (FixedSingle)3 / 8;

@@ -32,7 +32,7 @@ public sealed class X2BubbleCrabTerrainTests
         var body = Start(rematch, fractionX: 128, fractionY: 32);
         var host = new Host(Arena(rematch));
         var water = BubbleCrabWater.Start(cameraY);
-        var input = new Input(cameraX, cameraY, cameraX, water.Waterline, 1);
+        var input = new Input(cameraX, cameraY, cameraX, water.SharedWaterline, 1);
         body.Advance(input, host);
         body.Advance(input, host);
         Assert.Equal(((cameraX + 208) << 8) + 128, body.X);
@@ -40,19 +40,19 @@ public sealed class X2BubbleCrabTerrainTests
         for (int n = 0; n < moves; n++)
         {
             Assert.Equal(Phase.Drop, body.State);
-            body.Advance(input with { Waterline = water.Waterline }, host);
+            body.Advance(input with { Waterline = water.SharedWaterline }, host);
             water.Advance(cameraY);
         }
         Assert.Equal(Phase.Landing, body.State);
         Assert.Equal((landing << 8) + fraction, body.Y);
         for (int n = 0; n < 380 && body.State != Phase.Battle; n++)
         {
-            body.Advance(input with { Waterline = water.Waterline }, host);
+            body.Advance(input with { Waterline = water.SharedWaterline }, host);
             water.Advance(cameraY);
         }
         Assert.Equal(Phase.Battle, body.State);
         Assert.Equal(96, body.Gravity);
-        Assert.True(water.Waterline < landing);
+        Assert.True(water.SharedWaterline < landing);
         foreach (int offset in new[] { -1, 0, 1 })
         {
             var copy = BossSnapshot.Restore(body);

@@ -218,9 +218,14 @@ public abstract partial class BaseEngine
         get
         {
             if (customLevel?.NativeWaterControllersEnabled == false) return null;
-            if (Boss is { Alive: true, MarkedToRemove: false } and IDynamicWaterSource source) return source;
-            return WaterDescentEnabled && Player?.WaterDescent?.Target is { Alive: true, MarkedToRemove: false } water
+            var descent = WaterDescentEnabled && Player?.WaterDescent?.Target is { Alive: true, MarkedToRemove: false } water
                 ? water : null;
+            // X2 $2A:F5A7 leaves the approach line in $1F40. Merely
+            // admitting the boss does not replace it before $04:DA2D.
+            if (Boss is { Alive: true, MarkedToRemove: false } and IDynamicWaterSource source &&
+                (descent == null || Camera == null || source.GetSurfaceY(Camera.LeftTop).HasValue))
+                return source;
+            return descent;
         }
     }
 

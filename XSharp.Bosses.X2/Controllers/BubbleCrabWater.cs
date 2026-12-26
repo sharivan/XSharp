@@ -17,8 +17,12 @@ public sealed class BubbleCrabWater
     private static ReadOnlySpan<byte> Heights => [160, 144, 128, 112, 96, 88, 80, 72, 64, 48];
     private static ReadOnlySpan<short> Speeds => [512, 256, 64];
 
+    // The small slot owns a 16.8 coordinate. $1F40 keeps its previous
+    // value until $04:DA2D actually publishes the slot's integer part.
     public int YRaw { get; private set; }
     public ushort Waterline => (ushort)(YRaw >> 8);
+    public ushort SharedWaterline => entryWaterline ?? Waterline;
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort? entryWaterline;
     public int Index { get; private set; }
     public int Wait { get; private set; }
     public short Upward { get; private set; }
@@ -27,9 +31,15 @@ public sealed class BubbleCrabWater
     private bool stopRequested;
 
     // $04:D97C falls through to the first countdown and arms record zero.
-    public static BubbleCrabWater Start(ushort cameraY)
+    public static BubbleCrabWater Start(ushort cameraY) => Start(cameraY, 0);
+
+    public static BubbleCrabWater Start(ushort cameraY, ushort sharedWaterline)
     {
-        var water = new BubbleCrabWater { YRaw = ((cameraY + 240) << 8) & 0xFFFFFF };
+        var water = new BubbleCrabWater
+        {
+            YRaw = ((cameraY + 240) << 8) & 0xFFFFFF,
+            entryWaterline = sharedWaterline
+        };
         water.Arm();
         return water;
     }
@@ -62,7 +72,8 @@ public sealed class BubbleCrabWater
         }
 
         var step = Sequence[Index];
-        if (unchecked((byte)(Waterline - cameraY)) == Heights[step.Target])
+        // $04:D9E6 samples the shared word, even on the first visit.
+        if (unchecked((byte)(SharedWaterline - cameraY)) == Heights[step.Target])
         {
             previousTarget = step.Target;
             Wait = step.Hold;
@@ -73,5 +84,6 @@ public sealed class BubbleCrabWater
         // Test the integer line before integration. A quarter-pixel rise
         // may stop with a retained $C0 fraction for the next movement.
         YRaw = (YRaw - Upward) & 0xFFFFFF;
+        entryWaterline = null; // $04:DA2D, including fractional movement.
     }
 }

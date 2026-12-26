@@ -70,13 +70,15 @@ public sealed class X2BubbleCrabWaterTests
     public void TargetComparisonUsesTheLiveCameraAndTheLowByteOnly()
     {
         var water = BubbleCrabWater.Start(512);
-        water.Advance(640);
+        water.Advance(512); // Publish 751 before changing the camera.
+        water.Advance(639);
         Assert.Equal(180, water.Wait);
-        Assert.Equal(752, water.Waterline);
+        Assert.Equal(751, water.Waterline);
         var other = BubbleCrabWater.Start(512);
-        other.Advance(384);
+        other.Advance(512);
+        other.Advance(383);
         Assert.Equal(180, other.Wait);
-        Assert.Equal(752, other.Waterline);
+        Assert.Equal(751, other.Waterline);
     }
 
     [SourceFact]

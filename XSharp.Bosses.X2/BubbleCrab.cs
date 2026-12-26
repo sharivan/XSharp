@@ -23,7 +23,7 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
     private BubbleCrabWater? water;
     private Body.Hit? pendingHit;
     public BubbleCrabBarrier? Shield => barrier?.Target;
-    public int Waterline => water?.Waterline ?? ushort.MaxValue;
+    public int Waterline => water?.SharedWaterline ?? 0;
     bool IX2BackgroundHold.BackgroundHeld => Control.BackgroundHeld;
     internal bool ShotDetached { get; set; }
     public bool ClearSummons { get; private set; }
@@ -222,7 +222,11 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
                 barrier = BubbleCrabBarrier.Create(this);
                 break;
             case Event.EntryEffect:
-                water = BubbleCrabWater.Start((ushort)Engine.Camera.LeftTop.Y.Floor());
+                // Inherit the moving $1F40 word, or zero on direct entry.
+                // The stage's fallback BG3 scroll is not a physical surface.
+                var view = Engine.Camera.LeftTop;
+                water = BubbleCrabWater.Start((ushort)view.Y.Floor(),
+                    (ushort)(DynamicWater?.GetSurfaceY(view) ?? 0));
                 break;
             case Event.LandingEffect: BubbleCrabEffect.Request(this, false); break;
             case Event.SummonEffect: BubbleCrabEffect.Request(this, true); break;
