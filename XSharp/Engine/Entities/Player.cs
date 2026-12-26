@@ -680,11 +680,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool ShouldStartPreWalk => baseHSpeed == Physics.PreWalkingSpeed &&
         (!Shooting || UsesOriginalWalkClock);
 
-    // X1 $81:8453 clears +$4F on a side stop. A button release instead
-    // starts a fast-resume window at $81:8466.
+    // X1 $81:8453 and X3 $04:842A clear +$4F on a side stop.
+    // A button release starts a fast-resume window instead.
     private void StopAtWalkingContact()
     {
-        if (Physics is StrictMegaManXPhysicsProfile)
+        if (Physics is StrictMegaManXPhysicsProfile or MegaManX3PhysicsProfile)
             WalkingResumeUpdatesRemaining = 0;
         skipIdleTransitionMotion = true;
     }
@@ -1168,6 +1168,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             landingFramesRemaining = Physics.LandingDuration;
         if (Physics is StrictMegaManXPhysicsProfile && this.state != state)
             CaptureX1RequestImage(state);
+        else if (this.state != state && UsesOriginalWalkClock)
+            CaptureWalkingRequestImage(state);
         if (state == PlayerState.WALK && this.state != state)
             x1WalkGunFrame = x1WalkGunRemaining = 0;
         if (state == PlayerState.FALL && this.state != state)
@@ -1975,13 +1977,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 x1ControllerGunPose = null;
                 UpdateX1ChargeEffects();
             }
-            else if (Physics is MegaManX2PhysicsProfile && (Engine.SelectedSpecialWeapon is { } weapon
-                ? weapon.ChargeGame == Content.OriginalGame.X2
-                : UsesNativeCharge || Engine.PlayerBuster is Players.MegaManX2BusterProfile))
+            else if (Physics switch
+            {
+                MegaManX2PhysicsProfile => Engine.SelectedSpecialWeapon is { } weapon
+                    ? weapon.ChargeGame == Content.OriginalGame.X2
+                    : UsesNativeCharge || Engine.PlayerBuster is Players.MegaManX2BusterProfile,
+                MegaManX3PhysicsProfile => UsesNativeCharge && NativeChargeGame == Content.OriginalGame.X3,
+                _ => false
+            })
             {
                 // $08:9602 runs $08:BBD1 before dispatching the outgoing
                 // ground action. $08:9CBA fires before $08:9CCF requests a
                 // fall, including the base buster and special weapons.
+                // X3 also calls $04:AB61 at $04:8207 before support is
+                // checked (e.g. $04:8A81 on the last grounded dash tick).
                 UpdateWeaponInput();
                 UpdateBusterChargeEffects();
             }

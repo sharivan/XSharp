@@ -5,6 +5,10 @@ namespace XSharp.Engine;
 /// </summary>
 public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
 {
+    // $04:8322 decrements +4F before reading direction. $04:8333
+    // requests $02 or $04, leaving motion to the following update.
+    public override bool UseOriginalWalkingStartTiming => true;
+
     public MegaManX3PhysicsProfile()
     {
         Name = "x3";
@@ -12,6 +16,13 @@ public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
         // ($04:841C) returns from it and enters $04:845C in the same update.
         PrepareGroundJumpImpulse = true;
         LaunchWalkingJumpImmediately = true;
+        // $04:83D2 tail-calls $04:B900 on the last pre-walk tick.
+        // The velocity at +1A is only replaced on entry to $04:83EC.
+        PreserveWalkingTransitionVelocity = true;
+        // $04:8422 clears +4F against a wall. $04:8438 sets it to
+        // ten on release, then requests idle without integrating +1A.
+        UseOriginalWalkingStopTiming = true;
+        UseOriginalWalkingResumeTiming = true;
         // $04:8517 tests the latched +5E floor bit before dispatching
         // $04:85B8, which can enter full walk in this same update.
         DeferFlatFloorContact = true;
@@ -29,6 +40,9 @@ public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
         // $04:AFA6 resolves facing via $04:A62A and applies signed +5C
         // before integration, including the first steer after a wall kick.
         PauseOnAirTurn = false;
+        // $04:8328 calls the same facing routine before requesting
+        // movement. Turning consumes the request tick, not an extra tick.
+        PauseOnGroundTurn = false;
         // $04:8A99 requests post-dash before moving on release.
         UseOriginalDashStopTiming = true;
         // $04:83C1/$842F/$8A81 request fall before moving beyond a ledge.

@@ -55,14 +55,75 @@ cursors span $CEBD..$CEDE in steps of three. Leave unrelated cursors alone.
 
 With XSHARP_TEST_X2_CAPTURES or XSHARP_TEST_X3_CAPTURES set, the Windows
 regression runner passes each capture folder to LevelSmoke via
-`--movie-held-charge=<folder>`. It compares the initial hold through the
-last sample before the first other command. Only sample zero supplies
-player state. The X3 clock can hold a task on a repeated capture. The
-checks cover the input cursor, charge and palette registers, stock, selected
-weapon, absence of shots, HP, facing, idle image and countdown, subpixel
-position, velocity and camera. The managed tests include sparse records
-for runs without local movies. These checks do not qualify the entire
-recording for the verified-movie list.
+`--movie-held-charge=<folder>`. Only sample zero supplies player state.
+The X3 clock can hold a task on a repeated capture. Each sample checks the
+input cursor, charge and palette registers, stock, selected weapon, absence
+of shots, HP, facing, controller, presentation image, subpixel position,
+velocity and camera. The check includes countdowns for idle, walk and air
+cells. It compares the selected image before drawing. It does not compare
+composited pixels, all entities or complete movies.
+
+| Recording | Inclusive range | Last action covered |
+| --- | --- | --- |
+| Moth Stage (reaching the capsule) | 0–60 | First dash jump and descent before the next charge phase |
+| Catfish Stage (heart tank) | 0–63 | Dash off the ledge and fall before wall contact |
+| Catfish Stage (climbing to body armor) | 0–99 | Second dash jump before the arm shot |
+
+### X3 ground control while charging
+
+The player direct page is $09D8. The primary and secondary actions are
++$02/+$03. The image at +$17 can still belong to the preceding action.
+Horizontal velocity at +$1A is signed in 1/256 pixel units, +$4E counts
+pre-walk ticks, +$4F selects fast resume, +$5C holds the speed magnitude
+and +$5E contains the side and support bits. Selected X3 US paths follow.
+
+~~~asm
+04:8207  JSR $AB61        ; service charge before the ground action
+04:8322  LDA $4F
+04:8324  BEQ $8328
+04:8326  DEC $4F          ; 1 becomes 0 before testing the direction
+04:8328  JSR $A62A        ; left/right selects facing at +$69
+04:832B  BEQ $8341
+04:832D  JSL $04C9E3      ; test the previous side
+04:8331  BCS $8341
+04:8333  LDA #$02
+04:8335  JSR $B900        ; request pre-walk
+04:8338  LDA $4F
+04:833A  BEQ $8341
+04:833C  LDA #$04
+04:833E  JMP $B900        ; resume full walk when time remains
+
+04:83D2  DEC $4E
+04:83D4  BNE $83DB
+04:83D6  LDA #$04
+04:83D8  JMP $B900        ; keep the previous speed and image
+04:83DB  JSR $B862        ; only integrate while the timer is nonzero
+04:B900  STA $02
+04:B902  STZ $03
+04:B904  RTS
+
+04:842A  STZ $4F          ; walking into a wall cancels fast resume
+04:842C  JMP $A6EA
+04:8438  JSR $A62A        ; walking on supported ground
+04:843B  BNE $8444
+04:843D  LDA #$0A
+04:843F  STA $4F          ; release instead renews fast resume
+04:8441  JMP $A6EA
+
+04:8A81  LDA $5E
+04:8A83  BIT #$04
+04:8A85  BNE $8A8D
+04:8A87  JSR $B645        ; retire the dash effect on loss of support
+04:8A8A  JMP $A75B        ; request fall after charge already advanced
+~~~
+
+Catfish heart samples 21 and 26 request pre-walk and walk to the right.
+Climb samples 25 and 30 do so to the left. The last pre-walk update keeps
+speed ±$0100 with no X displacement. The next action uses $04:83EC and
+$04:B905 to select $0178. The 11 capture streams include 34 pre-walk to
+walk requests with the previous image retained, 28 with $51 and six
+with $31. Heart samples 56–58 advance the charge counter 159, 160, 161.
+The middle update has action $08/00 with the outgoing dash image.
 
 ## Neon Jump launch
 

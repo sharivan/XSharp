@@ -122,7 +122,7 @@ public partial class Player
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
-            if (X1RequestPresentation is { } request && RenderX1Cell(animation, target, request.Sequence, request.Index))
+            if (MovementRequestPresentation is { } request && RenderX1Cell(animation, target, request.Sequence, request.Index))
                 return;
             if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;

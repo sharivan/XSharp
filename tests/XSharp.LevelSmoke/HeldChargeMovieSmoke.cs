@@ -11,6 +11,37 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class HeldChargeMovieSmoke
 {
+    private static PropertyInfo PlayerProperty(string name) =>
+        typeof(Player).GetProperty(name, BindingFlags.Instance | BindingFlags.NonPublic) ??
+            throw new MissingMemberException(nameof(Player), name);
+
+    // Read the presentation chosen by the renderer independently of the
+    // controller. On a request tick they deliberately disagree.
+    private static readonly PropertyInfo Dash = PlayerProperty("HorizontalDashPresentation");
+    private static readonly PropertyInfo Air = PlayerProperty("AirPresentation");
+    private static readonly PropertyInfo Walk = PlayerProperty("WalkingPresentationIndex");
+    private static readonly PropertyInfo WalkTimer = PlayerProperty("WalkingPresentationTicks");
+
+    private static (int Image, int? Ticks) MovementPose(Player x)
+    {
+        if (Dash.GetValue(x) is ValueTuple<OriginalGame, byte, string> dash)
+            return (dash.Item2, null);
+        if (x.MovementRequestPresentation is { } request)
+            return (request.Image, null);
+        if (Air.GetValue(x) is Player.X1AirPose air)
+            return (air.Image, air.Ticks);
+        if (Walk.GetValue(x) is int index && WalkTimer.GetValue(x) is byte ticks)
+        {
+            ReadOnlySpan<int> offsets = [0, 1, 3, 6, 9, 12, 14, 16, 19, 22];
+            int cell = offsets.IndexOf(index);
+            if (cell >= 0 && x.CurrentAnimationName == "Walking")
+                return (3 + cell, ticks);
+        }
+        if (x.CurrentAnimationName == "PreWalking")
+            return (0x51, null);
+        throw new InvalidDataException($"Unrecognized movement pose {x.State}/{x.CurrentAnimationName}.");
+    }
+
     public static int Run(BaseEngine engine, string folder)
     {
         for (int i = 0; i < 1200 && engine.Player is not { Alive: true, State: PlayerState.STAND }; i++)
@@ -30,14 +61,14 @@ internal static class HeldChargeMovieSmoke
             engine.Demo.StartPartialPlayback(movie);
         scene.Position = 0;
 
-        var charge = typeof(Player).GetProperty("NativeBusterChargeState", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var charge = PlayerProperty("NativeBusterChargeState");
         var mismatches = new Dictionary<string, string>();
         int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(sample.AsSpan(offset));
         int samples = Word(0x9EC) switch
         {
-            0xA4D1 => 33, // Moth, approaching the capsule
-            0xCEC3 => 21, // Catfish, heart tank
-            0xCEBD => 25, // Catfish, climb to body armor
+            0xA4D1 => 61,  // Moth, through the first dash jump before arm storage
+            0xCEC3 => 64,  // Catfish, heart tank through the first airborne descent
+            0xCEBD => 100, // Catfish, climb to body armor up to the arm shot
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
         };
         int frame = 0;
@@ -47,12 +78,12 @@ internal static class HeldChargeMovieSmoke
                 mismatches.TryAdd(field, $"{field} at {frame}: {detail}");
         }
 
-        // Compare only the initial uninterrupted hold. No later sample is
+        // Compare the initial hold through movement. No later sample is
         // supplied to the player, camera, palette or animation controllers.
-        for (; frame <= movie.FrameCount; frame++)
+        for (; frame < samples && frame <= movie.FrameCount; frame++)
         {
             scene.ReadExactly(sample);
-            if (Word(0xA0E) != 0x4000 || sample[0x9DA] != 0 || sample[0x9DB] != 2)
+            if ((Word(0xA0E) & 0x4000) == 0)
                 break;
             if (frame > 0)
                 BaseEngine.RunSingleFrame();
@@ -80,8 +111,29 @@ internal static class HeldChargeMovieSmoke
             Check(x.Origin == position, "position", $"{x.Origin} vs {position}");
             Check(x.Velocity == velocity, "velocity", $"{x.Velocity} vs {velocity}");
             Check(engine.Camera.LeftTop == camera, "camera", $"{engine.Camera.LeftTop} vs {camera}");
-            Check(x.State == PlayerState.STAND && x.Direction == ((sample[0x9E9] & 64) == 0 ? Direction.LEFT : Direction.RIGHT)
+            Check(x.Direction == ((sample[0x9E9] & 64) == 0 ? Direction.LEFT : Direction.RIGHT)
                 && x.Health == (sample[0x9FF] & 127), "player", $"{x.State} {x.Direction} {x.Health}");
+            bool controller = sample[0x9DA] switch
+            {
+                0 => x.Standing && sample[0x9DB] == 2,
+                2 => x.PreWalking,
+                4 => x.WalkingOnly,
+                6 => x.State is PlayerState.JUMP or PlayerState.GOING_UP,
+                8 => x.Falling,
+                0x14 => x.Dashing,
+                0x20 => x.PostDashing,
+                _ => false
+            };
+            Check(controller, "controller", $"{x.State} vs {sample[0x9DA]:X2}/{sample[0x9DB]:X2}");
+            if (sample[0x9DA] != 0)
+            {
+                var movement = MovementPose(x);
+                Check(movement.Image == (sample[0x9EF] & 127), "movement pose",
+                    $"{x.State} image {movement.Image} vs {sample[0x9EF] & 127}");
+                if (movement.Ticks is int remaining)
+                    Check(remaining == sample[0x9EB], "movement clock", $"{remaining} vs {sample[0x9EB]}");
+                continue;
+            }
             int shown = x.CurrentAnimation.CurrentFrame;
             int end = Word(0x9EC) switch
             {
@@ -104,7 +156,7 @@ internal static class HeldChargeMovieSmoke
         }
         if (frame != samples || mismatches.Count != 0)
             throw new InvalidDataException($"Compared {frame}/{samples} samples. " + string.Join(" | ", mismatches.Values));
-        Console.WriteLine($"Matched {frame} initial snapshots including charge, weapon, idle pose, HP, motion and camera.");
+        Console.WriteLine($"Matched {frame} initial snapshots including charge, weapon, pose, HP, motion and camera.");
         return 0;
     }
 }
