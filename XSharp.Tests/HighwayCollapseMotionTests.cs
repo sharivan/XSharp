@@ -1,4 +1,5 @@
 using XSharp.Enemies.X1;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 using Section = XSharp.Enemies.X1.HighwayCollapseSection;
@@ -148,6 +149,35 @@ public sealed class HighwayCollapseMotionTests
         rig.Step();
         Assert.True(rig.Body.Falling);
         Assert.Equal("R+,L+", string.Join(",", rig.Events));
+    }
+
+    [Theory]
+    [InlineData(Section.LowerLeft)]
+    [InlineData(Section.UpperLeft)]
+    [InlineData(Section.UpperRight)]
+    public void SingleSlabDoesNotClaimSupportUntilTheFirstFallingUpdate(Section section)
+    {
+        var slab = new HighwayCollapseMotion((3984, 386), section);
+        var box = Player((3984, 345)); // Inclusive top edge of the $86:DA55 descriptor.
+        int bursts = 0, patches = 0;
+        void Step() => slab.Advance(box, true, _ => 0, (_, _) => bursts++, (_, _) => patches++);
+
+        // The first visit initializes the slab. The next arms its 30-tick delay.
+        Step();
+        Assert.Equal(30, slab.Delay);
+        for (int visit = 3; visit <= 32; visit++) Step();
+        Assert.True(slab.Falling);
+        Assert.Equal(2, bursts);
+        Assert.Equal(1, patches);
+        Assert.Equal(new Vector(3984, 386), slab.Origin);
+        Assert.False(slab.CarryPlayer);
+        Assert.Equal(0, slab.PlayerContact);
+        Assert.Equal(Vector.NULL_VECTOR, slab.PlayerDisplacement);
+        Step();
+        Assert.Equal(new Vector(3984, 386) + (0, FixedSingle.FromSubpixels(48)), slab.Origin);
+        Assert.True(slab.CarryPlayer);
+        Assert.Equal(4, slab.PlayerContact);
+        Assert.Equal(Vector.NULL_VECTOR, slab.PlayerDisplacement);
     }
 
     [Fact]
