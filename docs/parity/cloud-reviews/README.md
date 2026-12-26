@@ -45,6 +45,8 @@ For X1 movement, compare [held and released wall kicks](../native-wall-dash/READ
 For all three inventory paths, check [armor bits and the pause-menu index](../native-pause-armor/README.md).
 In X2 check the [Bubble Crab waterline](../native-crab-waterline/README.md) and [searchlight acquisition](../native-searchlight-bounds/README.md).
 For X3 see [the timing of ice motion](../native-ice-handoff/README.md) on the two stage 02 slopes.
+For X2, compare [Wire Sponge and ten links](../native-wire-handoff/README.md) and [Rideroid G landing, contact and jump decisions](../native-rideroid-contact/README.md).
+For X3, check [Bit and Byte on eight retreat clocks](../native-officer-retreat/README.md).
 For X1 defeat effects, check [late smoke and scatter allocation](../native-boss-scatter/README.md).
 For X2 opening contacts, check the [Pararoid corner and floor probes](../native-pararoid-surfaces/README.md).
 For X3 swimming, compare [Frog renewal and surface acceleration](../native-frog-swim/README.md).

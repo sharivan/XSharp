@@ -2223,6 +2223,91 @@
       "limitations": "The inputs isolate a dependency. The two exceptional starting heights still need a reachable room entrance.",
       "nextCheck": "Log $1F40 at allocation, after initialization and before the first store. Keep the complete private Y and residual fraction separate from the shared integer word.",
       "targets": {}
+    },
+    {
+      "id": "wire-links",
+      "title": "Wire Sponge counts the landing visit separately and retrieves each guard link",
+      "game": "X2",
+      "scope": "Landing marker and reversal",
+      "evidence": "native-code/x2/x2-shared-049a56.md",
+      "tests": {
+        "test_x2_bank03_wire_order": [
+          "test_guard_marker_sets_links_before_the_main_hook_moves",
+          "test_entry_snap_and_guard_owner_release_in_both_placed_rooms"
+        ],
+        "test_native_wire_handoff": [
+          "test_landing_acknowledgement_retains_twenty_subsequent_visits",
+          "test_return_moves_every_link_without_displacing_the_hook",
+          "test_projectile_first_order_keeps_the_initial_extension_and_releases_the_links_first"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs",
+        "XSharp.Bosses.X2/Controllers/WireSpongeHook.cs"
+      ],
+      "setup": "Supply the hook floor at Y=159 on setup visit 67 and owner marker on 68. For guard use owner (208,160), player X=150, roll 11, ten links and no wall. Compare both the isolated hook and the $00:CED4 order.",
+      "observed": "At setup visit 93 the CPU timer is 20. On guard cast the hook has not moved at the end of the projectile-first pass. Its extension is 10. The owner takes signal 2 on relative visit 41 and the hook retires on 42.",
+      "implementation": "In the [managed comparison](../native-wire-handoff/README.md) the timer is 19 at acknowledgement. The scheduled cast has extension 0 on the first visit. On retrieval, 158 of 430 link positions or retirements differ. An isolated comparison agrees on all 42 hook rows but differs on 164 of 420 link rows.",
+      "limitations": "A submission request, a visibility flag and a rendered pixel are different observations. The managed fixture explicitly supplies order.",
+      "nextCheck": "Record the order of hook, owner and individual link visits in the engine. Capture the extension before the owner animation marker and at each release.",
+      "targets": {}
+    },
+    {
+      "id": "rideroid-edges",
+      "title": "Rideroid G keeps contact at equality and draws again on a wall plus shot",
+      "game": "X2",
+      "scope": "Boarding, fist bounds and jump precedence",
+      "evidence": "native-code/x2/x2-shared-039d5c.md",
+      "tests": {
+        "test_x2_bank03_rideroid": [
+          "test_exact_landing_claim_adds_one_arc_step_before_contact_and_terrain",
+          "test_fist_sweep_keeps_both_equality_edges_on_each_axis",
+          "test_walk_incoming_shot_precedes_wall_force_but_follows_height_force"
+        ],
+        "test_native_rideroid_contact": [
+          "test_the_claimed_armor_keeps_the_arc_before_the_final_tile_snap",
+          "test_both_sides_centers_and_corners_of_each_reach",
+          "test_the_decision_and_number_of_draws_for_every_wall_and_shot_combination"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+        "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+        "XSharpShared/Math/Fixed/Geometry/Box.cs"
+      ],
+      "setup": "Claim the armor on landing with X displaced by ±32. At $03:9D5C sample 534 positions around both sides of each fist. From (100,100) set X to (178,77), give the pilot a wall and a shot together on visit 2, then trace visit 3.",
+      "observed": "The pilot still advances its last arc step when X claims the armor. The original fist hits 478 samples, including axis equality and all four corners. With the wall and the shot together a second RNG draw sends seed $013E left and seed $023B right.",
+      "implementation": "The [measured motion](../native-rideroid-contact/README.md) returns a zero landing delta after the claim and 430 positive box tests. Both wall-plus-shot paths jump to the right without a second draw.",
+      "limitations": "Standing player and active fist only. The fixture compares requested landing motion before the terrain correction. The level and weapon schedulers supply the wall and shot bits in gameplay.",
+      "nextCheck": "Log $00:D919 before snapping, check contact equality separately on each axis and compare the RNG index even when the jump goes in the same direction.",
+      "targets": {}
+    },
+    {
+      "id": "officer-exit",
+      "title": "Bit and Byte use a global retreat clock and retain their slots after crossing the top",
+      "game": "X3",
+      "scope": "Nonlethal officer exit",
+      "evidence": "native-code/x3/x3-shared-05a9cb.md",
+      "tests": {
+        "test_x3_officer_defeat": [
+          "test_retreat_unsigned_threshold_equality_and_step_byte_wrap",
+          "test_retreat_no_palette_task_and_all_eight_global_clock_phases"
+        ],
+        "test_native_officer_retreat": [
+          "test_native_decision_and_actual_release_have_different_clocks",
+          "test_height_control_separates_the_initial_offset_from_motion"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Bosses.X3/Controllers/BitControl.cs",
+        "XSharp.Bosses.X3/Controllers/ByteControl.cs"
+      ],
+      "setup": "Use the stage 01 room at (5888,1280), begin at $07:92FF or $3C:C86E and align the retreat decision at $05:A9B2. Sweep the eight global clock residues at both starting heights.",
+      "observed": "On phase 0 Bit reaches Y=−70 on visit 46 and releases the slot on 78. On phase 3 Byte reaches Y=134 on visit 1. In the phase 0 control Byte tests against −48, stops at −54 on visit 44 and keeps the slot until 76.",
+      "implementation": "The [two C# controllers](../native-officer-retreat/README.md) use a local clock. Bit enters Exit on 46. Byte reaches Y=137 on visit 1 of the phase 3 comparison. With phase 0 the −64 threshold keeps Byte moving to 356 on visit 45.",
+      "limitations": "Controller Exit alone does not establish whole-entity removal. This is an isolated CPU and controller alignment using the selected dialogue path.",
+      "nextCheck": "Compare the global clock at the first retreat update and measure the slot and room timer for 32 visits after the upper bound.",
+      "targets": {}
     }
   ],
   "measurements": {

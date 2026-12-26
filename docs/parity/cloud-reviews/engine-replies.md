@@ -1144,3 +1144,50 @@ agree, but completion takes 6,274 versus 3,138 suspensions. All
 eight clock residues retain the 3,136 difference. In a control
 with the native step changed to two, the suspension counts match.
 These are worker visits under the stated scheduling assumptions.
+
+## Guard links, armor and officer retreat
+
+Read `8b55be082cd51cbf4cadb55d0af5de5a6eadd650` again after fetching
+the research branch. The Windows file is unchanged. The reference
+for these comparisons is the published C# checkout, with X2 and X3
+USA as identified above. The seven .NET fixture cases reproduced the
+recorded measurements. They do not include the private Windows edits.
+
+### `wire-links`
+
+For X2 start Wire Sponge at (208,160), player X=150, roll 11 and no
+wall. In the [projectile-first guard order](../native-wire-handoff/README.md)
+through `$00:CED4`, the hook stays at X=208 on the marker visit.
+The extension is already 10, versus 0 in the supplied C# order.
+At 41 the owner takes signal 2 and releases the last link. At 42
+the hook retires. The 430 scheduled comparisons differ on 158
+link positions or retirements. Separately, give the landing hook
+a floor at Y=159 on setup visit 67 and the body marker on 68.
+At acknowledgement, visit 93, the timer is 20 versus 19. Positions
+and the landing pulse agree.
+
+### `rideroid-edges`
+
+X2 `$03:9D5C` tests equality at both edges of the standing player's
+hitbox. The [534-point sweep](../native-rideroid-contact/README.md)
+found 48 contacts missed by the rectangle test. Check the endpoints
+and four corners separately for each reach and facing. At `$03:9935`
+a claim on the landing visit still advances the last arc step before
+the snap. The measured controller changes action without that move.
+
+The first RNG difference is on the third update from Pause at
+(100,100) with X at (178,77), wall and weapon pulse together on
+the second update. Seed `$013E` gives horizontal delta −376 versus
++376, in 1/256 pixel units. Seed `$023B` gives +376 on both paths.
+Both native cases draw a second word. Neither measured C# case does.
+
+### `officer-exit`
+
+For X3 at (5888,1280) align `$05:A9B2` with the retreat decision
+after the text. [All eight clock phases](../native-officer-retreat/README.md)
+keep the 32-visit native slot delay after crossing the upper edge.
+Bit at phase zero has matching Y through visit 46. The CPU still
+holds its slot until 78. Byte at phase three differs on visit 1
+with Y=134 versus 137. At phase zero the threshold is −48 versus
+−64. On visit 45 the CPU retains −54 and the controller reaches
+356. Log the room timer and entity removal separately from Exit.

@@ -60,6 +60,9 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X3 | [Late terrain sampling delays the first X3 slope displacement](#ice-start) | Standing movement | Separate tool |
 | X3 | [The leftward ice transition preserves a final full displacement](#ice-left) | Ice to level ice | Separate tool |
 | X2 | [Bubble Crab compares the shared waterline before publishing its first step](#crab-line) | Startup with a retained waterline | Separate tool |
+| X2 | [Wire Sponge counts the landing visit separately and retrieves each guard link](#wire-links) | Landing marker and reversal | Separate tool |
+| X2 | [Rideroid G keeps contact at equality and draws again on a wall plus shot](#rideroid-edges) | Boarding, fist bounds and jump precedence | Separate tool |
+| X3 | [Bit and Byte use a global retreat clock and retain their slots after crossing the top](#officer-exit) | Nonlethal officer exit | Separate tool |
 
 ## Run from the XSharp root
 
@@ -1982,3 +1985,112 @@ Log $1F40 at allocation, after initialization and before the first store. Keep t
 - `test_x2_water.X2Water.test_bubble_all_sixteen_targets_and_fractional_holds`
 - `test_native_crab_waterline.CrabWaterlineTests.test_inherited_value_is_tested_before_the_first_local_store`
 - `test_native_crab_waterline.CrabWaterlineTests.test_long_run_is_an_independent_cycle_control`
+
+<a id="wire-links"></a>
+
+## X2 · Wire Sponge counts the landing visit separately and retrieves each guard link
+
+[Native evidence](../native-code/x2/x2-shared-049a56.md)
+
+**Setup**
+
+Supply the hook floor at Y=159 on setup visit 67 and owner marker on 68. For guard use owner (208,160), player X=150, roll 11, ten links and no wall. Compare both the isolated hook and the $00:CED4 order.
+
+**Native result**
+
+At setup visit 93 the CPU timer is 20. On guard cast the hook has not moved at the end of the projectile-first pass. Its extension is 10. The owner takes signal 2 on relative visit 41 and the hook retires on 42.
+
+**XSharp**
+
+In the [managed comparison](../native-wire-handoff/README.md) the timer is 19 at acknowledgement. The scheduled cast has extension 0 on the first visit. On retrieval, 158 of 430 link positions or retirements differ. An isolated comparison agrees on all 42 hook rows but differs on 164 of 420 link rows.
+
+**Scope**
+
+A submission request, a visibility flag and a rendered pixel are different observations. The managed fixture explicitly supplies order.
+
+**Next check**
+
+Record the order of hook, owner and individual link visits in the engine. Capture the extension before the owner animation marker and at each release.
+
+### Files and tests
+
+- `XSharp.Bosses.X2/Controllers/WireSpongeControl.cs`
+- `XSharp.Bosses.X2/Controllers/WireSpongeHook.cs`
+- `test_x2_bank03_wire_order.X2Bank03WireOrder.test_guard_marker_sets_links_before_the_main_hook_moves`
+- `test_x2_bank03_wire_order.X2Bank03WireOrder.test_entry_snap_and_guard_owner_release_in_both_placed_rooms`
+- `test_native_wire_handoff.WireHandoffTests.test_landing_acknowledgement_retains_twenty_subsequent_visits`
+- `test_native_wire_handoff.WireHandoffTests.test_return_moves_every_link_without_displacing_the_hook`
+- `test_native_wire_handoff.WireHandoffTests.test_projectile_first_order_keeps_the_initial_extension_and_releases_the_links_first`
+
+<a id="rideroid-edges"></a>
+
+## X2 · Rideroid G keeps contact at equality and draws again on a wall plus shot
+
+[Native evidence](../native-code/x2/x2-shared-039d5c.md)
+
+**Setup**
+
+Claim the armor on landing with X displaced by ±32. At $03:9D5C sample 534 positions around both sides of each fist. From (100,100) set X to (178,77), give the pilot a wall and a shot together on visit 2, then trace visit 3.
+
+**Native result**
+
+The pilot still advances its last arc step when X claims the armor. The original fist hits 478 samples, including axis equality and all four corners. With the wall and the shot together a second RNG draw sends seed $013E left and seed $023B right.
+
+**XSharp**
+
+The [measured motion](../native-rideroid-contact/README.md) returns a zero landing delta after the claim and 430 positive box tests. Both wall-plus-shot paths jump to the right without a second draw.
+
+**Scope**
+
+Standing player and active fist only. The fixture compares requested landing motion before the terrain correction. The level and weapon schedulers supply the wall and shot bits in gameplay.
+
+**Next check**
+
+Log $00:D919 before snapping, check contact equality separately on each axis and compare the RNG index even when the jump goes in the same direction.
+
+### Files and tests
+
+- `XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs`
+- `XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs`
+- `XSharpShared/Math/Fixed/Geometry/Box.cs`
+- `test_x2_bank03_rideroid.X2Bank03Rideroid.test_exact_landing_claim_adds_one_arc_step_before_contact_and_terrain`
+- `test_x2_bank03_rideroid.X2Bank03Rideroid.test_fist_sweep_keeps_both_equality_edges_on_each_axis`
+- `test_x2_bank03_rideroid.X2Bank03Rideroid.test_walk_incoming_shot_precedes_wall_force_but_follows_height_force`
+- `test_native_rideroid_contact.RideroidContactTests.test_the_claimed_armor_keeps_the_arc_before_the_final_tile_snap`
+- `test_native_rideroid_contact.RideroidContactTests.test_both_sides_centers_and_corners_of_each_reach`
+- `test_native_rideroid_contact.RideroidContactTests.test_the_decision_and_number_of_draws_for_every_wall_and_shot_combination`
+
+<a id="officer-exit"></a>
+
+## X3 · Bit and Byte use a global retreat clock and retain their slots after crossing the top
+
+[Native evidence](../native-code/x3/x3-shared-05a9cb.md)
+
+**Setup**
+
+Use the stage 01 room at (5888,1280), begin at $07:92FF or $3C:C86E and align the retreat decision at $05:A9B2. Sweep the eight global clock residues at both starting heights.
+
+**Native result**
+
+On phase 0 Bit reaches Y=−70 on visit 46 and releases the slot on 78. On phase 3 Byte reaches Y=134 on visit 1. In the phase 0 control Byte tests against −48, stops at −54 on visit 44 and keeps the slot until 76.
+
+**XSharp**
+
+The [two C# controllers](../native-officer-retreat/README.md) use a local clock. Bit enters Exit on 46. Byte reaches Y=137 on visit 1 of the phase 3 comparison. With phase 0 the −64 threshold keeps Byte moving to 356 on visit 45.
+
+**Scope**
+
+Controller Exit alone does not establish whole-entity removal. This is an isolated CPU and controller alignment using the selected dialogue path.
+
+**Next check**
+
+Compare the global clock at the first retreat update and measure the slot and room timer for 32 visits after the upper bound.
+
+### Files and tests
+
+- `XSharp.Bosses.X3/Controllers/BitControl.cs`
+- `XSharp.Bosses.X3/Controllers/ByteControl.cs`
+- `test_x3_officer_defeat.X3OfficerDefeatTests.test_retreat_unsigned_threshold_equality_and_step_byte_wrap`
+- `test_x3_officer_defeat.X3OfficerDefeatTests.test_retreat_no_palette_task_and_all_eight_global_clock_phases`
+- `test_native_officer_retreat.OfficerRetreatTests.test_native_decision_and_actual_release_have_different_clocks`
+- `test_native_officer_retreat.OfficerRetreatTests.test_height_control_separates_the_initial_offset_from_motion`
