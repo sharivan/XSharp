@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 471 additional test methods exercise the 328 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 552 additional test methods exercise the 377 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -441,5 +441,69 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`7E:253A`](../native-code/x3/x3-shared-0884e4.md) | `08:853A` | `04053A` | 8/8 | 2 | — | Odd opening IRQ, two channel-zero requests and scroll publication |
 | X3 | [`7E:2564`](../native-code/x3/x3-shared-0884e4.md) | `08:8564` | `040564` | 8/8 | 2 | — | Odd opening IRQ, two channel-zero requests and scroll publication |
 | X3 | [`7E:25A1`](../native-code/x3/x3-shared-0884e4.md) | `08:85A1` | `0405A1` | 8/8 | 2 | — | Odd opening IRQ, two channel-zero requests and scroll publication |
+
+## X1 ride armor, weapons and player motion scripts
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`83:871D`](../native-code/x1/x1-shared-83871d.md) | `83:871D` | `01871D` | 8/8 | 2 | — | Ride Armor air punch direction, walk and jump speeds |
+| X1 | [`83:875B`](../native-code/x1/x1-shared-83875b.md) | `83:875B` | `01875B` | 8/8 | 7 | — | Ride Armor double tap and button arbitration |
+| X1 | [`83:879E`](../native-code/x1/x1-shared-83875b.md) | `83:879E` | `01879E` | 8/8 | 6 | — | Ride Armor double tap and button arbitration |
+| X1 | [`83:87BB`](../native-code/x1/x1-shared-8387bb.md) | `83:87BB` | `0187BB` | 8/8 | 4 | — | Ride Armor activation range and post-contact clamps |
+| X1 | [`83:8810`](../native-code/x1/x1-shared-838810.md) | `83:8810` | `018810` | 8/8 | 5 | — | Ride Armor rider visibility, recoil movement and terminal countdown |
+| X1 | [`83:88C4`](../native-code/x1/x1-shared-838810.md) | `83:88C4` | `0188C4` | 8/8 | 4 | — | Ride Armor rider visibility, recoil movement and terminal countdown |
+| X1 | [`83:8948`](../native-code/x1/x1-shared-8387bb.md) | `83:8948` | `018948` | 8/8 | 5 | — | Ride Armor activation range and post-contact clamps |
+| X1 | [`83:8969`](../native-code/x1/x1-shared-838969.md) | `83:8969` | `018969` | 8/8 | 3 | — | Ride Armor dash continuation and punch movement |
+| X1 | [`83:9DC5`](../native-code/x1/x1-shared-839dc5.md) | `83:9DC5` | `019DC5` | 8/8 | 3 | — | Charged Rolling Shield position after contact, blink and release |
+| X1 | [`83:A55B`](../native-code/x1/x1-shared-83a55b.md) | `83:A55B` | `01A55B` | 8/8 | 3 | — | Shotgun Ice sled breakup and deferred debris velocities |
+| X1 | [`83:B3C7`](../native-code/x1/x1-shared-83b3c7.md) | `83:B3C7` | `01B3C7` | 8/8 | 4 | — | Armored Armadillo nonlethal body contact and player HP latch |
+| X1 | [`83:BACA`](../native-code/x1/x1-shared-83baca.md) | `83:BACA` | `01BACA` | 8/8 | 2 | — | Armored Armadillo shock slide and five mirrored armor fragments |
+| X1 | [`84:8705`](../native-code/x1/x1-shared-848705.md) | `84:8705` | `020705` | 8/8 | 2 | — | Foreground inspection mode, five numeric records and the following cursor update |
+| X1 | [`84:9FF2`](../native-code/x1/x1-shared-849ff2.md) | `84:9FF2` | `021FF2` | 8/8 | 3 | — | Stage 05 checkpoint actor and the distinct player wait action $46 |
+| X1 | [`84:A014`](../native-code/x1/x1-shared-84a014.md) | `84:A014` | `022014` | 8/8 | 3 | — | Sigma terminal ramp, player action $34 and camera exit |
+| X1 | [`84:A01D`](../native-code/x1/x1-shared-84a01d.md) | `84:A01D` | `02201D` | 8/8 | 3 | — | Capsule exit request and the one-visit crystal marker |
+| X1 | [`84:A026`](../native-code/x1/x1-shared-84a026.md) | `84:A026` | `022026` | 8/8 | 4 | — | Two requests for player action $3C and actor $67's grip offsets |
+| X1 | [`84:A038`](../native-code/x1/x1-shared-84a038.md) | `84:A038` | `022038` | 8/8 | 3 | — | Arm Parts award, forced input and delayed action $40 release |
+| X1 | [`84:B479`](../native-code/x1/x1-shared-84b479.md) | `84:B479` | `023479` | 8/8 | 2 | — | Thunder Slimer landing, alternating BG2 scroll buffers and the staged HDMA list |
+| X1 | [`84:B514`](../native-code/x1/x1-shared-84b479.md) | `84:B514` | `023514` | 16/16 | 2 | — | Thunder Slimer landing, alternating BG2 scroll buffers and the staged HDMA list |
+
+## Pose cache and transfer queues
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:949C`](../native-code/x2/x2-shared-08949c.md) | `08:949C` | `04149C` | 8/8 | 3 | 08:94B3 | Player pose cache and conditional queue call |
+| X1 | [`84:8FCA`](../native-code/x1/x1-service-848fca.md) | `84:8FCA` | `020FCA` | 8/8 | 2 | — | Pose requests and the eight-byte OBJ transfer queue |
+| X2 | [`08:C9B8`](../native-code/x2/x2-service-08c9b8.md) | `08:C9B8` | `0449B8` | 8/8 | 5 | — | Pose upload requests and the eight-byte VRAM queue |
+| X3 | [`04:BCA2`](../native-code/x3/x3-service-04bca2.md) | `04:BCA2` | `023CA2` | 8/8 | 2 | — | Pose changes queue VRAM transfers for bosses and claws |
+| X3 | [`04:BC95`](../native-code/x3/x3-service-04bca2.md) | `04:BC95` | `023C95` | 8/8 | 1 | — | Pose changes queue VRAM transfers for bosses and claws |
+
+## X2 grabs, channel transfers and item selection
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:A371`](../native-code/x2/x2-shared-04a371.md) | `04:A371` | `022371` | 8/16 | 1 | — | Wire Sponge ceiling hook allocation and early recovery |
+| X2 | [`04:B2E4`](../native-code/x2/x2-shared-04b2e4.md) | `04:B2E4` | `0232E4` | 8/8 | 3 | — | Magna Centipede final body orientation merge |
+| X2 | [`04:B538`](../native-code/x2/x2-shared-04b538.md) | `04:B538` | `023538` | 8/8 | 2 | — | Magna Centipede pull and throw publish integer coordinates |
+| X2 | [`04:B6A2`](../native-code/x2/x2-shared-04b6a2.md) | `04:B6A2` | `0236A2` | 8/8 | 3 | — | Magna Centipede four cumulative drain levels |
+| X2 | [`04:BBE8`](../native-code/x2/x2-shared-04bbe8.md) | `04:BBE8` | `023BE8` | 8/8 | 1 | — | Agile delayed copies, two lag offsets and final queue post |
+| X2 | [`04:BC3C`](../native-code/x2/x2-shared-04bc3c.md) | `04:BC3C` | `023C3C` | 8/8 | 3 | — | Agile reserves two child slots in descending role order |
+| X2 | [`04:BC6B`](../native-code/x2/x2-shared-04bc6b.md) | `04:BC6B` | `023C6B` | 8/8 | 2 | — | Agile Y history fill, rolling writes and sentinel clock |
+| X2 | [`04:BCD1`](../native-code/x2/x2-shared-04bcd1.md) | `04:BCD1` | `023CD1` | 8/8 | 1 | — | Three X-Hunter attribute clocks and expiry values |
+| X2 | [`04:D7C4`](../native-code/x2/x2-shared-04d7c4.md) | `04:D7C4` | `0257C4` | 8/8 | 3 | — | Opening actor $12 builds and retires channel-five horizontal scroll |
+| X2 | [`07:A60E`](../native-code/x2/x2-shared-07a60e.md) | `07:A60E` | `03A60E` | 8/8 | 2 | — | Garakuta Robot two ordered debris attempts after a nonterminal break |
+| X2 | [`07:DB87`](../native-code/x2/x2-shared-07db87.md) | `07:DB87` | `03DB87` | 8/8 | 1 | — | Sea Canthller next magnitude before the current motion step |
+| X2 | [`07:DC0B`](../native-code/x2/x2-shared-07dc0b.md) | `07:DC0B` | `03DC0B` | 8/8 | 4 | — | Sea Canthller exit selects four weapon-energy drops before the final signal |
+| X2 | [`07:F4F9`](../native-code/x2/x2-shared-07f4f9.md) | `07:F4F9` | `03F4F9` | 8/8 | 1 | — | Opening group four horizontal thresholds and the fall decision |
+| X2 | [`07:F50F`](../native-code/x2/x2-shared-07f50f.md) | `07:F50F` | `03F50F` | 8/16 | 3 | — | Opening group member two tests player overlap and latches contact |
+| X2 | [`04:BC92`](../native-code/x2/x2-shared-04bbe8.md) | `04:BC92` | `023C92` | 8/8 | 2 | — | Agile delayed copies, two lag offsets and final queue post |
+| X2 | [`04:BC81`](../native-code/x2/x2-shared-04bc6b.md) | `04:BC81` | `023C81` | 8/8 | 1 | — | Agile Y history fill, rolling writes and sentinel clock |
+| X2 | [`04:B8A4`](../native-code/x2/x2-shared-04bc6b.md) | `04:B8A4` | `0238A4` | 8/8 | 1 | 04:B8A8 | Agile Y history fill, rolling writes and sentinel clock |
+| X2 | [`04:BB60`](../native-code/x2/x2-shared-04bc6b.md) | `04:BB60` | `023B60` | 8/8 | 1 | 04:BB64 | Agile Y history fill, rolling writes and sentinel clock |
+| X2 | [`04:D70D`](../native-code/x2/x2-shared-04d7c4.md) | `04:D70D` | `02570D` | 8/8 | 2 | — | Opening actor $12 builds and retires channel-five horizontal scroll |
+| X2 | [`07:DAA2`](../native-code/x2/x2-shared-07dc0b.md) | `07:DAA2` | `03DAA2` | 8/8 | 2 | — | Sea Canthller exit selects four weapon-energy drops before the final signal |
+| X2 | [`01:D2B7`](../native-code/x2/x2-shared-07dc0b.md) | `01:D2B7` | `00D2B7` | 8/8 | 1 | — | Sea Canthller exit selects four weapon-energy drops before the final signal |
+| X2 | [`07:F423`](../native-code/x2/x2-shared-07f4f9.md) | `07:F423` | `03F423` | 8/8 | 1 | — | Opening group four horizontal thresholds and the fall decision |
+| X2 | [`07:F477`](../native-code/x2/x2-shared-07f4f9.md) | `07:F477` | `03F477` | 8/8 | 1 | — | Opening group four horizontal thresholds and the fall decision |
+| X2 | [`07:F498`](../native-code/x2/x2-shared-07f4f9.md) | `07:F498` | `03F498` | 8/8 | 1 | — | Opening group four horizontal thresholds and the fall decision |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

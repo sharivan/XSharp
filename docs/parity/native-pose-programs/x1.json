@@ -1,0 +1,4614 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "writer": "84:8FCA",
+  "stride": 5,
+  "slots": 719,
+  "listCount": 232,
+  "emptyLists": 25,
+  "descriptors": 420,
+  "controlBytes": 3563,
+  "opaqueBytes": 75840,
+  "staged": 107,
+  "lowHalf": 2,
+  "initialized": 20,
+  "wrapped": [
+    {
+      "table": "85:A929",
+      "pose": "06",
+      "pointer": "85:A935",
+      "target": "85:A7B4"
+    }
+  ],
+  "tables": [
+    {
+      "address": "85:A597",
+      "length": 751,
+      "sha256": "f606c5edcaf036a449e32e247d8b330fa0168d64ec29ee554325f36f9a737693",
+      "fileOffset": "02A597",
+      "targets": [
+        "85:A642",
+        "85:A642",
+        "85:A641",
+        "85:A64C",
+        "85:A656",
+        "85:A660",
+        "85:A66A",
+        "85:A674",
+        "85:A67E",
+        "85:A688",
+        "85:A692",
+        "85:A69C",
+        "85:A6A6",
+        "85:A6B0",
+        "85:A6BA",
+        "85:A6C4",
+        "85:A6CE",
+        "85:A6D8",
+        "85:A6E2",
+        "85:A6EC",
+        "85:A6F6",
+        "85:A700",
+        "85:A70A",
+        "85:A714",
+        "85:A71E",
+        "85:A728",
+        "85:A732",
+        "85:A73C",
+        "85:A746",
+        "85:A750",
+        "85:A78C",
+        "85:A796",
+        "85:A714",
+        "85:A71E",
+        "85:A728",
+        "85:A732",
+        "85:A73C",
+        "85:A746",
+        "85:A750",
+        "85:A75A",
+        "85:A764",
+        "85:A76E",
+        "85:A778",
+        "85:A782",
+        "85:A75A",
+        "85:A764",
+        "85:A76E",
+        "85:A778",
+        "85:A782",
+        "85:A7A0",
+        "85:A7AA",
+        "85:A7B4",
+        "85:A7BE",
+        "85:A7C8",
+        "85:A7D2",
+        "85:A7D2",
+        "85:A7DC",
+        "85:A7D2",
+        "85:A7D2",
+        "85:A7E6",
+        "85:A7F0",
+        "85:A7F0",
+        "85:A7FA",
+        "85:A641",
+        "85:A641",
+        "85:A641",
+        "85:A7FA",
+        "85:A804",
+        "85:A80E",
+        "85:A818",
+        "85:A818",
+        "85:A80E",
+        "85:A822",
+        "85:A82C",
+        "85:A836",
+        "85:A840",
+        "85:A641",
+        "85:A84A",
+        "85:A854",
+        "85:A85E",
+        "85:A868",
+        "85:A872",
+        "85:A87C",
+        "85:A641",
+        "85:A87C"
+      ],
+      "end": "85:A886",
+      "initializer": {
+        "store": "80:A1F2",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:A886",
+      "length": 31,
+      "sha256": "09c5a160f404c3c1e186195ebf0e8bdbfdc89c78cb0b13c229ba883da405feff",
+      "fileOffset": "02A886",
+      "targets": [
+        "85:A890",
+        "85:A8A4",
+        "85:A890",
+        "85:A890",
+        "85:A89A"
+      ],
+      "end": "85:A8A5",
+      "initializer": {
+        "store": "81:8EE0",
+        "m": 8,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:A8A5",
+      "length": 67,
+      "sha256": "3355f714b6291781478bcb77ca463987ff106c025f7c1b3ab76870cb3a8fdb1e",
+      "fileOffset": "02A8A5",
+      "targets": [
+        "85:A8D3",
+        "85:A8D3",
+        "85:A8E7",
+        "85:A8DD",
+        "85:A8E7",
+        "85:A8E7",
+        "85:A8D3",
+        "85:A8DD",
+        "85:A8E7",
+        "85:A8E7",
+        "85:A8D3",
+        "85:A8D3",
+        "85:A8D3",
+        "85:A8DD",
+        "85:A8E7",
+        "85:A8E7",
+        "85:A8D3",
+        "85:A8E7",
+        "85:A8E7",
+        "85:A8D3",
+        "85:A8E7",
+        "85:A8E7",
+        "85:A8E7"
+      ],
+      "end": "85:A8E8"
+    },
+    {
+      "address": "85:A8E8",
+      "length": 65,
+      "sha256": "4ff8b4fe60675d43e9fad17fbd2e1aa5e0991c4a2f87295f85a45ad6a16a9e75",
+      "fileOffset": "02A8E8",
+      "targets": [
+        "85:A900",
+        "85:A928",
+        "85:A900",
+        "85:A928",
+        "85:A90A",
+        "85:A914",
+        "85:A928",
+        "85:A928",
+        "85:A928",
+        "85:A91E",
+        "85:A928",
+        "85:A928"
+      ],
+      "end": "85:A929",
+      "initializer": {
+        "store": "87:ABDE",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:A929",
+      "length": 27,
+      "sha256": "48700cafae046ac918b13ca12a419ed53a9e4e3419cb97be14e8cc34a150704d",
+      "fileOffset": "02A929",
+      "targets": [
+        "85:A939",
+        "85:A943",
+        "85:A939",
+        "85:A943",
+        "85:A943",
+        "85:A943",
+        "85:A7B4",
+        "85:A943"
+      ],
+      "end": "85:A944"
+    },
+    {
+      "address": "85:A944",
+      "length": 19,
+      "sha256": "569fa5576a726368c5efa5644d747a12af5b3c658fd6a30d22f2276246a59bc1",
+      "fileOffset": "02A944",
+      "targets": [
+        "85:A94C",
+        "85:A956",
+        "85:A956",
+        "85:A956"
+      ],
+      "end": "85:A957"
+    },
+    {
+      "address": "85:A957",
+      "length": 23,
+      "sha256": "31c9184cfcbe5941ba559869a4551cef0e075ca03415d3b6359c6d7129f8010c",
+      "fileOffset": "02A957",
+      "targets": [
+        "85:A963",
+        "85:A96D",
+        "85:A96D",
+        "85:A963",
+        "85:A96D",
+        "85:A96D"
+      ],
+      "end": "85:A96E",
+      "initializer": {
+        "store": "83:8DF7",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:A96E",
+      "length": 191,
+      "sha256": "058bf57db0adf1645ded09462c808c33c857e2632ff15a35049ae099ad2d895e",
+      "fileOffset": "02A96E",
+      "targets": [
+        "85:A9B4",
+        "85:AA2C",
+        "85:AA2C",
+        "85:AA2C",
+        "85:A9BE",
+        "85:AA2C",
+        "85:AA2C",
+        "85:A9C8",
+        "85:AA2C",
+        "85:AA2C",
+        "85:AA2C",
+        "85:AA2C",
+        "85:A9D2",
+        "85:AA2C",
+        "85:AA2C",
+        "85:A9D2",
+        "85:A9DC",
+        "85:A9DC",
+        "85:A9E6",
+        "85:A9F0",
+        "85:A9FA",
+        "85:AA04",
+        "85:AA0E",
+        "85:AA0E",
+        "85:AA0E",
+        "85:AA2C",
+        "85:AA2C",
+        "85:AA2C",
+        "85:AA18",
+        "85:AA2C",
+        "85:AA18",
+        "85:AA2C",
+        "85:AA22",
+        "85:AA2C",
+        "85:AA22"
+      ],
+      "end": "85:AA2D",
+      "initializer": {
+        "store": "88:A3C2",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:AA2D",
+      "length": 154,
+      "sha256": "f8254cca7fd6828a8f2882e1fbf48e0f14101c233ce17dba3d791574222b6dd0",
+      "fileOffset": "02AA2D",
+      "targets": [
+        "85:AA3B",
+        "85:AA4F",
+        "85:AA63",
+        "85:AA77",
+        "85:AA8B",
+        "85:AA9F",
+        "85:AAB3"
+      ],
+      "end": "85:AAC7",
+      "initializer": {
+        "store": "88:8F86",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:AAC7",
+      "length": 44,
+      "sha256": "d72109009f2ef347302cc2a8f748695c1f05e3dd3e4dfdfb2b47f249d60db9b4",
+      "fileOffset": "02AAC7",
+      "targets": [
+        "85:AAE3",
+        "85:AAE8",
+        "85:AAE8",
+        "85:AAE8",
+        "85:AAE8",
+        "85:AAE8",
+        "85:AAE8",
+        "85:AAE8",
+        "85:AAE3",
+        "85:AAE3",
+        "85:AAE9",
+        "85:AAE8",
+        "85:AAEE",
+        "85:AAE8"
+      ],
+      "end": "85:AAF3"
+    },
+    {
+      "address": "85:AAF3",
+      "length": 93,
+      "sha256": "eb6e6ad148b37da5a2ddfe12d5d4ee0fde06851d20f959d64f94259631d46227",
+      "fileOffset": "02AAF3",
+      "targets": [
+        "85:AB1D",
+        "85:AB27",
+        "85:AB27",
+        "85:AB27",
+        "85:AB28",
+        "85:AB28",
+        "85:AB32",
+        "85:AB3C",
+        "85:AB27",
+        "85:AB27",
+        "85:AB27",
+        "85:AB27",
+        "85:AB46",
+        "85:AB46",
+        "85:AB46",
+        "85:AB46",
+        "85:AB46",
+        "85:AB27",
+        "85:AB27",
+        "85:AB46",
+        "85:AB27"
+      ],
+      "end": "85:AB50",
+      "initializer": {
+        "store": "81:A2F8",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:AB50",
+      "length": 74,
+      "sha256": "1328e2d80b363369ce76dc966df74661af33ecce7475ab44cb9ad5a7b5b59d32",
+      "fileOffset": "02AB50",
+      "targets": [
+        "85:AB5E",
+        "85:AB63",
+        "85:AB6D",
+        "85:AB77",
+        "85:AB81",
+        "85:AB8B",
+        "85:AB95"
+      ],
+      "end": "85:AB9A",
+      "initializer": {
+        "store": "83:A5C6",
+        "m": 8,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:AB9A",
+      "length": 75,
+      "sha256": "f110aeb28a4e4bd1a23618f84aa7fc57ef570394fdaef3e4d69fbbac5ce733d2",
+      "fileOffset": "02AB9A",
+      "targets": [
+        "85:ABB2",
+        "85:ABE4",
+        "85:ABBC",
+        "85:ABBC",
+        "85:ABC6",
+        "85:ABB2",
+        "85:ABE4",
+        "85:ABD0",
+        "85:ABE4",
+        "85:ABE4",
+        "85:ABE4",
+        "85:ABDA"
+      ],
+      "end": "85:ABE5",
+      "initializer": {
+        "store": "83:8C6E",
+        "m": 8,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:ABE5",
+      "length": 192,
+      "sha256": "d43c9e28651abf7ce676b656e08a54de248b97aacc89be6983568586b89d0183",
+      "fileOffset": "02ABE5",
+      "targets": [
+        "85:AC05",
+        "85:AC0F",
+        "85:AC19",
+        "85:AC23",
+        "85:AC2D",
+        "85:AC37",
+        "85:AC41",
+        "85:AC4B",
+        "85:AC55",
+        "85:AC5F",
+        "85:AC69",
+        "85:AC73",
+        "85:AC7D",
+        "85:AC87",
+        "85:AC91",
+        "85:AC9B"
+      ],
+      "end": "85:ACA5",
+      "initializer": {
+        "store": "83:8F1D",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:ACA5",
+      "length": 192,
+      "sha256": "2cb34e298d28dcd98b066d9778a7435152924c80a62d492a292ca65452c2ad34",
+      "fileOffset": "02ACA5",
+      "targets": [
+        "85:ACC5",
+        "85:ACCF",
+        "85:ACD9",
+        "85:ACE3",
+        "85:ACED",
+        "85:ACF7",
+        "85:AD01",
+        "85:AD0B",
+        "85:AD15",
+        "85:AD1F",
+        "85:AD29",
+        "85:AD33",
+        "85:AD3D",
+        "85:AD47",
+        "85:AD51",
+        "85:AD5B"
+      ],
+      "end": "85:AD65",
+      "initializer": {
+        "store": "83:99D9",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:AD65",
+      "length": 37,
+      "sha256": "a573c7305975f083c845f193a4b80b45d9c8a0439c874c381588e35aaa75d6f7",
+      "fileOffset": "02AD65",
+      "targets": [
+        "85:AD80",
+        "85:AD7F",
+        "85:AD7F",
+        "85:AD7F",
+        "85:AD7F",
+        "85:AD7F",
+        "85:AD7F",
+        "85:AD7F",
+        "85:AD7F",
+        "85:AD7F",
+        "85:AD80",
+        "85:AD80",
+        "85:AD80"
+      ],
+      "end": "85:AD8A"
+    },
+    {
+      "address": "85:AD8A",
+      "length": 29,
+      "sha256": "016e75d7afcade7ee994fff6728764dcde9b7985460905b3b5b1a393fd437157",
+      "fileOffset": "02AD8A",
+      "targets": [
+        "85:AD9C",
+        "85:AD9D",
+        "85:AD9C",
+        "85:AD9C",
+        "85:AD9C",
+        "85:AD9C",
+        "85:AD9C",
+        "85:AD9C",
+        "85:AD9C"
+      ],
+      "end": "85:ADA7",
+      "initializer": {
+        "store": "82:83F9",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:ADA7",
+      "length": 192,
+      "sha256": "3eec7bd438a06cbdc712be06085c6cc796c4b3dc44f52d489bae1caf74942cec",
+      "fileOffset": "02ADA7",
+      "targets": [
+        "85:ADC7",
+        "85:ADD1",
+        "85:ADDB",
+        "85:ADE5",
+        "85:ADEF",
+        "85:ADF9",
+        "85:AE03",
+        "85:AE0D",
+        "85:AE17",
+        "85:AE21",
+        "85:AE2B",
+        "85:AE35",
+        "85:AE3F",
+        "85:AE49",
+        "85:AE53",
+        "85:AE5D"
+      ],
+      "end": "85:AE67"
+    },
+    {
+      "address": "85:AE67",
+      "length": 104,
+      "sha256": "ce426e5cfbae0580a37024ef54f064ca18b8049ca039e0d189a37579b8683893",
+      "fileOffset": "02AE67",
+      "targets": [
+        "85:AEA7",
+        "85:AEB1",
+        "85:AEBB",
+        "85:AEC5",
+        "85:AEA7",
+        "85:AEB1",
+        "85:AEBB",
+        "85:AEC5",
+        "85:AEA7",
+        "85:AEB1",
+        "85:AEBB",
+        "85:AEC5",
+        "85:AEA7",
+        "85:AEB1",
+        "85:AEBB",
+        "85:AEC5",
+        "85:AEA7",
+        "85:AEB1",
+        "85:AEBB",
+        "85:AEC5",
+        "85:AEA7",
+        "85:AEB1",
+        "85:AEBB",
+        "85:AEC5",
+        "85:AEA7",
+        "85:AEB1",
+        "85:AEBB",
+        "85:AEC5",
+        "85:AEA7",
+        "85:AEB1",
+        "85:AEBB",
+        "85:AEC5"
+      ],
+      "end": "85:AECF",
+      "initializer": {
+        "store": "83:95A5",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:AECF",
+      "length": 73,
+      "sha256": "80cd8bb532a2db1afbd054172ba88ab2bdf0994941b93dfd9ec1962bef657cd9",
+      "fileOffset": "02AECF",
+      "targets": [
+        "85:AF17",
+        "85:AF03",
+        "85:AF0D",
+        "85:AF17",
+        "85:AF03",
+        "85:AF17",
+        "85:AF0D",
+        "85:AF0D",
+        "85:AF03",
+        "85:AF17",
+        "85:AF0D",
+        "85:AF0D",
+        "85:AF03",
+        "85:AF17",
+        "85:AF0D",
+        "85:AF17",
+        "85:AF03",
+        "85:AF0D",
+        "85:AF17",
+        "85:AF03",
+        "85:AF17",
+        "85:AF0D",
+        "85:AF0D",
+        "85:AF03",
+        "85:AF17",
+        "85:AF0D"
+      ],
+      "end": "85:AF18",
+      "initializer": {
+        "store": "83:9FF8",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:AF18",
+      "length": 23,
+      "sha256": "c312728e42fe65301f3498fe7f816a3331fa3762dc5291acbd2a8e19111f57b8",
+      "fileOffset": "02AF18",
+      "targets": [
+        "85:AF24",
+        "85:AF2E",
+        "85:AF2E",
+        "85:AF24",
+        "85:AF2E",
+        "85:AF2E"
+      ],
+      "end": "85:AF2F"
+    },
+    {
+      "address": "85:AF2F",
+      "length": 51,
+      "sha256": "5e8ec6b3a8cabd2c1a57a9ce4f82f221cf55c9fede210459435b6770c8bb8be1",
+      "fileOffset": "02AF2F",
+      "targets": [
+        "85:AF57",
+        "85:AF57",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61",
+        "85:AF61"
+      ],
+      "end": "85:AF62"
+    },
+    {
+      "address": "85:AF62",
+      "length": 37,
+      "sha256": "60436cdf4c3a07b0cac7d63896bd330c616e9bd1d883a966a581644bd019da0d",
+      "fileOffset": "02AF62",
+      "targets": [
+        "85:AF7C",
+        "85:AF86",
+        "85:AF86",
+        "85:AF7C",
+        "85:AF86",
+        "85:AF86",
+        "85:AF86",
+        "85:AF86",
+        "85:AF86",
+        "85:AF7C",
+        "85:AF86",
+        "85:AF86",
+        "85:AF86"
+      ],
+      "end": "85:AF87"
+    },
+    {
+      "address": "85:AF87",
+      "length": 50,
+      "sha256": "d289f3ea0c927c58a735f191fb2d3de303f1bdca5d04337665d0d7f90ac455ff",
+      "fileOffset": "02AF87",
+      "targets": [
+        "85:AF91",
+        "85:AF9B",
+        "85:AFA5",
+        "85:AFA5",
+        "85:AFAF"
+      ],
+      "end": "85:AFB9",
+      "initializer": {
+        "store": "83:933A",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:AFB9",
+      "length": 118,
+      "sha256": "4b19e1e2758499a82fc53386ddd14c6d6162b3d29945e085e860c80e75c9005d",
+      "fileOffset": "02AFB9",
+      "targets": [
+        "85:AFCF",
+        "85:AFD9",
+        "85:AFE3",
+        "85:AFED",
+        "85:AFF2",
+        "85:AFFC",
+        "85:B02E",
+        "85:B006",
+        "85:B010",
+        "85:B01A",
+        "85:B024"
+      ],
+      "end": "85:B02F"
+    },
+    {
+      "address": "85:B02F",
+      "length": 26,
+      "sha256": "9f79049a3336f9e57bfa78230804e9a50b9dd661cdaa612f921761ac60e5b307",
+      "fileOffset": "02B02F",
+      "targets": [
+        "85:B03F",
+        "85:B03F",
+        "85:B03F",
+        "85:B03F",
+        "85:B03F",
+        "85:B03F",
+        "85:B03F",
+        "85:B03F"
+      ],
+      "end": "85:B049"
+    },
+    {
+      "address": "85:B049",
+      "length": 44,
+      "sha256": "f4d6dc4a22045a6b45cc83282d65708514c4167a3b54e57a46eae55bcf31915c",
+      "fileOffset": "02B049",
+      "targets": [
+        "85:B061",
+        "85:B061",
+        "85:B061",
+        "85:B061",
+        "85:B061",
+        "85:B06B",
+        "85:B06B",
+        "85:B06B",
+        "85:B06B",
+        "85:B061",
+        "85:B061",
+        "85:B061"
+      ],
+      "end": "85:B075",
+      "initializer": {
+        "store": "83:A409",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:B075",
+      "length": 128,
+      "sha256": "46cc88233438dc859069b06e7af0521da70046f1c4e5ac64683f53c432527f20",
+      "fileOffset": "02B075",
+      "targets": [
+        "85:B0C3",
+        "85:B0D2",
+        "85:B0CD",
+        "85:B0D2",
+        "85:B0C3",
+        "85:B0D2",
+        "85:B0CD",
+        "85:B0D2",
+        "85:B0D7",
+        "85:B0D2",
+        "85:B0CD",
+        "85:B0D2",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0E6",
+        "85:B0E1",
+        "85:B0EB",
+        "85:B0EB",
+        "85:B0F0",
+        "85:B0EB"
+      ],
+      "end": "85:B0F5"
+    },
+    {
+      "address": "85:B0F5",
+      "length": 167,
+      "sha256": "7bca233550c011ff7c02c66db06d6cd774ddd5e159ec3bda378a09b82f87fb01",
+      "fileOffset": "02B0F5",
+      "targets": [
+        "85:B165",
+        "85:B165",
+        "85:B165",
+        "85:B165",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B188",
+        "85:B188",
+        "85:B179",
+        "85:B179",
+        "85:B165",
+        "85:B165",
+        "85:B165",
+        "85:B165",
+        "85:B165",
+        "85:B165",
+        "85:B165",
+        "85:B165"
+      ],
+      "end": "85:B19C",
+      "initializer": {
+        "store": "82:9559",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:B19C",
+      "length": 81,
+      "sha256": "8a20aba7e3534e618090aa864de561d85895d4cfa85473fba514b4e1337ba613",
+      "fileOffset": "02B19C",
+      "targets": [
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1D8",
+        "85:B1EC",
+        "85:B1D8",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1E2",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC",
+        "85:B1EC"
+      ],
+      "end": "85:B1ED"
+    },
+    {
+      "address": "85:B1ED",
+      "length": 81,
+      "sha256": "8d5ccb1fb6f1b66085d9406e447f380e0f9afa950c94e1eb606bfdfd7be548d6",
+      "fileOffset": "02B1ED",
+      "targets": [
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B229",
+        "85:B23D",
+        "85:B229",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B233",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D",
+        "85:B23D"
+      ],
+      "end": "85:B23E"
+    },
+    {
+      "address": "85:B23E",
+      "length": 81,
+      "sha256": "2139ff0af57b7583ad3bf55c5bc550f58eac16deabb2d4dcc433652f430ea467",
+      "fileOffset": "02B23E",
+      "targets": [
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B27A",
+        "85:B28E",
+        "85:B27A",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B284",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E",
+        "85:B28E"
+      ],
+      "end": "85:B28F"
+    },
+    {
+      "address": "85:B28F",
+      "length": 81,
+      "sha256": "4c5858f74abb76b864b52299f49101f73f34db4d2788c86c164f32999e1112eb",
+      "fileOffset": "02B28F",
+      "targets": [
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2CB",
+        "85:B2DF",
+        "85:B2CB",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2D5",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF",
+        "85:B2DF"
+      ],
+      "end": "85:B2E0"
+    },
+    {
+      "address": "85:B2E0",
+      "length": 39,
+      "sha256": "4c8e31f5a9c32949e45474121f1e00ae35d9573791bb197736a33d0f6b08325a",
+      "fileOffset": "02B2E0",
+      "targets": [
+        "85:B306",
+        "85:B2FC",
+        "85:B306",
+        "85:B2FC",
+        "85:B306",
+        "85:B306",
+        "85:B306",
+        "85:B306",
+        "85:B306",
+        "85:B306",
+        "85:B2FC",
+        "85:B306",
+        "85:B2FC",
+        "85:B2FC"
+      ],
+      "end": "85:B307",
+      "initializer": {
+        "store": "87:CB01",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:B307",
+      "length": 39,
+      "sha256": "a0d2afbc182c2d938dafa0eb1bd33374b707b084e038343f58d6d679afc6ba28",
+      "fileOffset": "02B307",
+      "targets": [
+        "85:B323",
+        "85:B323",
+        "85:B32D",
+        "85:B32D",
+        "85:B32D",
+        "85:B32D",
+        "85:B323",
+        "85:B32D",
+        "85:B323",
+        "85:B32D",
+        "85:B32D",
+        "85:B32D",
+        "85:B32D",
+        "85:B32D"
+      ],
+      "end": "85:B32E",
+      "initializer": {
+        "store": "88:A7F5",
+        "m": 16,
+        "kind": "immediate"
+      }
+    },
+    {
+      "address": "85:B32E",
+      "length": 84,
+      "sha256": "46c532d13992cea2b98fe151e33f08fea8452e01f0a3a25713b209ab6205d75f",
+      "fileOffset": "02B32E",
+      "targets": [
+        "85:B372",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B372",
+        "85:B377",
+        "85:B377",
+        "85:B377",
+        "85:B378",
+        "85:B377"
+      ],
+      "end": "85:B382",
+      "initializer": {
+        "store": "87:89FA",
+        "m": 16,
+        "kind": "immediate"
+      }
+    }
+  ],
+  "lists": {
+    "85:A641": [],
+    "85:A642": [
+      {
+        "address": "85:A642",
+        "source": "AE:8000",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A647",
+        "source": "AE:8200",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A64C": [
+      {
+        "address": "85:A64C",
+        "source": "AE:8400",
+        "size": 416,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A651",
+        "source": "AE:85A0",
+        "size": 320,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A656": [
+      {
+        "address": "85:A656",
+        "source": "AD:8140",
+        "size": 416,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A65B",
+        "source": "AD:82E0",
+        "size": 384,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A660": [
+      {
+        "address": "85:A660",
+        "source": "AD:8460",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A665",
+        "source": "AD:8660",
+        "size": 480,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A66A": [
+      {
+        "address": "85:A66A",
+        "source": "AD:8840",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A66F",
+        "source": "AD:8A40",
+        "size": 480,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A674": [
+      {
+        "address": "85:A674",
+        "source": "AD:8C20",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A679",
+        "source": "AD:8E20",
+        "size": 384,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A67E": [
+      {
+        "address": "85:A67E",
+        "source": "AE:86E0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A683",
+        "source": "AE:88E0",
+        "size": 256,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A688": [
+      {
+        "address": "85:A688",
+        "source": "AD:8FA0",
+        "size": 480,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A68D",
+        "source": "AD:9180",
+        "size": 320,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A692": [
+      {
+        "address": "85:A692",
+        "source": "AD:92C0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A697",
+        "source": "AD:94C0",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A69C": [
+      {
+        "address": "85:A69C",
+        "source": "AD:96C0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6A1",
+        "source": "AD:98C0",
+        "size": 480,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6A6": [
+      {
+        "address": "85:A6A6",
+        "source": "AD:9AA0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6AB",
+        "source": "AD:9CA0",
+        "size": 416,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6B0": [
+      {
+        "address": "85:A6B0",
+        "source": "AD:9E40",
+        "size": 416,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6B5",
+        "source": "AD:9FE0",
+        "size": 352,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6BA": [
+      {
+        "address": "85:A6BA",
+        "source": "AD:A140",
+        "size": 448,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6BF",
+        "source": "AD:A300",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6C4": [
+      {
+        "address": "85:A6C4",
+        "source": "AD:A4C0",
+        "size": 480,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6C9",
+        "source": "AD:A6A0",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6CE": [
+      {
+        "address": "85:A6CE",
+        "source": "AD:A860",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6D3",
+        "source": "AD:AA60",
+        "size": 480,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6D8": [
+      {
+        "address": "85:A6D8",
+        "source": "AD:AC40",
+        "size": 480,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6DD",
+        "source": "AD:AE20",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6E2": [
+      {
+        "address": "85:A6E2",
+        "source": "AD:AFE0",
+        "size": 448,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6E7",
+        "source": "AD:B1A0",
+        "size": 416,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6EC": [
+      {
+        "address": "85:A6EC",
+        "source": "AD:B340",
+        "size": 480,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6F1",
+        "source": "AD:B520",
+        "size": 384,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A6F6": [
+      {
+        "address": "85:A6F6",
+        "source": "AD:B6A0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A6FB",
+        "source": "AD:B8A0",
+        "size": 480,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A700": [
+      {
+        "address": "85:A700",
+        "source": "AD:BA80",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A705",
+        "source": "AD:BC80",
+        "size": 416,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A70A": [
+      {
+        "address": "85:A70A",
+        "source": "AD:BE20",
+        "size": 448,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A70F",
+        "source": "AD:BFE0",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A714": [
+      {
+        "address": "85:A714",
+        "source": "AD:C1A0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A719",
+        "source": "AD:C3A0",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A71E": [
+      {
+        "address": "85:A71E",
+        "source": "AD:C5A0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A723",
+        "source": "AD:C7A0",
+        "size": 480,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A728": [
+      {
+        "address": "85:A728",
+        "source": "AD:C980",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A72D",
+        "source": "AD:CB80",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A732": [
+      {
+        "address": "85:A732",
+        "source": "AD:CD80",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A737",
+        "source": "AD:CF80",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A73C": [
+      {
+        "address": "85:A73C",
+        "source": "AD:D180",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A741",
+        "source": "AD:D380",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A746": [
+      {
+        "address": "85:A746",
+        "source": "AD:D580",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A74B",
+        "source": "AD:D780",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A750": [
+      {
+        "address": "85:A750",
+        "source": "AD:D980",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A755",
+        "source": "AD:DB80",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A75A": [
+      {
+        "address": "85:A75A",
+        "source": "AD:DD80",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A75F",
+        "source": "AD:DF80",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A764": [
+      {
+        "address": "85:A764",
+        "source": "AD:E180",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A769",
+        "source": "AD:E380",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A76E": [
+      {
+        "address": "85:A76E",
+        "source": "AD:E580",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A773",
+        "source": "AD:E780",
+        "size": 480,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A778": [
+      {
+        "address": "85:A778",
+        "source": "AD:E960",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A77D",
+        "source": "AD:EB60",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A782": [
+      {
+        "address": "85:A782",
+        "source": "AD:ED60",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A787",
+        "source": "AD:EF60",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A78C": [
+      {
+        "address": "85:A78C",
+        "source": "AD:F160",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A791",
+        "source": "AD:F360",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A796": [
+      {
+        "address": "85:A796",
+        "source": "AE:89E0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A79B",
+        "source": "AE:8BE0",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7A0": [
+      {
+        "address": "85:A7A0",
+        "source": "AE:8DA0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7A5",
+        "source": "AE:8FA0",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7AA": [
+      {
+        "address": "85:A7AA",
+        "source": "AF:9B20",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7AF",
+        "source": "AF:9D20",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7B4": [
+      {
+        "address": "85:A7B4",
+        "source": "AE:9160",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7B9",
+        "source": "AE:9360",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7BE": [
+      {
+        "address": "85:A7BE",
+        "source": "AE:9560",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7C3",
+        "source": "AE:9760",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7C8": [
+      {
+        "address": "85:A7C8",
+        "source": "AE:9960",
+        "size": 384,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7CD",
+        "source": "AE:9AE0",
+        "size": 320,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7D2": [
+      {
+        "address": "85:A7D2",
+        "source": "AE:9C20",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7D7",
+        "source": "AE:9E20",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7DC": [
+      {
+        "address": "85:A7DC",
+        "source": "AE:A020",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7E1",
+        "source": "AE:A220",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7E6": [
+      {
+        "address": "85:A7E6",
+        "source": "AE:A420",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7EB",
+        "source": "AE:A620",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7F0": [
+      {
+        "address": "85:A7F0",
+        "source": "AF:9EE0",
+        "size": 224,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7F5",
+        "source": "AF:9FC0",
+        "size": 64,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A7FA": [
+      {
+        "address": "85:A7FA",
+        "source": "AE:A820",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A7FF",
+        "source": "AE:AA20",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A804": [
+      {
+        "address": "85:A804",
+        "source": "AE:AC20",
+        "size": 448,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A809",
+        "source": "AE:ADE0",
+        "size": 384,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A80E": [
+      {
+        "address": "85:A80E",
+        "source": "AE:AF60",
+        "size": 448,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A813",
+        "source": "AE:B120",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A818": [
+      {
+        "address": "85:A818",
+        "source": "AE:B2E0",
+        "size": 448,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A81D",
+        "source": "AE:B4A0",
+        "size": 384,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A822": [
+      {
+        "address": "85:A822",
+        "source": "AE:B620",
+        "size": 352,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A827",
+        "source": "AE:B780",
+        "size": 320,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A82C": [
+      {
+        "address": "85:A82C",
+        "source": "AE:B8C0",
+        "size": 384,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A831",
+        "source": "AE:BA40",
+        "size": 320,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A836": [
+      {
+        "address": "85:A836",
+        "source": "AE:BB80",
+        "size": 480,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A83B",
+        "source": "AE:BD60",
+        "size": 416,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A840": [
+      {
+        "address": "85:A840",
+        "source": "AE:BF00",
+        "size": 384,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A845",
+        "source": "AE:C080",
+        "size": 384,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A84A": [
+      {
+        "address": "85:A84A",
+        "source": "8C:D000",
+        "size": 384,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A84F",
+        "source": "8C:D180",
+        "size": 384,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A854": [
+      {
+        "address": "85:A854",
+        "source": "8C:D300",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A859",
+        "source": "8C:D500",
+        "size": 352,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A85E": [
+      {
+        "address": "85:A85E",
+        "source": "AE:C200",
+        "size": 320,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A863",
+        "source": "AE:C340",
+        "size": 288,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A868": [
+      {
+        "address": "85:A868",
+        "source": "AE:C460",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A86D",
+        "source": "AE:C660",
+        "size": 480,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A872": [
+      {
+        "address": "85:A872",
+        "source": "AD:F520",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A877",
+        "source": "AD:F720",
+        "size": 448,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A87C": [
+      {
+        "address": "85:A87C",
+        "source": "AD:F8E0",
+        "size": 512,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A881",
+        "source": "AD:FAE0",
+        "size": 512,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A890": [
+      {
+        "address": "85:A890",
+        "source": "8C:D660",
+        "size": 448,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A895",
+        "source": "8C:D820",
+        "size": 320,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A89A": [
+      {
+        "address": "85:A89A",
+        "source": "AE:C840",
+        "size": 416,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A89F",
+        "source": "AE:C9E0",
+        "size": 320,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A8A4": [],
+    "85:A8D3": [
+      {
+        "address": "85:A8D3",
+        "source": "8C:D960",
+        "size": 416,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A8D8",
+        "source": "8C:DB00",
+        "size": 416,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A8DD": [
+      {
+        "address": "85:A8DD",
+        "source": "8C:DCA0",
+        "size": 448,
+        "destinationWord": "6000",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A8E2",
+        "source": "8C:DE60",
+        "size": 416,
+        "destinationWord": "6100",
+        "role": "ROM"
+      }
+    ],
+    "85:A8E7": [],
+    "85:A900": [
+      {
+        "address": "85:A900",
+        "source": "7F:0000",
+        "size": 416,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A905",
+        "source": "7F:01A0",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A90A": [
+      {
+        "address": "85:A90A",
+        "source": "7F:0000",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A90F",
+        "source": "7F:0100",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A914": [
+      {
+        "address": "85:A914",
+        "source": "7F:0000",
+        "size": 416,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A919",
+        "source": "7F:01A0",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A91E": [
+      {
+        "address": "85:A91E",
+        "source": "7F:02A0",
+        "size": 384,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A923",
+        "source": "7F:0420",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A928": [],
+    "85:A939": [
+      {
+        "address": "85:A939",
+        "source": "AF:0000",
+        "size": 320,
+        "destinationWord": "6000",
+        "role": "low half"
+      },
+      {
+        "address": "85:A93E",
+        "source": "AF:0140",
+        "size": 256,
+        "destinationWord": "6100",
+        "role": "low half"
+      }
+    ],
+    "85:A943": [],
+    "85:A94C": [
+      {
+        "address": "85:A94C",
+        "source": "AD:8000",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A951",
+        "source": "AD:8100",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:A956": [],
+    "85:A963": [
+      {
+        "address": "85:A963",
+        "source": "AD:FCE0",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:A968",
+        "source": "AD:FDE0",
+        "size": 224,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:A96D": [],
+    "85:A9B4": [
+      {
+        "address": "85:A9B4",
+        "source": "7F:0000",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A9B9",
+        "source": "7F:0200",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A9BE": [
+      {
+        "address": "85:A9BE",
+        "source": "7F:0400",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A9C3",
+        "source": "7F:0600",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A9C8": [
+      {
+        "address": "85:A9C8",
+        "source": "7F:0800",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A9CD",
+        "source": "7F:0A00",
+        "size": 384,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A9D2": [
+      {
+        "address": "85:A9D2",
+        "source": "7F:0B80",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A9D7",
+        "source": "7F:0D80",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A9DC": [
+      {
+        "address": "85:A9DC",
+        "source": "7F:0F80",
+        "size": 128,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A9E1",
+        "source": "7F:1000",
+        "size": 128,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A9E6": [
+      {
+        "address": "85:A9E6",
+        "source": "7F:1080",
+        "size": 288,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A9EB",
+        "source": "7F:11A0",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A9F0": [
+      {
+        "address": "85:A9F0",
+        "source": "7F:12A0",
+        "size": 320,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A9F5",
+        "source": "7F:13E0",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:A9FA": [
+      {
+        "address": "85:A9FA",
+        "source": "7F:14E0",
+        "size": 384,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:A9FF",
+        "source": "7F:1660",
+        "size": 224,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:AA04": [
+      {
+        "address": "85:AA04",
+        "source": "7F:1740",
+        "size": 416,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA09",
+        "source": "7F:18E0",
+        "size": 320,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:AA0E": [
+      {
+        "address": "85:AA0E",
+        "source": "7F:1A20",
+        "size": 384,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA13",
+        "source": "7F:1BA0",
+        "size": 128,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:AA18": [
+      {
+        "address": "85:AA18",
+        "source": "7F:1C20",
+        "size": 480,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA1D",
+        "source": "7F:1E00",
+        "size": 192,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:AA22": [
+      {
+        "address": "85:AA22",
+        "source": "7F:1EC0",
+        "size": 288,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA27",
+        "source": "7F:1FE0",
+        "size": 288,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:AA2C": [],
+    "85:AA3B": [
+      {
+        "address": "85:AA3B",
+        "source": "7F:0000",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA40",
+        "source": "7F:0100",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA45",
+        "source": "7F:0200",
+        "size": 96,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA4A",
+        "source": "7F:0260",
+        "size": 64,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:AA4F": [
+      {
+        "address": "85:AA4F",
+        "source": "7F:02A0",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA54",
+        "source": "7F:03A0",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA59",
+        "source": "7F:04A0",
+        "size": 96,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA5E",
+        "source": "7F:0500",
+        "size": 64,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:AA63": [
+      {
+        "address": "85:AA63",
+        "source": "7F:0540",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA68",
+        "source": "7F:0640",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA6D",
+        "source": "7F:0740",
+        "size": 128,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA72",
+        "source": "7F:07C0",
+        "size": 128,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:AA77": [
+      {
+        "address": "85:AA77",
+        "source": "7F:0840",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA7C",
+        "source": "7F:0940",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA81",
+        "source": "7F:0A40",
+        "size": 192,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA86",
+        "source": "7F:0B00",
+        "size": 192,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:AA8B": [
+      {
+        "address": "85:AA8B",
+        "source": "7F:0BC0",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA90",
+        "source": "7F:0CC0",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA95",
+        "source": "7F:0DC0",
+        "size": 64,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:AA9A",
+        "source": "7F:0E00",
+        "size": 64,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:AA9F": [
+      {
+        "address": "85:AA9F",
+        "source": "7F:0E40",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AAA4",
+        "source": "7F:0F40",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:AAA9",
+        "source": "7F:1040",
+        "size": 128,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:AAAE",
+        "source": "7F:10C0",
+        "size": 128,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:AAB3": [
+      {
+        "address": "85:AAB3",
+        "source": "7F:1140",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:AAB8",
+        "source": "7F:1240",
+        "size": 256,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:AABD",
+        "source": "7F:1340",
+        "size": 128,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:AAC2",
+        "source": "7F:13C0",
+        "size": 128,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:AAE3": [
+      {
+        "address": "85:AAE3",
+        "source": "7F:0000",
+        "size": 1824,
+        "destinationWord": "6400",
+        "role": "staging"
+      }
+    ],
+    "85:AAE8": [],
+    "85:AAE9": [
+      {
+        "address": "85:AAE9",
+        "source": "7F:0720",
+        "size": 2016,
+        "destinationWord": "6400",
+        "role": "staging"
+      }
+    ],
+    "85:AAEE": [
+      {
+        "address": "85:AAEE",
+        "source": "7F:0F00",
+        "size": 1824,
+        "destinationWord": "6400",
+        "role": "staging"
+      }
+    ],
+    "85:AB1D": [
+      {
+        "address": "85:AB1D",
+        "source": "AF:8400",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB22",
+        "source": "AF:8500",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB27": [],
+    "85:AB28": [
+      {
+        "address": "85:AB28",
+        "source": "AF:8600",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB2D",
+        "source": "AF:8700",
+        "size": 192,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB32": [
+      {
+        "address": "85:AB32",
+        "source": "AF:87C0",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB37",
+        "source": "AF:8880",
+        "size": 32,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB3C": [
+      {
+        "address": "85:AB3C",
+        "source": "AF:88C0",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB41",
+        "source": "AF:89C0",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB46": [
+      {
+        "address": "85:AB46",
+        "source": "AF:9200",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB4B",
+        "source": "AF:9300",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB5E": [
+      {
+        "address": "85:AB5E",
+        "source": "AF:8AC0",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      }
+    ],
+    "85:AB63": [
+      {
+        "address": "85:AB63",
+        "source": "AF:8B20",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB68",
+        "source": "AF:8B80",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB6D": [
+      {
+        "address": "85:AB6D",
+        "source": "AF:8BC0",
+        "size": 160,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB72",
+        "source": "AF:8C60",
+        "size": 160,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB77": [
+      {
+        "address": "85:AB77",
+        "source": "AF:8D00",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB7C",
+        "source": "AF:8E00",
+        "size": 192,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB81": [
+      {
+        "address": "85:AB81",
+        "source": "AF:8EC0",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB86",
+        "source": "AF:8FC0",
+        "size": 160,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB8B": [
+      {
+        "address": "85:AB8B",
+        "source": "AF:9060",
+        "size": 192,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AB90",
+        "source": "AF:9120",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AB95": [
+      {
+        "address": "85:AB95",
+        "source": "AF:91A0",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      }
+    ],
+    "85:ABB2": [
+      {
+        "address": "85:ABB2",
+        "source": "AF:9400",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ABB7",
+        "source": "AF:9500",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ABBC": [
+      {
+        "address": "85:ABBC",
+        "source": "AF:9580",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ABC1",
+        "source": "AF:9680",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ABC6": [
+      {
+        "address": "85:ABC6",
+        "source": "AF:9780",
+        "size": 160,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ABCB",
+        "source": "AF:9820",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ABD0": [
+      {
+        "address": "85:ABD0",
+        "source": "AF:98A0",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ABD5",
+        "source": "AF:99A0",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ABDA": [
+      {
+        "address": "85:ABDA",
+        "source": "AF:9AA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ABDF",
+        "source": "AF:9AE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ABE4": [],
+    "85:AC05": [
+      {
+        "address": "85:AC05",
+        "source": "AE:CBA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC0A",
+        "source": "AE:CBE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC0F": [
+      {
+        "address": "85:AC0F",
+        "source": "AE:CC20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC14",
+        "source": "AE:CC60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC19": [
+      {
+        "address": "85:AC19",
+        "source": "AE:CCA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC1E",
+        "source": "AE:CCE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC23": [
+      {
+        "address": "85:AC23",
+        "source": "AE:CD20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC28",
+        "source": "AE:CD60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC2D": [
+      {
+        "address": "85:AC2D",
+        "source": "AE:CDA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC32",
+        "source": "AE:CDE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC37": [
+      {
+        "address": "85:AC37",
+        "source": "AE:CD20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC3C",
+        "source": "AE:CD60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC41": [
+      {
+        "address": "85:AC41",
+        "source": "AE:CCA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC46",
+        "source": "AE:CCE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC4B": [
+      {
+        "address": "85:AC4B",
+        "source": "AE:CC20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC50",
+        "source": "AE:CC60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC55": [
+      {
+        "address": "85:AC55",
+        "source": "AE:CBA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC5A",
+        "source": "AE:CBE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC5F": [
+      {
+        "address": "85:AC5F",
+        "source": "AE:CC20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC64",
+        "source": "AE:CC60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC69": [
+      {
+        "address": "85:AC69",
+        "source": "AE:CCA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC6E",
+        "source": "AE:CCE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC73": [
+      {
+        "address": "85:AC73",
+        "source": "AE:CD20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC78",
+        "source": "AE:CD60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC7D": [
+      {
+        "address": "85:AC7D",
+        "source": "AE:CDA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC82",
+        "source": "AE:CDE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC87": [
+      {
+        "address": "85:AC87",
+        "source": "AE:CD20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC8C",
+        "source": "AE:CD60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC91": [
+      {
+        "address": "85:AC91",
+        "source": "AE:CCA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AC96",
+        "source": "AE:CCE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AC9B": [
+      {
+        "address": "85:AC9B",
+        "source": "AE:CC20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ACA0",
+        "source": "AE:CC60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ACC5": [
+      {
+        "address": "85:ACC5",
+        "source": "AE:CE20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ACCA",
+        "source": "AE:CE60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ACCF": [
+      {
+        "address": "85:ACCF",
+        "source": "AE:CEA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ACD4",
+        "source": "AE:CEE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ACD9": [
+      {
+        "address": "85:ACD9",
+        "source": "AE:CF20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ACDE",
+        "source": "AE:CF60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ACE3": [
+      {
+        "address": "85:ACE3",
+        "source": "AE:CFA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ACE8",
+        "source": "AE:CFE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ACED": [
+      {
+        "address": "85:ACED",
+        "source": "AE:D020",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ACF2",
+        "source": "AE:D060",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ACF7": [
+      {
+        "address": "85:ACF7",
+        "source": "AE:D0A0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ACFC",
+        "source": "AE:D0E0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD01": [
+      {
+        "address": "85:AD01",
+        "source": "AE:D120",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD06",
+        "source": "AE:D160",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD0B": [
+      {
+        "address": "85:AD0B",
+        "source": "AE:D1A0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD10",
+        "source": "AE:D1E0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD15": [
+      {
+        "address": "85:AD15",
+        "source": "AE:CE20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD1A",
+        "source": "AE:CE60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD1F": [
+      {
+        "address": "85:AD1F",
+        "source": "AE:CEA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD24",
+        "source": "AE:CEE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD29": [
+      {
+        "address": "85:AD29",
+        "source": "AE:CF20",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD2E",
+        "source": "AE:CF60",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD33": [
+      {
+        "address": "85:AD33",
+        "source": "AE:CFA0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD38",
+        "source": "AE:CFE0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD3D": [
+      {
+        "address": "85:AD3D",
+        "source": "AE:D020",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD42",
+        "source": "AE:D060",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD47": [
+      {
+        "address": "85:AD47",
+        "source": "AE:D0A0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD4C",
+        "source": "AE:D0E0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD51": [
+      {
+        "address": "85:AD51",
+        "source": "AE:D120",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD56",
+        "source": "AE:D160",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD5B": [
+      {
+        "address": "85:AD5B",
+        "source": "AE:D1A0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD60",
+        "source": "AE:D1E0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD7F": [],
+    "85:AD80": [
+      {
+        "address": "85:AD80",
+        "source": "AE:D220",
+        "size": 384,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AD85",
+        "source": "AE:D3A0",
+        "size": 352,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AD9C": [],
+    "85:AD9D": [
+      {
+        "address": "85:AD9D",
+        "source": "AE:D500",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ADA2",
+        "source": "AE:D600",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ADC7": [
+      {
+        "address": "85:ADC7",
+        "source": "AE:D700",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ADCC",
+        "source": "AE:D760",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ADD1": [
+      {
+        "address": "85:ADD1",
+        "source": "AE:D7A0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ADD6",
+        "source": "AE:D820",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ADDB": [
+      {
+        "address": "85:ADDB",
+        "source": "AE:D8A0",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ADE0",
+        "source": "AE:D900",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ADE5": [
+      {
+        "address": "85:ADE5",
+        "source": "AE:D7A0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ADEA",
+        "source": "AE:D820",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ADEF": [
+      {
+        "address": "85:ADEF",
+        "source": "AE:D700",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ADF4",
+        "source": "AE:D760",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:ADF9": [
+      {
+        "address": "85:ADF9",
+        "source": "AE:D7A0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:ADFE",
+        "source": "AE:D820",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE03": [
+      {
+        "address": "85:AE03",
+        "source": "AE:D8A0",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE08",
+        "source": "AE:D900",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE0D": [
+      {
+        "address": "85:AE0D",
+        "source": "AE:D7A0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE12",
+        "source": "AE:D820",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE17": [
+      {
+        "address": "85:AE17",
+        "source": "AE:D940",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE1C",
+        "source": "AE:D9A0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE21": [
+      {
+        "address": "85:AE21",
+        "source": "AE:D9E0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE26",
+        "source": "AE:DA60",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE2B": [
+      {
+        "address": "85:AE2B",
+        "source": "AE:DAE0",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE30",
+        "source": "AE:DB40",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE35": [
+      {
+        "address": "85:AE35",
+        "source": "AE:D9E0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE3A",
+        "source": "AE:DA60",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE3F": [
+      {
+        "address": "85:AE3F",
+        "source": "AE:D940",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE44",
+        "source": "AE:D9A0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE49": [
+      {
+        "address": "85:AE49",
+        "source": "AE:D9E0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE4E",
+        "source": "AE:DA60",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE53": [
+      {
+        "address": "85:AE53",
+        "source": "AE:DAE0",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE58",
+        "source": "AE:DB40",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AE5D": [
+      {
+        "address": "85:AE5D",
+        "source": "AE:D9E0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AE62",
+        "source": "AE:DA60",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AEA7": [
+      {
+        "address": "85:AEA7",
+        "source": "AE:DE00",
+        "size": 192,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AEAC",
+        "source": "AE:DEC0",
+        "size": 192,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AEB1": [
+      {
+        "address": "85:AEB1",
+        "source": "AE:DF80",
+        "size": 288,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AEB6",
+        "source": "AE:E0A0",
+        "size": 288,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AEBB": [
+      {
+        "address": "85:AEBB",
+        "source": "AE:E1C0",
+        "size": 288,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AEC0",
+        "source": "AE:E2E0",
+        "size": 288,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AEC5": [
+      {
+        "address": "85:AEC5",
+        "source": "AE:E400",
+        "size": 288,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AECA",
+        "source": "AE:E520",
+        "size": 288,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AF03": [
+      {
+        "address": "85:AF03",
+        "source": "AE:DC00",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AF08",
+        "source": "AE:DC80",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AF0D": [
+      {
+        "address": "85:AF0D",
+        "source": "AE:DD00",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AF12",
+        "source": "AE:DD80",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AF17": [],
+    "85:AF24": [
+      {
+        "address": "85:AF24",
+        "source": "AE:E6C0",
+        "size": 192,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AF29",
+        "source": "AE:E780",
+        "size": 192,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AF2E": [],
+    "85:AF57": [
+      {
+        "address": "85:AF57",
+        "source": "AE:E840",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AF5C",
+        "source": "AE:E940",
+        "size": 224,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AF61": [],
+    "85:AF7C": [
+      {
+        "address": "85:AF7C",
+        "source": "AE:EA20",
+        "size": 512,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AF81",
+        "source": "AE:EC20",
+        "size": 512,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AF86": [],
+    "85:AF91": [
+      {
+        "address": "85:AF91",
+        "source": "AE:EEA0",
+        "size": 32,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AF96",
+        "source": "AE:EEC0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AF9B": [
+      {
+        "address": "85:AF9B",
+        "source": "AE:EF00",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AFA0",
+        "source": "AE:EF80",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AFA5": [
+      {
+        "address": "85:AFA5",
+        "source": "AE:F000",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AFAA",
+        "source": "AE:F100",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AFAF": [
+      {
+        "address": "85:AFAF",
+        "source": "AE:F200",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AFB4",
+        "source": "AE:F280",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AFCF": [
+      {
+        "address": "85:AFCF",
+        "source": "AE:F300",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AFD4",
+        "source": "AE:F360",
+        "size": 96,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AFD9": [
+      {
+        "address": "85:AFD9",
+        "source": "AE:F3C0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AFDE",
+        "source": "AE:F440",
+        "size": 96,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AFE3": [
+      {
+        "address": "85:AFE3",
+        "source": "AE:F4A0",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AFE8",
+        "source": "AE:F4E0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AFED": [
+      {
+        "address": "85:AFED",
+        "source": "AE:F520",
+        "size": 32,
+        "destinationWord": "6200",
+        "role": "ROM"
+      }
+    ],
+    "85:AFF2": [
+      {
+        "address": "85:AFF2",
+        "source": "AE:F540",
+        "size": 64,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:AFF7",
+        "source": "AE:F580",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:AFFC": [
+      {
+        "address": "85:AFFC",
+        "source": "AE:F5C0",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:B001",
+        "source": "AE:F640",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:B006": [
+      {
+        "address": "85:B006",
+        "source": "AE:F6C0",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:B00B",
+        "source": "AE:F720",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:B010": [
+      {
+        "address": "85:B010",
+        "source": "AE:F760",
+        "size": 96,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:B015",
+        "source": "AE:F7C0",
+        "size": 64,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:B01A": [
+      {
+        "address": "85:B01A",
+        "source": "AE:F800",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:B01F",
+        "source": "AE:F880",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:B024": [
+      {
+        "address": "85:B024",
+        "source": "AE:F900",
+        "size": 128,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:B029",
+        "source": "AE:F980",
+        "size": 128,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:B02E": [],
+    "85:B03F": [
+      {
+        "address": "85:B03F",
+        "source": "AE:FA80",
+        "size": 192,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:B044",
+        "source": "AE:FB40",
+        "size": 192,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:B061": [
+      {
+        "address": "85:B061",
+        "source": "AE:FC00",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:B066",
+        "source": "AE:FD00",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:B06B": [
+      {
+        "address": "85:B06B",
+        "source": "AE:FE00",
+        "size": 256,
+        "destinationWord": "6200",
+        "role": "ROM"
+      },
+      {
+        "address": "85:B070",
+        "source": "AE:FF00",
+        "size": 256,
+        "destinationWord": "6300",
+        "role": "ROM"
+      }
+    ],
+    "85:B0C3": [
+      {
+        "address": "85:B0C3",
+        "source": "7F:0660",
+        "size": 896,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:B0C8",
+        "source": "7F:0000",
+        "size": 1024,
+        "destinationWord": "6400",
+        "role": "staging"
+      }
+    ],
+    "85:B0CD": [
+      {
+        "address": "85:B0CD",
+        "source": "7F:0660",
+        "size": 896,
+        "destinationWord": "6600",
+        "role": "staging"
+      }
+    ],
+    "85:B0D2": [
+      {
+        "address": "85:B0D2",
+        "source": "7F:09E0",
+        "size": 896,
+        "destinationWord": "6600",
+        "role": "staging"
+      }
+    ],
+    "85:B0D7": [
+      {
+        "address": "85:B0D7",
+        "source": "7F:0660",
+        "size": 896,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:B0DC",
+        "source": "7F:0400",
+        "size": 608,
+        "destinationWord": "6400",
+        "role": "staging"
+      }
+    ],
+    "85:B0E1": [
+      {
+        "address": "85:B0E1",
+        "source": "7F:0660",
+        "size": 896,
+        "destinationWord": "6600",
+        "role": "staging"
+      }
+    ],
+    "85:B0E6": [
+      {
+        "address": "85:B0E6",
+        "source": "7F:09E0",
+        "size": 896,
+        "destinationWord": "6600",
+        "role": "staging"
+      }
+    ],
+    "85:B0EB": [
+      {
+        "address": "85:B0EB",
+        "source": "7F:0D60",
+        "size": 1024,
+        "destinationWord": "6400",
+        "role": "staging"
+      }
+    ],
+    "85:B0F0": [
+      {
+        "address": "85:B0F0",
+        "source": "7F:1160",
+        "size": 1024,
+        "destinationWord": "6400",
+        "role": "staging"
+      }
+    ],
+    "85:B165": [
+      {
+        "address": "85:B165",
+        "source": "7F:0000",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B16A",
+        "source": "7F:0200",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:B16F",
+        "source": "7F:0400",
+        "size": 512,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:B174",
+        "source": "7F:0600",
+        "size": 448,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:B179": [
+      {
+        "address": "85:B179",
+        "source": "7F:07C0",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B17E",
+        "source": "7F:09C0",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:B183",
+        "source": "7F:0BC0",
+        "size": 192,
+        "destinationWord": "6600",
+        "role": "staging"
+      }
+    ],
+    "85:B188": [
+      {
+        "address": "85:B188",
+        "source": "7F:0C80",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B18D",
+        "source": "7F:0E80",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      },
+      {
+        "address": "85:B192",
+        "source": "7F:1080",
+        "size": 64,
+        "destinationWord": "6600",
+        "role": "staging"
+      },
+      {
+        "address": "85:B197",
+        "source": "7F:10C0",
+        "size": 64,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ],
+    "85:B1D8": [
+      {
+        "address": "85:B1D8",
+        "source": "7F:0000",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B1DD",
+        "source": "7F:0200",
+        "size": 480,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B1E2": [
+      {
+        "address": "85:B1E2",
+        "source": "7F:0000",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B1E7",
+        "source": "7F:0100",
+        "size": 224,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B1EC": [],
+    "85:B229": [
+      {
+        "address": "85:B229",
+        "source": "7F:0000",
+        "size": 448,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B22E",
+        "source": "7F:01C0",
+        "size": 320,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B233": [
+      {
+        "address": "85:B233",
+        "source": "7F:0000",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B238",
+        "source": "7F:0100",
+        "size": 224,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B23D": [],
+    "85:B27A": [
+      {
+        "address": "85:B27A",
+        "source": "7F:0000",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B27F",
+        "source": "7F:0200",
+        "size": 288,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B284": [
+      {
+        "address": "85:B284",
+        "source": "7F:0000",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B289",
+        "source": "7F:0100",
+        "size": 224,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B28E": [],
+    "85:B2CB": [
+      {
+        "address": "85:B2CB",
+        "source": "7F:0000",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B2D0",
+        "source": "7F:0200",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B2D5": [
+      {
+        "address": "85:B2D5",
+        "source": "7F:0000",
+        "size": 256,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B2DA",
+        "source": "7F:0100",
+        "size": 224,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B2DF": [],
+    "85:B2FC": [
+      {
+        "address": "85:B2FC",
+        "source": "7F:0000",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B301",
+        "source": "7F:0200",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B306": [],
+    "85:B323": [
+      {
+        "address": "85:B323",
+        "source": "7F:0000",
+        "size": 512,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B328",
+        "source": "7F:0200",
+        "size": 512,
+        "destinationWord": "6500",
+        "role": "staging"
+      }
+    ],
+    "85:B32D": [],
+    "85:B372": [
+      {
+        "address": "85:B372",
+        "source": "7F:0000",
+        "size": 2048,
+        "destinationWord": "6400",
+        "role": "staging"
+      }
+    ],
+    "85:B377": [],
+    "85:B378": [
+      {
+        "address": "85:B378",
+        "source": "7F:0800",
+        "size": 1504,
+        "destinationWord": "6400",
+        "role": "staging"
+      },
+      {
+        "address": "85:B37D",
+        "source": "7F:0DE0",
+        "size": 384,
+        "destinationWord": "6700",
+        "role": "staging"
+      }
+    ]
+  },
+  "spans": [
+    {
+      "address": "8C:D000",
+      "length": 4096,
+      "sha256": "157f27bd25ec0769b700da5e5b5152dc69a160b2d474b4d459c6e1a05c0496f7",
+      "fileOffset": "065000",
+      "role": "opaque at base zero"
+    },
+    {
+      "address": "AD:8000",
+      "length": 32448,
+      "sha256": "0a3c15a2bbaa4806da4366adefa086dd8c81f63a2125fe8cc97566ef97866d27",
+      "fileOffset": "168000",
+      "role": "opaque at base zero"
+    },
+    {
+      "address": "AE:8000",
+      "length": 19232,
+      "sha256": "9690944e3cae74962dd12deb4f05ebc6a90a62d5314ae66bd905761a18399d74",
+      "fileOffset": "170000",
+      "role": "opaque at base zero"
+    },
+    {
+      "address": "AE:CBA0",
+      "length": 4064,
+      "sha256": "98618b6d1a31582f39615daa249ed8b075b1a0c0d4b8e938b5c2b00d40904565",
+      "fileOffset": "174BA0",
+      "role": "opaque at base zero"
+    },
+    {
+      "address": "AE:DC00",
+      "length": 2624,
+      "sha256": "334ebb9acb6cca57b8897455c8367b33d603cbb208ffd84c3776714e13175d0d",
+      "fileOffset": "175C00",
+      "role": "opaque at base zero"
+    },
+    {
+      "address": "AE:E6C0",
+      "length": 1888,
+      "sha256": "9bf5a53d0b6b8aa23e8ffcaada18c55750bbd774aaeb8ffbbf3a8962d32218f9",
+      "fileOffset": "1766C0",
+      "role": "opaque at base zero"
+    },
+    {
+      "address": "AE:EEA0",
+      "length": 2912,
+      "sha256": "5ddd854234ef40aba7d5b84d60596a0a46174284f88221db981ccf58c3c7b59b",
+      "fileOffset": "176EA0",
+      "role": "opaque at base zero"
+    },
+    {
+      "address": "AE:FA80",
+      "length": 1408,
+      "sha256": "bc78f9c8c5ee35d39d667cf981c76e963aabc43c2e3a1ebc28b20d1300399e93",
+      "fileOffset": "177A80",
+      "role": "opaque at base zero"
+    },
+    {
+      "address": "AF:8400",
+      "length": 7168,
+      "sha256": "c05dc1c659f85b0b47ffc7dad5cc27f358acd37ac364bfd8d749f49cd463d2c7",
+      "fileOffset": "178400",
+      "role": "opaque at base zero"
+    }
+  ]
+}

@@ -5,19 +5,19 @@
       "sha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 166712,
-        "otherDocumented": 1108226,
-        "localOnly": 6274,
-        "unaccounted": 291652
+        "instructions": 170227,
+        "otherDocumented": 1184506,
+        "localOnly": 5616,
+        "unaccounted": 212515
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 24153,
+          "instructions": 24161,
           "otherDocumented": 1643,
           "localOnly": 0,
-          "unaccounted": 6972,
+          "unaccounted": 6964,
           "unaccountedFileRanges": [
             "0003C8..0003D8",
             "000556..0005B4",
@@ -65,7 +65,6 @@
             "00324E..003251",
             "0035C0..0035E5",
             "004F3E..0051F0",
-            "0051FB..005202",
             "005A31..005B54",
             "005DCA..005DF0",
             "005F22..005F23",
@@ -88,10 +87,10 @@
         {
           "bank": "81",
           "fileOffset": "008000",
-          "instructions": 26645,
-          "otherDocumented": 1548,
+          "instructions": 26864,
+          "otherDocumented": 1486,
           "localOnly": 665,
-          "unaccounted": 3910,
+          "unaccounted": 3753,
           "unaccountedFileRanges": [
             "008167..00817E",
             "008185..00818C",
@@ -99,10 +98,8 @@
             "008220..008234",
             "008239..00824E",
             "0082BD..0082BE",
-            "0082C5..0082D8",
-            "0082DD..0082DE",
-            "0082E1..0082E2",
-            "0082E7..0082E8",
+            "0082C5..0082D4",
+            "0082D7..0082D8",
             "008526..008541",
             "0085AD..0085B3",
             "008651..008702",
@@ -115,9 +112,8 @@
             "008D29..008D68",
             "008E63..008E74",
             "008F41..008F4D",
-            "008FBB..008FBE",
-            "008FDE..00900C",
-            "00917C..0092E8",
+            "00917C..0091DC",
+            "00923F..0092E8",
             "009990..0099C7",
             "009D59..009D5C",
             "00A133..00A162",
@@ -201,15 +197,13 @@
         {
           "bank": "83",
           "fileOffset": "018000",
-          "instructions": 25890,
-          "otherDocumented": 2609,
-          "localOnly": 1194,
-          "unaccounted": 3075,
+          "instructions": 28189,
+          "otherDocumented": 1327,
+          "localOnly": 830,
+          "unaccounted": 2422,
           "unaccountedFileRanges": [
             "019387..0193A2",
-            "019C71..019CA7",
-            "019D11..019D80",
-            "019D89..019DD3",
+            "019D8E..019DA1",
             "01CFE1..01CFF6",
             "01D040..01D051",
             "01D058..01D059",
@@ -223,41 +217,36 @@
             "01D6E7..01D715",
             "01D755..01D75F",
             "01D7AC..01D80C",
-            "01E80F..01E854",
+            "01E813..01E854",
             "01E8B8..01E8D7",
             "01E8DA..01E8DB",
             "01E8DE..01E913",
             "01E925..01E930",
             "01E939..01EBFF",
             "01EC22..01EC90",
-            "01EC96..01ECA1",
-            "01ECA6..01EDF5",
-            "01EE1A..01EE36",
-            "01EE51..01EEFF",
+            "01EE51..01EECD",
             "01FF6F..01FFFF"
           ]
         },
         {
           "bank": "84",
           "fileOffset": "020000",
-          "instructions": 9282,
-          "otherDocumented": 2292,
-          "localOnly": 365,
-          "unaccounted": 20829,
+          "instructions": 10234,
+          "otherDocumented": 2262,
+          "localOnly": 71,
+          "unaccounted": 20201,
           "unaccountedFileRanges": [
             "02033D..020342",
             "020373..02039A",
             "0203A0..0203C6",
             "0203CD..0203CE",
-            "0203D3..020481",
-            "020488..0204B4",
+            "0203D3..02045D",
+            "0204AB..0204B4",
             "0204CD..020515",
             "02051B..0205C1",
-            "0205C7..020749",
-            "020768..0208F8",
+            "0205C7..020691",
+            "0207F4..020821",
             "02093D..020EE9",
-            "022026..02202E",
-            "022038..022040",
             "02204D..022060",
             "022108..022186",
             "02264F..02266C",
@@ -287,9 +276,9 @@
           "bank": "85",
           "fileOffset": "028000",
           "instructions": 0,
-          "otherDocumented": 22525,
+          "otherDocumented": 25884,
           "localOnly": 0,
-          "unaccounted": 10243,
+          "unaccounted": 6884,
           "unaccountedFileRanges": [
             "028000..028021",
             "028024..028029",
@@ -301,11 +290,7 @@
             "02805E..028106",
             "028109..02810F",
             "028112..0282C1",
-            "02A597..02A8A4",
-            "02A8E7..02A962",
-            "02A96D..02AFFF",
-            "02B020..02B0FF",
-            "02B160..02B6FF",
+            "02B382..02B6FF",
             "02C0E0..02C11F",
             "02C620..02C63F",
             "02CB60..02CB7F",
@@ -328,9 +313,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 15396,
+          "otherDocumented": 15569,
           "localOnly": 380,
-          "unaccounted": 16918,
+          "unaccounted": 16745,
           "unaccountedFileRanges": [
             "030075..030132",
             "030878..0308BF",
@@ -363,14 +348,17 @@
             "031BA3..031C16",
             "031C27..03203E",
             "03223F..032551",
-            "03255C..0326DD",
+            "03255C..03258E",
+            "03259F..0326AF",
+            "0326B2..0326DD",
             "0326E0..0326E9",
             "0326F1..03276D",
             "0339B6..0339C2",
             "0339C9..0339E0",
             "0339ED..033A0A",
             "033A10..033A70",
-            "033A7D..033A91",
+            "033A7D..033A82",
+            "033A88..033A91",
             "033AC1..033AD9",
             "033B18..033B37",
             "033B9E..033B9E",
@@ -389,10 +377,13 @@
             "034133..03413C",
             "034141..0342D4",
             "0342DA..0343A1",
-            "0343A7..034550",
+            "0343A7..0344D4",
+            "0344DC..0344F6",
+            "034537..034550",
             "03458D..03461A",
             "0346FD..0348CA",
-            "0348DF..034A2A",
+            "0348DF..0349AF",
+            "0349D8..034A2A",
             "034A3F..034B0F",
             "034B2D..034B2D",
             "034B5A..034B69",
@@ -409,18 +400,20 @@
             "03546A..0354B9",
             "0354DC..0354E0",
             "0354EC..0356A7",
-            "0356B9..035D20",
+            "0356B9..0357F3",
+            "035801..035D20",
             "035D25..035DBC",
             "035DC1..035DD4",
             "035DD9..035F9C",
             "035FA0..036044",
-            "036075..036108",
+            "036075..03609C",
+            "0360B1..036108",
             "036115..0361D4",
             "0361F5..03639B",
             "0363FA..03647A",
             "03647F..0364E1",
             "036DE8..036E0F",
-            "036E20..036E36",
+            "036E26..036E36",
             "037037..03706C",
             "03708B..03715C",
             "03717B..0371B6",
@@ -439,8 +432,8 @@
         {
           "bank": "87",
           "fileOffset": "038000",
-          "instructions": 27817,
-          "otherDocumented": 1557,
+          "instructions": 27854,
+          "otherDocumented": 1520,
           "localOnly": 1108,
           "unaccounted": 2286,
           "unaccountedFileRanges": [
@@ -536,14 +529,14 @@
           "bank": "8C",
           "fileOffset": "060000",
           "instructions": 0,
-          "otherDocumented": 4586,
+          "otherDocumented": 6986,
           "localOnly": 0,
-          "unaccounted": 28182,
+          "unaccounted": 25782,
           "unaccountedFileRanges": [
             "060228..060228",
             "060672..060672",
             "0606C3..0606C3",
-            "060B4D..06595F",
+            "060B4D..064FFF",
             "066000..067FFF"
           ]
         },
@@ -1400,33 +1393,37 @@
           "bank": "AD",
           "fileOffset": "168000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32448,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 320,
           "unaccountedFileRanges": [
-            "168000..16FFFF"
+            "16FEC0..16FFFF"
           ]
         },
         {
           "bank": "AE",
           "fileOffset": "170000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32128,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 640,
           "unaccountedFileRanges": [
-            "170000..177FFF"
+            "174B20..174B9F",
+            "175B80..175BFF",
+            "176640..1766BF",
+            "176E20..176E9F",
+            "177A00..177A7F"
           ]
         },
         {
           "bank": "AF",
           "fileOffset": "178000",
           "instructions": 0,
-          "otherDocumented": 1647,
+          "otherDocumented": 8830,
           "localOnly": 0,
-          "unaccounted": 31121,
+          "unaccounted": 23938,
           "unaccountedFileRanges": [
-            "178000..179FFF",
+            "178000..1783FF",
             "17A003..17A011",
             "17A015..17A02C",
             "17A030..17A044",
@@ -1438,20 +1435,23 @@
             "17A0A2..17A0B6",
             "17A0BD..17A0BF",
             "17A0C3..17A0D1",
-            "17A0D5..17A0FB",
+            "17A0D5..17A0DD",
+            "17A0E1..17A0F5",
+            "17A0F9..17A0FB",
             "17A0FF..17A104",
             "17A108..17A116",
             "17A128..17A128",
-            "17A12B..17A134",
+            "17A12B..17A131",
             "17A138..17A167",
             "17A16B..17A185",
             "17A189..17A18E",
             "17A192..17A194",
-            "17A1A1..17A1AC",
+            "17A1A1..17A1A9",
             "17A1B0..17A1BE",
             "17A1C2..17A1D9",
             "17A1E0..17A1E2",
-            "17A1E6..17A1F7",
+            "17A1E6..17A1EB",
+            "17A1EF..17A1F7",
             "17A1FB..17A1FD",
             "17A204..17A206",
             "17A20A..17A2C4",
@@ -1482,310 +1482,6 @@
         }
       ],
       "directGaps": [
-        {
-          "target": "83:871D",
-          "fileOffset": "01871D",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:837F",
-              "site": "83:837F",
-              "fileOffset": "01837F",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-pool-f6a5-19"
-            }
-          ]
-        },
-        {
-          "target": "83:875B",
-          "fileOffset": "01875B",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:80DB",
-              "site": "83:80DB",
-              "fileOffset": "0180DB",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-pool-f6a5-19"
-            }
-          ]
-        },
-        {
-          "target": "83:879E",
-          "fileOffset": "01879E",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:80DE",
-              "site": "83:80DE",
-              "fileOffset": "0180DE",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-pool-f6a5-19"
-            }
-          ]
-        },
-        {
-          "target": "83:87BB",
-          "fileOffset": "0187BB",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:810C",
-              "site": "83:810C",
-              "fileOffset": "01810C",
-              "operation": "JMP",
-              "m": 8,
-              "x": 8,
-              "review": "x1-ride-armor"
-            }
-          ]
-        },
-        {
-          "target": "83:8810",
-          "fileOffset": "018810",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:80F4",
-              "site": "83:80F4",
-              "fileOffset": "0180F4",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-ride-armor"
-            }
-          ]
-        },
-        {
-          "target": "83:88C4",
-          "fileOffset": "0188C4",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:80E6",
-              "site": "83:80E6",
-              "fileOffset": "0180E6",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-ride-armor"
-            }
-          ]
-        },
-        {
-          "target": "83:8948",
-          "fileOffset": "018948",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:806C",
-              "site": "83:806C",
-              "fileOffset": "01806C",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-pool-f6a5-19"
-            }
-          ]
-        },
-        {
-          "target": "83:8969",
-          "fileOffset": "018969",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:84CF",
-              "site": "83:84CF",
-              "fileOffset": "0184CF",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-pool-f6a5-19"
-            }
-          ]
-        },
-        {
-          "target": "83:9DC5",
-          "fileOffset": "019DC5",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "83:9CF9",
-              "site": "83:9CF9",
-              "fileOffset": "019CF9",
-              "operation": "JMP",
-              "m": 8,
-              "x": 8,
-              "review": "x1-rolling-shield"
-            }
-          ]
-        },
-        {
-          "target": "83:A55B",
-          "fileOffset": "01A55B",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "83:A4FB",
-              "site": "83:A4FB",
-              "fileOffset": "01A4FB",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-shared-8088a2"
-            }
-          ]
-        },
-        {
-          "target": "83:B3C7",
-          "fileOffset": "01B3C7",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "83:B340",
-              "site": "83:B340",
-              "fileOffset": "01B340",
-              "operation": "JMP",
-              "m": 8,
-              "x": 8,
-              "review": "x1-armored-armadillo"
-            }
-          ]
-        },
-        {
-          "target": "83:BACA",
-          "fileOffset": "01BACA",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "83:B8D0",
-              "site": "83:B8D0",
-              "fileOffset": "01B8D0",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-service-83b9c8"
-            }
-          ]
-        },
-        {
-          "target": "84:8705",
-          "fileOffset": "020705",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "84:8485",
-              "site": "84:8485",
-              "fileOffset": "020485",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-shared-849156"
-            }
-          ]
-        },
-        {
-          "target": "84:9FF2",
-          "fileOffset": "021FF2",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "87:C0E6",
-              "site": "87:C0E6",
-              "fileOffset": "03C0E6",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x1-shared-84a2a7"
-            }
-          ]
-        },
-        {
-          "target": "84:A014",
-          "fileOffset": "022014",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "88:CEA6",
-              "site": "88:CEA6",
-              "fileOffset": "044EA6",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x1-actor-65"
-            }
-          ]
-        },
-        {
-          "target": "84:A026",
-          "fileOffset": "022026",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "88:D70F",
-              "site": "88:D70F",
-              "fileOffset": "04570F",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x1-actor-66"
-            }
-          ]
-        },
-        {
-          "target": "84:A038",
-          "fileOffset": "022038",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "88:D7E2",
-              "site": "88:D7E2",
-              "fileOffset": "0457E2",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x1-actor-66"
-            }
-          ]
-        },
-        {
-          "target": "84:B479",
-          "fileOffset": "023479",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "84:B473",
-              "site": "84:B473",
-              "fileOffset": "023473",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x1-actor-03"
-            }
-          ]
-        },
-        {
-          "target": "84:B514",
-          "fileOffset": "023514",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "84:B476",
-              "site": "84:B476",
-              "fileOffset": "023476",
-              "operation": "JMP",
-              "m": 8,
-              "x": 8,
-              "review": "x1-actor-03"
-            }
-          ]
-        },
         {
           "target": "87:8000",
           "fileOffset": "038000",
@@ -1878,7 +1574,7 @@
               "operation": "JMP",
               "m": 8,
               "x": 8,
-              "review": "x1-shared-84a2a7"
+              "review": "x1-shared-849ff2"
             }
           ]
         },
@@ -2666,57 +2362,11 @@
           }
         },
         {
-          "target": "83:81AB",
-          "fileOffset": "0181AB",
-          "edges": {
-            "branch": [
-              "83:81A4"
-            ]
-          }
-        },
-        {
           "target": "83:82FF",
           "fileOffset": "0182FF",
           "edges": {
             "return site": [
               "83:82FB"
-            ]
-          }
-        },
-        {
-          "target": "83:830E",
-          "fileOffset": "01830E",
-          "edges": {
-            "branch": [
-              "83:82DB"
-            ]
-          }
-        },
-        {
-          "target": "83:85AE",
-          "fileOffset": "0185AE",
-          "edges": {
-            "branch": [
-              "83:85A2",
-              "83:85A7"
-            ]
-          }
-        },
-        {
-          "target": "83:9C71",
-          "fileOffset": "019C71",
-          "edges": {
-            "fallthrough": [
-              "83:9C6E"
-            ]
-          }
-        },
-        {
-          "target": "83:9D11",
-          "fileOffset": "019D11",
-          "edges": {
-            "branch": [
-              "83:9D02"
             ]
           }
         },
@@ -2775,27 +2425,6 @@
           "edges": {
             "fallthrough": [
               "83:B2A2"
-            ]
-          }
-        },
-        {
-          "target": "83:B366",
-          "fileOffset": "01B366",
-          "edges": {
-            "branch": [
-              "83:B35E"
-            ]
-          }
-        },
-        {
-          "target": "83:B3C7",
-          "fileOffset": "01B3C7",
-          "edges": {
-            "branch": [
-              "83:B350",
-              "83:B358",
-              "83:B35A",
-              "83:B364"
             ]
           }
         },
@@ -2902,11 +2531,11 @@
           }
         },
         {
-          "target": "83:E80F",
-          "fileOffset": "01E80F",
+          "target": "83:E813",
+          "fileOffset": "01E813",
           "edges": {
-            "branch": [
-              "83:E7F5"
+            "return site": [
+              "83:E80F"
             ]
           }
         },
@@ -2950,24 +2579,6 @@
           }
         },
         {
-          "target": "83:EE1A",
-          "fileOffset": "01EE1A",
-          "edges": {
-            "fallthrough": [
-              "83:EE18"
-            ]
-          }
-        },
-        {
-          "target": "83:EE20",
-          "fileOffset": "01EE20",
-          "edges": {
-            "branch": [
-              "83:EE07"
-            ]
-          }
-        },
-        {
           "target": "84:8373",
           "fileOffset": "020373",
           "edges": {
@@ -2982,15 +2593,6 @@
           "edges": {
             "return site": [
               "84:839D"
-            ]
-          }
-        },
-        {
-          "target": "84:8488",
-          "fileOffset": "020488",
-          "edges": {
-            "return site": [
-              "84:8485"
             ]
           }
         },
@@ -3018,15 +2620,6 @@
           "edges": {
             "return site": [
               "84:85C4"
-            ]
-          }
-        },
-        {
-          "target": "84:8768",
-          "fileOffset": "020768",
-          "edges": {
-            "fallthrough": [
-              "84:8766"
             ]
           }
         },
@@ -3229,10 +2822,10 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 193192,
-        "otherDocumented": 1019386,
-        "localOnly": 15225,
-        "unaccounted": 345061
+        "instructions": 194351,
+        "otherDocumented": 1172240,
+        "localOnly": 15050,
+        "unaccounted": 191223
       },
       "banks": [
         {
@@ -3473,10 +3066,10 @@
         {
           "bank": "84",
           "fileOffset": "020000",
-          "instructions": 16157,
-          "otherDocumented": 1527,
-          "localOnly": 4625,
-          "unaccounted": 10459,
+          "instructions": 16834,
+          "otherDocumented": 1543,
+          "localOnly": 4450,
+          "unaccounted": 9941,
           "unaccountedFileRanges": [
             "020080..0200C3",
             "020130..020134",
@@ -3493,22 +3086,24 @@
             "0234DB..0234ED",
             "0237A3..0237A6",
             "0237B4..0237BF",
-            "023871..0238AB",
+            "023871..023880",
+            "0238A8..0238AB",
             "0238DC..023905",
-            "023915..02395F",
+            "02391B..02395F",
             "023962..0239D7",
             "0239E1..0239E6",
             "023A0B..023AEB",
             "023AFC..023B0D",
-            "023B22..023B6F",
-            "023B99..023C14",
-            "023C37..023CB9",
-            "023CD1..023D31",
+            "023B22..023B2B",
+            "023B34..023B3F",
+            "023B64..023B6F",
+            "023B99..023BE7",
+            "023C37..023C3B",
+            "023D05..023D31",
             "023D6F..023DC6",
             "023DFE..023E0A",
             "024AD5..024B09",
             "024FA1..024FA4",
-            "02575B..025828",
             "025E24..025E63",
             "025E80..025E81",
             "025E90..025E95",
@@ -3527,9 +3122,9 @@
           "bank": "85",
           "fileOffset": "028000",
           "instructions": 3868,
-          "otherDocumented": 11202,
+          "otherDocumented": 15676,
           "localOnly": 0,
-          "unaccounted": 17698,
+          "unaccounted": 13224,
           "unaccountedFileRanges": [
             "028002..028009",
             "02800E..028011",
@@ -3549,35 +3144,9 @@
             "028107..028107",
             "02810A..02810A",
             "02810D..02833A",
-            "028349..028638",
+            "028349..028580",
             "029578..029589",
-            "029609..02A4B5",
-            "02A4B9..02A4BB",
-            "02A4BF..02A4C3",
-            "02A4C7..02A4CB",
-            "02A4CF..02A4D3",
-            "02A4D7..02A4ED",
-            "02A4F1..02A4F3",
-            "02A4F7..02A4F9",
-            "02A4FD..02A4FF",
-            "02A503..02A505",
-            "02A509..02A50B",
-            "02A50F..02A511",
-            "02A515..02A517",
-            "02A51B..02A51D",
-            "02A521..02A550",
-            "02A554..02A556",
-            "02A55A..02A55C",
-            "02A560..02A562",
-            "02A566..02A6E9",
-            "02A6ED..02A6EF",
-            "02A6F3..02A6F5",
-            "02A6F9..02A6FB",
-            "02A6FF..02A701",
-            "02A705..02A707",
-            "02A70B..02A70D",
-            "02A711..02A713",
-            "02A717..02AFFF",
+            "02A719..02AFFF",
             "02B020..02B0FF",
             "02B6E0..02B6FF",
             "02B800..02B81F",
@@ -3610,9 +3179,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 11399,
+          "otherDocumented": 11429,
           "localOnly": 1185,
-          "unaccounted": 20172,
+          "unaccounted": 20142,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -3646,7 +3215,7 @@
             "032FC6..032FF3",
             "033045..03304E",
             "0330B3..0330B5",
-            "0330BE..0330D5",
+            "0330C3..0330D5",
             "0330DE..033170",
             "033174..033178",
             "03317C..033180",
@@ -3697,7 +3266,9 @@
             "034D6A..034DD3",
             "034DD9..034DF5",
             "034E00..034EFD",
-            "034F60..03529A",
+            "034F60..034FE0",
+            "034FE5..035018",
+            "03501F..03529A",
             "035300..0354F0",
             "0354F9..03558A",
             "035591..0355D6",
@@ -3720,11 +3291,13 @@
             "036165..03626D",
             "036286..0362B3",
             "03631E..036335",
-            "03634D..0366C3",
+            "03634D..036650",
+            "036659..0366C3",
             "0366EE..03683E",
             "036843..036876",
             "03687B..03688A",
-            "036897..036953",
+            "036897..0368E2",
+            "0368EA..036953",
             "0369CA..0369D9",
             "0369E1..036A08",
             "036AD9..036B4F",
@@ -3753,10 +3326,10 @@
         {
           "bank": "87",
           "fileOffset": "038000",
-          "instructions": 24426,
-          "otherDocumented": 1852,
+          "instructions": 24879,
+          "otherDocumented": 1674,
           "localOnly": 4563,
-          "unaccounted": 1927,
+          "unaccounted": 1652,
           "unaccountedFileRanges": [
             "038000..03800D",
             "038057..038073",
@@ -3772,14 +3345,14 @@
             "03C373..03C388",
             "03D9E9..03D9FF",
             "03DA40..03DA53",
-            "03DB87..03DC0A",
+            "03DBD5..03DBD7",
+            "03DBDE..03DC0A",
             "03DC61..03DC62",
             "03DC95..03DE35",
             "03DE99..03DEC0",
             "03F387..03F3D1",
-            "03F3D9..03F497",
+            "03F3D9..03F422",
             "03F4B4..03F4D8",
-            "03F4F9..03F542",
             "03F628..03F646",
             "03FF78..03FFFF"
           ]
@@ -3787,15 +3360,15 @@
         {
           "bank": "88",
           "fileOffset": "040000",
-          "instructions": 19697,
+          "instructions": 19720,
           "otherDocumented": 2839,
           "localOnly": 3632,
-          "unaccounted": 6600,
+          "unaccounted": 6577,
           "unaccountedFileRanges": [
             "0402CF..0402DF",
             "0405DC..0405DC",
             "0405DF..041427",
-            "04149C..0414B8",
+            "0414B3..0414B8",
             "04159F..0415AF",
             "0418CD..0418E7",
             "041962..041978",
@@ -3885,9 +3458,9 @@
           "bank": "8C",
           "fileOffset": "060000",
           "instructions": 0,
-          "otherDocumented": 20626,
+          "otherDocumented": 26770,
           "localOnly": 0,
-          "unaccounted": 12142,
+          "unaccounted": 5998,
           "unaccountedFileRanges": [
             "060AC4..060AC4",
             "061EAB..061EAB",
@@ -3905,7 +3478,7 @@
             "06475D..06475D",
             "064A40..064A40",
             "064C25..064C25",
-            "0650A2..067FFF"
+            "0650A2..0667FF"
           ]
         },
         {
@@ -4484,11 +4057,12 @@
           "bank": "A8",
           "fileOffset": "140000",
           "instructions": 0,
-          "otherDocumented": 10,
+          "otherDocumented": 10698,
           "localOnly": 0,
-          "unaccounted": 32758,
+          "unaccounted": 22070,
           "unaccountedFileRanges": [
-            "140000..145FFF",
+            "140000..1435FF",
+            "145FC0..145FFF",
             "146002..146003",
             "146006..146007",
             "14600A..14600B",
@@ -4499,10 +4073,10 @@
         {
           "bank": "A9",
           "fileOffset": "148000",
-          "instructions": 16647,
+          "instructions": 16653,
           "otherDocumented": 11741,
           "localOnly": 0,
-          "unaccounted": 4380,
+          "unaccounted": 4374,
           "unaccountedFileRanges": [
             "148083..148098",
             "149C62..149C68",
@@ -4515,7 +4089,8 @@
             "14A0E3..14A14F",
             "14A316..14A35D",
             "14A370..14A3AE",
-            "14A3BE..14A400",
+            "14A3BE..14A3C1",
+            "14A3C8..14A400",
             "14A4AC..14A4F0",
             "14A587..14A73C",
             "14A74E..14A757",
@@ -4566,11 +4141,11 @@
           "bank": "AA",
           "fileOffset": "150000",
           "instructions": 15134,
-          "otherDocumented": 5273,
+          "otherDocumented": 15385,
           "localOnly": 0,
-          "unaccounted": 12361,
+          "unaccounted": 2249,
           "unaccountedFileRanges": [
-            "150000..1527FF",
+            "152780..1527FF",
             "152C7E..152C7F",
             "152CF6..152D61",
             "152D70..152D71",
@@ -4631,55 +4206,65 @@
           "bank": "AB",
           "fileOffset": "158000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 19488,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 13280,
           "unaccountedFileRanges": [
-            "158000..15FFFF"
+            "1594C0..1594FF",
+            "159F80..15BE9F",
+            "15C1A0..15CA9F",
+            "15CF20..15DA9F"
           ]
         },
         {
           "bank": "AC",
           "fileOffset": "160000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 29600,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 3168,
           "unaccountedFileRanges": [
-            "160000..167FFF"
+            "163E20..16431F",
+            "1645E0..16465F",
+            "1655E0..16565F",
+            "165DC0..165E3F",
+            "166540..1665BF",
+            "166CA0..166D1F",
+            "167260..16751F",
+            "167BE0..167CDF",
+            "167EE0..167FFF"
           ]
         },
         {
           "bank": "AD",
           "fileOffset": "168000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "168000..16FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "AE",
           "fileOffset": "170000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32736,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 32,
           "unaccountedFileRanges": [
-            "170000..177FFF"
+            "177FE0..177FFF"
           ]
         },
         {
           "bank": "AF",
           "fileOffset": "178000",
           "instructions": 732,
-          "otherDocumented": 860,
+          "otherDocumented": 7836,
           "localOnly": 0,
-          "unaccounted": 31176,
+          "unaccounted": 24200,
           "unaccountedFileRanges": [
-            "178000..179FFF",
+            "178000..1783FF",
+            "179F40..179FFF",
             "17A003..17A017",
             "17A01E..17A020",
             "17A024..17A02C",
@@ -4739,150 +4324,6 @@
       ],
       "directGaps": [
         {
-          "target": "04:A371",
-          "fileOffset": "022371",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "04:A2C4",
-              "site": "04:A2C4",
-              "fileOffset": "0222C4",
-              "operation": "JMP",
-              "m": 8,
-              "x": 16,
-              "review": "x2-pool-fa37-10"
-            }
-          ]
-        },
-        {
-          "target": "04:B2E4",
-          "fileOffset": "0232E4",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "04:AD5B",
-              "site": "04:AD5B",
-              "fileOffset": "022D5B",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-magna-centipede"
-            }
-          ]
-        },
-        {
-          "target": "04:B538",
-          "fileOffset": "023538",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "04:B2E0",
-              "site": "04:B2E0",
-              "fileOffset": "0232E0",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-service-08dc3c"
-            }
-          ]
-        },
-        {
-          "target": "04:B6A2",
-          "fileOffset": "0236A2",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "04:AD56",
-              "site": "04:AD56",
-              "fileOffset": "022D56",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-magna-centipede"
-            }
-          ]
-        },
-        {
-          "target": "04:BBE8",
-          "fileOffset": "023BE8",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "04:B797",
-              "site": "04:B797",
-              "fileOffset": "023797",
-              "operation": "JMP",
-              "m": 8,
-              "x": 8,
-              "review": "x2-fortress-boss"
-            }
-          ]
-        },
-        {
-          "target": "04:BC3C",
-          "fileOffset": "023C3C",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "04:B850",
-              "site": "04:B850",
-              "fileOffset": "023850",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-fortress-boss"
-            }
-          ]
-        },
-        {
-          "target": "04:BC6B",
-          "fileOffset": "023C6B",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "04:B853",
-              "site": "04:B853",
-              "fileOffset": "023853",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-fortress-boss"
-            }
-          ]
-        },
-        {
-          "target": "04:BCD1",
-          "fileOffset": "023CD1",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "29:9BFA",
-              "site": "29:9BFA",
-              "fileOffset": "149BFA",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x2-pool-fa37-25"
-            }
-          ]
-        },
-        {
-          "target": "04:D7C4",
-          "fileOffset": "0257C4",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "04:D745",
-              "site": "04:D745",
-              "fileOffset": "025745",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-additional-checkpoints-00"
-            }
-          ]
-        },
-        {
           "target": "07:8000",
           "fileOffset": "038000",
           "evidence": "unaccounted",
@@ -4895,22 +4336,6 @@
               "m": 8,
               "x": 8,
               "review": "x2-actor-6c"
-            }
-          ]
-        },
-        {
-          "target": "07:A60E",
-          "fileOffset": "03A60E",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "07:A484",
-              "site": "07:A484",
-              "fileOffset": "03A484",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-actor-garakuta-robot"
             }
           ]
         },
@@ -5023,70 +4448,6 @@
               "m": 8,
               "x": 8,
               "review": "x2-bubble-crab"
-            }
-          ]
-        },
-        {
-          "target": "07:DB87",
-          "fileOffset": "03DB87",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "07:D820",
-              "site": "07:D820",
-              "fileOffset": "03D820",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-sea-canthller"
-            }
-          ]
-        },
-        {
-          "target": "07:DC0B",
-          "fileOffset": "03DC0B",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "07:DAA2",
-              "site": "07:DAA2",
-              "fileOffset": "03DAA2",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-actor-sea-canthller"
-            }
-          ]
-        },
-        {
-          "target": "07:F4F9",
-          "fileOffset": "03F4F9",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "07:F498",
-              "site": "07:F498",
-              "fileOffset": "03F498",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-pool-f653-15"
-            }
-          ]
-        },
-        {
-          "target": "07:F50F",
-          "fileOffset": "03F50F",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "07:F296",
-              "site": "07:F296",
-              "fileOffset": "03F296",
-              "operation": "JSR",
-              "m": 8,
-              "x": 16,
-              "review": "x2-pool-f653-15"
             }
           ]
         },
@@ -6820,18 +6181,6 @@
           }
         },
         {
-          "target": "04:A357",
-          "fileOffset": "022357",
-          "edges": {
-            "branch": [
-              "04:A309"
-            ],
-            "fallthrough": [
-              "04:A355"
-            ]
-          }
-        },
-        {
           "target": "04:AC3E",
           "fileOffset": "022C3E",
           "edges": {
@@ -6850,11 +6199,47 @@
           }
         },
         {
-          "target": "04:B915",
-          "fileOffset": "023915",
+          "target": "04:B254",
+          "fileOffset": "023254",
           "edges": {
             "return site": [
-              "04:B912"
+              "04:B251"
+            ]
+          }
+        },
+        {
+          "target": "04:B8A8",
+          "fileOffset": "0238A8",
+          "edges": {
+            "fallthrough": [
+              "04:B8A6"
+            ]
+          }
+        },
+        {
+          "target": "04:B91B",
+          "fileOffset": "02391B",
+          "edges": {
+            "return site": [
+              "04:B917"
+            ]
+          }
+        },
+        {
+          "target": "04:BB34",
+          "fileOffset": "023B34",
+          "edges": {
+            "fallthrough": [
+              "04:BB32"
+            ]
+          }
+        },
+        {
+          "target": "04:BB64",
+          "fileOffset": "023B64",
+          "edges": {
+            "fallthrough": [
+              "04:BB62"
             ]
           }
         },
@@ -6966,25 +6351,6 @@
             ],
             "return site": [
               "04:C782"
-            ]
-          }
-        },
-        {
-          "target": "04:D75B",
-          "fileOffset": "02575B",
-          "edges": {
-            "fallthrough": [
-              "04:D759"
-            ]
-          }
-        },
-        {
-          "target": "04:D78A",
-          "fileOffset": "02578A",
-          "edges": {
-            "branch": [
-              "04:D752",
-              "04:D759"
             ]
           }
         },
@@ -7199,15 +6565,6 @@
           }
         },
         {
-          "target": "07:DAAC",
-          "fileOffset": "03DAAC",
-          "edges": {
-            "fallthrough": [
-              "07:DAA9"
-            ]
-          }
-        },
-        {
           "target": "07:F387",
           "fileOffset": "03F387",
           "edges": {
@@ -7235,11 +6592,11 @@
           }
         },
         {
-          "target": "08:949C",
-          "fileOffset": "04149C",
+          "target": "08:94B3",
+          "fileOffset": "0414B3",
           "edges": {
-            "return site": [
-              "08:9499"
+            "fallthrough": [
+              "08:94B1"
             ]
           }
         },
@@ -7512,6 +6869,15 @@
           "edges": {
             "return site": [
               "29:A3BB"
+            ]
+          }
+        },
+        {
+          "target": "29:A3C8",
+          "fileOffset": "14A3C8",
+          "edges": {
+            "return site": [
+              "29:A3C4"
             ]
           }
         },
@@ -7825,9 +7191,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 198673,
-        "otherDocumented": 1300701,
+        "otherDocumented": 1606482,
         "localOnly": 3047,
-        "unaccounted": 594731
+        "unaccounted": 288950
       },
       "banks": [
         {
@@ -8011,11 +7377,11 @@
           "bank": "82",
           "fileOffset": "010000",
           "instructions": 9523,
-          "otherDocumented": 816,
+          "otherDocumented": 10032,
           "localOnly": 14,
-          "unaccounted": 22415,
+          "unaccounted": 13199,
           "unaccountedFileRanges": [
-            "010000..0143FF",
+            "010000..011FFF",
             "014584..0145E8",
             "0146B2..0146B4",
             "0146CB..0146F3",
@@ -8259,9 +7625,9 @@
           "bank": "85",
           "fileOffset": "028000",
           "instructions": 13165,
-          "otherDocumented": 1446,
+          "otherDocumented": 9659,
           "localOnly": 207,
-          "unaccounted": 17950,
+          "unaccounted": 9737,
           "unaccountedFileRanges": [
             "028002..028021",
             "028024..028069",
@@ -8269,7 +7635,8 @@
             "028080..028091",
             "028096..028466",
             "028469..0284A0",
-            "0284A3..028B2D",
+            "0284A3..028769",
+            "0288AC..028B2D",
             "0293A3..0293A4",
             "0293A9..0293C0",
             "0293D1..0294A3",
@@ -8315,15 +7682,22 @@
             "02CB0F..02CB10",
             "02CB16..02CB4A",
             "02CC14..02CC41",
-            "02CE45..02E5A4",
-            "02E5EE..02E754",
+            "02D5ED..02D60B",
+            "02E0E3..02E0E3",
+            "02E6DF..02E6DF",
+            "02E739..02E754",
             "02E75B..02E778",
             "02E781..02E784",
             "02E789..02E790",
             "02E797..02E798",
             "02E7A3..02E7A6",
             "02E7AD..02E7B4",
-            "02E7E9..02F810",
+            "02E7E9..02F0DC",
+            "02F127..02F127",
+            "02F2E0..02F2E0",
+            "02F46B..02F46B",
+            "02F64E..02F64E",
+            "02F72A..02F810",
             "02F81D..02FFFF"
           ]
         },
@@ -8950,12 +8324,13 @@
           "bank": "95",
           "fileOffset": "0A8000",
           "instructions": 0,
-          "otherDocumented": 25528,
+          "otherDocumented": 28600,
           "localOnly": 0,
-          "unaccounted": 7240,
+          "unaccounted": 4168,
           "unaccountedFileRanges": [
             "0AB680..0ABFFF",
-            "0AED38..0AFFFF"
+            "0AED38..0AEFFF",
+            "0AFC00..0AFFFF"
           ]
         },
         {
@@ -9293,88 +8668,100 @@
           "bank": "AB",
           "fileOffset": "158000",
           "instructions": 0,
-          "otherDocumented": 1136,
+          "otherDocumented": 3184,
           "localOnly": 0,
-          "unaccounted": 31632,
+          "unaccounted": 29584,
           "unaccountedFileRanges": [
-            "158470..15FFFF"
+            "158470..15E1FF",
+            "15EA00..15FFFF"
           ]
         },
         {
           "bank": "AC",
           "fileOffset": "160000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 21888,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 10880,
           "unaccountedFileRanges": [
-            "160000..167FFF"
+            "160000..160F1F",
+            "161020..16111F",
+            "161220..1615BF",
+            "162700..162E3F",
+            "163B20..163B5F",
+            "163F20..16451F",
+            "164640..1646BF",
+            "167740..167FFF"
           ]
         },
         {
           "bank": "AD",
           "fileOffset": "168000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32640,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 128,
           "unaccountedFileRanges": [
-            "168000..16FFFF"
+            "16FF80..16FFFF"
           ]
         },
         {
           "bank": "AE",
           "fileOffset": "170000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 31168,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 1600,
           "unaccountedFileRanges": [
-            "170000..177FFF"
+            "174C80..174FDF",
+            "177BE0..177E1F",
+            "177F60..177FFF"
           ]
         },
         {
           "bank": "AF",
           "fileOffset": "178000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 27712,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 5056,
           "unaccountedFileRanges": [
-            "178000..17FFFF"
+            "17EC40..17FFFF"
           ]
         },
         {
           "bank": "B0",
           "fileOffset": "180000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 29824,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 2944,
           "unaccountedFileRanges": [
-            "180000..187FFF"
+            "182620..182A3F",
+            "1878A0..187FFF"
           ]
         },
         {
           "bank": "B1",
           "fileOffset": "188000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 31552,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 1216,
           "unaccountedFileRanges": [
-            "188000..18FFFF"
+            "18C980..18CCFF",
+            "18FEC0..18FFFF"
           ]
         },
         {
           "bank": "B2",
           "fileOffset": "190000",
           "instructions": 1449,
-          "otherDocumented": 86,
+          "otherDocumented": 25974,
           "localOnly": 0,
-          "unaccounted": 31233,
+          "unaccounted": 5345,
           "unaccountedFileRanges": [
-            "190000..1971DF",
+            "195340..195FFF",
             "1977DF..197FFF"
           ]
         },
@@ -9541,11 +8928,12 @@
           "bank": "BA",
           "fileOffset": "1D0000",
           "instructions": 276,
-          "otherDocumented": 42,
+          "otherDocumented": 30634,
           "localOnly": 0,
-          "unaccounted": 32450,
+          "unaccounted": 1858,
           "unaccountedFileRanges": [
-            "1D0000..1D797F",
+            "1D5F40..1D5FFF",
+            "1D6AA0..1D6BDF",
             "1D7ABE..1D7FFF"
           ]
         },
@@ -9553,22 +8941,24 @@
           "bank": "BB",
           "fileOffset": "1D8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 30208,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 2560,
           "unaccountedFileRanges": [
-            "1D8000..1DFFFF"
+            "1DB960..1DBF3F",
+            "1DFBE0..1DFFFF"
           ]
         },
         {
           "bank": "BC",
           "fileOffset": "1E0000",
           "instructions": 9939,
-          "otherDocumented": 12784,
+          "otherDocumented": 19408,
           "localOnly": 0,
-          "unaccounted": 10045,
+          "unaccounted": 3421,
           "unaccountedFileRanges": [
-            "1E0000..1E1FFF",
+            "1E0000..1E03FF",
+            "1E1DE0..1E1FFF",
             "1E200E..1E2013",
             "1E201E..1E2021",
             "1E2100..1E2128",
@@ -9613,11 +9003,27 @@
           "bank": "BE",
           "fileOffset": "1F0000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 15136,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 17632,
           "unaccountedFileRanges": [
-            "1F0000..1F7FFF"
+            "1F0000..1F10FF",
+            "1F12E0..1F12FF",
+            "1F14E0..1F14FF",
+            "1F16E0..1F16FF",
+            "1F18E0..1F18FF",
+            "1F1AE0..1F1AFF",
+            "1F1CE0..1F1CFF",
+            "1F2700..1F27FF",
+            "1F2940..1F29FF",
+            "1F2B40..1F2BFF",
+            "1F2D40..1F2DFF",
+            "1F2F40..1F2FFF",
+            "1F31A0..1F31FF",
+            "1F33A0..1F33FF",
+            "1F35A0..1F35FF",
+            "1F4400..1F577F",
+            "1F6580..1F7FFF"
           ]
         },
         {
@@ -12796,7 +12202,7 @@
       ]
     }
   },
-  "probeTests": 471,
+  "probeTests": 552,
   "followUps": [
     {
       "game": "X2",
@@ -20469,6 +19875,1128 @@
         "RTS 7E:25D5"
       ],
       "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:871D",
+      "source": "83:871D",
+      "fileOffset": "01871D",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-83871d",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Ride Armor air punch direction, walk and jump speeds",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_871d_air_punch_never_turns_and_both_inputs_choose_left",
+        "test_x1_bank03.X1Bank03.test_871d_floor_and_ceiling_paths_and_fall_preclamp"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 83:8734"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:875B",
+      "source": "83:875B",
+      "fileOffset": "01875B",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-83875b",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Ride Armor double tap and button arbitration",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_875b_button_and_tap_arbitration_for_all_actions",
+        "test_x1_bank03.X1Bank03.test_875b_twelve_additional_opportunities_without_refresh",
+        "test_x1_bank03.X1Bank03.test_879e_pending_release_precedes_both_dash_inputs",
+        "test_x1_bank03.X1Bank03.test_87bb_rider_receives_preclamp_x_and_retirement_takes_another_dispatch",
+        "test_x1_bank03.X1Bank03.test_88c4_depletion_countdown_scatter_and_slot_retirement",
+        "test_x1_bank03.X1Bank03.test_88c4_hit_caps_only_the_recoil_and_restores_x_after_last_move",
+        "test_x1_bank03.X1Bank03.test_88c4_occupied_cooldown_expiry_does_not_depend_on_effect_admission"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "JMP 83:86F1",
+        "RTS 83:875A",
+        "RTS 83:8775",
+        "RTS 83:8790"
+      ],
+      "calls": [
+        "JSR 83:8791"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:879E",
+      "source": "83:879E",
+      "fileOffset": "01879E",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-83875b",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Ride Armor double tap and button arbitration",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_875b_button_and_tap_arbitration_for_all_actions",
+        "test_x1_bank03.X1Bank03.test_879e_pending_release_precedes_both_dash_inputs",
+        "test_x1_bank03.X1Bank03.test_87bb_rider_receives_preclamp_x_and_retirement_takes_another_dispatch",
+        "test_x1_bank03.X1Bank03.test_88c4_depletion_countdown_scatter_and_slot_retirement",
+        "test_x1_bank03.X1Bank03.test_88c4_hit_caps_only_the_recoil_and_restores_x_after_last_move",
+        "test_x1_bank03.X1Bank03.test_88c4_occupied_cooldown_expiry_does_not_depend_on_effect_admission"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JMP 83:86F1",
+        "RTS 83:875A",
+        "RTS 83:87BA"
+      ],
+      "calls": [
+        "JSR 83:8791"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:87BB",
+      "source": "83:87BB",
+      "fileOffset": "0187BB",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8387bb",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Ride Armor activation range and post-contact clamps",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_87bb_rider_receives_preclamp_x_and_retirement_takes_another_dispatch",
+        "test_x1_bank03.X1Bank03.test_88c4_depletion_countdown_scatter_and_slot_retirement",
+        "test_x1_bank03.X1Bank03.test_88c4_hit_caps_only_the_recoil_and_restores_x_after_last_move",
+        "test_x1_bank03.X1Bank03.test_88c4_occupied_cooldown_expiry_does_not_depend_on_effect_admission"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTS 83:880F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:8810",
+      "source": "83:8810",
+      "fileOffset": "018810",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-838810",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Ride Armor rider visibility, recoil movement and terminal countdown",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_87bb_rider_receives_preclamp_x_and_retirement_takes_another_dispatch",
+        "test_x1_bank03.X1Bank03.test_8810_odd_visibility_writes_one_then_zero_even_shows_once",
+        "test_x1_bank03.X1Bank03.test_88c4_depletion_countdown_scatter_and_slot_retirement",
+        "test_x1_bank03.X1Bank03.test_88c4_hit_caps_only_the_recoil_and_restores_x_after_last_move",
+        "test_x1_bank03.X1Bank03.test_88c4_occupied_cooldown_expiry_does_not_depend_on_effect_admission"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 83:8823"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:88C4",
+      "source": "83:88C4",
+      "fileOffset": "0188C4",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-838810",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Ride Armor rider visibility, recoil movement and terminal countdown",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_87bb_rider_receives_preclamp_x_and_retirement_takes_another_dispatch",
+        "test_x1_bank03.X1Bank03.test_88c4_depletion_countdown_scatter_and_slot_retirement",
+        "test_x1_bank03.X1Bank03.test_88c4_hit_caps_only_the_recoil_and_restores_x_after_last_move",
+        "test_x1_bank03.X1Bank03.test_88c4_occupied_cooldown_expiry_does_not_depend_on_effect_admission"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($88C9,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:8948",
+      "source": "83:8948",
+      "fileOffset": "018948",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8387bb",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Ride Armor activation range and post-contact clamps",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_87bb_rider_receives_preclamp_x_and_retirement_takes_another_dispatch",
+        "test_x1_bank03.X1Bank03.test_88c4_depletion_countdown_scatter_and_slot_retirement",
+        "test_x1_bank03.X1Bank03.test_88c4_hit_caps_only_the_recoil_and_restores_x_after_last_move",
+        "test_x1_bank03.X1Bank03.test_88c4_occupied_cooldown_expiry_does_not_depend_on_effect_admission",
+        "test_x1_bank03.X1Bank03.test_8948_pre_action_half_open_camera_bounds_and_immediate_removal"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 83:8968"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:8969",
+      "source": "83:8969",
+      "fileOffset": "018969",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-838969",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Ride Armor dash continuation and punch movement",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_8969_continuation_truth_table_and_no_stores",
+        "test_x1_bank03.X1Bank03.test_8969_dash_moves_65_times_and_miss_precedes_motion",
+        "test_x1_bank03.X1Bank03.test_8969_dash_punch_keeps_entry_and_skips_unheld_movement"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 83:8979",
+        "RTS 83:898A",
+        "RTS 83:898D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:9DC5",
+      "source": "83:9DC5",
+      "fileOffset": "019DC5",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-839dc5",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Charged Rolling Shield position after contact, blink and release",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_9dc5_active_scan_and_visibility_use_previous_position",
+        "test_x1_bank03.X1Bank03.test_9dc5_preserves_fractions_and_uses_word_nz",
+        "test_x1_bank03.X1Bank03.test_9dc5_sustain_divider_and_retraction_still_copy_after_retirement"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 83:9DD3"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:A55B",
+      "source": "83:A55B",
+      "fileOffset": "01A55B",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-83a55b",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Shotgun Ice sled breakup and deferred debris velocities",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_a55b_actual_effect_pass_draws_twice_per_admission",
+        "test_x1_bank03.X1Bank03.test_a55b_allocation_prefix_mirrors_and_preserved_fractions",
+        "test_x1_bank03.X1Bank03.test_a55b_external_override_and_extra_break_path"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "RTS 83:A59A"
+      ],
+      "calls": [
+        "JSL 82:82ED"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B3C7",
+      "source": "83:B3C7",
+      "fileOffset": "01B3C7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-83b3c7",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Armored Armadillo nonlethal body contact and player HP latch",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_b3c7_actual_deflections_and_early_v_flag",
+        "test_x1_bank03.X1Bank03.test_b3c7_contact_samples_player_after_call_and_preserves_nonzero_gate",
+        "test_x1_bank03.X1Bank03.test_b3c7_native_weapon_overlap_immunity_expiry_and_lethal_bypass",
+        "test_x1_bank03.X1Bank03.test_baca_shock_holds_before_gravity_and_loss_survives_pool_exhaustion"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 84:9B03"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:BACA",
+      "source": "83:BACA",
+      "fileOffset": "01BACA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-83baca",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Armored Armadillo shock slide and five mirrored armor fragments",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_baca_shock_holds_before_gravity_and_loss_survives_pool_exhaustion",
+        "test_x1_bank03.X1Bank03.test_baca_six_pool_capacities_both_directions_and_first_effect_steps"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "RTS 83:BB37"
+      ],
+      "calls": [
+        "JSL 82:82D3"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:8705",
+      "source": "84:8705",
+      "fileOffset": "020705",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-848705",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Foreground inspection mode, five numeric records and the following cursor update",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_8705_five_bit_scene_aliases_and_per_record_queue_wrap",
+        "test_x1_bank03.X1Bank03.test_8705_samples_old_point_before_pickup_and_paint_at_new_point"
+      ],
+      "localInstructions": 54,
+      "missing": [],
+      "exits": [
+        "RTS 84:878A"
+      ],
+      "calls": [
+        "JSL 84:9156",
+        "JSR 84:878B"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9FF2",
+      "source": "84:9FF2",
+      "fileOffset": "021FF2",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-849ff2",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Stage 05 checkpoint actor and the distinct player wait action $46",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_9ff2_contact_only_latches_low_byte_then_resets_before_attribute_tail",
+        "test_x1_bank03.X1Bank03.test_9ff2_shared_wait_action_indexes_two_different_motion_records",
+        "test_x1_bank03.X1Bank03.test_actor_player_setters_preserve_indices_bank_and_unrelated_status_bits"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 84:9FFD"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:A014",
+      "source": "84:A014",
+      "fileOffset": "022014",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84a014",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Sigma terminal ramp, player action $34 and camera exit",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_a014_negative_marker_is_consumed_one_visit_after_publication",
+        "test_x1_bank03.X1Bank03.test_a014_sigma_ramp_uses_clock_parity_and_post_increment_equality",
+        "test_x1_bank03.X1Bank03.test_actor_player_setters_preserve_indices_bank_and_unrelated_status_bits"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:A01C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:A01D",
+      "source": "84:A01D",
+      "fileOffset": "02201D",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84a01d",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Capsule exit request and the one-visit crystal marker",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_a01d_parent_release_delays_survive_outgoing_overlay_failure",
+        "test_x1_bank03.X1Bank03.test_a01d_player_exit_and_single_crystal_marker_with_full_pool",
+        "test_x1_bank03.X1Bank03.test_actor_player_setters_preserve_indices_bank_and_unrelated_status_bits"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:A025"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:A026",
+      "source": "84:A026",
+      "fileOffset": "022026",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84a026",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Two requests for player action $3C and actor $67's grip offsets",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_a026_actor_67_actual_sequence_requests_once_then_signals_partner",
+        "test_x1_bank03.X1Bank03.test_a026_actor_67_sign_precedes_exact_marker_and_grip",
+        "test_x1_bank03.X1Bank03.test_a026_floor_request_checks_only_primary_bit_and_player_does_not_retick",
+        "test_x1_bank03.X1Bank03.test_actor_player_setters_preserve_indices_bank_and_unrelated_status_bits"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:A02E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:A038",
+      "source": "84:A038",
+      "fileOffset": "022038",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84a038",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Arm Parts award, forced input and delayed action $40 release",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_a038_award_rechecks_ownership_only_on_the_sixtieth_visit",
+        "test_x1_bank03.X1Bank03.test_a038_forced_input_persists_one_merge_after_the_last_set",
+        "test_x1_bank03.X1Bank03.test_actor_player_setters_preserve_indices_bank_and_unrelated_status_bits"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:A040"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:B479",
+      "source": "84:B479",
+      "fileOffset": "023479",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84b479",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Thunder Slimer landing, alternating BG2 scroll buffers and the staged HDMA list",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_b479_each_seven_line_step_and_word_wrap",
+        "test_x1_bank03.X1Bank03.test_b479_landing_consumes_two_visits_per_amplitude"
+      ],
+      "localInstructions": 74,
+      "missing": [],
+      "exits": [
+        "RTS 84:B513"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:B514",
+      "source": "84:B514",
+      "fileOffset": "023514",
+      "m": 16,
+      "x": 16,
+      "review": "x1-shared-84b479",
+      "group": "X1 ride armor, weapons and player motion scripts",
+      "title": "Thunder Slimer landing, alternating BG2 scroll buffers and the staged HDMA list",
+      "tests": [
+        "test_x1_bank03.X1Bank03.test_b479_landing_consumes_two_visits_per_amplitude",
+        "test_x1_bank03.X1Bank03.test_b514_explicit_zero_counts_can_precede_the_center_or_the_final_word"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "RTS 84:B567"
+      ],
+      "calls": [
+        "JSR 84:B568"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:949C",
+      "source": "08:949C",
+      "fileOffset": "04149C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08949c",
+      "group": "Pose cache and transfer queues",
+      "title": "Player pose cache and conditional queue call",
+      "tests": [
+        "test_native_pose_cpu.PlayerCache.test_empty_pose_clears_pending_only_on_call",
+        "test_native_pose_cpu.PlayerCache.test_existing_gap_jumps_capture_in_order_without_elapsed_cycle_claims",
+        "test_native_pose_cpu.PlayerCache.test_same_pose_suppresses_request_unless_bit_six_forces_the_call"
+      ],
+      "localInstructions": 10,
+      "missing": [
+        "08:94B3"
+      ],
+      "exits": [],
+      "calls": [
+        "JSL 08:C9B8"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:8FCA",
+      "source": "84:8FCA",
+      "fileOffset": "020FCA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-848fca",
+      "group": "Pose cache and transfer queues",
+      "title": "Pose requests and the eight-byte OBJ transfer queue",
+      "tests": [
+        "test_native_pose_cpu.PoseWorkers.test_backward_references_and_clean_entry_leave_data_bank_and_status_intact",
+        "test_native_pose_cpu.PoseWorkers.test_source_word_wraps_independently_and_last_possible_request_ends_at_cursor_zero"
+      ],
+      "localInstructions": 92,
+      "missing": [],
+      "exits": [
+        "RTL 84:8FC9",
+        "RTL 84:9085"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:C9B8",
+      "source": "08:C9B8",
+      "fileOffset": "0449B8",
+      "m": 8,
+      "x": 8,
+      "review": "x2-service-08c9b8",
+      "group": "Pose cache and transfer queues",
+      "title": "Pose upload requests and the eight-byte VRAM queue",
+      "tests": [
+        "test_native_pose_cpu.PlayerCache.test_empty_pose_clears_pending_only_on_call",
+        "test_native_pose_cpu.PlayerCache.test_existing_gap_jumps_capture_in_order_without_elapsed_cycle_claims",
+        "test_native_pose_cpu.PlayerCache.test_same_pose_suppresses_request_unless_bit_six_forces_the_call",
+        "test_native_pose_cpu.PoseWorkers.test_backward_references_and_clean_entry_leave_data_bank_and_status_intact",
+        "test_native_pose_cpu.PoseWorkers.test_source_word_wraps_independently_and_last_possible_request_ends_at_cursor_zero"
+      ],
+      "localInstructions": 83,
+      "missing": [],
+      "exits": [
+        "RTL 08:C9B7",
+        "RTL 08:CA5B"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:BCA2",
+      "source": "04:BCA2",
+      "fileOffset": "023CA2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-service-04bca2",
+      "group": "Pose cache and transfer queues",
+      "title": "Pose changes queue VRAM transfers for bosses and claws",
+      "tests": [
+        "test_native_pose_cpu.PoseWorkers.test_backward_references_and_clean_entry_leave_data_bank_and_status_intact",
+        "test_native_pose_cpu.PoseWorkers.test_source_word_wraps_independently_and_last_possible_request_ends_at_cursor_zero"
+      ],
+      "localInstructions": 86,
+      "missing": [],
+      "exits": [
+        "RTL 04:BC94",
+        "RTL 04:BD4E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:BC95",
+      "source": "04:BC95",
+      "fileOffset": "023C95",
+      "m": 8,
+      "x": 8,
+      "review": "x3-service-04bca2",
+      "group": "Pose cache and transfer queues",
+      "title": "Pose changes queue VRAM transfers for bosses and claws",
+      "tests": [
+        "test_native_pose_cpu.PoseWorkers.test_x3_bias_path_including_empty_selection"
+      ],
+      "localInstructions": 88,
+      "missing": [],
+      "exits": [
+        "RTL 04:BC94",
+        "RTL 04:BD4E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:A371",
+      "source": "04:A371",
+      "fileOffset": "022371",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-04a371",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Wire Sponge ceiling hook allocation and early recovery",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_ceiling_hook_marker_wait_and_full_main_pool_take_different_exits"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 04:A377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:B2E4",
+      "source": "04:B2E4",
+      "fileOffset": "0232E4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04b2e4",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Magna Centipede final body orientation merge",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_magna_drain_zero_skips_and_later_levels_fall_through",
+        "test_x2_banks04_07.X2Banks0407.test_magna_orientation_only_masks_the_input_side",
+        "test_x2_banks04_07.X2Banks0407.test_magna_zero_drain_still_merges_before_admission"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 04:B2EA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:B538",
+      "source": "04:B538",
+      "fileOffset": "023538",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04b538",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Magna Centipede pull and throw publish integer coordinates",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_magna_pull_copies_two_integer_words_only",
+        "test_x2_banks04_07.X2Banks0407.test_magna_throw_exits_before_motion_or_advances_then_publishes"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 04:B546"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:B6A2",
+      "source": "04:B6A2",
+      "fileOffset": "0236A2",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04b6a2",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Magna Centipede four cumulative drain levels",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_magna_drain_signed_speed_cutoffs_and_word_overwrite",
+        "test_x2_banks04_07.X2Banks0407.test_magna_drain_zero_skips_and_later_levels_fall_through",
+        "test_x2_banks04_07.X2Banks0407.test_magna_zero_drain_still_merges_before_admission"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "JMP ($B6B3,X)",
+        "RTS 04:B6A1"
+      ],
+      "calls": [
+        "JSL 01:8011"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "04:BBE8",
+      "source": "04:BBE8",
+      "fileOffset": "023BE8",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04bbe8",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Agile delayed copies, two lag offsets and final queue post",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_agile_role_lags_and_sentinel_release_one_visit_after_last_post"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($BBED,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:BC3C",
+      "source": "04:BC3C",
+      "fileOffset": "023C3C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04bc3c",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Agile reserves two child slots in descending role order",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_agile_pair_allocation_is_descending_and_does_not_roll_back",
+        "test_x2_banks04_07.X2Banks0407.test_agile_ring_fill_runs_on_both_paths_even_after_allocation_failure",
+        "test_x2_banks04_07.X2Banks0407.test_agile_role_lags_and_sentinel_release_one_visit_after_last_post"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 04:BC6A"
+      ],
+      "calls": [
+        "JSL 00:DAE5"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "04:BC6B",
+      "source": "04:BC6B",
+      "fileOffset": "023C6B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04bc6b",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Agile Y history fill, rolling writes and sentinel clock",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_agile_ring_fill_runs_on_both_paths_even_after_allocation_failure",
+        "test_x2_banks04_07.X2Banks0407.test_agile_role_lags_and_sentinel_release_one_visit_after_last_post"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 04:BC80"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:BCD1",
+      "source": "04:BCD1",
+      "fileOffset": "023CD1",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04bcd1",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Three X-Hunter attribute clocks and expiry values",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_hunter_flash_y_selects_source_and_expiry_value_for_all_three_callers"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTL 04:BCFE",
+        "RTL 04:BD04"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:D7C4",
+      "source": "04:D7C4",
+      "fileOffset": "0257C4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04d7c4",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Opening actor $12 builds and retires channel-five horizontal scroll",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_opening_scroll_channel_five_stages_same_rows_before_interrupt",
+        "test_x2_banks04_07.X2Banks0407.test_opening_scroll_marks_thresholds_once_and_point_three_bypasses_exit",
+        "test_x2_banks04_07.X2Banks0407.test_opening_scroll_split_boundary_retains_unindexed_payload_and_zero_count"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "RTS 04:D828"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:A60E",
+      "source": "07:A60E",
+      "fileOffset": "03A60E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07a60e",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Garakuta Robot two ordered debris attempts after a nonterminal break",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_garakuta_debris_restores_entry_widths_and_condition_flags",
+        "test_x2_banks04_07.X2Banks0407.test_garakuta_two_decremented_debris_indices_and_independent_search_failures"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "RTS 07:A652"
+      ],
+      "calls": [
+        "JSL 00:DA97"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DB87",
+      "source": "07:DB87",
+      "fileOffset": "03DB87",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07db87",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Sea Canthller next magnitude before the current motion step",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_sea_canthller_cursor_and_wrapped_horizontal_magnitude_boundaries"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "RTS 07:DBDD"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DC0B",
+      "source": "07:DC0B",
+      "fileOffset": "03DC0B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc0b",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Sea Canthller exit selects four weapon-energy drops before the final signal",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_sea_canthller_all_256_drop_inputs_pass_through_real_selector",
+        "test_x2_banks04_07.X2Banks0407.test_sea_canthller_natural_capture_has_no_hit_for_either_cutoff",
+        "test_x2_banks04_07.X2Banks0407.test_sea_canthller_real_draws_and_both_weapon_refill_sizes",
+        "test_x2_banks04_07.X2Banks0407.test_sea_canthller_row_five_draw_order_and_cursor_cutoff"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTS 07:DC59"
+      ],
+      "calls": [
+        "JSL 08:CB42",
+        "JSL 08:DFF5"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:F4F9",
+      "source": "07:F4F9",
+      "fileOffset": "03F4F9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07f4f9",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Opening group four horizontal thresholds and the fall decision",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_opening_group_four_thresholds_advance_once_and_drive_both_callers"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 07:F50E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:F50F",
+      "source": "07:F50F",
+      "fileOffset": "03F50F",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-07f50f",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Opening group member two tests player overlap and latches contact",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_opening_group_contact_clock_runs_after_periodic_request",
+        "test_x2_banks04_07.X2Banks0407.test_opening_group_contact_includes_exact_touching_edges_preserves_fraction",
+        "test_x2_banks04_07.X2Banks0407.test_opening_group_member_two_contact_gates_and_no_collision_shapes"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTS 07:F542"
+      ],
+      "calls": [
+        "JSL 08:D865"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "04:BC92",
+      "source": "04:BC92",
+      "fileOffset": "023C92",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04bbe8",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Agile delayed copies, two lag offsets and final queue post",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_agile_reader_returns_equality_only_on_sentinel",
+        "test_x2_banks04_07.X2Banks0407.test_agile_role_lags_and_sentinel_release_one_visit_after_last_post"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 04:BCB9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:BC81",
+      "source": "04:BC81",
+      "fileOffset": "023C81",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04bc6b",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Agile Y history fill, rolling writes and sentinel clock",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_agile_active_history_writes_preserve_adjacent_attribute_and_wrap"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 04:BC91"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:B8A4",
+      "source": "04:B8A4",
+      "fileOffset": "0238A4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04bc6b",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Agile Y history fill, rolling writes and sentinel clock",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_agile_role_lags_and_sentinel_release_one_visit_after_last_post"
+      ],
+      "localInstructions": 5,
+      "missing": [
+        "04:B8A8"
+      ],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:BB60",
+      "source": "04:BB60",
+      "fileOffset": "023B60",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04bc6b",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Agile Y history fill, rolling writes and sentinel clock",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_agile_role_lags_and_sentinel_release_one_visit_after_last_post"
+      ],
+      "localInstructions": 5,
+      "missing": [
+        "04:BB64"
+      ],
+      "exits": [
+        "RTS 04:BB85"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "04:D70D",
+      "source": "04:D70D",
+      "fileOffset": "02570D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04d7c4",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Opening actor $12 builds and retires channel-five horizontal scroll",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_opening_scroll_channel_five_stages_same_rows_before_interrupt",
+        "test_x2_banks04_07.X2Banks0407.test_opening_scroll_marks_thresholds_once_and_point_three_bypasses_exit"
+      ],
+      "localInstructions": 80,
+      "missing": [],
+      "exits": [
+        "RTL 04:D77C",
+        "RTL 04:D7C3"
+      ],
+      "calls": [
+        "JSL 00:DB5C",
+        "JSR 04:D7C4"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DAA2",
+      "source": "07:DAA2",
+      "fileOffset": "03DAA2",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc0b",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Sea Canthller exit selects four weapon-energy drops before the final signal",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_sea_canthller_natural_capture_has_no_hit_for_either_cutoff",
+        "test_x2_banks04_07.X2Banks0407.test_sea_canthller_row_five_draw_order_and_cursor_cutoff"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTL 07:DAC9"
+      ],
+      "calls": [
+        "JSR 07:DC0B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:D2B7",
+      "source": "01:D2B7",
+      "fileOffset": "00D2B7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc0b",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Sea Canthller exit selects four weapon-energy drops before the final signal",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_sea_canthller_real_draws_and_both_weapon_refill_sizes"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTS 01:D2D5",
+        "RTS 01:D30E"
+      ],
+      "calls": [
+        "JSL 08:DC64",
+        "JSR 01:D397"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:F423",
+      "source": "07:F423",
+      "fileOffset": "03F423",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07f4f9",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Opening group four horizontal thresholds and the fall decision",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_opening_group_fourth_threshold_and_group_signals_select_fall"
+      ],
+      "localInstructions": 40,
+      "missing": [],
+      "exits": [
+        "RTS 07:F45D",
+        "RTS 07:F476"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:F477",
+      "source": "07:F477",
+      "fileOffset": "03F477",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07f4f9",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Opening group four horizontal thresholds and the fall decision",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_opening_group_four_thresholds_advance_once_and_drive_both_callers"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "RTS 07:F47E",
+        "RTS 07:F497",
+        "RTS 07:F4B3"
+      ],
+      "calls": [
+        "JSL 00:D93A",
+        "JSR 07:F4F9"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:F498",
+      "source": "07:F498",
+      "fileOffset": "03F498",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07f4f9",
+      "group": "X2 grabs, channel transfers and item selection",
+      "title": "Opening group four horizontal thresholds and the fall decision",
+      "tests": [
+        "test_x2_banks04_07.X2Banks0407.test_opening_group_four_thresholds_advance_once_and_drive_both_callers"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 07:F4A1",
+        "RTS 07:F4B3"
+      ],
+      "calls": [
+        "JSL 00:D9AF",
+        "JSR 07:F4F9"
+      ]
     }
   ]
 }

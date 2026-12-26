@@ -8,8 +8,8 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 34 | 34 | 14 | 6 | 14 | 0 | 128 |
-| X2 | 68 | 68 | 17 | 11 | 40 | 0 | 210 |
+| X1 | 15 | 15 | 3 | 2 | 10 | 0 | 117 |
+| X2 | 54 | 54 | 15 | 7 | 32 | 0 | 211 |
 | X3 | 90 | 90 | 5 | 10 | 75 | 0 | 181 |
 
 ## X1
@@ -18,31 +18,12 @@ The [call index](../native-code/x1-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `83:871D` | `01871D` | documented byte | 1 | [JSR 83:837F](../native-code/x1/x1-pool-f6a5-19.md) | 8/8 |
-| `83:875B` | `01875B` | documented byte | 1 | [JSR 83:80DB](../native-code/x1/x1-pool-f6a5-19.md) | 8/8 |
-| `83:879E` | `01879E` | documented byte | 1 | [JSR 83:80DE](../native-code/x1/x1-pool-f6a5-19.md) | 8/8 |
-| `83:87BB` | `0187BB` | documented byte | 1 | [JMP 83:810C](../native-code/x1/x1-ride-armor.md) | 8/8 |
-| `83:8810` | `018810` | documented byte | 1 | [JSR 83:80F4](../native-code/x1/x1-ride-armor.md) | 8/8 |
-| `83:88C4` | `0188C4` | documented byte | 1 | [JSR 83:80E6](../native-code/x1/x1-ride-armor.md) | 8/8 |
-| `83:8948` | `018948` | documented byte | 1 | [JSR 83:806C](../native-code/x1/x1-pool-f6a5-19.md) | 8/8 |
-| `83:8969` | `018969` | documented byte | 1 | [JSR 83:84CF](../native-code/x1/x1-pool-f6a5-19.md) | 8/8 |
-| `83:9DC5` | `019DC5` | unaccounted | 1 | [JMP 83:9CF9](../native-code/x1/x1-rolling-shield.md) | 8/8 |
-| `83:A55B` | `01A55B` | documented byte | 1 | [JSR 83:A4FB](../native-code/x1/x1-shared-8088a2.md) | 8/8 |
-| `83:B3C7` | `01B3C7` | local only | 1 | [JMP 83:B340](../native-code/x1/x1-armored-armadillo.md) | 8/8 |
-| `83:BACA` | `01BACA` | local only | 1 | [JSR 83:B8D0](../native-code/x1/x1-service-83b9c8.md) | 8/8 |
-| `84:8705` | `020705` | unaccounted | 1 | [JSR 84:8485](../native-code/x1/x1-shared-849156.md) | 8/8 |
-| `84:9FF2` | `021FF2` | documented byte | 1 | [JSL 87:C0E6](../native-code/x1/x1-shared-84a2a7.md) | 8/8 |
-| `84:A014` | `022014` | documented byte | 1 | [JSL 88:CEA6](../native-code/x1/x1-actor-65.md) | 8/8 |
-| `84:A026` | `022026` | unaccounted | 1 | [JSL 88:D70F](../native-code/x1/x1-actor-66.md) | 8/8 |
-| `84:A038` | `022038` | unaccounted | 1 | [JSL 88:D7E2](../native-code/x1/x1-actor-66.md) | 8/8 |
-| `84:B479` | `023479` | local only | 1 | [JSR 84:B473](../native-code/x1/x1-actor-03.md) | 8/8 |
-| `84:B514` | `023514` | local only | 1 | [JMP 84:B476](../native-code/x1/x1-actor-03.md) | 8/8 |
 | `87:8000` | `038000` | unaccounted | 1 | [JSL 80:EFED](../native-code/x1/x1-life-cycle.md) | 8/8 |
 | `87:813B` | `03813B` | unaccounted | 1 | [JSL 80:EFE9](../native-code/x1/x1-life-cycle.md) | 8/8 |
 | `87:9D6A` | `039D6A` | unaccounted | 1 | [JMP 87:9D23](../native-code/x1/x1-pool-f3cf-28.md) | 8/8 |
 | `87:9E3F` | `039E3F` | unaccounted | 1 | [JMP 87:9D95](../native-code/x1/x1-pool-f3cf-28.md) | 8/8 |
 | `87:9E43` | `039E43` | unaccounted | 1 | [JMP 87:9D8E](../native-code/x1/x1-pool-f3cf-28.md) | 8/8 |
-| `87:C242` | `03C242` | unaccounted | 1 | [JMP 87:C100](../native-code/x1/x1-shared-84a2a7.md) | 8/8 |
+| `87:C242` | `03C242` | unaccounted | 1 | [JMP 87:C100](../native-code/x1/x1-shared-849ff2.md) | 8/8 |
 | `87:C646` | `03C646` | documented byte | 1 | [JSR 87:C5E1](../native-code/x1/x1-actor-sky-claw.md) | 8/8 |
 | `87:CF38` | `03CF38` | documented byte | 1 | [JSR 87:CB12](../native-code/x1/x1-event-1d.md) | 8/8 |
 | `87:DE3F` | `03DE3F` | local only | 1 | [JSR 87:D9AA](../native-code/x1/x1-pool-f3cf-29.md) | 8/8 |
@@ -59,17 +40,7 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `04:A371` | `022371` | local only | 1 | [JMP 04:A2C4](../native-code/x2/x2-pool-fa37-10.md) | 8/16 |
-| `04:B2E4` | `0232E4` | local only | 1 | [JSR 04:AD5B](../native-code/x2/x2-magna-centipede.md) | 8/8 |
-| `04:B538` | `023538` | local only | 1 | [JSR 04:B2E0](../native-code/x2/x2-service-08dc3c.md) | 8/8 |
-| `04:B6A2` | `0236A2` | local only | 1 | [JSR 04:AD56](../native-code/x2/x2-magna-centipede.md) | 8/8 |
-| `04:BBE8` | `023BE8` | unaccounted | 1 | [JMP 04:B797](../native-code/x2/x2-fortress-boss.md) | 8/8 |
-| `04:BC3C` | `023C3C` | unaccounted | 1 | [JSR 04:B850](../native-code/x2/x2-fortress-boss.md) | 8/8 |
-| `04:BC6B` | `023C6B` | unaccounted | 1 | [JSR 04:B853](../native-code/x2/x2-fortress-boss.md) | 8/8 |
-| `04:BCD1` | `023CD1` | unaccounted | 1 | [JSL 29:9BFA](../native-code/x2/x2-pool-fa37-25.md) | 8/8 |
-| `04:D7C4` | `0257C4` | unaccounted | 1 | [JSR 04:D745](../native-code/x2/x2-additional-checkpoints-00.md) | 8/8 |
 | `07:8000` | `038000` | unaccounted | 1 | [JSL 00:882D](../native-code/x2/x2-actor-6c.md) | 8/8 |
-| `07:A60E` | `03A60E` | documented byte | 1 | [JSR 07:A484](../native-code/x2/x2-actor-garakuta-robot.md) | 8/8 |
 | `07:BD72` | `03BD72` | local only | 1 | [JSR 07:B690](../native-code/x2/x2-crystal-snail.md) | 8/8 |
 | `07:BD97` | `03BD97` | local only | 1 | [JSR 07:B68D](../native-code/x2/x2-crystal-snail.md) | 8/8 |
 | `07:BE83` | `03BE83` | local only | 1 | [JSR 07:BB0A](../native-code/x2/x2-crystal-snail.md) | 8/8 |
@@ -77,10 +48,6 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 | `07:C021` | `03C021` | local only | 1 | [JMP 07:B87B](../native-code/x2/x2-crystal-snail.md) | 8/8 |
 | `07:CE77` | `03CE77` | local only | 1 | [JSR 07:CBB7](../native-code/x2/x2-bubble-crab.md) | 8/8 |
 | `07:CF2C` | `03CF2C` | local only | 1 | [JSR 07:CBBA](../native-code/x2/x2-bubble-crab.md) | 8/8 |
-| `07:DB87` | `03DB87` | unaccounted | 1 | [JSR 07:D820](../native-code/x2/x2-sea-canthller.md) | 8/8 |
-| `07:DC0B` | `03DC0B` | documented byte | 1 | [JSR 07:DAA2](../native-code/x2/x2-actor-sea-canthller.md) | 8/8 |
-| `07:F4F9` | `03F4F9` | unaccounted | 1 | [JSR 07:F498](../native-code/x2/x2-pool-f653-15.md) | 8/8 |
-| `07:F50F` | `03F50F` | unaccounted | 1 | [JSR 07:F296](../native-code/x2/x2-pool-f653-15.md) | 8/16 |
 | `08:A20E` | `04220E` | documented byte | 1 | [JSR 08:A074](../native-code/x2/x2-pool-f9ea-00.md) | 8/8 |
 | `08:A222` | `042222` | documented byte | 1 | [JSR 08:A077](../native-code/x2/x2-pool-f9ea-00.md) | 8/8 |
 | `08:A236` | `042236` | documented byte | 1 | [JSR 08:9F10](../native-code/x2/x2-pool-f90d-0f.md) | 16/16 |

@@ -1,0 +1,288 @@
+{
+  "id": "x2-shared-04b6a2",
+  "title": "Magna Centipede four cumulative drain levels",
+  "game": "X2",
+  "summary": "Entry `$04:B6A2` at file offset `$0236A2` in the unheadered image. With D on the $34 body, DBR=$06, byte A and indexes and binary arithmetic, $04:AD56 calls the drain before reapplying orientation and checking draw suppression. Body +$39 equal to zero returns through $04:B6A1 with Z set and no palette request. Nonzero calls $01:8011 with Y=6 and reloads the level. Twice this byte selects a local word. Levels four to one fall through into every lower restriction. The helper has no range check. It leaves D on the body and A and indexes narrow. No caller result flag is required.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "XSharp.Bosses.X2/MagnaCentipede.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "docs/bosses/review/magna-centipede/Capture.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "XSharp/Engine/Entities/PlayerMagnaCapture.cs",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "MagnaCentipedeControl caps the drain at four. ApplyMagneticContacts reproduces the signed lower-inclusive and upper-exclusive safe interval. ApplyMagneticJumpLimit uses the host downward Y convention and a NoClip exemption. Native $0A04 is a full word replacement, whereas the host ORs contacts with existing sides. Preserve a nonzero high byte and compare the next contact consumer before treating the two operations as interchangeable.",
+    "Probe every level through the caller and confirm that the palette post happens once for each nonzero level. Check the level-one command argument and that the four state clears happen after it. Test signed word extrema, the two sides of both horizontal boundaries and the upward threshold. The command sink is intercepted. No sound data or playback enters the test.",
+    "Exact player update order and special-weapon accounting need a live encounter trace. Table entry zero decodes to RTS but the valid zero level returns before indexing the table."
+  ],
+  "blocks": [
+    {
+      "at": "04AD56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Existing body caller.",
+      "notes": {
+        "04AD56": "Apply cumulative restrictions before the orientation merge."
+      }
+    },
+    {
+      "at": "04AD5E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing post-merge gate.",
+      "notes": {
+        "04AD60": "Body bit one suppresses admission.",
+        "04AD64": "Otherwise tail-call the camera and queue service."
+      }
+    },
+    {
+      "at": "04AD68",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Suppressed draw exit.",
+      "notes": {
+        "04AD68": "Return without camera admission."
+      }
+    },
+    {
+      "at": "04B6A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Zero-level exit.",
+      "notes": {
+        "04B6A1": "Use the preceding RTS with Z still set."
+      }
+    },
+    {
+      "at": "04B6A2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Palette and local drain dispatch.",
+      "notes": {
+        "04B6A4": "Skip every request for level zero.",
+        "04B6A8": "Run the palette service with byte offset six.",
+        "04B6AC": "Read the current level again after its return.",
+        "04B6AE": "Use a byte offset of twice the level.",
+        "04B6B0": "Select a word in the program bank. There is no local clamp."
+      }
+    },
+    {
+      "at": "04B6BD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Level four upward clamp.",
+      "notes": {
+        "04B6BF": "Load native signed vertical speed, positive up.",
+        "04B6C2": "Do not modify downward motion.",
+        "04B6C7": "Keep upward speed strictly below 1280.",
+        "04B6CC": "Otherwise replace it with 896 subpixels."
+      }
+    },
+    {
+      "at": "04B6D1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Level three horizontal contact injection.",
+      "notes": {
+        "04B6D1": "Widen A and clear carry together.",
+        "04B6D6": "Bias the word by 768 with wrap.",
+        "04B6DC": "Leave contacts alone in the interval [-768,768).",
+        "04B6E1": "Write $0003 as a word, including a zero high byte."
+      }
+    },
+    {
+      "at": "04B6E6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Level two shot limit.",
+      "notes": {
+        "04B6E8": "Write a byte limit of one."
+      }
+    },
+    {
+      "at": "04B6EB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Level one charge reset and shared return.",
+      "notes": {
+        "04B6ED": "Write one to both adjacent state bytes.",
+        "04B6F5": "Write two before the command.",
+        "04B6FA": "Submit CPU request three.",
+        "04B6FE": "Clear the first pair after the request returns.",
+        "04B704": "Clear the second pair.",
+        "04B70A": "Return to the body caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Cumulative drain level from zero to four.",
+      "refs": [
+        "04B6A2",
+        "04B6AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09F4",
+      "size": 2,
+      "meaning": "Native vertical speed clamped by level four.",
+      "refs": [
+        "04B6BF",
+        "04B6CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09F2",
+      "size": 2,
+      "meaning": "Signed horizontal speed tested by level three.",
+      "refs": [
+        "04B6D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A04",
+      "size": 2,
+      "meaning": "Contact word overwritten outside the safe interval.",
+      "refs": [
+        "04B6E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A3F",
+      "size": 1,
+      "meaning": "Outstanding shot limit.",
+      "refs": [
+        "04B6E8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A32",
+      "size": 2,
+      "meaning": "Two byte writes setting one each.",
+      "refs": [
+        "04B6ED",
+        "04B6F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5A",
+      "size": 1,
+      "meaning": "Level-one state byte set before the command.",
+      "refs": [
+        "04B6F5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A2F",
+      "size": 2,
+      "meaning": "Two adjacent reset bytes, higher address first.",
+      "refs": [
+        "04B6FE",
+        "04B701"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A66",
+      "size": 2,
+      "meaning": "Two adjacent reset bytes, lower address first.",
+      "refs": [
+        "04B704",
+        "04B707"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B6B3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B70A",
+      "use": "04B6B0",
+      "meaning": "Unused direct return."
+    },
+    {
+      "at": "04B6B5",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6EB",
+      "use": "04B6B0",
+      "meaning": "Charge reset."
+    },
+    {
+      "at": "04B6B7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6E6",
+      "use": "04B6B0",
+      "meaning": "Shot limit and charge reset."
+    },
+    {
+      "at": "04B6B9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D1",
+      "use": "04B6B0",
+      "meaning": "Horizontal contacts then the lower levels."
+    },
+    {
+      "at": "04B6BB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6BD",
+      "use": "04B6B0",
+      "meaning": "Vertical clamp then the lower levels."
+    },
+    {
+      "at": "04AD57",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6A2",
+      "use": "04AD56",
+      "meaning": "Apply cumulative restrictions before the orientation merge."
+    },
+    {
+      "at": "04AD65",
+      "width": 3,
+      "target": "00D859",
+      "use": "04AD64",
+      "meaning": "Otherwise tail-call the camera and queue service."
+    },
+    {
+      "at": "04B6A9",
+      "width": 3,
+      "target": "018011",
+      "use": "04B6A8",
+      "meaning": "Run the palette service with byte offset six."
+    },
+    {
+      "at": "04B6FB",
+      "width": 3,
+      "target": "008549",
+      "use": "04B6FA",
+      "meaning": "Submit CPU request three."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "x2-shared-08949c",
+  "game": "X2",
+  "title": "Player pose cache and conditional queue call",
+  "summary": "At 08:949C, headerless file 04149C, the caller has returned from JSR $C12D. The player update has D=$09D8, DB=$06 and M8/X8. Bit six of absolute $0CD8 or a different seven-bit pose requests a call to $08:C9B8. A call with a clean +$17 returns without descriptors. Equal poses without a forced call preserve a pending bit. The code always updates the separate cached low seven bits before continuing at $08:94B3.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-pose-programs/README.md",
+    "XSharp.Gameplay.X2/X2SpriteGraphicsControl.cs",
+    "XSharp.Gameplay.X2/X2PlayerGraphicsData.cs",
+    "XSharp.Tests/X2SpriteGraphicsControlTests.cs",
+    "XSharp.Tests/Fixtures/X2/x2-player-graphics-source.json",
+    "XSharp.Tests/Fixtures/X2/player-graphics-transfers-gap.csv",
+    "tools/parity/test_native_pose_cpu.py",
+    "tools/parity/native_pose_comparison.py"
+  ],
+  "blocks": [
+    {
+      "at": "08949C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Enter after animation processing. Compare only the image bits unless the absolute force latch overrides the comparison. The cache is relative to D. The queue cursor of the same low byte is absolute.",
+      "notes": {
+        "08949C": "BIT copies memory bit six to V. Its Z result is irrelevant to this branch.",
+        "08949F": "When V is set, skip the cache comparison and call the writer even with a clean image.",
+        "0894A1": "Load image bits and the pending flag.",
+        "0894A3": "Mask only A. The flag in RAM remains live.",
+        "0894A5": "Compare the seven-bit image against the previous cached byte.",
+        "0894A7": "An unchanged pose bypasses the call and leaves bit seven in RAM untouched.",
+        "0894A9": "The writer tests the pending bit. A pending entry consumes it even for an empty list.",
+        "0894AD": "Read the resulting flag byte on both paths. This is the second capture boundary.",
+        "0894AF": "A now contains the post-call image. N clears. Z reports image zero.",
+        "0894B1": "Store to $0A7C without changing flags. Fall through to the remaining player cleanup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0CD8",
+      "size": 1,
+      "meaning": "Bit six forces the call independently of image equality. This gate does not clear it.",
+      "refs": ["08949C", "08949F"]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "The low seven bits select a relative pointer, and the pending bit is cleared by the writer only if it runs. The byte can keep its high bit across successive cache hits.",
+      "refs": ["0894A1", "0894A3", "0894A9", "0894AD", "0894AF"]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$A4",
+      "size": 1,
+      "meaning": "Previous pose at $0A7C, compared as an unmasked byte. The final store limits it to $00 through $7F. This is distinct from the absolute queue cursor at $00A4.",
+      "refs": ["0894A5", "0894A7", "0894B1"]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Table for the pending writer, $9609 throughout the existing Gap Jumps callback fixture. The writer changes DB to $05 to read the relative offsets.",
+      "refs": ["0894A9"]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0894AA",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "0894A9",
+      "meaning": "Long call to the pose queue service. Its PLP restores the flags at the call. Control resumes at $08:94AD."
+    }
+  ],
+  "gaps": [
+    "The CPU replay consumes the 4,185 recorded callback pairs, carries the cache forward and checks flags and 2,097 complete request tuples. Frame 2,185 has no callback row. The isolated test does not advance the machine through that interval.",
+    "X2SpriteGraphicsControl.Step matches the conditional consumption of bit seven, including an unchanged pending image. The independent .NET 9 comparison also covers the compiled 112-pose player table. The component returns requests without claiming to reproduce native CPU time or shared queue pressure.",
+    "X1 uses a five-byte descriptor and X3 supports an alternate $1000 bias and a table-byte comparison. See the separate worker and controller reviews before applying this cache key to another title."
+  ]
+}

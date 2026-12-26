@@ -1,0 +1,560 @@
+{
+  "id": "x1-shared-83b3c7",
+  "game": "X1",
+  "title": "Armored Armadillo nonlethal body contact and player HP latch",
+  "summary": "X1 USA v1.0, $83:B3C7 at headerless file offset $01B3C7. The common tail calls the player or vehicle contact service after the weapon result. Regardless of that service's result byte, player HP without its pending bit controls a one-way write to the boss weapon gate. Lethal boss damage instead submits immediately and skips body contact. This extends the threat and reflection analysis in x1-armored-armadillo.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-service-83b9c8.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "83B144",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $14. Boss direct page, DBR $86, M8/X8 and binary arithmetic.",
+      "notes": {
+        "83B146": "Primary offset four runs combat. Six runs defeat."
+      }
+    },
+    {
+      "at": "83B2E8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Before weapon resolution in x1-armored-armadillo.",
+      "notes": {
+        "83B2EA": "Call the selected combat action.",
+        "83B2EF": "Save the entire pre-contact HP byte."
+      }
+    },
+    {
+      "at": "83B30B",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Existing response-row and cooldown checks.",
+      "notes": {
+        "83B30B": "Store the selected response row.",
+        "83B311": "Decrement the immunity byte first. One expires before contact.",
+        "83B31D": "Skip the flash during advanced reaction offsets.",
+        "83B324": "Other phases test bit two of the remaining count.",
+        "83B32A": "Use the actual weapon helper. Its hit path can deliberately set V.",
+        "83B32E": "V takes priority over Z. Interpret the flags as returned, including early exits.",
+        "83B335": "Add two to the push budget modulo 256.",
+        "83B339": "Set the guard countdown to one.",
+        "83B33E": "The low guard bit admits the column check.",
+        "83B340": "A reflected contact outside active guard joins the body path directly."
+      }
+    },
+    {
+      "at": "83B343",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Guard-only counter from x1-armored-armadillo.",
+      "notes": {
+        "83B350": "Only columns one, two or three select counter action six.",
+        "83B356": "Reset the counter substate.",
+        "83B358": "Continue to body contact."
+      }
+    },
+    {
+      "at": "83B35A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "V clear.",
+      "notes": {
+        "83B35A": "Z set goes straight to body contact.",
+        "83B35E": "Only an expired count accepts a new hit.",
+        "83B362": "Restore the whole saved boss HP byte. This does not undo changes to the weapon."
+      }
+    },
+    {
+      "at": "83B366",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted ordinary hit.",
+      "notes": {
+        "83B368": "Standard immunity 60.",
+        "83B372": "Movement offsets below twelve keep their action and facing.",
+        "83B376": "Otherwise select reaction eight and clear its substate.",
+        "83B37C": "Remove old facing.",
+        "83B381": "Install the facing chosen from the hit.",
+        "83B385": "Nonzero armor-loss state excludes the special branch.",
+        "83B390": "Columns $0C and $15 select shock while armor is present.",
+        "83B394": "Reaction offset two.",
+        "83B398": "Override cooldown to 180."
+      }
+    },
+    {
+      "at": "83B39A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted damage.",
+      "notes": {
+        "83B39C": "Submit CPU request $13 before the HP check.",
+        "83B3A4": "Any remaining boss HP still permits body contact.",
+        "83B3A8": "Zero selects primary six.",
+        "83B3AC": "Reset both secondary bytes.",
+        "83B3B3": "Set the two interaction gates without testing player health first.",
+        "83B3B8": "Request seven through the armor-dependent script map.",
+        "83B3C1": "Replace flag bits one through three with mask eight.",
+        "83B3C3": "Presentation bypasses $B3C7."
+      }
+    },
+    {
+      "at": "83B3C7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common tail.",
+      "notes": {
+        "83B3C7": "Check body contact with the previous visibility value. The caller ignores A and flags returned by this helper.",
+        "83B3CB": "Read player health after contact.",
+        "83B3CE": "Mask out the pending HUD bit.",
+        "83B3D0": "A living player leaves +$30 unchanged, including a stale nonzero value.",
+        "83B3D4": "A dead player forces it to exactly one.",
+        "83B3D6": "Jump to presentation in M8/X8 with D and DBR unchanged. The final RTL and flags depend on visibility and queue capacity."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Following visit in the ordinary weapon helper.",
+      "notes": {
+        "849B49": "Remove the HUD bit.",
+        "849B4F": "Nonzero +$30 skips the weapon scan.",
+        "849B53": "Zero prior visibility also skips it."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Early exit from weapon scan.",
+      "notes": {
+        "849B79": "Restore narrow widths.",
+        "849B7B": "Z set, V preserved. A direct early exit need not clear incoming V."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Body service in x1-service-849b03.",
+      "notes": {
+        "849B07": "Test the literal boss health byte.",
+        "849B0B": "Then prior visibility.",
+        "849B10": "Global interaction gate.",
+        "849B1A": "Player state gates may redirect to a vehicle.",
+        "849B1F": "Player overlap.",
+        "849B25": "On a hit the next path includes a cartridge access."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate contact.",
+      "notes": {
+        "849B30": "Reject a nonzero Ride Armor damage latch.",
+        "849B35": "Use the fixed vehicle slot.",
+        "849B3B": "Successful contact applies vehicle damage."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Miss.",
+      "notes": {
+        "849B40": "Return zero. Caller still checks player HP."
+      }
+    },
+    {
+      "at": "83B908",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat primary handler.",
+      "notes": {
+        "83B908": "Delegate to the shared defeat sequence.",
+        "83B90C": "N clear continues to script and display gating.",
+        "83B913": "Stages below nine skip the final CPU command pair.",
+        "83B917": "First request.",
+        "83B91F": "Second request with parameter three.",
+        "83B923": "Release boss."
+      }
+    },
+    {
+      "at": "83B927",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat in progress.",
+      "notes": {
+        "83B92A": "A nonzero restricted-pass selector suppresses the script tick.",
+        "83B934": "At offset $14 or above skip submission.",
+        "83B936": "Present the still-live boss."
+      }
+    },
+    {
+      "at": "83B93A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No presentation.",
+      "notes": {
+        "83B93A": "Return to actor caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Primary, action and substate.",
+      "refs": [
+        "83B144",
+        "83B2E8",
+        "83B354",
+        "83B376",
+        "83B394",
+        "83B3A8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing mask $40, temporary flash bits $0E.",
+      "refs": [
+        "83B328",
+        "83B37C",
+        "83B381",
+        "83B3C1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Boss HP and update flag.",
+      "refs": [
+        "83B2ED",
+        "83B362",
+        "83B3A0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Boss weapon-scan gate. The common tail writes one only on zero player HP.",
+      "refs": [
+        "83B3D4",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Armor loss latch.",
+      "refs": [
+        "83B383"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Guard in bit zero.",
+      "refs": [
+        "83B33B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Remaining immunity and saved pre-contact HP.",
+      "refs": [
+        "83B2EF",
+        "83B311",
+        "83B360",
+        "83B368",
+        "83B398"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Guard expiry and push budget.",
+      "refs": [
+        "83B339",
+        "83B335"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP after contact.",
+      "refs": [
+        "83B3CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1B",
+      "size": 1,
+      "meaning": "Hit-facing mask from the weapon service.",
+      "refs": [
+        "83B37E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Weapon column.",
+      "refs": [
+        "83B343",
+        "83B387"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Global interaction gate.",
+      "refs": [
+        "83B3B3",
+        "849B0D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83B149",
+      "width": 2,
+      "bank": "83",
+      "target": "83B151",
+      "use": "83B146",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "83B14B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B1FC",
+      "use": "83B146",
+      "meaning": "Offset $02. Introduction."
+    },
+    {
+      "at": "83B14D",
+      "width": 2,
+      "bank": "83",
+      "target": "83B2E8",
+      "use": "83B146",
+      "meaning": "Offset $04. Combat."
+    },
+    {
+      "at": "83B14F",
+      "width": 2,
+      "bank": "83",
+      "target": "83B908",
+      "use": "83B146",
+      "meaning": "Offset $06. Defeat."
+    },
+    {
+      "at": "83B3DA",
+      "width": 2,
+      "bank": "83",
+      "target": "83B3E4",
+      "use": "83B2EA",
+      "meaning": "Offset $00. Movement."
+    },
+    {
+      "at": "83B3DC",
+      "width": 2,
+      "bank": "83",
+      "target": "83B69D",
+      "use": "83B2EA",
+      "meaning": "Offset $02. Volley."
+    },
+    {
+      "at": "83B3DE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B5F5",
+      "use": "83B2EA",
+      "meaning": "Offset $04. Wait."
+    },
+    {
+      "at": "83B3E0",
+      "width": 2,
+      "bank": "83",
+      "target": "83B784",
+      "use": "83B2EA",
+      "meaning": "Offset $06. Counter."
+    },
+    {
+      "at": "83B3E2",
+      "width": 2,
+      "bank": "83",
+      "target": "83B826",
+      "use": "83B2EA",
+      "meaning": "Offset $08. Reaction."
+    },
+    {
+      "at": "83B32B",
+      "width": 3,
+      "target": "849B43",
+      "use": "83B32A",
+      "meaning": "Use the actual weapon helper. Its hit path can deliberately set V."
+    },
+    {
+      "at": "83B341",
+      "width": 2,
+      "bank": "83",
+      "target": "83B3C7",
+      "use": "83B340",
+      "meaning": "A reflected contact outside active guard joins the body path directly."
+    },
+    {
+      "at": "83B39D",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83B39C",
+      "meaning": "Submit CPU request $13 before the HP check."
+    },
+    {
+      "at": "83B3B9",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B3B8",
+      "meaning": "Request seven through the armor-dependent script map."
+    },
+    {
+      "at": "83B3C4",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83B3C3",
+      "meaning": "Presentation bypasses $B3C7."
+    },
+    {
+      "at": "83B3C8",
+      "width": 3,
+      "target": "849B03",
+      "use": "83B3C7",
+      "meaning": "Check body contact with the previous visibility value. The caller ignores A and flags returned by this helper."
+    },
+    {
+      "at": "83B3D7",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83B3D6",
+      "meaning": "Jump to presentation in M8/X8 with D and DBR unchanged. The final RTL and flags depend on visibility and queue capacity."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "849B26",
+      "width": 2,
+      "bank": "84",
+      "target": "849D07",
+      "use": "849B25",
+      "meaning": "On a hit the next path includes a cartridge access."
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Use the fixed vehicle slot."
+    },
+    {
+      "at": "849B3C",
+      "width": 2,
+      "bank": "84",
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Successful contact applies vehicle damage."
+    },
+    {
+      "at": "83B909",
+      "width": 3,
+      "target": "84A66D",
+      "use": "83B908",
+      "meaning": "Delegate to the shared defeat sequence."
+    },
+    {
+      "at": "83B918",
+      "width": 3,
+      "target": "8087A2",
+      "use": "83B917",
+      "meaning": "First request."
+    },
+    {
+      "at": "83B920",
+      "width": 3,
+      "target": "80887F",
+      "use": "83B91F",
+      "meaning": "Second request with parameter three."
+    },
+    {
+      "at": "83B924",
+      "width": 3,
+      "target": "828398",
+      "use": "83B923",
+      "meaning": "Release boss."
+    },
+    {
+      "at": "83B92D",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B92C",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "83B937",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83B936",
+      "meaning": "Present the still-live boss."
+    }
+  ],
+  "gaps": [
+    "Regression case. Inject an accepted column $0C hit with one immunity count on entry. An armored boss with action four and HP remaining selects reaction eight, offset two and immunity 180. With two counts it restores the saved HP and keeps one. Set the player HP byte to $80 during body processing and confirm +$30 becomes one. A lethal boss hit skips the body call entirely.",
+    "ArmoredArmadilloControl.Hit mirrors the 60 and 180 delays. Armadillo.OnThink returns early for a dying player before running Control.Step. Native active processing checks low player HP after contact and writes the scan gate even when no body collision occurs. Confirm the external scheduler permits another update before attributing a visible difference.",
+    "The fixture isolates the weapon flags for selected rows and stops before the cartridge write on a direct player hit. Check V on live early returns and whether death changes the pass selector first. Compare X1 normal stage and fortress rematch separately. No X2 or X3 guard mapping is established."
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "id": "x1-shared-83875b",
+  "game": "X1",
+  "title": "Ride Armor double tap and button arbitration",
+  "summary": "X1 USA v1.0, $83:875B at headerless file offset $01875B. Two dash requests run consecutively before the vehicle action. The first stores an edge mask for 12 further opportunities. A match tests the action only after the edge test. The second helper at $83:879E (file $01879E) tests the Dash edge and the possibly changed action. A simultaneous valid double tap therefore wins. Release, boarding and ejection are covered by x1-ride-armor.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-19.md",
+    "docs/parity/native-code/x1/x1-shared-83cd41.md",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Tests/RideArmorTests.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "838000",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal fixed-slot entry in x1-ride-armor. D = $0E18, DBR $86, M8/X8.",
+      "notes": {
+        "838005": "Latch the two held bytes.",
+        "83800A": "Latch both edge bytes for the whole visit.",
+        "838018": "The primary byte offset two admits the two dash helpers."
+      }
+    },
+    {
+      "at": "83802E",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset zero initializes the fixed slot.",
+      "notes": {
+        "838030": "Activate.",
+        "838034": "Group $4A.",
+        "838040": "Health 16.",
+        "838048": "Clear the dash source along with other vehicle flags.",
+        "83804A": "Disarm the edge latch.",
+        "83804C": "Reset tap countdown and remembered mask.",
+        "838050": "Clear the dash countdown.",
+        "838060": "Gravity $40.",
+        "838067": "Empty collision descriptor."
+      }
+    },
+    {
+      "at": "8380CA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "After damage and cooldown, before the indexed action.",
+      "notes": {
+        "8380CE": "Bits zero and six request release.",
+        "8380D8": "Action $16 falls outside the eligible three.",
+        "8380DB": "Tap detector first.",
+        "8380DE": "Button detector sees the result of the tap.",
+        "8380E3": "The new action can run immediately."
+      }
+    },
+    {
+      "at": "83875A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared early return at the end of rider synchronization.",
+      "notes": {
+        "83875A": "Both inhibited helpers land here."
+      }
+    },
+    {
+      "at": "83875B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Disarmed or inhibited.",
+      "notes": {
+        "83875D": "An active overheat freezes all tap state.",
+        "838761": "So does a recoil override.",
+        "838765": "A nonzero latch selects the second-edge path.",
+        "838769": "New Right is one and Left two. Both may be remembered.",
+        "83876D": "Remember the complete mask without checking the current action or mounted flag.",
+        "83876F": "Arm.",
+        "838773": "Countdown 12. No decrement on the arming visit."
+      }
+    },
+    {
+      "at": "838776",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Armed.",
+      "notes": {
+        "838778": "Require any common direction bit in the new edge mask.",
+        "83877C": "Only a match tests action eligibility.",
+        "83877F": "A blocked action still spends one count.",
+        "838783": "Clear button mode.",
+        "838787": "Select $0E. A successful tap leaves the remaining countdown and original mask untouched."
+      }
+    },
+    {
+      "at": "83878A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary miss.",
+      "notes": {
+        "83878A": "Consume one opportunity without replacing the stored direction.",
+        "83878E": "A miss with one remaining disarms. Old mask left stale."
+      }
+    },
+    {
+      "at": "838791",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared predicate.",
+      "notes": {
+        "838793": "Standing.",
+        "838797": "Walking.",
+        "83879B": "Landing.",
+        "83879D": "Z set exactly on $02, $04 or $0A. A low retains the action and C reflects the last CMP."
+      }
+    },
+    {
+      "at": "83879E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Independent button edge.",
+      "notes": {
+        "8387A0": "Apply the same overheat gate.",
+        "8387A4": "Apply the same recoil gate.",
+        "8387A8": "Low edge byte bit seven.",
+        "8387AF": "The first helper may have replaced an eligible action by $0E.",
+        "8387B3": "Set button mode.",
+        "8387B7": "Select $0E, leaving the tap detector armed if it was armed."
+      }
+    },
+    {
+      "at": "8387BA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Button miss.",
+      "notes": {
+        "8387BA": "Unchanged action."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing vehicle transition helper.",
+      "notes": {
+        "8386F1": "Write action from low A.",
+        "8386F3": "Run entry code on dispatch. STA and STZ preserve flags."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E18",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Primary, action and action-entry bytes.",
+      "refs": [
+        "838016",
+        "838030",
+        "8380E1",
+        "8386F1",
+        "8386F3"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Masks $80 overheat, $40 mounted, $08 button mode, $02 recoil and $01 pending release.",
+      "refs": [
+        "8380CA",
+        "83875B",
+        "838783",
+        "83879E",
+        "8387B3"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Remaining unmatched opportunities before disarming.",
+      "refs": [
+        "83804C",
+        "838773",
+        "83878A"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Remembered pair of horizontal edge bits.",
+      "refs": [
+        "83804E",
+        "83876D",
+        "838776"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Armed when nonzero.",
+      "refs": [
+        "83804A",
+        "838763",
+        "83876F",
+        "83878E"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Dash edge in low byte. Right and Left are bits zero and one of the high byte.",
+      "refs": [
+        "83800A",
+        "838767",
+        "838778",
+        "8387A6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BE2",
+      "size": 2,
+      "meaning": "Mapped player input edges.",
+      "refs": [
+        "838007"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "838065",
+      "width": 2,
+      "bank": "86",
+      "target": "86BB4C",
+      "use": "838064",
+      "meaning": "Empty descriptor."
+    },
+    {
+      "at": "838028",
+      "width": 2,
+      "bank": "83",
+      "target": "83802E",
+      "use": "838018",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "83802A",
+      "width": 2,
+      "bank": "83",
+      "target": "83806C",
+      "use": "838018",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "83802C",
+      "width": 2,
+      "bank": "83",
+      "target": "838600",
+      "use": "838018",
+      "meaning": "Offset $04. Retire."
+    },
+    {
+      "at": "838111",
+      "width": 2,
+      "bank": "83",
+      "target": "838188",
+      "use": "8380E3",
+      "meaning": "Action $02. Standing."
+    },
+    {
+      "at": "838113",
+      "width": 2,
+      "bank": "83",
+      "target": "8381DD",
+      "use": "8380E3",
+      "meaning": "Action $04. Walking."
+    },
+    {
+      "at": "838119",
+      "width": 2,
+      "bank": "83",
+      "target": "8382D9",
+      "use": "8380E3",
+      "meaning": "Action $0A. Landing."
+    },
+    {
+      "at": "83811D",
+      "width": 2,
+      "bank": "83",
+      "target": "8383BB",
+      "use": "8380E3",
+      "meaning": "Action $0E. Dash."
+    },
+    {
+      "at": "838125",
+      "width": 2,
+      "bank": "83",
+      "target": "83850A",
+      "use": "8380E3",
+      "meaning": "Action $16. Release."
+    },
+    {
+      "at": "8380D9",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8380D8",
+      "meaning": "Action $16 falls outside the eligible three."
+    },
+    {
+      "at": "8380DC",
+      "width": 2,
+      "bank": "83",
+      "target": "83875B",
+      "use": "8380DB",
+      "meaning": "Tap detector first."
+    },
+    {
+      "at": "8380DF",
+      "width": 2,
+      "bank": "83",
+      "target": "83879E",
+      "use": "8380DE",
+      "meaning": "Button detector sees the result of the tap."
+    },
+    {
+      "at": "83877D",
+      "width": 2,
+      "bank": "83",
+      "target": "838791",
+      "use": "83877C",
+      "meaning": "Only a match tests action eligibility."
+    },
+    {
+      "at": "838788",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838787",
+      "meaning": "Select $0E. A successful tap leaves the remaining countdown and original mask untouched."
+    },
+    {
+      "at": "8387AD",
+      "width": 2,
+      "bank": "83",
+      "target": "838791",
+      "use": "8387AC",
+      "meaning": "Check current action."
+    },
+    {
+      "at": "8387B8",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8387B7",
+      "meaning": "Select $0E, leaving the tap detector armed if it was armed."
+    }
+  ],
+  "gaps": [
+    "Regression case. Arm Right and spend 11 visits without a common edge. Right on visit 13 still wins. Delay it to visit 14 and the same edge only rearms. A nonmatching Left edge in between spends one visit without replacing Right. With one remaining, simultaneous Right and Dash selects direction mode. Test both inhibition bits without aging the countdown.",
+    "RideArmorControl.Step checks Mounted and CanDash before arming, chooses one direction, replaces the remembered mask on every edge and decrements the timer even on the first edge. Its held tap expires one opportunity earlier. RideArmorTests.DoubleTapHasTwelveUpdateWindowAndDashEndsOnRelease checks the early and expired cases, leaving the boundary at 11 intervening misses untested.",
+    "Confirm actual edge normalization when opposite directions overlap. The disarmed handler can record input even in an empty or airborne action. Measure which actions the scheduler supplies in live play. Inputs and action offsets are X1-specific."
+  ]
+}

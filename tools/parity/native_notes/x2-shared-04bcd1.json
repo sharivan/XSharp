@@ -1,0 +1,186 @@
+{
+  "id": "x2-shared-04bcd1",
+  "title": "Three X-Hunter attribute clocks and expiry values",
+  "game": "X2",
+  "summary": "Entry `$04:BCD1` at file offset `$023CD1` in the unheadered image. Agile, Serges and Violen supply Y=0, 1 and 2 at their respective body calls. D is the active body. DBR=$06 supplies the two three-byte tables, A and indexes are bytes. A zero +$35 returns immediately. Otherwise the service restores the matching attribute from bank $7F, clears bits one to three when frame bit one is set and decrements +$35. Expiry restores the unmasked attribute on the same visit and updates +$28. Stage nine uses $1F for all three. Other stages select seven, nine and fourteen in caller order.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-pool-fa37-25.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-27.md",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "X2BossesModule has none of the three Hunter body IDs. Reusing a generic flash duration requires checking the final visit separately. A masked write can be undone immediately, even on a frame whose bit one is set.",
+    "Test every caller with four low frame values and clocks zero, one, two and $FF in stages eight, nine and ten. Check individual attribute writes, the restored value, the table-selected X register and the expiry-only update. The observed state is the body record before later combat and display services.",
+    "No local check bounds Y. The three immediate caller values establish the verified table extent. The initiating damage logic and the meaning of +$28 in later consumers need a separate combat trace."
+  ],
+  "blocks": [
+    {
+      "at": "04B915",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Agile body call.",
+      "notes": {
+        "04B915": "Select row 0.",
+        "04B917": "Apply the shared attribute and expiry update."
+      }
+    },
+    {
+      "at": "299BF8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Serges body call.",
+      "notes": {
+        "299BF8": "Select row 1.",
+        "299BFA": "Apply the shared attribute and expiry update."
+      }
+    },
+    {
+      "at": "29A3C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Violen body call.",
+      "notes": {
+        "29A3C2": "Select row 2.",
+        "29A3C4": "Apply the shared attribute and expiry update."
+      }
+    },
+    {
+      "at": "04BCD1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Shared timer, phase mask and stage-nine expiry.",
+      "notes": {
+        "04BCD3": "A zero clock suppresses all writes.",
+        "04BCD5": "Read the resource key for this body.",
+        "04BCD8": "Fetch the dynamic attribute from the keyed WRAM table.",
+        "04BCE2": "Carry receives original frame bit one.",
+        "04BCE7": "Clear mask $0E only on the selected phase.",
+        "04BCE9": "Consume one active call.",
+        "04BCEB": "A nonzero clock preserves the just-computed attribute.",
+        "04BCED": "Read the full attribute a second time on expiry.",
+        "04BCF8": "All stages except nine select the body row.",
+        "04BCFC": "Stage nine overrides the row with $1F."
+      }
+    },
+    {
+      "at": "04BCFF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal expiry and common return.",
+      "notes": {
+        "04BCFF": "Load the selected body value.",
+        "04BD02": "Write +$28 only at expiry.",
+        "04BD04": "Return long to the selected Hunter."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hunter at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining attribute clock, zero inactive.",
+      "refs": [
+        "04BCD1",
+        "04BCE9"
+      ]
+    },
+    {
+      "base": "Hunter at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Working attribute restored on every active visit and again on expiry.",
+      "refs": [
+        "04BCDC",
+        "04BCE7",
+        "04BCF1"
+      ]
+    },
+    {
+      "base": "Hunter at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Expiry byte chosen by stage and body.",
+      "refs": [
+        "04BCFC",
+        "04BD02"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Frame bit one controls the mask.",
+      "refs": [
+        "04BCDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage nine forces the shared expiry value.",
+      "refs": [
+        "04BCF3"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:8300 + X",
+      "size": 1,
+      "meaning": "Runtime attribute addressed through the resource key.",
+      "refs": [
+        "04BCD8",
+        "04BCED"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B918",
+      "width": 3,
+      "target": "04BCD1",
+      "use": "04B917",
+      "meaning": "Apply the shared attribute and expiry update."
+    },
+    {
+      "at": "299BFB",
+      "width": 3,
+      "target": "04BCD1",
+      "use": "299BFA",
+      "meaning": "Apply the shared attribute and expiry update."
+    },
+    {
+      "at": "29A3C5",
+      "width": 3,
+      "target": "04BCD1",
+      "use": "29A3C4",
+      "meaning": "Apply the shared attribute and expiry update."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D019",
+      "use": "04BCD5",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Attribute resource keys $49, $7E and $4E, selected by byte Y."
+    },
+    {
+      "at": "06D01C",
+      "use": "04BCFF",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Ordinary expiry values 7, 9 and 14."
+    }
+  ]
+}

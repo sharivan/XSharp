@@ -1,0 +1,176 @@
+{
+  "id": "x2-shared-07f50f",
+  "title": "Opening group member two tests player overlap and latches contact",
+  "game": "X2",
+  "summary": "Entry `$07:F50F` at file offset `$03F50F` in the unheadered image. The $07:F283 continuation calls this helper only for member two of the type-zero $09 group. At frame multiples of eight it first submits CPU request $72. The contact check itself runs on every admitted member-two call. D selects the member and DBR=$06 reaches player WRAM and shape records. The caller can arrive with word indexes after allocation. PHP and PLP bracket the byte gates and the word-indexed $08:D865 overlap check against player $09D8. Success replaces only the integer player X and sets group bit seven. Original status is restored even on success.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-15.md",
+    "docs/parity/native-code/x2/x2-event-06.md",
+    "docs/parity/native-code/x2/x2-event-07.md",
+    "docs/levels/x2-event-review.md",
+    "XSharp.RomCompatibility/MMXCoreLoader.cs",
+    "XSharp.Enemies.X2/X2EventScanner.cs",
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "docs/parity/native-code/x2/x2-actor-gas-pipe.md",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "MMXCoreLoader handles type-zero pickups and doors but has no $09 case for this group. Camera-band matching in X2EventScanner cannot establish the player snap. Preserve the player X fraction, all of Y and the seven low group flags in a host comparison.",
+    "Check all three early gates and missing shape pointers. Use identical $06:E647 descriptors with half sizes eight to isolate the shared contact service. Edge contact at sixteen pixels on either axis is accepted. Seventeen is rejected. Check both input index widths, the complete caller status and the unchanged adjacent group byte.",
+    "The matching second descriptor is a test input. The actual player shape changes with state. The periodic CPU command is intercepted, and the meaning of the latched bit in later consumers needs a live group trace."
+  ],
+  "blocks": [
+    {
+      "at": "07F283",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Existing post-state member and frame gates.",
+      "notes": {
+        "07F287": "Members other than two skip the whole contact call.",
+        "07F28C": "Only the low three frame bits affect the command.",
+        "07F292": "Issue request $72 once per eight frames.",
+        "07F296": "Run the overlap check independently of that cadence."
+      }
+    },
+    {
+      "at": "07F50F",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Player gates, shape contact and group update.",
+      "notes": {
+        "07F50F": "Save caller status including its current index width.",
+        "07F512": "Use word indexes but byte A for the three gates.",
+        "07F51A": "Either inhibit byte aborts the operation.",
+        "07F51F": "Zero player status also aborts. No mask is applied.",
+        "07F523": "Use the player base as the other record.",
+        "07F526": "Test the two +$20 shape pointers and their boxes.",
+        "07F52A": "Carry clear skips both writes.",
+        "07F530": "Replace integer player X with member X.",
+        "07F535": "Use a byte group index after narrowing.",
+        "07F53B": "Add bit seven to the existing group status.",
+        "07F53D": "Write the selected long WRAM byte."
+      }
+    },
+    {
+      "at": "07F541",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore caller status.",
+      "notes": {
+        "07F541": "The caller cannot obtain the overlap from carry after this instruction."
+      }
+    },
+    {
+      "at": "07F542",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Representative word-index return.",
+      "notes": {
+        "07F542": "Return with the widths saved by PHP."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Member at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Only member two invokes this check.",
+      "refs": [
+        "07F283"
+      ]
+    },
+    {
+      "base": "Member at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X to publish on contact.",
+      "refs": [
+        "07F52E"
+      ]
+    },
+    {
+      "base": "Member at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Group byte offset after a successful comparison.",
+      "refs": [
+        "07F535"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Inhibit when nonzero.",
+      "refs": [
+        "07F514"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "Second inhibit combined with the first.",
+      "refs": [
+        "07F517"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Unmasked player status byte. Zero skips the call.",
+      "refs": [
+        "07F51C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X excluding the fraction at $09DC.",
+      "refs": [
+        "07F530"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD70 + X",
+      "size": 1,
+      "meaning": "Set the high bit and retain all seven low bits.",
+      "refs": [
+        "07F537",
+        "07F53D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07F293",
+      "width": 3,
+      "target": "00851E",
+      "use": "07F292",
+      "meaning": "Issue request $72 once per eight frames."
+    },
+    {
+      "at": "07F297",
+      "width": 2,
+      "bank": "07",
+      "target": "07F50F",
+      "use": "07F296",
+      "meaning": "Run the overlap check independently of that cadence."
+    },
+    {
+      "at": "07F527",
+      "width": 3,
+      "target": "08D865",
+      "use": "07F526",
+      "meaning": "Test the two +$20 shape pointers and their boxes."
+    }
+  ]
+}

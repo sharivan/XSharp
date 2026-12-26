@@ -19,6 +19,7 @@ import audit_research_symbols as audit
 import native_execution
 import native_frontier
 import native_port_transfers as ports
+import native_pose_programs as poses
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -328,6 +329,17 @@ def coverage(games):
     for game, r in rows.items():
         lines.append(f"| {game} | {r['portDirectoryBytes']:,} | {r['portHeaderBytes']:,} | "
                      f"{r['portOpaqueBytes']:,} |")
+    lines += ["", "### Pose transfer requests within the documented bytes", "",
+              "The [pose table inventory](parity/native-pose-programs/README.md) follows bounded "
+              "relative words to request descriptors. Source intervals assume zero resource "
+              "displacement. They include only mapped ROM inputs, with overlaps removed. "
+              "Slots include repeated lists, empty lists and candidate tables awaiting caller evidence. "
+              "An isolated queue result leaves rendering and scene reachability open.", "",
+              "| Game | Tables | With example store | Slots | Control bytes | Opaque ROM bytes |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for game, r in rows.items():
+        lines.append(f"| {game} | {r['poseTables']:,} | {r['poseInitialized']:,} | "
+                     f"{r['poseSlots']:,} | {r['poseControlBytes']:,} | {r['poseOpaqueBytes']:,} |")
     lines += ["", "### Semantic review", "",
               "Reviews connect decoded control flow to the fields and pointers it consumes. A field "
               "can have several descriptions. The two counts for direct targets use the runtime "
@@ -447,6 +459,18 @@ def build(images, *, check_history=False):
     for game, data in envelopes.items():
         games[game].update(portDirectoryBytes=data["directoryBytes"], portHeaderBytes=data["headerBytes"],
                            portOpaqueBytes=data["opaqueBytes"])
+    pose_data = {game: poses.catalogue(game, image) for game, image in images.items()}
+    asm.verify(poses.documents(pose_data), poses.DEST)
+    for game, data in pose_data.items():
+        for table in data["tables"]:
+            if init := table.get("initializer"):
+                pc = asm.address(init["store"].replace(":", ""))
+                ins = reviews[game].code.get(asm.offset(pc))
+                if not ins or ins.mnemonic != "STA" or ins.operand != "$31" or ins.m != init["m"]:
+                    raise ValueError(f"Unverified pose initializer at {game} {init['store']}")
+        games[game].update(poseControlBytes=data["controlBytes"], poseOpaqueBytes=data["opaqueBytes"],
+                           poseTables=len(data["tables"]), poseInitialized=data["initialized"],
+                           poseSlots=data["slots"])
     resources = {game: streams.catalogue(game, image) for game, image in images.items()}
     asm.verify(streams.documents(resources), streams.DEST)
     for game, data in resources.items():

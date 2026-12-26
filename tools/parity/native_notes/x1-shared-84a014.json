@@ -1,0 +1,512 @@
+{
+  "id": "x1-shared-84a014",
+  "game": "X1",
+  "title": "Sigma terminal ramp, player action $34 and camera exit",
+  "summary": "X1 USA v1.0, $84:A014 at headerless file offset $022014. The encounter requests action $34 when an odd-clock increment reaches 24, seven increments before the ramp stops. The player tests the previous marker before ticking selector $49. On visit nine of an uninterrupted player sequence it requests equal camera bounds, installs selector $47 and immediately ticks that selector. Vertical movement begins one visit later. This follows the actor-side handoff in x1-actor-65.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-65.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-event-0a.md",
+    "docs/parity/native-code/x1/x1-event-0c.md",
+    "docs/parity/native-code/x1/x1-service-8196dc.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "88CD30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $65 defeat dispatcher.",
+      "notes": {
+        "88CD32": "Offsets $0E and $10 in the table at $CD35."
+      }
+    },
+    {
+      "at": "88CE62",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ramp setup from x1-actor-65.",
+      "notes": {
+        "88CE65": "Negative window state stalls.",
+        "88CE69": "Select offset $10.",
+        "88CE6D": "Fortress progression four.",
+        "88CE70": "Clear all three ramp bytes.",
+        "88CE81": "Periodic companion.",
+        "88CE84": "Repeated effect request.",
+        "88CE87": "Present."
+      }
+    },
+    {
+      "at": "88CE8B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ramp update.",
+      "notes": {
+        "88CE8E": "LSR moves clock parity to C.",
+        "88CE96": "Stop only on exact $1F.",
+        "88CE99": "Copy incremented first byte across all three.",
+        "88CEA2": "Test after increment.",
+        "88CEA6": "Request $34 once on the path from zero.",
+        "88CEAA": "Repeated request precedes the periodic companion in this phase.",
+        "88CEAD": "Periodic companion.",
+        "88CEB0": "Present."
+      }
+    },
+    {
+      "at": "84A014",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request action $34 by long call. M8/X8 with actor D and DBR $86. PBR changes for this call, D and DBR do not.",
+      "notes": {
+        "84A014": "A low = $34. N and Z clear. C, V, hidden B and both indices are unchanged on RTL.",
+        "84A016": "Absolute player action.",
+        "84A019": "Clear substate. Leave player +$6E unchanged."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player D=$0BA8 after common preparation. M8/X8, DBR $86.",
+      "notes": {
+        "81829E": "Even byte offset in the player action table."
+      }
+    },
+    {
+      "at": "8191DD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player substate dispatcher.",
+      "notes": {
+        "8191DF": "Byte offset in program bank $81."
+      }
+    },
+    {
+      "at": "8191E8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Player visit one.",
+      "notes": {
+        "8191EA": "Select offset two.",
+        "8191EE": "Start selector $49 without ticking."
+      }
+    },
+    {
+      "at": "8191F3",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Player visits two through nine for groups zero and $18.",
+      "notes": {
+        "8191F5": "Tick if the previous marker is nonnegative.",
+        "8191F9": "Select offset four for the following visit.",
+        "8191FD": "Set +$64 and protection byte +$30 to four.",
+        "819201": "Request $0F.",
+        "819207": "Clear horizontal speed.",
+        "81920C": "Upward 2726 subpixels per visit.",
+        "819211": "Request min X and max X at camera X.",
+        "81921A": "Request min Y and max Y at camera Y.",
+        "819224": "Replace the sequence with selector $47.",
+        "819228": "Tick either selector. First $47 duration changes from $FF to $FE."
+      }
+    },
+    {
+      "at": "81922D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player rise.",
+      "notes": {
+        "81922D": "Subtract vertical speed from Y, including fraction. No gravity.",
+        "819231": "Compare integer position with camera. Accept signed relative X from -64 through 319 and Y from -64 through 287.",
+        "819235": "Clear carry returns inside the window. Neither path ticks the script.",
+        "819239": "Outside, publish $FF.",
+        "81923C": "Select $18 with substate zero."
+      }
+    },
+    {
+      "at": "8196C2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Common terminal request.",
+      "notes": {
+        "8196C2": "Normalize byte widths.",
+        "8196C6": "Store action $18.",
+        "8196CA": "RTS. A low is $18, N and Z clear, C still set."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Encounter defeat substate.",
+      "refs": [
+        "88CD30",
+        "88CE69"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Clock low bit.",
+      "refs": [
+        "88CE8B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Equal ramp bytes. Only the first is tested.",
+      "refs": [
+        "88CE70",
+        "88CE91",
+        "88CE99",
+        "88CE9C",
+        "88CE9F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Set on retirement-window failure.",
+      "refs": [
+        "819239"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7B",
+      "size": 1,
+      "meaning": "Fortress progression.",
+      "refs": [
+        "88CE6D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested minimum X.",
+      "refs": [
+        "819211"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested maximum X.",
+      "refs": [
+        "819214"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Requested minimum Y.",
+      "refs": [
+        "81921A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested maximum Y.",
+      "refs": [
+        "81921D"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substate.",
+      "refs": [
+        "84A016",
+        "84A019",
+        "81829C",
+        "8191DD",
+        "8191F9",
+        "8196C6",
+        "8196C8"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction and integer Y.",
+      "refs": [
+        "81922D",
+        "819231"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit seven gates launch before the next tick.",
+      "refs": [
+        "8191F3",
+        "819228"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal velocity zero and upward $0AA6.",
+      "refs": [
+        "819207",
+        "81920C"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Protection input at the next player entry.",
+      "refs": [
+        "8191FD"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Mode four.",
+      "refs": [
+        "8191FB"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$0092",
+      "size": 2,
+      "meaning": "Selector $49. Add the word to the group base for $AF:A361. Initial duration 1, marker $00 and image $3E.",
+      "refs": [
+        "8191EE",
+        "819224"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$008E",
+      "size": 2,
+      "meaning": "Selector $47. Add the word to the group base for $AF:A345. Initial duration 255, marker $80 and image $3C.",
+      "refs": [
+        "8191EE",
+        "819224"
+      ]
+    },
+    {
+      "base": "Group $18 at $AF:A210",
+      "offset": "+$0092",
+      "size": 2,
+      "meaning": "Selector $49. Add the word to the group base for $AF:A361. Initial duration 1, marker $00 and image $3E.",
+      "refs": [
+        "8191EE",
+        "819224"
+      ]
+    },
+    {
+      "base": "Group $18 at $AF:A210",
+      "offset": "+$008E",
+      "size": 2,
+      "meaning": "Selector $47. Add the word to the group base for $AF:A345. Initial duration 255, marker $80 and image $3C.",
+      "refs": [
+        "8191EE",
+        "819224"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182D5",
+      "width": 2,
+      "bank": "81",
+      "target": "8191DD",
+      "use": "81829E",
+      "meaning": "Player action $34."
+    },
+    {
+      "at": "8191E2",
+      "width": 2,
+      "bank": "81",
+      "target": "8191E8",
+      "use": "8191DF",
+      "meaning": "Offset $00. Start."
+    },
+    {
+      "at": "8191E4",
+      "width": 2,
+      "bank": "81",
+      "target": "8191F3",
+      "use": "8191DF",
+      "meaning": "Offset $02. Wait for negative marker."
+    },
+    {
+      "at": "8191E6",
+      "width": 2,
+      "bank": "81",
+      "target": "81922D",
+      "use": "8191DF",
+      "meaning": "Offset $04. Rise and test."
+    },
+    {
+      "at": "88CD43",
+      "width": 2,
+      "bank": "88",
+      "target": "88CE62",
+      "use": "88CD32",
+      "meaning": "Defeat offset $0E."
+    },
+    {
+      "at": "88CD45",
+      "width": 2,
+      "bank": "88",
+      "target": "88CE8B",
+      "use": "88CD32",
+      "meaning": "Defeat offset $10."
+    },
+    {
+      "at": "88CE82",
+      "width": 2,
+      "bank": "88",
+      "target": "88CEB4",
+      "use": "88CE81",
+      "meaning": "Periodic companion."
+    },
+    {
+      "at": "88CE85",
+      "width": 2,
+      "bank": "88",
+      "target": "88CEC1",
+      "use": "88CE84",
+      "meaning": "Repeated effect request."
+    },
+    {
+      "at": "88CE88",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88CE87",
+      "meaning": "Present."
+    },
+    {
+      "at": "88CEA7",
+      "width": 3,
+      "target": "84A014",
+      "use": "88CEA6",
+      "meaning": "Request $34 once on the path from zero."
+    },
+    {
+      "at": "88CEAB",
+      "width": 2,
+      "bank": "88",
+      "target": "88CEC1",
+      "use": "88CEAA",
+      "meaning": "Repeated request precedes the periodic companion in this phase."
+    },
+    {
+      "at": "88CEAE",
+      "width": 2,
+      "bank": "88",
+      "target": "88CEB4",
+      "use": "88CEAD",
+      "meaning": "Periodic companion."
+    },
+    {
+      "at": "88CEB1",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88CEB0",
+      "meaning": "Present."
+    },
+    {
+      "at": "8191EF",
+      "width": 3,
+      "target": "848F07",
+      "use": "8191EE",
+      "meaning": "Start selector $49 without ticking."
+    },
+    {
+      "at": "819202",
+      "width": 3,
+      "target": "8088CD",
+      "use": "819201",
+      "meaning": "Request $0F."
+    },
+    {
+      "at": "819225",
+      "width": 3,
+      "target": "848F07",
+      "use": "819224",
+      "meaning": "Replace the sequence with selector $47."
+    },
+    {
+      "at": "819229",
+      "width": 3,
+      "target": "848EEA",
+      "use": "819228",
+      "meaning": "Tick either selector. First $47 duration changes from $FF to $FE."
+    },
+    {
+      "at": "81922E",
+      "width": 3,
+      "target": "82825D",
+      "use": "81922D",
+      "meaning": "Subtract vertical speed from Y, including fraction. No gravity."
+    },
+    {
+      "at": "819232",
+      "width": 3,
+      "target": "82806E",
+      "use": "819231",
+      "meaning": "Compare integer position with camera. Accept signed relative X from -64 through 319 and Y from -64 through 287."
+    },
+    {
+      "at": "81923D",
+      "width": 2,
+      "bank": "81",
+      "target": "8196C2",
+      "use": "81923C",
+      "meaning": "Select $18 with substate zero."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "target": "AFA210",
+      "use": "8191EE",
+      "meaning": "Group $00. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "AFA048",
+      "width": 3,
+      "target": "AFA210",
+      "use": "8191EE",
+      "meaning": "Group $18. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Begin the ramp on an odd clock and alternate parity. Actor update 47 requests the action. Player visit eight publishes the negative marker but has not launched. Visit nine writes both limit pairs. Starting at relative integer Y 112 with zero fraction and valid X, the seventeenth vertical step at visit 26 reaches Y -70 and selects $18.",
+    "BaseEngine associates $65 with JediSigma. JediSigma.OnDying assigns its DYING state. That method does not specify the odd-clock ramp, the previous-marker decision or the precise player exit test. Compare the complete scene controller before assigning a gameplay discrepancy.",
+    "The probes separate actor and player visits and hold the camera fixed. Capture their relative ordering, the actual camera limits after the shared camera service and the consumer of $1F23. No corresponding X2 or X3 encounter is inferred."
+  ]
+}

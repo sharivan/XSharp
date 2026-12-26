@@ -1,0 +1,72 @@
+{
+  "id": "x2-shared-04b2e4",
+  "title": "Magna Centipede final body orientation merge",
+  "game": "X2",
+  "summary": "Entry `$04:B2E4` at file offset `$0232E4` in the unheadered image. The active body at $04:AD56 applies the drain, reloads +$11 and calls the byte helper with D on event $34. The helper masks A to six bits, ORs the entire +$33 byte and returns the new +$11 in low A. N and Z follow the OR. Carry and overflow survive this helper. No indexes or data bank are consumed by the direct-page operations. At the call site M and X are set and DBR=$06.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "XSharp.Bosses.X2/MagnaCentipede.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "MagnaCentipede maps FacingRight to Direction and Inverted to UpsideDown independently of the selected palette. That covers the two upper bits when +$33 is restricted to them. The helper itself would also set any lower bits supplied in +$33.",
+    "Cross initial attributes $00, $40, $80 and $FF with all four orientation pairs and a deliberately invalid low mask. Check the complete output and flags before the +$36 draw gate. An invalid mask tests the operation only. Its reachability in the encounter remains unconfirmed."
+  ],
+  "blocks": [
+    {
+      "at": "04AD59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing post-drain call.",
+      "notes": {
+        "04AD59": "Load the body attribute after the drain handler.",
+        "04AD5B": "Reapply the body orientation before testing draw suppression."
+      }
+    },
+    {
+      "at": "04B2E4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Merge through low A.",
+      "notes": {
+        "04B2E4": "Remove the old horizontal and vertical flags.",
+        "04B2E6": "Use all eight bits from direct page.",
+        "04B2E8": "Save the byte without changing N or Z."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event $34 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute read by the caller and replaced by the helper.",
+      "refs": [
+        "04AD59",
+        "04B2E8"
+      ]
+    },
+    {
+      "base": "Event $34 at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Body orientation bits combined with the low six input bits.",
+      "refs": [
+        "04B2E6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AD5C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B2E4",
+      "use": "04AD5B",
+      "meaning": "Reapply the body orientation before testing draw suppression."
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "id": "x2-shared-04b538",
+  "title": "Magna Centipede pull and throw publish integer coordinates",
+  "game": "X2",
+  "summary": "Entry `$04:B538` at file offset `$023538` in the unheadered image. The role-two and role-three helpers call the same local publisher at $04:B251 and $04:B2E0. D selects the helper, DBR=$06 reaches low player WRAM, and A and indexes enter as bytes. REP widens only A for the two word copies. The caller receives full B:A equal to integer Y, its word N and Z, unchanged V and C, byte A and unchanged indexes. No player fraction or velocity is copied. The throw tests contact before its countdown and motion before publication.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "XSharp.Bosses.X2/MagnaCentipede.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "docs/bosses/review/magna-centipede/Capture.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "XSharp.Bosses.X2/MagnaCentipedeCapture.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeCaptureControl.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "MagnaCentipedeCapture.Position converts the whole helper X256 and Y256 through FromQ8. The pull assigns that vector to player.Origin, and SetCapturedPose assigns it on throw. The native copy retains each prior player fraction. Seed distinct helper and player fractions and compare again after the following player collision update to determine the observable displacement.",
+    "For an active throw, $0A03 bits 0 through 2 release before decrement. With none set, one remaining tick releases before movement and zero wraps to 255. The probe follows the actual $00:D919 advance with fractional carry on both axes, then checks both integer writes and both untouched fraction bytes.",
+    "The release probe stops at $08:DC3C. The pull probe starts at the publication call. Neither case assumes Cx4 normalization, controller sampling or the eventual release pose."
+  ],
+  "blocks": [
+    {
+      "at": "04B251",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Pull helper call after its movement and resistance.",
+      "notes": {
+        "04B251": "Publish the pull helper coordinates before the next distance checks."
+      }
+    },
+    {
+      "at": "04B2BB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Throw exit on contact or countdown expiry.",
+      "notes": {
+        "04B2BB": "Read the current player contact byte.",
+        "04B2C0": "Any low contact bit bypasses the decrement.",
+        "04B2C2": "Zero on entry wraps and therefore continues.",
+        "04B2C6": "Move the helper into phase four.",
+        "04B2CC": "Load the body pointer as a word.",
+        "04B2D1": "Clear only body +$36 bit zero.",
+        "04B2D8": "Run the separate release service with byte registers."
+      }
+    },
+    {
+      "at": "04B2DC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active throw calls the publisher after integrating motion.",
+      "notes": {
+        "04B2DC": "Apply the two accelerations and advance the helper position.",
+        "04B2E0": "Publish the newly integrated integers only."
+      }
+    },
+    {
+      "at": "04B538",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared publisher.",
+      "notes": {
+        "04B538": "Widen A only.",
+        "04B53C": "Write two bytes starting one byte above the player X fraction.",
+        "04B541": "Write two bytes starting one byte above the player Y fraction.",
+        "04B544": "Keep word Y flags while returning to byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Role two or three at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Post-motion integer X.",
+      "refs": [
+        "04B53A"
+      ]
+    },
+    {
+      "base": "Role two or three at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Post-motion integer Y, left in B:A.",
+      "refs": [
+        "04B53F"
+      ]
+    },
+    {
+      "base": "Throw helper at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Body pointer for the release bit.",
+      "refs": [
+        "04B2CC"
+      ]
+    },
+    {
+      "base": "Throw helper at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown decremented only in the absence of contact.",
+      "refs": [
+        "04B2C2"
+      ]
+    },
+    {
+      "base": "Body at X",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Release clears bit zero while preserving the other seven.",
+      "refs": [
+        "04B2CE",
+        "04B2D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. $09DC survives.",
+      "refs": [
+        "04B53C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y. $09DF survives.",
+      "refs": [
+        "04B541"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Low three contact bits terminate the throw.",
+      "refs": [
+        "04B2BB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B252",
+      "width": 2,
+      "bank": "04",
+      "target": "04B538",
+      "use": "04B251",
+      "meaning": "Publish the pull helper coordinates before the next distance checks."
+    },
+    {
+      "at": "04B2D9",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "04B2D8",
+      "meaning": "Run the separate release service with byte registers."
+    },
+    {
+      "at": "04B2DD",
+      "width": 3,
+      "target": "00D919",
+      "use": "04B2DC",
+      "meaning": "Apply the two accelerations and advance the helper position."
+    },
+    {
+      "at": "04B2E1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B538",
+      "use": "04B2E0",
+      "meaning": "Publish the newly integrated integers only."
+    }
+  ]
+}

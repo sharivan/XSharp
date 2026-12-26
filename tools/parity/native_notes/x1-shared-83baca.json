@@ -1,0 +1,620 @@
+{
+  "id": "x1-shared-83baca",
+  "game": "X1",
+  "title": "Armored Armadillo shock slide and five mirrored armor fragments",
+  "summary": "X1 USA v1.0, $83:BACA at headerless file offset $01BACA. After a pretested shock hold the boss shares a second timer between gravity and sliding, then requests up to five small effects in descending table order. Facing bit six negates both the horizontal offset and the horizontal velocity. Pool exhaustion ends emission but cannot prevent armor loss. The effect initializer retains these velocities because all five subtypes have bit seven clear. This differs from the four random pieces of a rock burst at $83:BB38.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-service-83b9c8.md",
+    "docs/parity/native-code/x1/x1-shared-84b791.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-22.md",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Bosses.X1/ArmadilloShot.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "tools/parity/native_notes/x1-shared-83b3c7.json",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "83B826",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reaction action eight. Boss direct page, DBR $86, M8/X8 and binary arithmetic.",
+      "notes": {
+        "83B828": "The shock chain uses offsets two, eight, ten and twelve."
+      }
+    },
+    {
+      "at": "83B848",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shock setup from x1-service-83b9c8.",
+      "notes": {
+        "83B84A": "Request eight.",
+        "83B84F": "Select shock hold offset eight before testing the floor on later visits.",
+        "83B853": "Delay 90.",
+        "83B858": "Carry receives facing.",
+        "83B863": "Horizontal plus one facing left and minus one facing right.",
+        "83B868": "Vertical plus one.",
+        "83B86D": "Restore body collision descriptor.",
+        "83B875": "Clear protection."
+      }
+    },
+    {
+      "at": "83B878",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity path, reached at reaction offsets four or ten.",
+      "notes": {
+        "83B878": "Vertical acceleration and motion.",
+        "83B880": "Terrain.",
+        "83B888": "Floor advances by two.",
+        "83B894": "Consume one delay tick if present, including on landing."
+      }
+    },
+    {
+      "at": "83B8E3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Shock hold at offset eight.",
+      "notes": {
+        "83B8E3": "Advance the pose before testing fresh data.",
+        "83B8E9": "Only newly published rows enter the marker test.",
+        "83B8ED": "Consume freshness.",
+        "83B8F5": "Command $47 on a new negative marker.",
+        "83B8FB": "Test before decrement.",
+        "83B8FF": "Advance to gravity offset ten.",
+        "83B903": "Set 20.",
+        "83B905": "Immediately decrement, leaving 19 for gravity and slide together."
+      }
+    },
+    {
+      "at": "83B8C0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twelve from x1-service-83b9c8.",
+      "notes": {
+        "83B8C0": "Horizontal motion before the timer check.",
+        "83B8C4": "Advance script.",
+        "83B8C8": "Resolve terrain.",
+        "83B8CE": "Any old nonzero count delays emission.",
+        "83B8D0": "The burst reads final coordinates and the old armor state.",
+        "83B8D3": "Commit armor loss even on a full pool.",
+        "83B8D7": "Return to wait action four, offset zero.",
+        "83B8DD": "Request zero with the exposed script map."
+      }
+    },
+    {
+      "at": "83B8E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Delay pending.",
+      "notes": {
+        "83B8E0": "Decrement and return without a burst."
+      }
+    },
+    {
+      "at": "83BACA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Armor burst.",
+      "notes": {
+        "83BACC": "Start at index four. Index zero will also run.",
+        "83BACE": "Use the first free $20-byte small slot between $1928 and $1CE8. First call has byte indexes and retries have word indexes."
+      }
+    },
+    {
+      "at": "83BAD2",
+      "count": 49,
+      "m": 8,
+      "x": 16,
+      "role": "Allocator returns M8/X16.",
+      "notes": {
+        "83BAD2": "Stop at the first failure. The remaining index stays nonnegative.",
+        "83BAD4": "Activate.",
+        "83BAD9": "Small effect $2B.",
+        "83BAE1": "Subtype $22 down through $1E.",
+        "83BAE6": "Clear B before transferring the byte index to Y16.",
+        "83BAEA": "Y = twice index.",
+        "83BAEF": "Inherit bits four through six.",
+        "83BAF3": "Carry = facing bit six.",
+        "83BAF6": "Signed horizontal offset.",
+        "83BAFF": "Reset carry after the optional negation.",
+        "83BB02": "Copy only the integer X.",
+        "83BB0B": "Add the unmirrored vertical offset to integer Y.",
+        "83BB0E": "The high byte of the word at +$10 is the original facing byte.",
+        "83BB11": "Word ASL twice recovers bit six in C.",
+        "83BB15": "Mirror horizontal velocity on the same facing.",
+        "83BB21": "Vertical velocity always upward.",
+        "83BB24": "Disable the optional bounce plane.",
+        "83BB29": "No horizontal acceleration.",
+        "83BB2E": "Gravity $40.",
+        "83BB33": "Repeat until four through zero are all consumed or the pool is full.",
+        "83BB35": "Normalize X. Complete burst leaves +$3D = $FF, N set from DEC. A and indices are scratch, D and DBR unchanged."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect relay from x1-shared-84b791.",
+      "notes": {
+        "80F522": "Separate small effect direct page."
+      }
+    },
+    {
+      "at": "83F945",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Shared effect initializer. Only positive subtypes are emitted here.",
+      "notes": {
+        "83F94F": "Low seven parameter bits.",
+        "83F954": "Four bytes per record.",
+        "83F95A": "Resource index $5D.",
+        "83F966": "Keep inherited bits four through six.",
+        "83F972": "Queue offset zero.",
+        "83F977": "Group $62.",
+        "83F980": "Word BIT uses the parameter's top bit for N.",
+        "83F982": "Skip all random draws and velocity replacements.",
+        "83F989": "Other subtypes only. Horizontal draw.",
+        "83F996": "Other subtypes only. Vertical draw.",
+        "83F9AC": "Reuse parameter for alternating visibility, according to slot parity.",
+        "83F9AE": "Scripts in emission order $10, $11, $13, $14 and $12.",
+        "83F9B1": "Tail selection at M8/X16. No position step on initialization."
+      }
+    },
+    {
+      "at": "83F9B5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Later effect visit.",
+      "notes": {
+        "83F9B9": "A zero plane skips bounce.",
+        "83F9CE": "Increment local tick.",
+        "83F9D0": "Check the 64-pixel camera margin before motion.",
+        "83F9D6": "Outside free the slot."
+      }
+    },
+    {
+      "at": "83F9DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Inside.",
+      "notes": {
+        "83F9DA": "Subtract $40 from vertical speed and integrate the supplied horizontal velocity.",
+        "83F9DE": "Tick pose.",
+        "83F9E4": "Carry = local tick parity.",
+        "83F9E9": "Odd slot suppresses odd ticks.",
+        "83F9EB": "Present the other ticks."
+      }
+    },
+    {
+      "at": "83F9ED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Even slot or admitted odd slot.",
+      "notes": {
+        "83F9ED": "Even slot suppresses even ticks.",
+        "83F9EF": "Submit after motion."
+      }
+    },
+    {
+      "at": "83F9F3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skipped.",
+      "notes": {
+        "83F9F3": "No submission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and reaction substate.",
+      "refs": [
+        "83B826",
+        "83B84F",
+        "83B8FD",
+        "83B8D7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six negates horizontal position delta and velocity.",
+      "refs": [
+        "83BAEB",
+        "83BAF3",
+        "83BB0E",
+        "83BB11"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Armor loss count, incremented after all attempts.",
+      "refs": [
+        "83B8D3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Delay shared by shock hold, gravity and slide.",
+      "refs": [
+        "83B853",
+        "83B894",
+        "83B8F9",
+        "83B903",
+        "83B905",
+        "83B8CC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Descending piece index.",
+      "refs": [
+        "83BACC",
+        "83BADC",
+        "83BAE7",
+        "83BB31"
+      ]
+    },
+    {
+      "base": "Small effect D or X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X after mirrored offset.",
+      "refs": [
+        "83BB02"
+      ]
+    },
+    {
+      "base": "Small effect D or X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y after offset.",
+      "refs": [
+        "83BB0B"
+      ]
+    },
+    {
+      "base": "Small effect D or X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B and subtype, later parity mask.",
+      "refs": [
+        "83BAD9",
+        "83BAE1",
+        "83F9AC"
+      ]
+    },
+    {
+      "base": "Small effect D or X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Zero disables bounce.",
+      "refs": [
+        "83BB24",
+        "83F9B7"
+      ]
+    },
+    {
+      "base": "Small effect D or X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited bits $70.",
+      "refs": [
+        "83BAEF",
+        "83F964"
+      ]
+    },
+    {
+      "base": "Small effect D or X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward vertical velocity.",
+      "refs": [
+        "83BB1B",
+        "83BB21",
+        "83F9DA"
+      ]
+    },
+    {
+      "base": "Small effect D or X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration.",
+      "refs": [
+        "83BB29",
+        "83BB2E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83B82B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B839",
+      "use": "83B828",
+      "meaning": "Offset $00. Ordinary setup."
+    },
+    {
+      "at": "83B82D",
+      "width": 2,
+      "bank": "83",
+      "target": "83B848",
+      "use": "83B828",
+      "meaning": "Offset $02. Shock setup."
+    },
+    {
+      "at": "83B82F",
+      "width": 2,
+      "bank": "83",
+      "target": "83B878",
+      "use": "83B828",
+      "meaning": "Offset $04. Ordinary fall."
+    },
+    {
+      "at": "83B831",
+      "width": 2,
+      "bank": "83",
+      "target": "83B897",
+      "use": "83B828",
+      "meaning": "Offset $06. Ordinary slide."
+    },
+    {
+      "at": "83B833",
+      "width": 2,
+      "bank": "83",
+      "target": "83B8E3",
+      "use": "83B828",
+      "meaning": "Offset $08. Shock hold."
+    },
+    {
+      "at": "83B835",
+      "width": 2,
+      "bank": "83",
+      "target": "83B878",
+      "use": "83B828",
+      "meaning": "Offset $0A. Shock fall."
+    },
+    {
+      "at": "83B837",
+      "width": 2,
+      "bank": "83",
+      "target": "83B8C0",
+      "use": "83B828",
+      "meaning": "Offset $0C. Shock slide."
+    },
+    {
+      "at": "83B84B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B84A",
+      "meaning": "Request eight."
+    },
+    {
+      "at": "83B879",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83B878",
+      "meaning": "Vertical acceleration and motion."
+    },
+    {
+      "at": "83B87D",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B87C",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "83B881",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83B880",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "83B8E4",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B8E3",
+      "meaning": "Advance the pose before testing fresh data."
+    },
+    {
+      "at": "83B8F6",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83B8F5",
+      "meaning": "Command $47 on a new negative marker."
+    },
+    {
+      "at": "83B8C1",
+      "width": 3,
+      "target": "82823E",
+      "use": "83B8C0",
+      "meaning": "Horizontal motion before the timer check."
+    },
+    {
+      "at": "83B8C5",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B8C4",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "83B8C9",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83B8C8",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "83B8D1",
+      "width": 2,
+      "bank": "83",
+      "target": "83BACA",
+      "use": "83B8D0",
+      "meaning": "The burst reads final coordinates and the old armor state."
+    },
+    {
+      "at": "83B8DE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B8DD",
+      "meaning": "Request zero with the exposed script map."
+    },
+    {
+      "at": "83BACF",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83BACE",
+      "meaning": "Use the first free $20-byte small slot between $1928 and $1CE8. First call has byte indexes and retries have word indexes."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Separate small effect direct page."
+    },
+    {
+      "at": "83F98A",
+      "width": 3,
+      "target": "849086",
+      "use": "83F989",
+      "meaning": "Other subtypes only. Horizontal draw."
+    },
+    {
+      "at": "83F997",
+      "width": 3,
+      "target": "849086",
+      "use": "83F996",
+      "meaning": "Other subtypes only. Vertical draw."
+    },
+    {
+      "at": "83F9B2",
+      "width": 3,
+      "target": "848F07",
+      "use": "83F9B1",
+      "meaning": "Tail selection at M8/X16. No position step on initialization."
+    },
+    {
+      "at": "83F9D1",
+      "width": 3,
+      "target": "82806E",
+      "use": "83F9D0",
+      "meaning": "Check the 64-pixel camera margin before motion."
+    },
+    {
+      "at": "83F9D7",
+      "width": 3,
+      "target": "828398",
+      "use": "83F9D6",
+      "meaning": "Outside free the slot."
+    },
+    {
+      "at": "83F9DB",
+      "width": 3,
+      "target": "828174",
+      "use": "83F9DA",
+      "meaning": "Subtract $40 from vertical speed and integrate the supplied horizontal velocity."
+    },
+    {
+      "at": "83F9DF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83F9DE",
+      "meaning": "Tick pose."
+    },
+    {
+      "at": "83F9F0",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83F9EF",
+      "meaning": "Submit after motion."
+    },
+    {
+      "at": "83B86B",
+      "width": 2,
+      "bank": "86",
+      "target": "86C94F",
+      "use": "83B86A",
+      "meaning": "Body descriptor."
+    }
+  ],
+  "gaps": [
+    "Regression case. Face right with two free slots. The first two X deltas become minus seven and minus 17 and their X speeds become minus 291 and minus 840. Both survive the first effect update without an RNG draw. A full pool still increments +$33 and selects exposed pose zero. Compare a landing on the first versus a later shock-fall visit.",
+    "ArmadilloFragment.Shed in ArmadilloShot.cs mirrors the horizontal position for right-facing owners but passes vx[i] to Armadillo.Offset unchanged. The native second carry test mirrors that velocity too. ArmoredArmadilloControl.React enters ShockFall before ShockHold. The native offset-two setup selects hold eight, then gravity ten, then slide twelve. The total horizontal movement count depends on time spent awaiting the floor.",
+    "The tests use a fixture for floor timing. Record real contact flags, the position immediately after landing and the first moved fragment in each orientation. The native culling helper accepts a 64-pixel margin while ArmadilloFragment.OnThink uses a narrower box. No X2 or X3 fragment mapping is inferred."
+  ],
+  "dataReads": [
+    {
+      "at": "86C9B0",
+      "use": "83BAF6",
+      "count": 5,
+      "stride": 2,
+      "meaning": "X deltas by ascending index. -12, -12, -5, 17, 7."
+    },
+    {
+      "at": "86C9BA",
+      "use": "83BB05",
+      "count": 5,
+      "stride": 2,
+      "meaning": "Y deltas. 5, 5, -6, 8, -6."
+    },
+    {
+      "at": "86C9C4",
+      "use": "83BB12",
+      "count": 5,
+      "stride": 2,
+      "meaning": "Signed 8.8 X speeds before mirroring, in subpixels. -848, -488, -252, 840, 291."
+    },
+    {
+      "at": "86C9CE",
+      "use": "83BB1E",
+      "count": 5,
+      "stride": 2,
+      "meaning": "Upward 8.8 speeds in subpixels. 768, 800, 1074, 599, 1334."
+    },
+    {
+      "at": "86E025",
+      "firstIndex": 120,
+      "uses": [
+        "83F95A",
+        "83F977",
+        "83F9AE",
+        "83F972"
+      ],
+      "count": 5,
+      "stride": 4,
+      "meaning": "Subtypes $1E through $22. Resource, group, selector and list offset in the shared four-byte directory."
+    }
+  ]
+}

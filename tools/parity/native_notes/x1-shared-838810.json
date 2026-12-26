@@ -1,0 +1,640 @@
+{
+  "id": "x1-shared-838810",
+  "game": "X1",
+  "title": "Ride Armor rider visibility, recoil movement and terminal countdown",
+  "summary": "X1 USA v1.0, $83:8810 at headerless file offset $018810. The active body calls $83:88C4 (file $0188C4) before terrain and $83:8810 after rider synchronization. The first runs the independent recoil state. The second writes rider visibility on nonzero cooldown. The destruction state consumes an independent interval and can eject a mounted player without the ordinary dismount action. This connects the damage producer in x1-service-849b03 to the consumers in x1-ride-armor.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-19.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-83cc52.md",
+    "docs/parity/native-code/x1/x1-shared-83ccbd.md",
+    "docs/parity/native-code/x1/x1-shared-83cd41.md",
+    "docs/parity/native-code/x1/x1-actor-armor-soldier.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Tests/RideArmorTests.cs",
+    "tools/parity/native_notes/x1-shared-83875b.json",
+    "tools/parity/native_notes/x1-shared-8387bb.json",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "849D7E",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-independent vehicle contact in x1-service-849b03. D is the attacking slot here, DBR $86, M8/X16.",
+      "notes": {
+        "849D80": "Reject negative strength.",
+        "849D87": "Write 121 to vehicle +$26.",
+        "849D91": "Attacker X at least vehicle X sets facing $40, including equality.",
+        "849D9C": "Recoil magnitude capped at seven.",
+        "849DA8": "Store the signed integer at vehicle +$3F.",
+        "849DB1": "Subtract full strength from the low seven HP bits.",
+        "849DBD": "Set the pending bit."
+      }
+    },
+    {
+      "at": "838076",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle D = $0E18, M8/X8, binary arithmetic.",
+      "notes": {
+        "83807E": "Pending HP result.",
+        "838082": "Exactly $80 means depleted.",
+        "838088": "Latch overheat.",
+        "83808E": "Both interval and countdown start at 30.",
+        "838090": "Clear cooldown immediately on depletion.",
+        "838098": "Floor selects standing, otherwise falling.",
+        "83809D": "Change action before its next dispatch.",
+        "8380A2": "Request attached effect $2C with parameter thirteen.",
+        "8380A7": "CPU command nine.",
+        "8380AD": "Recoil overrides ordinary movement.",
+        "8380B1": "Start recoil on this visit.",
+        "8380B5": "Remove three flag bits.",
+        "8380BB": "Even a new nonlethal hit spends a cooldown count.",
+        "8380C1": "Only occupied expiry resets the two visibility and damage gates.",
+        "8380C5": "Show rider.",
+        "8380C8": "Clear vehicle +$30."
+      }
+    },
+    {
+      "at": "8380E1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Order after the edge handlers.",
+      "notes": {
+        "8380E3": "Action runs before the overlay.",
+        "8380E6": "Recoil overlay.",
+        "8380E9": "Terrain before visibility.",
+        "8380F1": "Synchronize rider.",
+        "8380F4": "Apply the cooldown parity.",
+        "8380F7": "Advance the overheat interval.",
+        "8380FE": "Vehicle flag four skips presentation.",
+        "838103": "Odd cooldown skips the body request too.",
+        "838109": "Run destruction even on the same visit that arms it.",
+        "83810C": "Tail into x1-shared-8387bb."
+      }
+    },
+    {
+      "at": "838810",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rider visibility.",
+      "notes": {
+        "838812": "V comes from occupied bit six. Unoccupied returns without a write.",
+        "838816": "Zero leaves the previous visibility untouched.",
+        "83881A": "Set visibility to one first.",
+        "83881D": "C receives cooldown parity.",
+        "838820": "Odd counts perform a second write of zero.",
+        "838823": "On a nonzero occupied count, X = one and A low = count shifted right. Z reflects the shift, C the parity. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "8388C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate recoil state.",
+      "notes": {
+        "8388C6": "Byte offset into bank-$83 pointers."
+      }
+    },
+    {
+      "at": "8388CF",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Entry two and idle return.",
+      "notes": {
+        "8388D1": "Advance to offset four.",
+        "8388D7": "Snapshot horizontal speed.",
+        "8388DB": "Snapshot vertical speed as well.",
+        "8388DF": "Save gravity and horizontal acceleration.",
+        "8388E3": "Discard the low byte at +$3E. Keep the signed upper byte at +$3F as an 8.8 integer.",
+        "8388E8": "Start vertical speed at zero.",
+        "8388ED": "Both acceleration bytes $40.",
+        "8388F1": "Restart the contact-effect counter.",
+        "8388F3": "No movement on setup. Also the offset-zero handler."
+      }
+    },
+    {
+      "at": "8388F4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil offset four.",
+      "notes": {
+        "8388F6": "Select acceleration by facing bit six.",
+        "8388F8": "Subtract gravity, add $40 horizontally and move.",
+        "8388FC": "Join the magnitude test."
+      }
+    },
+    {
+      "at": "8388FE",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Positive initial recoil and shared restoration.",
+      "notes": {
+        "8388FE": "Subtract gravity, subtract $40 horizontally and move.",
+        "838906": "Take absolute horizontal speed after movement.",
+        "838911": "Keep overriding at magnitude $0040 or above.",
+        "838915": "Clear only the override bit.",
+        "838917": "Deactivate.",
+        "83891D": "Restore horizontal speed after the last displacement.",
+        "838921": "Restore both acceleration bytes. Saved vertical speed is never read here.",
+        "838929": "On prior floor contact clear vertical speed.",
+        "83892F": "Then attempt the terrain-gated effect."
+      }
+    },
+    {
+      "at": "838824",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Overheat interval in x1-ride-armor.",
+      "notes": {
+        "838826": "Only a negative vehicle flag byte is active.",
+        "838828": "Consume one count on the triggering hit visit.",
+        "83882E": "Clear flag bits one through three on each pulse.",
+        "838832": "Reload the old interval.",
+        "838834": "Then shorten the interval. One visit after ejection a final reload copies zero and the interval wraps to 255.",
+        "83883A": "Select destruction offset two on the thirtieth pulse."
+      }
+    },
+    {
+      "at": "83884C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent destruction dispatch.",
+      "notes": {
+        "83884E": "Runs after attempted presentation."
+      }
+    },
+    {
+      "at": "838857",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction offset two, following x1-ride-armor.",
+      "notes": {
+        "838859": "Select offset four for the next visit.",
+        "838865": "Set cooldown to 255.",
+        "83886B": "Keep thirteen if unoccupied.",
+        "83886D": "Release the rider.",
+        "838872": "Reuse the tap latch as a displacement selector. Zero after forced ejection.",
+        "838876": "Hide body submissions.",
+        "83887A": "Reuse the dash timer for 30 destruction counts.",
+        "83887C": "First effect pass.",
+        "83887F": "Second effect tail."
+      }
+    },
+    {
+      "at": "838882",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction offset zero.",
+      "notes": {
+        "838882": "No operation."
+      }
+    },
+    {
+      "at": "838883",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction offset four.",
+      "notes": {
+        "838883": "Decrement first.",
+        "838887": "One final centered burst at zero.",
+        "83888D": "Schedule retirement on the following primary dispatch."
+      }
+    },
+    {
+      "at": "838890",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Other 29 visits.",
+      "notes": {
+        "838899": "Facing right negates the saved displacement.",
+        "8388A0": "Subtract thirteen from the signed displacement.",
+        "8388A6": "Zero vertical base.",
+        "8388AF": "Both masks 31.",
+        "8388B6": "Global multiple-of-eight gate.",
+        "8388B9": "Check a 64-pixel margin on both axes.",
+        "8388BD": "Skip scatter if outside.",
+        "8388BF": "Gated scatter."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E18",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Masks $80 overheat, $40 occupied, four suppress presentation and two recoil.",
+      "refs": [
+        "838088",
+        "8380AD",
+        "838810",
+        "838915",
+        "838876"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Tap state repurposed as zero or thirteen.",
+      "refs": [
+        "838872",
+        "838892"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Horizontal and vertical speeds followed by gravity and horizontal acceleration.",
+      "refs": [
+        "8388D5",
+        "8388D9",
+        "8388DD",
+        "8388E6",
+        "8388E8",
+        "8388ED"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Cooldown. Zero at defeat, 255 on destruction offset two.",
+      "refs": [
+        "849D87",
+        "838090",
+        "8380BB",
+        "838814",
+        "838865"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Pending high bit and seven HP bits.",
+      "refs": [
+        "849DBD",
+        "83807E"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Previous floor bit two.",
+      "refs": [
+        "838094",
+        "838925"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Destruction countdown.",
+      "refs": [
+        "83887A",
+        "838883"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Damage gate, cleared on occupied cooldown expiry.",
+      "refs": [
+        "8380C8"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Pulse countdown.",
+      "refs": [
+        "83808E",
+        "838828",
+        "838832"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing bit six chooses the recoil acceleration.",
+      "refs": [
+        "849D95",
+        "8388F4"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Independent destruction table byte offset.",
+      "refs": [
+        "83883A",
+        "83884C",
+        "838859"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Signed whole-pixel recoil. Word access at +$3E discards its low byte.",
+      "refs": [
+        "849DA8",
+        "8388E1",
+        "8388E3"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$40",
+      "size": 1,
+      "meaning": "Recoil table byte offset.",
+      "refs": [
+        "8380B1",
+        "8388C4",
+        "8388D1",
+        "838917"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$41",
+      "size": 6,
+      "meaning": "Saved speeds and acceleration bytes. Only the first and last words restore here.",
+      "refs": [
+        "8388D7",
+        "8388DB",
+        "8388DF",
+        "83891B",
+        "83891F"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$47",
+      "size": 1,
+      "meaning": "Interval, copied before decrement.",
+      "refs": [
+        "83808C",
+        "838830",
+        "838834"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB6",
+      "size": 1,
+      "meaning": "Player +$0E visibility. Two writes on odd occupied cooldown.",
+      "refs": [
+        "8380C5",
+        "83881A",
+        "838820"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 9,
+      "meaning": "Scatter parameters.",
+      "refs": [
+        "8388A3",
+        "8388A6",
+        "8388AC",
+        "8388AF",
+        "8388B6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8388C9",
+      "width": 2,
+      "bank": "83",
+      "target": "8388F3",
+      "use": "8388C6",
+      "meaning": "Offset $00. Idle."
+    },
+    {
+      "at": "8388CB",
+      "width": 2,
+      "bank": "83",
+      "target": "8388CF",
+      "use": "8388C6",
+      "meaning": "Offset $02. Save and override."
+    },
+    {
+      "at": "8388CD",
+      "width": 2,
+      "bank": "83",
+      "target": "8388F4",
+      "use": "8388C6",
+      "meaning": "Offset $04. Move and conditionally restore."
+    },
+    {
+      "at": "838851",
+      "width": 2,
+      "bank": "83",
+      "target": "838882",
+      "use": "83884E",
+      "meaning": "Offset $00. Idle."
+    },
+    {
+      "at": "838853",
+      "width": 2,
+      "bank": "83",
+      "target": "838857",
+      "use": "83884E",
+      "meaning": "Offset $02. Release."
+    },
+    {
+      "at": "838855",
+      "width": 2,
+      "bank": "83",
+      "target": "838883",
+      "use": "83884E",
+      "meaning": "Offset $04. Delay and burst."
+    },
+    {
+      "at": "83809E",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83809D",
+      "meaning": "Change action before its next dispatch."
+    },
+    {
+      "at": "8380A3",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD18",
+      "use": "8380A2",
+      "meaning": "Request attached effect $2C with parameter thirteen."
+    },
+    {
+      "at": "8380A8",
+      "width": 3,
+      "target": "8088CD",
+      "use": "8380A7",
+      "meaning": "CPU command nine."
+    },
+    {
+      "at": "8380E7",
+      "width": 2,
+      "bank": "83",
+      "target": "8388C4",
+      "use": "8380E6",
+      "meaning": "Recoil overlay."
+    },
+    {
+      "at": "8380EA",
+      "width": 3,
+      "target": "8491BE",
+      "use": "8380E9",
+      "meaning": "Terrain before visibility."
+    },
+    {
+      "at": "8380F2",
+      "width": 2,
+      "bank": "83",
+      "target": "838747",
+      "use": "8380F1",
+      "meaning": "Synchronize rider."
+    },
+    {
+      "at": "8380F5",
+      "width": 2,
+      "bank": "83",
+      "target": "838810",
+      "use": "8380F4",
+      "meaning": "Apply the cooldown parity."
+    },
+    {
+      "at": "8380F8",
+      "width": 2,
+      "bank": "83",
+      "target": "838824",
+      "use": "8380F7",
+      "meaning": "Advance the overheat interval."
+    },
+    {
+      "at": "838106",
+      "width": 3,
+      "target": "82808F",
+      "use": "838105",
+      "meaning": "Presentation check."
+    },
+    {
+      "at": "83810A",
+      "width": 2,
+      "bank": "83",
+      "target": "83884C",
+      "use": "838109",
+      "meaning": "Run destruction even on the same visit that arms it."
+    },
+    {
+      "at": "83810D",
+      "width": 2,
+      "bank": "83",
+      "target": "8387BB",
+      "use": "83810C",
+      "meaning": "Tail into x1-shared-8387bb."
+    },
+    {
+      "at": "8388F9",
+      "width": 3,
+      "target": "828195",
+      "use": "8388F8",
+      "meaning": "Subtract gravity, add $40 horizontally and move."
+    },
+    {
+      "at": "8388FF",
+      "width": 3,
+      "target": "828174",
+      "use": "8388FE",
+      "meaning": "Subtract gravity, subtract $40 horizontally and move."
+    },
+    {
+      "at": "838930",
+      "width": 2,
+      "bank": "83",
+      "target": "83CDB3",
+      "use": "83892F",
+      "meaning": "Then attempt the terrain-gated effect."
+    },
+    {
+      "at": "83886E",
+      "width": 2,
+      "bank": "83",
+      "target": "838673",
+      "use": "83886D",
+      "meaning": "Release the rider."
+    },
+    {
+      "at": "83887D",
+      "width": 2,
+      "bank": "83",
+      "target": "83CC52",
+      "use": "83887C",
+      "meaning": "First effect pass."
+    },
+    {
+      "at": "838880",
+      "width": 2,
+      "bank": "83",
+      "target": "83CCBD",
+      "use": "83887F",
+      "meaning": "Second effect tail."
+    },
+    {
+      "at": "838888",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "838887",
+      "meaning": "One final centered burst at zero."
+    },
+    {
+      "at": "8388BA",
+      "width": 3,
+      "target": "82806E",
+      "use": "8388B9",
+      "meaning": "Check a 64-pixel margin on both axes."
+    },
+    {
+      "at": "8388C0",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "8388BF",
+      "meaning": "Gated scatter."
+    }
+  ],
+  "gaps": [
+    "Regression case. A nonlethal hit of two units to a right-facing vehicle seeds minus $0200. The next eight motion visits consume steps of $40 and restore the saved horizontal speed after zero displacement. Without prior floor contact the final vertical speed is minus $0200 regardless of the saved value. On depletion count 494 visits through ejection, 30 more through scheduling retirement, and one primary dispatch to clear activity. The overheat helper still runs after ejection. It produces one additional reload on visit 495 without triggering a second release.",
+    "RideArmorControl.Step and RideArmorTests match the old-interval reload and the final recoil step for whole input magnitudes. RideArmor.OnThink sets InvisibleOnNextFrame for the body. Verify the independent player visibility store, as well as the exact hit origin on equal integer X. RideArmor.OnTakeDamagePost uses a strict attacker-left test for positive recoil and otherwise selects negative. Its amount-zero gate also merits a trace if a zero contact strength reaches the native handler.",
+    "The countdown probe suppresses terrain with a null descriptor and intercepts the recoil dust request. Both destruction emitters run against a full effect pool. Persistence of player visibility beyond the later player update and effect admission under pool pressure need live captures. No X2 or X3 recoil contract is assumed."
+  ]
+}

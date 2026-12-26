@@ -1,0 +1,910 @@
+{
+  "id": "x1-shared-84a026",
+  "game": "X1",
+  "title": "Two requests for player action $3C and actor $67's grip offsets",
+  "summary": "X1 USA v1.0, $84:A026 at headerless file offset $022026. Actor $66 requests the alternate player pose when the primary floor bit arrives. Actor $67 reaches the same setter through a different route, on exactly marker $50 after ticking selector $18. Markers with bit six bind the player's integer coordinates to the actor. Their low nibble is a byte offset, not an ordinal. This connects the stage-nine partner states in x1-actor-64 and x1-actor-66 to the one-time player latch described by x1-service-819588.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-actor-66.md",
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/Vile.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/RideArmorVile.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "88D672",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $66 phase $0E.",
+      "notes": {
+        "88D674": "Substate dispatcher."
+      }
+    },
+    {
+      "at": "88D701",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four, after the approach and wait in x1-actor-66.",
+      "notes": {
+        "88D704": "Test bit two of player +$2B alone.",
+        "88D70A": "Advance to six only on support.",
+        "88D70C": "Release the encounter latch.",
+        "88D70F": "Request $3C."
+      }
+    },
+    {
+      "at": "83E80F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 ordinary initialization.",
+      "notes": {
+        "83E80F": "Shared group and attributes."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared actor initializer. D is the actor, DBR $86, M8/X8.",
+      "notes": {
+        "828285": "Actor ID $67 gives X=$CC.",
+        "82828D": "Group $52.",
+        "828292": "Use the following byte for the attribute lookup.",
+        "8282A3": "Clear both velocity words and accelerations."
+      }
+    },
+    {
+      "at": "83E866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 action dispatcher from x1-actor-64.",
+      "notes": {
+        "83E868": "Action offset $16 reaches this sequence."
+      }
+    },
+    {
+      "at": "83EC91",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $16.",
+      "notes": {
+        "83EC93": "Nine offsets indexed by +$03."
+      }
+    },
+    {
+      "at": "83ECA8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Entry with player X below 2736.",
+      "notes": {
+        "83ECB2": "At or above 2736 take the delayed approach.",
+        "83ECB6": "Skip the entire grip and select offset twelve.",
+        "83ECC2": "Move toward 2864.",
+        "83ECCD": "Horizontal speed plus or minus $0178.",
+        "83ECD1": "Store the associated facing mask."
+      }
+    },
+    {
+      "at": "83ECDA",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed approach.",
+      "notes": {
+        "83ECEA": "Choose movement toward player X plus 32.",
+        "83ECF9": "Issue command $F6 with Y three.",
+        "83ECFF": "Delay 120 visits."
+      }
+    },
+    {
+      "at": "83ED08",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two.",
+      "notes": {
+        "83ED08": "Predecrement.",
+        "83ED0E": "Advance to four.",
+        "83ED20": "Recompute facing from current coordinates without recomputing velocity."
+      }
+    },
+    {
+      "at": "83ED2B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four.",
+      "notes": {
+        "83ED3A": "Accept player X plus 32 minus actor X from minus eight through plus seven.",
+        "83ED41": "Clear facing.",
+        "83ED47": "Set substate and contact gate to six.",
+        "83ED4F": "Start selector $14."
+      }
+    },
+    {
+      "at": "83ED54",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Still outside.",
+      "notes": {
+        "83ED54": "Horizontal motion.",
+        "83ED5E": "Test low two bits after ticking.",
+        "83ED64": "Position-dependent request."
+      }
+    },
+    {
+      "at": "83ED69",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six.",
+      "notes": {
+        "83ED6D": "Test N and V after ticking.",
+        "83ED73": "Negative sets offset eight.",
+        "83ED7B": "Set horizontal speed to -376 subpixels.",
+        "83ED7F": "Selector $17.",
+        "83ED83": "Apply the new first marker's grip offset."
+      }
+    },
+    {
+      "at": "83ED86",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative.",
+      "notes": {
+        "83ED86": "Skip if bit six clear.",
+        "83ED88": "Reassert player action $30 on each admitted visit.",
+        "83ED8E": "Force player facing bit six.",
+        "83ED91": "Apply grip offset."
+      }
+    },
+    {
+      "at": "83ED95",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight.",
+      "notes": {
+        "83ED9D": "Compare actor X with 2768 before movement.",
+        "83EDA6": "Below threshold enter offset ten.",
+        "83EDAC": "Install selector $18.",
+        "83EDB0": "Still move on the transition visit.",
+        "83EDB6": "Make a position-dependent request from bits four and five.",
+        "83EDC0": "CPU request.",
+        "83EDC4": "Follow after horizontal movement."
+      }
+    },
+    {
+      "at": "83EDC7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Offset ten. Offset eight installed selector $18 without ticking it.",
+      "notes": {
+        "83EDC7": "Tick the newly chosen sequence on subsequent visits.",
+        "83EDCD": "Negative takes priority, even with V set.",
+        "83EDD1": "Enter offset twelve.",
+        "83EDDD": "Move right at +376 on subsequent visits."
+      }
+    },
+    {
+      "at": "83EDE6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative.",
+      "notes": {
+        "83EDE6": "Bit six must be present.",
+        "83EDEA": "Exact byte equality.",
+        "83EDEE": "Request player $3C before updating coordinates.",
+        "83EDF2": "Marker $50 selects byte offset zero."
+      }
+    },
+    {
+      "at": "83EDF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unbound.",
+      "notes": {
+        "83EDF5": "Leave player position unchanged."
+      }
+    },
+    {
+      "at": "83EDF6",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twelve closes the gap to the countdown in x1-actor-64.",
+      "notes": {
+        "83EE04": "Absolute difference from 2864 below two.",
+        "83EE0C": "Snap integer X, retaining the fraction.",
+        "83EE12": "Arm 60.",
+        "83EE18": "Offset fourteen.",
+        "83EE22": "Still move horizontally on the snap visit.",
+        "83EE32": "CPU request on either low bit."
+      }
+    },
+    {
+      "at": "83EE37",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset fourteen.",
+      "notes": {
+        "83EE37": "Predecrement.",
+        "83EE3F": "On expiry publish $10 to the partner."
+      }
+    },
+    {
+      "at": "83EE47",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Offset sixteen.",
+      "notes": {
+        "83EE4C": "A nonzero reciprocal signal selects release."
+      }
+    },
+    {
+      "at": "83EECE",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Integer player grip position.",
+      "notes": {
+        "83EECE": "Widen A and clear carry.",
+        "83EED2": "Low nibble is the byte offset.",
+        "83EED6": "Read X magnitude as the low byte.",
+        "83EEDC": "Word BIT takes bit six of +$33 into V.",
+        "83EEE4": "Use positive X on V set, otherwise negative. The earlier C clear survives both routes.",
+        "83EEE9": "Read signed Y from the following byte. The second byte of the word is discarded.",
+        "83EEF4": "Sign extend.",
+        "83EEFA": "Write only the integer. Fractions and speeds remain untouched.",
+        "83EEFF": "RTS with byte widths, X equal to the byte offset, arithmetic flags from the Y addition."
+      }
+    },
+    {
+      "at": "84A061",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Earlier grip request in x1-actor-scrap-robo.",
+      "notes": {
+        "84A063": "Action $30.",
+        "84A069": "Also write protection and +$6E. The later $3C request leaves both intact."
+      }
+    },
+    {
+      "at": "84A026",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request action $3C by long call. M8/X8 with actor D and DBR $86. PBR changes for this call, D and DBR do not.",
+      "notes": {
+        "84A026": "A low = $3C. N and Z clear. C, V, hidden B and both indices are unchanged on RTL.",
+        "84A028": "Absolute player action.",
+        "84A02B": "Clear substate. Leave player +$6E unchanged."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player D=$0BA8 after common preparation. M8/X8, DBR $86.",
+      "notes": {
+        "81829E": "Even byte offset in the player action table."
+      }
+    },
+    {
+      "at": "818F29",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "One-shot alternate group entry in x1-service-819588.",
+      "notes": {
+        "818F2B": "Nonzero latch returns without ticking.",
+        "818F2D": "Latch one.",
+        "818F2F": "Select $66 or $A4 from helmet bit zero and update three armor records.",
+        "818F38": "Set player +$31 word $A886.",
+        "818F3C": "Start selector zero at $AF:CFA0."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Actor $67 action $16 and substate.",
+      "refs": [
+        "83E866",
+        "83EC91",
+        "83ECDC",
+        "83ED0E",
+        "83ED45",
+        "83ED73",
+        "83EDA6",
+        "83EDD1",
+        "83EE18",
+        "83EE3D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Actor $67 marker. Sign, bit six and exact value $50 have separate meanings.",
+      "refs": [
+        "83ED6D",
+        "83EDCB",
+        "83EDE8",
+        "83EED0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity, signed 8.8.",
+      "refs": [
+        "83ECCD",
+        "83ECF1",
+        "83ED77",
+        "83ED7B",
+        "83EDD9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Horizontal grip sign from bit six.",
+      "refs": [
+        "83ED20",
+        "83ED41",
+        "83EDA8",
+        "83EEDC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Approach delay 120 and partner countdown 60.",
+      "refs": [
+        "83ECFF",
+        "83ED08",
+        "83EE12",
+        "83EE37"
+      ]
+    },
+    {
+      "base": "Actor $66 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Actor $66 phase $0E substate.",
+      "refs": [
+        "88D672",
+        "88D70A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 1,
+      "meaning": "Actor $67 publishes $10.",
+      "refs": [
+        "83EE3F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Reciprocal release.",
+      "refs": [
+        "83EE47"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Cleared on actor $66 ground admission.",
+      "refs": [
+        "88D70C"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and one-time latch.",
+      "refs": [
+        "84A028",
+        "84A02B",
+        "81829C",
+        "818F29",
+        "818F2D"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83ECAA",
+        "83ED2D",
+        "83EEE6"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83EEFA"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Primary contact bit two.",
+      "refs": [
+        "88D701"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Alternate-family word.",
+      "refs": [
+        "818F34",
+        "818F38"
+      ]
+    },
+    {
+      "base": "Group $66 at $AF:CF96",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:CFA0. Initial duration 8, marker $80 and image $00.",
+      "refs": [
+        "818F3C"
+      ]
+    },
+    {
+      "base": "Group $A4 at $AF:CF96",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:CFA0. Initial duration 8, marker $80 and image $00.",
+      "refs": [
+        "818F3C"
+      ]
+    },
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0028",
+      "size": 2,
+      "meaning": "Selector $14. Add the word to the group base for $AF:C768. Initial duration 8, marker $00 and image $00.",
+      "refs": [
+        "83ED4F",
+        "83ED7F",
+        "83EDAC"
+      ]
+    },
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$002E",
+      "size": 2,
+      "meaning": "Selector $17. Add the word to the group base for $AF:C7B6. Initial duration 6, marker $44 and image $3A.",
+      "refs": [
+        "83ED4F",
+        "83ED7F",
+        "83EDAC"
+      ]
+    },
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0030",
+      "size": 2,
+      "meaning": "Selector $18. Add the word to the group base for $AF:C7D6. Initial duration 6, marker $42 and image $20.",
+      "refs": [
+        "83ED4F",
+        "83ED7F",
+        "83EDAC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182DD",
+      "width": 2,
+      "bank": "81",
+      "target": "818F29",
+      "use": "81829E",
+      "meaning": "Player action $3C."
+    },
+    {
+      "at": "88D67B",
+      "width": 2,
+      "bank": "88",
+      "target": "88D701",
+      "use": "88D674",
+      "meaning": "Actor $66 substate four."
+    },
+    {
+      "at": "83E8DC",
+      "width": 2,
+      "bank": "83",
+      "target": "83EC91",
+      "use": "83E868",
+      "meaning": "Actor $67 action $16."
+    },
+    {
+      "at": "83EC96",
+      "width": 2,
+      "bank": "83",
+      "target": "83ECA8",
+      "use": "83EC93",
+      "meaning": "Offset $00. Entry."
+    },
+    {
+      "at": "83EC98",
+      "width": 2,
+      "bank": "83",
+      "target": "83ED08",
+      "use": "83EC93",
+      "meaning": "Offset $02. Delay."
+    },
+    {
+      "at": "83EC9A",
+      "width": 2,
+      "bank": "83",
+      "target": "83ED2B",
+      "use": "83EC93",
+      "meaning": "Offset $04. Approach."
+    },
+    {
+      "at": "83EC9C",
+      "width": 2,
+      "bank": "83",
+      "target": "83ED69",
+      "use": "83EC93",
+      "meaning": "Offset $06. Grip."
+    },
+    {
+      "at": "83EC9E",
+      "width": 2,
+      "bank": "83",
+      "target": "83ED95",
+      "use": "83EC93",
+      "meaning": "Offset $08. Carry."
+    },
+    {
+      "at": "83ECA0",
+      "width": 2,
+      "bank": "83",
+      "target": "83EDC7",
+      "use": "83EC93",
+      "meaning": "Offset $0A. Release pose."
+    },
+    {
+      "at": "83ECA2",
+      "width": 2,
+      "bank": "83",
+      "target": "83EDF6",
+      "use": "83EC93",
+      "meaning": "Offset $0C. Return."
+    },
+    {
+      "at": "83ECA4",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE37",
+      "use": "83EC93",
+      "meaning": "Offset $0E. Countdown."
+    },
+    {
+      "at": "83ECA6",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE47",
+      "use": "83EC93",
+      "meaning": "Offset $10. Wait."
+    },
+    {
+      "at": "88D710",
+      "width": 3,
+      "target": "84A026",
+      "use": "88D70F",
+      "meaning": "Request $3C."
+    },
+    {
+      "at": "83E810",
+      "width": 3,
+      "target": "82827D",
+      "use": "83E80F",
+      "meaning": "Shared group and attributes."
+    },
+    {
+      "at": "83ECD6",
+      "width": 3,
+      "target": "848F07",
+      "use": "83ECD5",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "83ECFA",
+      "width": 3,
+      "target": "80887F",
+      "use": "83ECF9",
+      "meaning": "Issue command $F6 with Y three."
+    },
+    {
+      "at": "83ED04",
+      "width": 3,
+      "target": "848F07",
+      "use": "83ED03",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "83ED27",
+      "width": 3,
+      "target": "848F07",
+      "use": "83ED26",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "83ED50",
+      "width": 3,
+      "target": "848F07",
+      "use": "83ED4F",
+      "meaning": "Start selector $14."
+    },
+    {
+      "at": "83ED55",
+      "width": 3,
+      "target": "82823E",
+      "use": "83ED54",
+      "meaning": "Horizontal motion."
+    },
+    {
+      "at": "83ED59",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83ED58",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "83ED65",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83ED64",
+      "meaning": "Position-dependent request."
+    },
+    {
+      "at": "83ED6A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83ED69",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "83ED80",
+      "width": 3,
+      "target": "848F07",
+      "use": "83ED7F",
+      "meaning": "Selector $17."
+    },
+    {
+      "at": "83ED84",
+      "width": 2,
+      "bank": "83",
+      "target": "83EECE",
+      "use": "83ED83",
+      "meaning": "Apply the new first marker's grip offset."
+    },
+    {
+      "at": "83ED89",
+      "width": 3,
+      "target": "84A061",
+      "use": "83ED88",
+      "meaning": "Reassert player action $30 on each admitted visit."
+    },
+    {
+      "at": "83ED92",
+      "width": 2,
+      "bank": "83",
+      "target": "83EECE",
+      "use": "83ED91",
+      "meaning": "Apply grip offset."
+    },
+    {
+      "at": "83ED96",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83ED95",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "83EDAD",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EDAC",
+      "meaning": "Install selector $18."
+    },
+    {
+      "at": "83EDB1",
+      "width": 3,
+      "target": "82823E",
+      "use": "83EDB0",
+      "meaning": "Still move on the transition visit."
+    },
+    {
+      "at": "83EDC1",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83EDC0",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "83EDC5",
+      "width": 2,
+      "bank": "83",
+      "target": "83EECE",
+      "use": "83EDC4",
+      "meaning": "Follow after horizontal movement."
+    },
+    {
+      "at": "83EDC8",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EDC7",
+      "meaning": "Tick the newly chosen sequence on subsequent visits."
+    },
+    {
+      "at": "83EDE2",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EDE1",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "83EDEF",
+      "width": 3,
+      "target": "84A026",
+      "use": "83EDEE",
+      "meaning": "Request player $3C before updating coordinates."
+    },
+    {
+      "at": "83EDF3",
+      "width": 2,
+      "bank": "83",
+      "target": "83EECE",
+      "use": "83EDF2",
+      "meaning": "Marker $50 selects byte offset zero."
+    },
+    {
+      "at": "83EE1D",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EE1C",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "83EE23",
+      "width": 3,
+      "target": "82823E",
+      "use": "83EE22",
+      "meaning": "Still move horizontally on the snap visit."
+    },
+    {
+      "at": "83EE27",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EE26",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "83EE33",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83EE32",
+      "meaning": "CPU request on either low bit."
+    },
+    {
+      "at": "83EE43",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EE42",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "818F30",
+      "width": 2,
+      "bank": "81",
+      "target": "8195AA",
+      "use": "818F2F",
+      "meaning": "Select $66 or $A4 from helmet bit zero and update three armor records."
+    },
+    {
+      "at": "818F3D",
+      "width": 3,
+      "target": "848F07",
+      "use": "818F3C",
+      "meaning": "Start selector zero at $AF:CFA0."
+    },
+    {
+      "at": "AFA132",
+      "width": 3,
+      "target": "AFCF96",
+      "use": "818F3C",
+      "meaning": "Group $66. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "AFA1EC",
+      "width": 3,
+      "target": "AFCF96",
+      "use": "818F3C",
+      "meaning": "Group $A4. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "AFA0F6",
+      "width": 3,
+      "target": "AFC600",
+      "use": "83ED4F",
+      "meaning": "Group $52. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Isolate actor $67 action $16 with X $0AF0, Y $0480 and player X $0AD0. The real $52 sequences request $30 on visits 136 through 147, then $3C once on visit 182. The new player position on that visit is (2721,1161). Offset fourteen begins on 262 with X 2865 after the same-visit movement. Visit 322 signals the partner. Separately, actor $66 must reject secondary-only floor contact.",
+    "BaseEngine maps $66 and $67 to Vile and RideArmorVile. The corresponding subclasses do not implement this pair of grip and floor requests. Compare any external encounter owner against both producers. A matching static name does not establish an active handoff.",
+    "The tests run the actor action dispatcher with synthetic initial coordinates, without the terrain and damage passes that normally surround it. Confirm action $16 admission, live attachment positions, frame ordering and the eventual replacement of $3C before assigning parity. X2 and X3 behavior is untested."
+  ],
+  "dataReads": [
+    {
+      "at": "86A5E4",
+      "firstIndex": 204,
+      "uses": [
+        "82828A",
+        "82828F"
+      ],
+      "count": 1,
+      "stride": 2,
+      "meaning": "Actor $67 initializer. Group $52 and attribute lookup index."
+    },
+    {
+      "at": "86D7F4",
+      "use": "83EED6",
+      "count": 6,
+      "stride": 2,
+      "meaning": "X magnitudes by even marker nibble 0 through 10. Values 45, 41, 22, 46, 22 and 22."
+    },
+    {
+      "at": "86D7F5",
+      "use": "83EEE9",
+      "count": 6,
+      "stride": 2,
+      "meaning": "Signed Y deltas 9, 3, -4, 21, -5 and -6. The final read reaches $D800 but ignores that high byte."
+    }
+  ]
+}

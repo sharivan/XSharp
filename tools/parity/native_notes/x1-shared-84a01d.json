@@ -1,0 +1,391 @@
+{
+  "id": "x1-shared-84a01d",
+  "game": "X1",
+  "title": "Capsule exit request and the one-visit crystal marker",
+  "summary": "X1 USA v1.0, $84:A01D at headerless file offset $02201D. This distinct entry between $84:A014 and $84:A026 completes the capsule handoff begun in x1-actor-4e. Actor $4D waits 30 visits after the outgoing overlay attempt, requests player action $38, then waits another 60. The independent player handler requests the crystal on its tenth visit and idle on visit 59 in both standard pose groups. Failed effect allocation does not alter those two deadlines.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-4e.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-service-8196dc.md",
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "XSharp/Engine/Players/X1ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/X1CapsulePlayerAnimation.cs",
+    "XSharp/Engine/Entities/Objects/X1CapsulePlayerScene.cs",
+    "XSharp/Engine/Players/X1CapsulePlayerData.g.cs",
+    "tests/XSharp.LevelSmoke/X1CapsulePlayerSmoke.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "87CCB2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent $4D acquisition dispatcher.",
+      "notes": {
+        "87CCB4": "The acquisition offset is +$03. The child uses its own direct page."
+      }
+    },
+    {
+      "at": "87CD9B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parent offset eight from x1-actor-4e.",
+      "notes": {
+        "87CDA1": "Advance to $0A before the allocation attempt.",
+        "87CDA5": "Seed a 30-visit wait.",
+        "87CDA9": "Outgoing overlay. Failure does not retry."
+      }
+    },
+    {
+      "at": "87CDAD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Offset $0A.",
+      "notes": {
+        "87CDAD": "Predecrement.",
+        "87CDB3": "Advance to $0C.",
+        "87CDB7": "Independent 60-visit wait.",
+        "87CDB9": "Request action $38 once."
+      }
+    },
+    {
+      "at": "87CDBE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Offset $0C.",
+      "notes": {
+        "87CDC0": "Early return while pending.",
+        "87CDC2": "Clear player +$30.",
+        "87CDCA": "Advance to walkout.",
+        "87CDD0": "Prime walkout countdown for the following visit.",
+        "87CDD4": "Back up six input bindings.",
+        "87CDE1": "Install defaults in descending order, as in x1-service-80e596."
+      }
+    },
+    {
+      "at": "84A01D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request action $38 by long call. M8/X8 with actor D and DBR $86. PBR changes for this call, D and DBR do not.",
+      "notes": {
+        "84A01D": "A low = $38. N and Z clear. C, V, hidden B and both indices are unchanged on RTL.",
+        "84A01F": "Absolute player action.",
+        "84A022": "Clear substate. Leave player +$6E unchanged."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player D=$0BA8 after common preparation. M8/X8, DBR $86.",
+      "notes": {
+        "81829E": "Even byte offset in the player action table."
+      }
+    },
+    {
+      "at": "8192E9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initial player visit.",
+      "notes": {
+        "8192ED": "Use +$03 as a latch, not a table offset.",
+        "8192F1": "Select $4E. No tick here."
+      }
+    },
+    {
+      "at": "8192F6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Every following visit.",
+      "notes": {
+        "8192F8": "Test sign before bit zero.",
+        "8192FA": "Negative requests idle immediately, without ticking."
+      }
+    },
+    {
+      "at": "8192FD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative marker.",
+      "notes": {
+        "8192FD": "Move bit zero into C.",
+        "819302": "Request $2D on carry.",
+        "819306": "Attempt the auxiliary effect.",
+        "819309": "Tick even after a full pool."
+      }
+    },
+    {
+      "at": "819A89",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Marker service from x1-service-8196dc.",
+      "notes": {
+        "819A8B": "Submit resource selector $16 before testing capacity.",
+        "819A8F": "Find a free small slot. Return X16 and Z set on success."
+      }
+    },
+    {
+      "at": "819A93",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Auxiliary effect.",
+      "notes": {
+        "819A93": "On failure skip all effect writes.",
+        "819A9A": "ID $10.",
+        "819A9F": "Subtype $2D.",
+        "819AA4": "Copy attributes.",
+        "819AA9": "Set the two control bytes only on success.",
+        "819AB7": "Copy integer X and Y. Fractional bytes are left alone.",
+        "819ABF": "Return M8/X8."
+      }
+    },
+    {
+      "at": "8195CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Idle request.",
+      "notes": {
+        "8195CE": "Clear +$55 and +$2F.",
+        "8195D2": "Clear player action and substate. Retain speeds for the next controller visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Parent acquisition offset $08, $0A, $0C or $0E on this path.",
+      "refs": [
+        "87CCB2",
+        "87CDA1",
+        "87CDB3",
+        "87CDCA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Parent countdown. Independent of the player's pose clock.",
+      "refs": [
+        "87CD9B",
+        "87CDA5",
+        "87CDAD",
+        "87CDB7",
+        "87CDBE"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and one-time latch.",
+      "refs": [
+        "84A01F",
+        "84A022",
+        "81829C",
+        "8192ED",
+        "8195D2"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Eight visits before marker one is published on the tick at visit nine. Consume it before the next tick.",
+      "refs": [
+        "8192F6",
+        "8192FD",
+        "819309"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Protection input cleared by the parent after 60 visits.",
+      "refs": [
+        "87CDC2"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and subtype.",
+      "refs": [
+        "819A9A",
+        "819A9F"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$05 and +$08",
+      "size": 2,
+      "meaning": "Integer position words.",
+      "refs": [
+        "819AB7",
+        "819ABC"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$009C",
+      "size": 2,
+      "meaning": "Selector $4E. Add the word to the group base for $AF:A2C5. Initial duration 8, marker $00 and image $50.",
+      "refs": [
+        "8192F1"
+      ]
+    },
+    {
+      "base": "Group $18 at $AF:A210",
+      "offset": "+$009C",
+      "size": 2,
+      "meaning": "Selector $4E. Add the word to the group base for $AF:A2C5. Initial duration 8, marker $00 and image $50.",
+      "refs": [
+        "8192F1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182D9",
+      "width": 2,
+      "bank": "81",
+      "target": "8192E9",
+      "use": "81829E",
+      "meaning": "Player action $38."
+    },
+    {
+      "at": "87CCBF",
+      "width": 2,
+      "bank": "87",
+      "target": "87CD9B",
+      "use": "87CCB4",
+      "meaning": "Offset eight."
+    },
+    {
+      "at": "87CCC1",
+      "width": 2,
+      "bank": "87",
+      "target": "87CDAD",
+      "use": "87CCB4",
+      "meaning": "Offset ten."
+    },
+    {
+      "at": "87CCC3",
+      "width": 2,
+      "bank": "87",
+      "target": "87CDBE",
+      "use": "87CCB4",
+      "meaning": "Offset twelve."
+    },
+    {
+      "at": "87CDAA",
+      "width": 2,
+      "bank": "87",
+      "target": "87CECD",
+      "use": "87CDA9",
+      "meaning": "Outgoing overlay. Failure does not retry."
+    },
+    {
+      "at": "87CDBA",
+      "width": 3,
+      "target": "84A01D",
+      "use": "87CDB9",
+      "meaning": "Request action $38 once."
+    },
+    {
+      "at": "8192F2",
+      "width": 3,
+      "target": "848F07",
+      "use": "8192F1",
+      "meaning": "Select $4E. No tick here."
+    },
+    {
+      "at": "8192FB",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "8192FA",
+      "meaning": "Negative requests idle immediately, without ticking."
+    },
+    {
+      "at": "819303",
+      "width": 3,
+      "target": "8088CD",
+      "use": "819302",
+      "meaning": "Request $2D on carry."
+    },
+    {
+      "at": "819307",
+      "width": 2,
+      "bank": "81",
+      "target": "819A89",
+      "use": "819306",
+      "meaning": "Attempt the auxiliary effect."
+    },
+    {
+      "at": "81930A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "819309",
+      "meaning": "Tick even after a full pool."
+    },
+    {
+      "at": "819A8C",
+      "width": 3,
+      "target": "808A7B",
+      "use": "819A8B",
+      "meaning": "Submit resource selector $16 before testing capacity."
+    },
+    {
+      "at": "819A90",
+      "width": 3,
+      "target": "8282D3",
+      "use": "819A8F",
+      "meaning": "Find a free small slot. Return X16 and Z set on success."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "target": "AFA210",
+      "use": "8192F1",
+      "meaning": "Group $00. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "AFA048",
+      "width": 3,
+      "target": "AFA210",
+      "use": "8192F1",
+      "meaning": "Group $18. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. On visit nine marker one is visible. Visit ten requests $2D and tries one effect. Occupy all 32 small slots and verify no effect writes, no retry and unchanged idle timing. Selector $4E durations 8, 1 and 48 precede a negative marker published on visit 58. The controller clears the action on 59 despite that entry's duration of 32.",
+    "X1ArmorCapsuleAcquisitionControl requests the exit pose between the same 30 and 60 counts. X1CapsulePlayerAnimation checks sign and the one-visit marker before ticking. X1CapsulePlayerScene requests the command before TryCreate and separates IdleInitialization. The managed entity budget and the native 32-slot pool are different admission mechanisms.",
+    "The probes test each scheduler independently. Measure the ordering between body and player updates, the occupied slot distribution and the first normal movement after walkout before claiming end-to-end parity. Other titles' capsule sequences are outside this measurement."
+  ],
+  "dataReads": [
+    {
+      "at": "86EE20",
+      "use": "87CDE1",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Default bindings copied after the final countdown."
+    }
+  ]
+}

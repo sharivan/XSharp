@@ -1,0 +1,272 @@
+{
+  "id": "x2-shared-04d7c4",
+  "title": "Opening actor $12 builds and retires channel-five horizontal scroll",
+  "game": "X2",
+  "summary": "Entry `$04:D7C4` at file offset `$0257C4` in the unheadered image. Type-one ID $12 calls this local builder on every dispatch, including the retirement delay. D selects the record. DBR=$06, byte A and indexes and binary arithmetic are the normal context. The helper uses word arithmetic, stages a mode-two BG2 horizontal scroll table at $0972 and returns in byte modes. The actual channel-five pointer installed once is $00:0922. With $1F75 clear, the interrupt copies these rows from staging before the next transfer. The checkpoint-three vertical origin $0698 and camera $0600 give 152 and 72 as the two requested heights. The encoded descriptors are 24, 127, 72, zero. They describe 223 rows before the terminator.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-shared-008a8d.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharpShared/Graphics/Snes/SnesHdmaTable.cs",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "SnesHdmaTable.Decode with width two retains the last payload after an early terminator. A producer that divides the scene into two ideal bands can differ from the CPU output. Lengths of 128 emit an initial zero, and lengths above 128 use the excess above 128 followed by 127. The lower-band split writes an unindexed first payload and leaves the high byte of its extra payload stale.",
+    "Seed rows with $A5, use odd camera X and compare heights 0, 95, 96, 97, 127, 128, 129, 152 and 224. At height 95 the second record is count one with payload $A500. The interrupt probe follows the boot copy, actor initialization and $7E:2303 through the writes to $4350..$4357 and $420C. It verifies the active $0922 rows in addition to the staging buffer.",
+    "On the normal exit, player X=$10C0 disables the channel, clears $C1 bit one and starts a 60-count hold. Zero restores that bit, clears the record and continues to the camera checks. Point three skips the exit and initializes both camera signals as already fired. Check synthetic boundary heights against live stage bounds before assigning any visible defect. PPU latch state, the optional $1F75 rewrite and the timing of the first visible line are outside this probe."
+  ],
+  "blocks": [
+    {
+      "at": "04D70D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Previously reviewed initialization and recurring call.",
+      "notes": {
+        "04D70F": "An initialized actor skips the descriptor copy.",
+        "04D71C": "Point three preloads both camera signal bits.",
+        "04D722": "Default Y origin is $0298.",
+        "04D730": "Point three instead uses $0698.",
+        "04D735": "Save DBR around the block move.",
+        "04D73F": "Copy seven channel bytes to $00:08DF.",
+        "04D742": "Restore DBR=$06 before returning to byte registers.",
+        "04D745": "Rebuild the rows even if this visit later disables the channel."
+      }
+    },
+    {
+      "at": "04D748",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary player-X transition.",
+      "notes": {
+        "04D74D": "Unsigned player X threshold.",
+        "04D759": "Bypass the exit for point three.",
+        "04D75D": "A running delay has its own countdown path.",
+        "04D763": "Start 60 without decrementing on entry.",
+        "04D767": "Clear low WRAM $C1 bit one.",
+        "04D76F": "Set the camera control word to $1040.",
+        "04D776": "Set the scene state byte to two.",
+        "04D779": "Disable channel five by clearing its enable byte."
+      }
+    },
+    {
+      "at": "04D77D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown expiration.",
+      "notes": {
+        "04D77F": "Return early while the counter is nonzero.",
+        "04D783": "Set $C1 bit one.",
+        "04D786": "Clear the slot, then fall through to the camera checks."
+      }
+    },
+    {
+      "at": "04D78A",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Two one-time camera thresholds.",
+      "notes": {
+        "04D78F": "Skip the first check when bit zero already fired.",
+        "04D796": "Camera X at least $0E80.",
+        "04D79F": "Latch the first threshold locally.",
+        "04D7A3": "Set $A3 bit four.",
+        "04D7AC": "Bit one suppresses the second signal.",
+        "04D7B3": "Camera X at least $0F00.",
+        "04D7BC": "Latch the second threshold locally.",
+        "04D7C0": "Set $A3 bit five."
+      }
+    },
+    {
+      "at": "04D7C4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Upper scroll band of half camera X.",
+      "notes": {
+        "04D7C4": "Use word A and indexes and start with offset zero.",
+        "04D7CC": "Upper height is origin minus camera Y with word wrap.",
+        "04D7D2": "Below 128, write a single record.",
+        "04D7D4": "Carry from CMP is set. Compute the excess over 128.",
+        "04D7D7": "Store the count as a word before overwriting its high byte.",
+        "04D7DE": "Store half camera X, rounded down.",
+        "04D7E4": "Use 127 for the following record, including exactly 128.",
+        "04D7E7": "The low count byte survives the next payload store.",
+        "04D7EE": "Again write half camera X.",
+        "04D7F3": "Advance X to the next three-byte record."
+      }
+    },
+    {
+      "at": "04D7F4",
+      "count": 26,
+      "m": 16,
+      "x": 16,
+      "role": "Lower scroll band of double camera X and terminator.",
+      "notes": {
+        "04D7F8": "Start with 224 minus origin.",
+        "04D7FB": "Add camera Y to obtain the lower height modulo 65536.",
+        "04D801": "Below 128, skip the extra record.",
+        "04D806": "Write a word at the extra count. Its high byte remains in the payload.",
+        "04D80D": "No X index here. Rewrite the very first half-scroll payload.",
+        "04D813": "Use 127 as the final band count after a split.",
+        "04D816": "Store the last count before writing its payload.",
+        "04D81C": "Double camera X with word wrap. Carry receives the high bit.",
+        "04D81D": "Store the final scroll word at the indexed location.",
+        "04D823": "Clear two bytes at the next descriptor.",
+        "04D826": "Return to byte A and indexes. X is the terminator offset."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type-one actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization flag for the channel header.",
+      "refs": [
+        "04D70D",
+        "04D711"
+      ]
+    },
+    {
+      "base": "Type-one actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Exit delay is running.",
+      "refs": [
+        "04D75B",
+        "04D75F"
+      ]
+    },
+    {
+      "base": "Type-one actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Local camera signal bits. Both preset at point three.",
+      "refs": [
+        "04D71E",
+        "04D78C",
+        "04D79F",
+        "04D7BC"
+      ]
+    },
+    {
+      "base": "Type-one actor at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Sixty-count hold while the player remains past the threshold.",
+      "refs": [
+        "04D763",
+        "04D77D"
+      ]
+    },
+    {
+      "base": "Type-one actor at D",
+      "offset": "+$13",
+      "size": 2,
+      "meaning": "Y origin used by both height computations.",
+      "refs": [
+        "04D733",
+        "04D7C9",
+        "04D7F8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X, halved and doubled for the two bands.",
+      "refs": [
+        "04D7DA",
+        "04D7EA",
+        "04D809",
+        "04D819"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y controls the split.",
+      "refs": [
+        "04D7CC",
+        "04D7FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08DF",
+      "size": 7,
+      "meaning": "Channel-five entry. The first byte controls enable.",
+      "refs": [
+        "04D73F",
+        "04D779"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0972",
+      "size": 11,
+      "meaning": "Staged three-byte rows plus a two-byte terminator for heights 0 through 224.",
+      "refs": [
+        "04D7D7",
+        "04D7DE",
+        "04D7E7",
+        "04D7EE",
+        "04D806",
+        "04D80D",
+        "04D816",
+        "04D81D",
+        "04D823"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Camera threshold signals $10 and $20.",
+      "refs": [
+        "04D7A3",
+        "04D7C0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Bit one suppressed during the ordinary hold.",
+      "refs": [
+        "04D767",
+        "04D783"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04D746",
+      "width": 2,
+      "bank": "04",
+      "target": "04D7C4",
+      "use": "04D745",
+      "meaning": "Rebuild the rows even if this visit later disables the channel."
+    },
+    {
+      "at": "04D787",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "04D786",
+      "meaning": "Clear the slot, then fall through to the camera checks."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06E8E3",
+      "use": "04D73F",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Channel five enabled, mode two, port $0F, table $00:0922 and zero indirect bank."
+    }
+  ]
+}

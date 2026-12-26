@@ -11,7 +11,10 @@ The rows below preserve the original classifications for reproducible comparison
 
 When checking a rendering or editor mismatch, trace the [load set and scatter commands](../native-object-programs/README.md)
 to their [worker input and output sizes](../native-resource-streams/README.md).
-For a frame address, see [sprite assembly selectors](../native-sprite-assemblies/README.md).
+For a frame address, see [sprite assembly selectors](../native-sprite-assemblies/README.md)
+and the [pose transfer queues](../native-pose-programs/README.md).
+For the four Sea Canthller exit attempts see the [item selector](../native-code/x2/x2-shared-07dc0b.md)
+and the [corrected interpretation of the capture](../../enemies/native/review/X2-SeaCanthller.md).
 For collision data, start with the [level package comparison](../native-layouts/README.md)
 and [material probes](../native-materials/README.md).
 For CPU port writes and the extent of opaque payloads, see the

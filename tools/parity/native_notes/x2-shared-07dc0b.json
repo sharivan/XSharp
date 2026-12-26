@@ -1,0 +1,357 @@
+{
+  "id": "x2-shared-07dc0b",
+  "title": "Sea Canthller exit selects four weapon-energy drops before the final signal",
+  "game": "X2",
+  "summary": "Entry `$07:DC0B` at file offset `$03DC0B` in the unheadered image. The body calls this service at $07:DAA2 with D on event $29, DBR=$06 and byte registers. Four independent attempts temporarily offset the saved integer position by X in [-32,31] and Y in [-16,15]. Each uses two random draws in word mode followed by a third draw inside byte selector $08:DFF5. Input five reads weights at $06:B0BE. Among the 256 possible low bytes, 178 request nothing, 48 request type-zero ID 1 parameter 1 and 30 request ID 1 parameter 0. The owner position is restored before the caller writes $FF to $1F5A. Allocation failure still consumes all draws.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs",
+    "XSharp.Tests/SeaCanthllerRouteTests.cs",
+    "docs/parity/native-code/x2/x2-actor-garakuta-robot.md",
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthller.cs",
+    "XSharp.Tests/Fixtures/Enemies/sea-canthller-exit.csv",
+    "docs/enemies/native/sea-canthller-source.json",
+    "docs/enemies/native/review/X2-SeaCanthller.md",
+    "tools/parity/package_sea_canthller_capture.py",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "SeaCanthllerRoute constructs HealthDrop objects with cutoffs 220 and 244. SeaCanthller turns them into health pickups. The CPU sets A=5, multiplies by eight and addresses $B096+$28. Its first five weights are 178, zero, zero, 48 and 30. Their sum is 256. The older interval beginning at $06:B094 with length 31 ends at $06:B0B2 and cannot verify this row. Item ID 1 enters $01:D15E through $00:F5D1. As established in x2-actor-garakuta-robot, $01:D2B7 chooses eight weapon units for subtype zero and two for subtype one.",
+    "Replay the twelve inputs from EarlyExitRollsHealthDropsAndRestoresTheSecondGateBeforeRemoval in triplets (0,0,219), (63,31,220), (2,16,243), (32,0,244). With four free slots the CPU requests two weapon units at (-32,-16) and (31,15), then eight at (-30,0) and (0,-16), relative to the body. The host test expects three health items and skips the first position. The regression also forces every header full, checks all 256 selectors and executes the amount lookup on the two sides of each boundary.",
+    "Frame 5447 of sea-canthller-exit.csv seeds the native generator with 230. Its four selection bytes are 10, 4, 107 and 91. All miss under both cutoffs, so the recorded empty result cannot distinguish the formulas. The capture packager stores whether the branch index is six. That index selects parameter one here. Confirm actual collection and available slots in a live replay with a successful request. The amount probe begins after the player-health gate and measures requested units before capping or fallback."
+  ],
+  "blocks": [
+    {
+      "at": "07DAA2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Exit attempts and early gate restoration.",
+      "notes": {
+        "07DAA2": "Complete all four attempts before publishing the negative signal.",
+        "07DAA9": "Set the shared exit byte to $FF.",
+        "07DAB5": "Cursor $003D still takes the early branch.",
+        "07DAB7": "Strictly greater skips the delayed gate restoration.",
+        "07DABB": "Reuse the exhausted attempt counter as gate index thirteen.",
+        "07DABF": "Start a sixty-count delay.",
+        "07DAC3": "Select step four."
+      }
+    },
+    {
+      "at": "07DAC5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Late route and common step write.",
+      "notes": {
+        "07DAC5": "Later cursors take step six.",
+        "07DAC7": "Store the next step and return."
+      }
+    },
+    {
+      "at": "07DC0B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Save the true body coordinates.",
+      "notes": {
+        "07DC0D": "Four attempts independent of successful births.",
+        "07DC13": "Preserve integer X outside the body.",
+        "07DC18": "Preserve integer Y alongside it."
+      }
+    },
+    {
+      "at": "07DC1B",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Offset from the saved point on every attempt.",
+      "notes": {
+        "07DC1B": "Reassert word A on each pass.",
+        "07DC1D": "First draw supplies six X bits.",
+        "07DC25": "Center X by subtracting 32.",
+        "07DC2C": "Temporarily replace only the integer X.",
+        "07DC2E": "Second draw supplies five Y bits.",
+        "07DC36": "Center Y by subtracting 16.",
+        "07DC3D": "Temporarily replace only the integer Y.",
+        "07DC41": "The immediate selector is five.",
+        "07DC43": "Consume a third draw and possibly allocate an item.",
+        "07DC49": "Repeat even on a missed or blocked request.",
+        "07DC50": "Restore the original X.",
+        "07DC55": "Restore the original Y before returning with byte A."
+      }
+    },
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared weighted selector restricted here to input five.",
+      "notes": {
+        "08DFF5": "Three shifts multiply five by eight.",
+        "08DFF8": "Bias X to $27 before the first increment.",
+        "08DFFA": "Draw one byte for the weighted choice.",
+        "08DFFE": "Advance the index before reading the weight.",
+        "08E000": "With DBR=$06, X=$28 first reads $06:B0BE.",
+        "08E003": "Continue while the remaining byte covers the current weight.",
+        "08E006": "Keep the selected bucket modulo eight.",
+        "08E00A": "Reach local words at offsets zero, six or eight for this row."
+      }
+    },
+    {
+      "at": "08E01D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bucket four.",
+      "notes": {
+        "08E01D": "Pass parameter zero for the larger weapon pickup."
+      }
+    },
+    {
+      "at": "08E021",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bucket three and shared item dispatch.",
+      "notes": {
+        "08E021": "Pass parameter one.",
+        "08E023": "Tail-call the ID-one allocation routine."
+      }
+    },
+    {
+      "at": "08E035",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bucket zero.",
+      "notes": {
+        "08E035": "Return without an allocation attempt."
+      }
+    },
+    {
+      "at": "08DFCB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Item allocation and coordinate handoff.",
+      "notes": {
+        "08DFCD": "Save the chosen parameter while X widens.",
+        "08DFD0": "Search sixteen word headers beginning at $1518 with stride $30.",
+        "08DFD4": "A full pool suppresses the chosen pickup.",
+        "08DFDB": "Store item ID one.",
+        "08DFE1": "Store the saved subtype.",
+        "08DFE8": "Use the temporarily shifted integer X.",
+        "08DFED": "Use the temporarily shifted integer Y.",
+        "08DFF2": "Narrow X and Y before returning."
+      }
+    },
+    {
+      "at": "01D2B7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Separate downstream check after collection eligibility.",
+      "notes": {
+        "01D2B7": "Default to eight weapon-energy units.",
+        "01D2BB": "Ignore bit seven in the item argument.",
+        "01D2BF": "A nonzero low argument selects two.",
+        "01D2C1": "Record the amount before distribution."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X temporarily shifted during each call.",
+      "refs": [
+        "07DC11",
+        "07DC2C",
+        "07DC50"
+      ]
+    },
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y temporarily shifted during each call.",
+      "refs": [
+        "07DC16",
+        "07DC3D",
+        "07DC55"
+      ]
+    },
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Four attempts, then reused as gate index on the early exit.",
+      "refs": [
+        "07DC0D",
+        "07DC47",
+        "07DABB"
+      ]
+    },
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Unsigned route cursor. The early branch includes $003D.",
+      "refs": [
+        "07DAAE"
+      ]
+    },
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sixty-count early-exit delay.",
+      "refs": [
+        "07DABF"
+      ]
+    },
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Step four or six after the final signal.",
+      "refs": [
+        "07DAC7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 4,
+      "meaning": "Pair of unshifted integer body coordinates.",
+      "refs": [
+        "07DC13",
+        "07DC18",
+        "07DC29",
+        "07DC3A",
+        "07DC4D",
+        "07DC52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5A",
+      "size": 1,
+      "meaning": "Negative exit signal follows the four attempts.",
+      "refs": [
+        "07DAA9"
+      ]
+    },
+    {
+      "base": "Item at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type-zero item ID one and argument one or zero.",
+      "refs": [
+        "08DFDB",
+        "08DFE1"
+      ]
+    },
+    {
+      "base": "Item at D during collection",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Requested weapon-energy units before any cap or fallback.",
+      "refs": [
+        "01D2C1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E00D",
+      "width": 2,
+      "bank": "08",
+      "target": "08E035",
+      "use": "08E00A",
+      "meaning": "No request."
+    },
+    {
+      "at": "08E013",
+      "width": 2,
+      "bank": "08",
+      "target": "08E021",
+      "use": "08E00A",
+      "meaning": "Parameter one."
+    },
+    {
+      "at": "08E015",
+      "width": 2,
+      "bank": "08",
+      "target": "08E01D",
+      "use": "08E00A",
+      "meaning": "Parameter zero."
+    },
+    {
+      "at": "07DAA3",
+      "width": 2,
+      "bank": "07",
+      "target": "07DC0B",
+      "use": "07DAA2",
+      "meaning": "Complete all four attempts before publishing the negative signal."
+    },
+    {
+      "at": "07DC1E",
+      "width": 3,
+      "target": "08CB42",
+      "use": "07DC1D",
+      "meaning": "First draw supplies six X bits."
+    },
+    {
+      "at": "07DC2F",
+      "width": 3,
+      "target": "08CB42",
+      "use": "07DC2E",
+      "meaning": "Second draw supplies five Y bits."
+    },
+    {
+      "at": "07DC44",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "07DC43",
+      "meaning": "Consume a third draw and possibly allocate an item."
+    },
+    {
+      "at": "08DFFB",
+      "width": 3,
+      "target": "08CB42",
+      "use": "08DFFA",
+      "meaning": "Draw one byte for the weighted choice."
+    },
+    {
+      "at": "08E024",
+      "width": 2,
+      "bank": "08",
+      "target": "08DFCB",
+      "use": "08E023",
+      "meaning": "Tail-call the ID-one allocation routine."
+    },
+    {
+      "at": "08DFD1",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "08DFD0",
+      "meaning": "Search sixteen word headers beginning at $1518 with stride $30."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 40,
+      "count": 5,
+      "stride": 1,
+      "meaning": "Reachable prefix of row five. The first five bytes consume the entire 256-value selector domain."
+    }
+  ]
+}
