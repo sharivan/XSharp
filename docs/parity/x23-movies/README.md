@@ -31,6 +31,39 @@ the separate frost-trail.csv with recorded floor and ceiling contacts.
 These isolate movement and presentation state from collision detection,
 player firing and rendering. They do not establish whole-movie parity.
 
+## Loading a held charge from a savestate
+
+The partial importer restores equipment and weapon selection before applying
+player state. An active X2 or X3 player at $09D8 can already be holding
+shoot ($0A0E bit 14). Seed the previous input before consuming movie row 1.
+Read the counter and phase at $0A2F/$0A30, palette countdown and level at
+$0A32/$0A33, and blink selector at $0A5A. Arm stock lives at $0A66/$0A67.
+Only an equipped X3 saber can consume $0A8F. A phase of zero does not
+necessarily mean the second shot is empty.
+
+| Recording | Initial stationary samples | Charge at 0, 1, 2 | Stand cursor and remaining ticks at 0 |
+| --- | --- | --- | --- |
+| Moth Stage (reaching the capsule) | 0–32 | 79, 80, 81 | $A4D1, 58 |
+| Catfish Stage (heart tank) | 0–20 | 103, 104, 105 | $CEC3, 5 |
+| Catfish Stage (climbing to body armor) | 0–24 | 198, 199, 200 | $CEBD, 8 |
+
+For idle state 00/02, the cursor at $09EC identifies the active cell.
+The same image can belong to several cells with different durations.
+Subtract the remaining ticks at $09EB from that cell's end in the existing
+Stand sequence. The captured X2 cursors span $A4D1..$A4DD and the X3
+cursors span $CEBD..$CEDE in steps of three. Leave unrelated cursors alone.
+
+With XSHARP_TEST_X2_CAPTURES or XSHARP_TEST_X3_CAPTURES set, the Windows
+regression runner passes each capture folder to LevelSmoke via
+`--movie-held-charge=<folder>`. It compares the initial hold through the
+last sample before the first other command. Only sample zero supplies
+player state. The X3 clock can hold a task on a repeated capture. The
+checks cover the input cursor, charge and palette registers, stock, selected
+weapon, absence of shots, HP, facing, idle image and countdown, subpixel
+position, velocity and camera. The managed tests include sparse records
+for runs without local movies. These checks do not qualify the entire
+recording for the verified-movie list.
+
 ## Neon Jump launch
 
 Run the MovieNeonLaunchMatchesMothAndCatfish tests against neons.csv.

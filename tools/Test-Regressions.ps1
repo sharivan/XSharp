@@ -489,6 +489,21 @@ try {
                 $scene, $checkpoint, '--x1-scenery-background', '--original-object-slots'
             ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1-strict'; XSHARP_BUSTER = 'x1-strict' }
         }
+        foreach ($case in @(
+            @('moth', 'X2/01', $env:XSHARP_TEST_X2_CAPTURES, 'Moth Stage (reaching the capsule)', 'x2'),
+            @('catfish-heart', 'X3/05', $env:XSHARP_TEST_X3_CAPTURES, 'Catfish Stage (heart tank)', 'x3'),
+            @('catfish-climb', 'X3/05', $env:XSHARP_TEST_X3_CAPTURES, 'Catfish Stage (climbing to body armor)', 'x3')
+        )) {
+            if (!$case[2]) { continue }
+            $folder = Join-Path $case[2] $case[3]
+            if (-not (Test-MovieFixture "movie-charge-$($case[0])" (Join-Path $folder 'source.bk2')) -or
+                -not (Test-MovieFixture "movie-charge-$($case[0])" (Join-Path $folder 'scene-memory.bin'))) { continue }
+            $arguments = @((Join-Path $sandboxLevels "$($case[1]).xlevel"), '0',
+                "--movie-held-charge=$folder", '--original-object-slots') + $enemyAssets
+            Invoke-PlayerStartupTest "movie-charge-$($case[0])" $arguments @{
+                XSHARP_PLAYER = $case[4]; XSHARP_PHYSICS = $case[4]; XSHARP_BUSTER = $case[4]
+            }
+        }
         if ($movieFolders.X2) {
             foreach ($fixture in '01 Moth Stage (begin with neons)', '01 Moth Stage (begin with burner)',
                 '02 Basic Movements', '08 Gator Capsule') {

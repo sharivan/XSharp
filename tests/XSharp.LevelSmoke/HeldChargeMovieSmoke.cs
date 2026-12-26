@@ -1,0 +1,110 @@
+using System.Buffers.Binary;
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+internal static class HeldChargeMovieSmoke
+{
+    public static int Run(BaseEngine engine, string folder)
+    {
+        for (int i = 0; i < 1200 && engine.Player is not { Alive: true, State: PlayerState.STAND }; i++)
+            BaseEngine.RunSingleFrame();
+
+        var movie = Bk2MovieFile.Read(Path.Combine(folder, "source.bk2"));
+        var start = movie.BizHawk ?? throw new InvalidDataException("Missing initial savestate.");
+        using var scene = File.OpenRead(Path.Combine(folder, "scene-memory.bin"));
+        byte[] sample = new byte[8192];
+        scene.ReadExactly(sample);
+        if (!start.LowRam.Span.SequenceEqual(sample))
+            throw new InvalidDataException("The reference and BK2 disagree at frame zero.");
+        scene.Position = 0;
+        if (start.Game == OriginalGame.X3)
+            engine.Demo.StartPartialPlayback(movie, scene);
+        else
+            engine.Demo.StartPartialPlayback(movie);
+        scene.Position = 0;
+
+        var charge = typeof(Player).GetProperty("NativeBusterChargeState", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var mismatches = new Dictionary<string, string>();
+        int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(sample.AsSpan(offset));
+        int samples = Word(0x9EC) switch
+        {
+            0xA4D1 => 33, // Moth, approaching the capsule
+            0xCEC3 => 21, // Catfish, heart tank
+            0xCEBD => 25, // Catfish, climb to body armor
+            _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
+        };
+        int frame = 0;
+        void Check(bool match, string field, string detail)
+        {
+            if (!match)
+                mismatches.TryAdd(field, $"{field} at {frame}: {detail}");
+        }
+
+        // Compare only the initial uninterrupted hold. No later sample is
+        // supplied to the player, camera, palette or animation controllers.
+        for (; frame <= movie.FrameCount; frame++)
+        {
+            scene.ReadExactly(sample);
+            if (Word(0xA0E) != 0x4000 || sample[0x9DA] != 0 || sample[0x9DB] != 2)
+                break;
+            if (frame > 0)
+                BaseEngine.RunSingleFrame();
+
+            Check(engine.Demo.Position == frame, "input", $"{engine.Demo.Position} vs {frame}");
+            var x = engine.Player;
+            var position = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(0x9DD), sample[0x9DC]),
+                FixedSingle.FromPixelsAndSubPixels(Word(0x9E0), sample[0x9DF]));
+            var velocity = new Vector(FixedSingle.FromSubpixels((short)Word(0x9F2)),
+                FixedSingle.FromSubpixels(-(short)Word(0x9F4)));
+            var camera = new Vector(Word(0x1E5D), Word(0x1E60));
+            var state = (SnesBusterChargeControl.State)charge.GetValue(x)!;
+            var expected = new SnesBusterChargeControl.State(sample[0xA2F], sample[0xA30], sample[0xA33],
+                sample[0xA32], sample[0xA5A], sample[0xA66], sample[0xA67], start.Game == OriginalGame.X3 ? sample[0xA8F] : (byte)0);
+            string? weapon = sample[0xA0B] switch
+            {
+                0 => null,
+                16 when start.Game == OriginalGame.X2 => BaseEngine.SpeedBurnerWeaponId,
+                _ => throw new InvalidDataException("Unexpected initial weapon.")
+            };
+            Check(engine.SelectedSpecialWeapon?.Id == weapon, "weapon", $"{engine.SelectedSpecialWeapon?.Id} vs {weapon}");
+            Check(state == expected, "charge", $"{state} vs {expected}");
+            Check(!x.Shooting && !engine.Entities.OfType<Weapon>().Any(w => w.Alive && !w.MarkedToRemove),
+                "shot", $"unexpected shot during hold, shooting={x.Shooting}");
+            Check(x.Origin == position, "position", $"{x.Origin} vs {position}");
+            Check(x.Velocity == velocity, "velocity", $"{x.Velocity} vs {velocity}");
+            Check(engine.Camera.LeftTop == camera, "camera", $"{engine.Camera.LeftTop} vs {camera}");
+            Check(x.State == PlayerState.STAND && x.Direction == ((sample[0x9E9] & 64) == 0 ? Direction.LEFT : Direction.RIGHT)
+                && x.Health == (sample[0x9FF] & 127), "player", $"{x.State} {x.Direction} {x.Health}");
+            int shown = x.CurrentAnimation.CurrentFrame;
+            int end = Word(0x9EC) switch
+            {
+                0xA4D1 or 0xCEBD => 80,
+                0xCEC0 => 84,
+                0xCEC3 => 92,
+                0xCEC6 => 96,
+                0xCEC9 => 144,
+                _ => throw new InvalidDataException("Unexpected idle cursor.")
+            };
+            Check(shown == end - sample[0x9EB], "idle clock", $"{shown} vs {end - sample[0x9EB]}");
+            int image = shown switch
+            {
+                < 80 or >= 96 and < 144 or >= 156 and < 160 => 0,
+                >= 84 and < 92 or >= 148 and < 152 or >= 164 and < 168 => 2,
+                _ => 1
+            };
+            Check(x.CurrentAnimationName == "Stand" && image == (sample[0x9EF] & 127),
+                "pose", $"{x.CurrentAnimationName} {shown} (image {image}) vs {sample[0x9EF] & 127}");
+        }
+        if (frame != samples || mismatches.Count != 0)
+            throw new InvalidDataException($"Compared {frame}/{samples} samples. " + string.Join(" | ", mismatches.Values));
+        Console.WriteLine($"Matched {frame} initial snapshots including charge, weapon, idle pose, HP, motion and camera.");
+        return 0;
+    }
+}

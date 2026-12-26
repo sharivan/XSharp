@@ -9,6 +9,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Players;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -506,6 +507,93 @@ namespace XSharp.Engine.Entities
                 RestoreX1BusterCharge(phase == 0 ? default : new X1BusterChargeControl.State(ram[0xBFF], phase, ram[0xC03],
                     ram[0xC02], ram[0xC2A], phase == 4));
             }
+            else
+            {
+                CancelBusterCharge();
+                if (start.PlayerInitialized)
+                {
+                    RestoreMovieCharge(start.Game, slot);
+                    if (MovieIdleFrame(start.Game, slot) is { } frame)
+                    {
+                        if (Shooting)
+                        {
+                            Shooting = false;
+                            shotFrameCounter = 0;
+                            RefreshAnimation();
+                        }
+                        if (CurrentAnimationName == "Stand")
+                            CurrentAnimation.Start(frame);
+                    }
+                }
+            }
+        }
+
+        // The same image occurs at several different points in the blink.
+        // Resolve the live script cursor and countdown, not just the image ID.
+        internal static int? MovieIdleFrame(OriginalGame game, ReadOnlySpan<byte> slot)
+        {
+            if (slot[1] != 2 || slot[2] != 0 || slot[3] != 2)
+                return null;
+
+            int cursor = BinaryPrimitives.ReadUInt16LittleEndian(slot[0x14..]);
+            // Only the first five X2 idle cells and all twelve X3 cells
+            // have matching cursor/image pairs in the paired captures.
+            int offset = game switch
+            {
+                OriginalGame.X2 when cursor < 0xA4E0 => cursor - 0xA4D1,
+                OriginalGame.X3 => cursor - 0xCEBD,
+                _ => -1
+            };
+            var cells = StandCells(StandScript.Idle);
+            if (offset < 0 || offset % 3 != 0 || offset / 3 >= cells.Length / 2)
+                return null;
+
+            int cell = offset / 3 * 2;
+            int remaining = slot[0x13];
+            if (remaining == 0 || remaining > cells[cell] || cells[cell + 1] != (slot[0x17] & 127))
+                return null;
+            int elapsed = cells[cell] - remaining;
+            for (int i = 0; i < cell; i += 2)
+                elapsed += cells[i];
+            return elapsed;
+        }
+
+        internal void RestoreMovieCharge(OriginalGame game, ReadOnlySpan<byte> slot)
+        {
+            // $0A0E is the player's mapped held input. A held Y at the
+            // boundary of the savestate must not become a second shot edge.
+            PushKeys((slot[0x37] & 0x40) != 0 ? Keys.SHOT : Keys.NONE);
+            if (!UsesNativeCharge)
+            {
+                // Without arms the X2 base profile uses the elapsed-time controller.
+                if (game == OriginalGame.X2 && Engine.PlayerBuster is MegaManX2BusterProfile &&
+                    Engine.SelectedSpecialWeapon == null && slot[0x58] is 2 or 4 or 6)
+                {
+                    charging = true;
+                    chargingFrameCounter = chargingFrameCounter2 = slot[0x57];
+                }
+                return;
+            }
+            if (NativeChargeGame != game || Engine.NativeHyperChargeSelected)
+                return;
+
+            // Charge, palette and stock are independent. In particular a
+            // second shot can still be stored when the charge phase is zero.
+            bool stock = HasNativeArmUpgrade && Engine.SelectedSpecialWeapon == null;
+            bool saber = game == OriginalGame.X3 && Engine.PlayerHasZSaber &&
+                Engine.SaberPrepared && Engine.SelectedSpecialWeapon == null;
+            if (slot[0x58] == 12 && !saber)
+                return;
+            try
+            {
+                RestoreNativeBusterCharge(new(slot[0x57], slot[0x58], slot[0x5B], slot[0x5A], slot[0x82],
+                    stock ? slot[0x8E] : (byte)0, stock ? slot[0x8F] : (byte)0, saber ? slot[0xB7] : (byte)0));
+            }
+            catch (ArgumentException error)
+            {
+                throw new InvalidDataException("Invalid charge state in the movie's player slot.", error);
+            }
+            UpdateNativeChargeEffects();
         }
     }
 }

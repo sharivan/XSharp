@@ -323,6 +323,9 @@ internal static class Program
             if (args.FirstOrDefault(a => a.StartsWith(x2Opening)) is { } x2Start)
                 return LevelAnimationSmoke.RunX2Opening(engine, x2Start[x2Opening.Length..],
                     args.FirstOrDefault(a => a.StartsWith(openingCapture))?[openingCapture.Length..]);
+            const string heldCharge = "--movie-held-charge=";
+            if (args.FirstOrDefault(a => a.StartsWith(heldCharge)) is { } held)
+                return HeldChargeMovieSmoke.Run(engine, held[heldCharge.Length..]);
             const string x2PaletteMovie = "--x2-palette-movie=";
             if (args.FirstOrDefault(a => a.StartsWith(x2PaletteMovie)) is { } x2Movie)
                 return LevelAnimationSmoke.RunX2PaletteMovie(engine, x2Movie[x2PaletteMovie.Length..]);
