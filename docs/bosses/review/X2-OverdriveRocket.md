@@ -19,7 +19,7 @@ The control needs one Advance call per admitted actor update. Origin includes th
 ## Presentation
 
 * The rocket uses BG2. $00:E26D submits the actor slot via $1F42 until transfer. $00:D228 computes BG2 scroll as (1408, 496) + camera origin - integer rocket origin. $00:DEDC and $00:E078 / $00:DF2A apply the background scroll update and step limits. This aligns BG2 art at (1408, 496) with the rocket. $00:C1 bit 1 hides BG2 during preparation and bit 2 enables BG3 on boarding. $01:CD37 subtracts 8 from $00:BF, the BG3 vertical scroll, every ascent, whitening, falling and clearing update, including the last clearing update.
-* $08:DFA9 renews shake for 32 updates when (LogicCounter & 31) == 0 during ascent. $01:CD10 / $08:E10B request effects during braking and on the transfer update. For ExplosionSound draw once to select $23 or $26 by bit zero. For Explosion draw twice more for offsets (random & 63) - 32 and (random & 127) - 64 about the integer rocket origin. The host owns those draws, in that order. Warnings and ignition use Output.Sound directly.
+* $08:DFA9 renews shake for 32 updates when (LogicCounter & 31) == 0 during ascent. $01:CD10 / $08:E10B request effects during braking and on whitening updates 3 through 64. The first two setup visits return directly. Both branches at $01:CC63 and $01:CC77 reach $01:CCD7, as does the transfer after the palette and coordinate changes. The logic clock requests a command on multiples of 16 and an effect on multiples of four. Neither the falling wait nor the clearing phase requests effects. For ExplosionSound draw once to select $23 or $26 by bit zero. For Explosion draw twice more for offsets (random & 63) - 32 and (random & 127) - 64 about the integer rocket origin. The host owns those draws, in that order. Warnings and ignition use Output.Sound directly.
 * At full white the source sets $1FB4 to 1. Group $6E via $01:8011 reloads the stage base palette. $00:B1A8 uses $1F1A = 2 to select the dynamic palette via $06:9DD1. Both layers in the stage 07 package have palette state 2. The host keeps object and background tiles unchanged and selects the palette during transfer when the package includes it.
 
 ## Camera pulse and replay phase
@@ -37,6 +37,16 @@ The muted X2/07 checkpoint 2 regression failed on pulse 2 with (+3, 0).
 It now checks (0, +3) on both the actor and world camera, including every
 zero-offset phase, renewals, and expiry during whitening. The X2/12
 rematch test keeps the rocket absent. Both routes continue through combat.
+
+## White transition reference
+
+The X2 USA probe `test_cc61_every_counted_white_visit_runs_the_explosion_gate`
+in the native routines review (0a765feaa011, `docs/parity/native-event-gates/white.csv`)
+starts with seed $1234 at (7808, 2686.8125). The 64 visits starting at logic
+ticks 1, 0 and 254 respectively produce 16, 15 and 16 effect requests and
+36, 33 and 36 draws, ending at $C6AB, $C4AB and $C6AB. The isolated adapter test
+checks requests and coordinates before any spawned effects update. It does
+not establish full-scene RNG state, slot availability or rendered color.
 
 ## Evidence boundary
 
