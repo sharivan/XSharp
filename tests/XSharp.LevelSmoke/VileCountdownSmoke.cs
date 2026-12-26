@@ -31,14 +31,22 @@ internal static class VileCountdownSmoke
         while (timer.Remaining == first && update < 705) Tick();
         var tens = engine.Entities.OfType<VileCountdown>().Single(x => x.IsTens);
         Check(tens.Alive && timer.Visible && tens.Visible && timer.Offset == (128, 32) && tens.Offset == (120, 32), "HUD positions");
+        var address = typeof(Entity).GetProperty("CameraEventSlotAddress",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        var unitsSlot = (ushort)address.GetValue(timer)!;
+        var tensSlot = (ushort)address.GetValue(tens)!;
+        if (engine.UseOriginalObjectSlots)
+            Check(unitsSlot > 0 && tensSlot > 0 && unitsSlot != tensSlot, "Native digit slots");
+        int lag = tensSlot != 0 && tensSlot < unitsSlot ? 1 : 0;
         int[] changes = [2400,2160,1944,1714,1566,1404,1260,1134,1017,907,810,729,648,576,513,459,405,360,324,288];
         using var snapshot = new MemoryStream();
         for (int left = first - 1; left >= 0; left--)
         {
             int seconds = (left + 59) / 60;
+            int sampled = left + lag;
             Check(timer.Remaining == left && timer.CurrentAnimation.CurrentFrame == seconds % 10 &&
-                tens.CurrentAnimation.CurrentFrame == (left == 540 ? 1 : seconds / 10), "Wrong countdown or digit frame");
-            Check(timer.PaletteSteps == changes.Count(at => at >= left), "Palette step");
+                tens.CurrentAnimation.CurrentFrame == (sampled == 540 ? 1 : (sampled + 59) / 60 / 10), "Wrong countdown or digit frame");
+            Check(timer.PaletteSteps == changes.Count(at => at >= sampled), "Palette step");
             if (left == 12)
             {
                 using var writer = new BinaryWriter(snapshot, System.Text.Encoding.UTF8, true);
@@ -97,7 +105,7 @@ internal static class VileCountdownSmoke
         EnterPad(landingTicks);
         for (int i = 0; i < landingTicks; i++) Tick();
         Check(engine.Player.EncounterHeld && engine.Player.Health > 0 && timer.Remaining == 0, "Transport protection");
-        Console.WriteLine($"Vile countdown OK. {update} ticks, {alarms.Count} cues, pad delay {landingTicks}, saved deadline, death and transport.");
+        Console.WriteLine($"Vile countdown OK. Slots {unitsSlot:X4}/{tensSlot:X4}, {update} ticks, {alarms.Count} cues, pad delay {landingTicks}, saved deadline, death and transport.");
         return 0;
     }
 }

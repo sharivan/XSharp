@@ -73,6 +73,16 @@ public sealed class VileCountdown : HUD
         Animating = false;
     }
 
+    // $00:DCCC visits the slots in ascending order. A free slot before the
+    // owner initializes one scan later and sees the deadline before the
+    // decrement. Without slot emulation the owner runs first.
+    internal static (int Deadline, int? Digit) SampleTens(int before, int after, ushort owner, ushort child)
+    {
+        int sample = child != 0 && child < owner ? before : after;
+        // $05:C208 skips one transfer as the digit reaches zero.
+        return (sample, sample == 540 ? null : (sample + 59) / 600);
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -84,7 +94,9 @@ public sealed class VileCountdown : HUD
             alarmIndex++;
             Engine.PlayNativeSound(OriginalGame.X3, 0x55, "Fortress countdown", nameof(VileCountdown));
         }
-        bool second = tens?.Target is { Alive: true, MarkedToRemove: false };
+        int before = Remaining;
+        var child = tens?.Target;
+        bool second = child is { Alive: true, MarkedToRemove: false };
         if (Remaining > 0)
         {
             Remaining--;
@@ -92,7 +104,6 @@ public sealed class VileCountdown : HUD
             {
                 int seconds = Remaining / 60;
                 Display(seconds % 10);
-                if (second && seconds % 10 == 9 && seconds != 9) tens.Target.Display(seconds / 10);
             }
             // $05:C1DD checks $1F5D bit 1 after the last decrement.
             if (Remaining == 0 && !Engine.Entities.OfType<VileTransporter>().Any(pad => pad.Alive && pad.Escaping))
@@ -101,9 +112,9 @@ public sealed class VileCountdown : HUD
 
         if (second)
         {
-            // $05:C1F2 skips the transfer on the transition from 10 to 09.
-            if (Remaining == 539) tens.Target.Display(0);
-            if (data.ChangeColor(PaletteSteps, Remaining)) PaletteSteps++;
+            var sample = SampleTens(before, Remaining, CameraEventSlotAddress, child.CameraEventSlotAddress);
+            if (sample.Digit is int digit && digit != child.Digit) child.Display(digit);
+            if (data.ChangeColor(PaletteSteps, sample.Deadline)) PaletteSteps++;
         }
         if (Engine.Player is { } player && (player.X3LogicCounter & 15) == 0)
         {

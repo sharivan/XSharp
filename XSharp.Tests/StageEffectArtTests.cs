@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using XSharp.Engine;
+using XSharp.Engine.Entities.HUD;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -71,6 +72,45 @@ public sealed class StageEffectArtTests
         var indices = BaseEngine.ReadVileFloor(stream);
         Assert.Equal("5C5C3003C7333DDA9195A5DE9FB3D53EE79517EE4A5CA04A481F22F9F0D7F02A",
             Convert.ToHexString(SHA256.HashData(indices)));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(0x0D18, 0x0D58, 0)]
+    [InlineData(0x0D58, 0x0D18, 1)]
+    public void CountdownTensReadTheDeadlineOnTheirOwnSlotVisit(int owner, int child, int lag)
+    {
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream("Objects/X3/VileCountdown.bin");
+        var data = new BaseEngine.CountdownData(stream);
+        int[] changes = [2400,2160,1944,1714,1566,1404,1260,1134,1017,907,810,729,648,576,513,459,405,360,324,288];
+        int counter = 60, digit = 5, steps = 0, skipped = 0;
+        for (int remaining = 2999; remaining >= 0; remaining--)
+        {
+            var sample = VileCountdown.SampleTens(remaining + 1, remaining, (ushort)owner, (ushort)child);
+            Assert.Equal(remaining + lag, sample.Deadline);
+            // Model the private +34 counter, initially 60, then 600 per ten seconds.
+            bool skip = false;
+            if (remaining < 3000 - lag && digit != 0 && --counter == 0)
+            {
+                counter = 600;
+                skip = --digit == 0;
+            }
+            if (skip)
+            {
+                Assert.Equal(540 - lag, remaining);
+                Assert.Null(sample.Digit);
+                skipped++;
+            }
+            else Assert.Equal(digit, sample.Digit);
+            if (data.ChangeColor(steps, sample.Deadline))
+            {
+                Assert.Equal(changes[steps] - lag, remaining);
+                steps++;
+            }
+        }
+        Assert.Equal(1, skipped);
+        Assert.Equal(20, steps);
+        Assert.Equal((0, (int?)0), VileCountdown.SampleTens(0, 0, (ushort)owner, (ushort)child));
     }
 
     [Fact]
