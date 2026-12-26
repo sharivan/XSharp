@@ -15,7 +15,8 @@ bank and the headerless file offset. Coordinates and color indices are decimal.
 | 43 | `3C:D2A3 / 1E52A3` | 2816 | Background offset changes from (−640, 0) to (−512, −32) |
 | 45 | `3C:D2B2 / 1E52B2` | 2880 | Object selector 5 in either direction |
 | 46 | `3C:D2BA / 1E52BA` | 2944 | Palette 2, back to 1 on reversal |
-| 47–48 | `3C:D2C1 / 1E52C1` | 2944 | Palette program $06 and terrain group 0 have their own gates |
+| 47 | `3C:D2C1 / 1E52C1` | 2944 | Palette program $06 |
+| 48 | `3C:D2C8 / 1E52C8` | 2944 | Reserve terrain group 0 on admission, run it when the panel releases the camera |
 | 49 | `3C:D2CF / 1E52CF` | 2944 | Record checkpoint 1 only once integer X **exceeds** 2944 |
 | 50 | `3C:D2D6 / 1E52D6` | 2944 | Region [2944,3016) × [1408,1472) requests maximum scroll X 5632 |
 
@@ -89,6 +90,63 @@ check positions X on the approach, then uses controller input through
 both panels, crosses the palette line in both directions, and compares
 the seven rows on both layers with the death restart. These checks do not establish
 full-scene movie parity or the exact visible frame on the original PPU.
+
+## Destructible terrain on the walk out
+
+Event 48 occupies `3C:D2C8 / 1E52C8`. The seven bytes
+`02 80 05 0C 00 80 0B` select type 2, Y 1408, handler $0C, group 0
+and X 2944. This column also holds the palette and checkpoint markers.
+Changing the recorded checkpoint cannot recreate an event already
+consumed during the exit scroll.
+
+* [The room panel](../parity/native-code/x3/x3-boss-door.md) sets
+  `$1F2A` at `01:E11A` and clears it at `01:E241`.
+* [Event admission](../parity/native-code/x3/x3-event-00.md) reserves the
+  entrance when the right edge reaches X 2944. `80:DF75` gives the slot
+  status 1. While the panel is moving, `80:DA23` selects the restricted
+  visit and `80:DB88` skips this status because its high bit is clear.
+* On release, `80:F6E7 → 80:F748 → 03:C7B3` dispatches
+  [the terrain group](../parity/native-code/x3/x3-event-0c.md).
+  Its eight placements occupy masks $80 through $01 in descending order.
+  The test at `03:C81A` retains the group for scroll X in [2816,5888).
+  Group 0 reads the two little-endian words `$0B00` and `$1700` from
+  `06:E043`. Running these visits before release used to retire all eight while
+  the camera was still to the left of 2816. A direct checkpoint start
+  already had a valid scroll and concealed the defect.
+
+`CameraGroup` keeps the reservation and pauses both admission of members
+and retirement during the door hold. Ordinary approaches outside the
+hold still obey the same entry, capacity and retirement rules.
+
+The hit and the opening are separate events. The table counts from the
+lethal contact on either half of a receiver. Both sides use the same
+destruction path at `$07:BA49`, including the weak side via `$07:BA6C`.
+
+| Update | Native routine | Observable result |
+| --- | --- | --- |
+| T | `$04:CF5C`, `$07:BA49–4F` | HP reaches zero. The target stays in state 04/00. The floor is solid. |
+| T+1 | `$07:BA80–95` | Latch the bit in `$1FE0`, load 4, request shake and explosions. |
+| T+2 through T+4 | `$07:BA9B` | Decrement to 3, 2 and 1. Retain the slot and terrain. |
+| T+5 | `$07:BA9F–A5`, `$07:BAF0`, `$02:D928` | Replace the cells and retire the slot. |
+
+The death delay applies to damage on grouped X3 targets. A direct
+`Break` input still starts the action immediately. The smoke checks the
+event, effects, slot and collision at the end of each of these updates
+for the first stack. It does not compare the order of CPU work inside
+an update.
+
+The muted `--hornet-breakables` regression starts checkpoint 0 with 32 HP
+and Tornado Fang available. It uses buttons through the shaft, conveyors
+and both room doors. It crosses the roof, shoots the two stacks, descends
+through the second opening, breaks the mixed pair from opposite sides
+and drills the two reinforced pillars. The test compares 157 cells at
+the start and after the destructions, including the ten retained solids.
+It then takes an ordinary death down the left shaft and checks the map
+and eight flags again at checkpoint 1. The same route runs with both
+object allocation policies. It uses no coordinate writes, saved state,
+invincibility, camera overrides or direct calls to break a target.
+This is a traversal regression. It does not certify the lift, the
+miniboss encounter or full-scene parity against an original movie.
 
 ## Checking a stage pixel
 

@@ -819,6 +819,19 @@ try {
                             XSHARP_BUSTER = 'x3'
                             XSHARP_PHYSICS = 'x3'
                         }
+                        $terrainSettings = @{
+                            XSHARP_PLAYER = 'x3'
+                            XSHARP_BUSTER = 'x3'
+                            XSHARP_PHYSICS = 'x3'
+                            XSHARP_PLAYER_MAX_HEALTH = '32'
+                            XSHARP_WEAPONS = 'tornado_fang'
+                        }
+                        Invoke-PlayerStartupTest 'x3-hornet-breakables' (@(
+                            $level, '0', '--hornet-breakables'
+                        ) + $enemyAssets) $terrainSettings
+                        Invoke-PlayerStartupTest 'x3-hornet-breakables-slots' (@(
+                            $level, '0', '--hornet-breakables', '--original-object-slots'
+                        ) + $enemyAssets) $terrainSettings
                         $firstLevel = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel'
                         $intro = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel'
                         Invoke-PlayerStartupTest 'room-doors-round-trip' (@(

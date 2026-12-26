@@ -351,6 +351,8 @@ internal static class Program
                 return HornetSpawnSmoke.RunRoof(engine);
             if (args.Contains("--hornet-spawn"))
                 return HornetSpawnSmoke.Run(engine, capturePath);
+            if (args.Contains("--hornet-breakables"))
+                return HornetBreakableSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--sea-canthller"))
                 return SeaCanthllerSmoke.Run(engine);
             bool traceStartup = args.Contains("--trace-startup");
