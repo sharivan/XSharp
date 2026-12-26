@@ -151,10 +151,7 @@ internal static class ChameleonSmoke
         probe.Hurt(boss, 1);
         Tick();
         Require(boss.Control.State == Phase.Defeat && boss.Health == 0, "Missing lethal reaction.");
-        Until(() => boss.ExplodingFrameCounter == 4, 90, "Defeat stalled.");
-        Require(boss.Pose == 4, "Defeat skipped the second recoil pose.");
-        Until(() => boss.ExplodingFrameCounter == 8, 5, "Defeat stalled.");
-        Require(boss.Pose == 5, "Defeat did not hold the final pose.");
+        X1DefeatBodySmoke.Verify(engine, boss, Tick);
         Until(() => !boss.Alive, 700, "Boss did not retire.");
         Require(defeats == 1 && !engine.Entities.OfType<ChameleonShot>().Any(s => s.Alive),
             "Wrong defeat count or child leak.");

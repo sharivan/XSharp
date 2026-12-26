@@ -380,8 +380,15 @@ public sealed class X1StingChameleonControlTests
         Assert.Equal(0, boss.Health);
         Assert.Equal(21, boss.Script);
         Assert.Equal(remaining, boss.HitTimer);
+        Assert.Equal(0, boss.ScriptTicks);
         Assert.False(Advance(boss, 1).BeginDefeat);
-        Assert.True(Advance(boss, 1, Player with { DefeatComplete = true }).EndRefight);
+        Assert.Equal(1, boss.ScriptTicks);
+        var restored = BossSnapshot.Restore(boss);
+        Assert.False(Advance(restored, 59).EndRefight);
+        Assert.Equal(60, restored.ScriptTicks);
+        Assert.Equal(remaining, restored.HitTimer);
+        Assert.True(Advance(restored, 1, Player with { DefeatComplete = true }).EndRefight);
+        Assert.Equal(60, restored.ScriptTicks);
     }
 
     [Fact]

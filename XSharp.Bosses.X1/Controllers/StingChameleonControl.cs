@@ -116,6 +116,8 @@ internal sealed class StingChameleonControl
                 State = Phase.Removed;
                 result.EndRefight = refight;
             }
+            else
+                ScriptTicks++;
             return result;
         }
         if ((int) State < (int) Phase.Choose)

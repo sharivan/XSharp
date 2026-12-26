@@ -37,6 +37,9 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
 
     internal FlameMammothControl Control { get; private set; }
     internal byte Pose => animation.Frame;
+    // Child priority 1 observes the counter after the body's final scatter (tick 313).
+    internal bool RetireAttachedTrunk => UseX1DefeatSequence && Control?.Phase == Phase.Defeat &&
+        ExplodingFrameCounter >= 314;
     private NativeSpriteAnimation animation = new();
     private X1HorizontalShakeControl shake = new();
     public Vector CameraShakeOffset => new(0, shake.Offset);
@@ -200,11 +203,15 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
             OnStartBattle();
         }
         if (phase != Phase.Combat) SyncMotion();
+        // $87:9345 faces the player after the weapon scan. $87:934F returns
+        // without queueing the selected pose until the first $87:965E visit.
+        bool impact = result.StartDefeat && UseX1DefeatSequence;
+        if (impact) Direction = Control.Right ? Direction.RIGHT : Direction.LEFT;
         if (result.TrunkAnimation.HasValue)
             animation.Set(MammothAtlas.Scripts, Control.Animation, MammothAtlas.Read);
         else if (phase == Phase.Combat || phase == Phase.Entrance && step == 4)
             animation.Advance(0xAF0000, MammothAtlas.Read);
-        Visible = true;
+        Visible = !impact;
         SetCurrentAnimationByName("Body", Pose);
         Animating = false;
         PaletteName = result.Blink ? "flashingPalette" : MammothAtlas.Sheet;

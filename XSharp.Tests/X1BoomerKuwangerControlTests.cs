@@ -249,8 +249,16 @@ public sealed class X1BoomerKuwangerControlTests
         Assert.Equal(KuwangerEvent.StartDefeat, Tick(control, lethal));
         Assert.Equal(KuwangerPhase.Defeat, control.Phase);
         Assert.Equal((0, 14, 57), (control.Health, control.Timer, control.Invulnerability));
-        Assert.Equal(KuwangerEvent.None, Tick(control, lethal));
+        Assert.Equal(0, control.AnimationAge);
+        Assert.Equal(27, KuwangerAnimation.Pose(control.Animation, control.AnimationAge));
+        for (int age = 1; age <= 3; age++)
+        {
+            Assert.Equal(KuwangerEvent.None, Tick(control, lethal));
+            Assert.Equal(age, control.AnimationAge);
+            Assert.Equal(age < 3 ? 27 : 28, KuwangerAnimation.Pose(control.Animation, control.AnimationAge));
+        }
         Assert.Equal(KuwangerEvent.Retire, Tick(control, lethal with { DefeatFinished = true }));
+        Assert.Equal(3, control.AnimationAge);
     }
 
     [Fact]

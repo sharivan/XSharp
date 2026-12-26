@@ -122,7 +122,8 @@ internal static class MandrillSmoke
             Require(Observe() == expected, "Body or spark diverged after restore.");
         }
         int defeats = 0;
-        boss.BossDefeatedEvent += (_, _) => defeats++;
+        XSharp.Engine.Entities.Enemies.Bosses.BossDefeatedEvent countDefeat = (_, _) => defeats++;
+        boss.BossDefeatedEvent += countDefeat;
         typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(probe, true);
         probe.NativeWeaponIndex = 0x0E;
         probe.Hurt(boss, 1);
@@ -140,6 +141,25 @@ internal static class MandrillSmoke
         probe.Hurt(boss, 1);
         Tick();
         Require(boss.Control.State == Phase.Defeat && boss.Health == 0, "Missing lethal immune override.");
+        // Keep the fixture's closure outside both saves. Exercise the real
+        // freeze delegate on the update straddling the first pose change.
+        boss.BossDefeatedEvent -= countDefeat;
+        int impact = frame;
+        using (var hit = Save())
+        {
+            Tick();
+            using var held = Save();
+            Tick();
+            Require(boss.Pose == 4 && engine.FreezingSpritesFrameCounter == 2, "Late defeat pose.");
+            Restore(held, impact + 1);
+            Require(boss.Pose == 3 && engine.FreezingSpritesFrameCounter == 1 &&
+                ReferenceEquals(engine.OnFreezeSpritesComplete?.Target, boss), "Lost frozen body on restore.");
+            Tick();
+            Require(boss.Pose == 4 && engine.FreezingSpritesFrameCounter == 2, "Late restored defeat pose.");
+            Restore(hit, impact);
+        }
+        boss.BossDefeatedEvent += countDefeat;
+        X1DefeatBodySmoke.Verify(engine, boss, Tick);
         Until(() => !boss.Alive, 700, "Boss did not retire.");
         Require(defeats == 1 && !engine.Entities.OfType<MandrillShot>().Any(s => s.Alive),
             "Wrong defeat count or child leak.");

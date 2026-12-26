@@ -94,6 +94,16 @@ public sealed class Octopus : Boss, LaunchOctopusControl.IFrame
     internal static Vector HeldPosition(Vector player, ushort x, ushort y) =>
         new Vector(x, y + 32) + (player - player.RoundToFloor());
 
+    protected override void OnX1DefeatBody(bool holding, bool submit)
+    {
+        // $81:C9E3 skips only the clock during the restricted pass.
+        if (holding || Control?.State != Phase.Defeat) return;
+        var effects = Control.Advance(new(0, Defeat: new(false, true, submit)) { Frame = this });
+        if ((effects & Effects.Draw) == 0) return;
+        SetCurrentAnimationByName("Body", Pose);
+        Animating = false;
+    }
+
     protected override void OnThink()
     {
         bool dying = Exploding;

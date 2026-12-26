@@ -99,6 +99,16 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
     internal void PlayCue(byte command) => Engine.PlayNativeSound(SoundGame, command, "Armored Armadillo",
         GetType().FullName, "Common", channelIndex: command == 0x0C ? 0 : null);
 
+    protected override void OnX1DefeatBody(bool holding, bool submit)
+    {
+        // $83:B908 resumes the script when $84:A745 clears $1F15.
+        if (holding || Control.State != Phase.Defeated) return;
+        animation.Advance(0xAF0000, ArmadilloAtlas.Read);
+        if (!submit) return;
+        SetCurrentAnimationByName("Body", Pose);
+        Animating = false;
+    }
+
     protected override void OnThink()
     {
         horizontal.Advance();

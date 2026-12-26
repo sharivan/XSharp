@@ -160,6 +160,7 @@ internal static class ArmadilloSmoke
         probe.Hurt(boss, 1);
         Tick();
         Require(boss.Control.State == Phase.Defeated && boss.Health == 0, "Missing lethal reaction.");
+        X1DefeatBodySmoke.Verify(engine, boss, Tick);
         Until(() => !boss.Alive, 700, "Boss did not retire.");
         Require(defeats == 1 && !engine.Entities.OfType<ArmadilloShot>().Any(s => s.Alive),
             "Wrong defeat count or child leak.");

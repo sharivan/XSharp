@@ -2007,6 +2007,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             else
             {
                 FreezingSpritesFrameCounter++;
+                // $80:D51D keeps the defeated X1 body active during the restricted pass.
+                // Use the saved freeze owner. Do not run normal AI, physics or the effect clock.
+                if (OnFreezeSpritesComplete?.Target is Boss { Alive: true, MarkedToRemove: false, UseX1DefeatSequence: true } owner &&
+                    OnFreezeSpritesComplete == owner.Explode)
+                    owner.AdvanceX1DefeatBody(holding: true);
             }
         }
     }
