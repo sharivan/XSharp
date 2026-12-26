@@ -62,8 +62,8 @@ public sealed class WaterCompositionTests
             int Sample(int y) => pixels[y * width + width / 2];
             // The launch controller's Y=416 reference is between these probes.
             Assert.Equal(WorldColor.ToBgra(), Sample(height / 4));
-            // The $5565 water color is (5,11,21) in five-bit channels.
-            Assert.Equal(new Pixel(66, 148, 156).ToBgra(), Sample(3 * height / 4));
+            // Clearing the render target does not put a tile on the subscreen.
+            Assert.Equal(new Pixel(41, 90, 173).ToBgra(), Sample(3 * height / 4)); // $5565
 
             engine.CallPrecacheAction<CrossingActor>();
             engine.CallPrecacheAction<SubmergedHud>();
@@ -82,6 +82,75 @@ public sealed class WaterCompositionTests
             Assert.Equal(ActorColor.ToBgra(), Sample(edge - 1));
             Assert.Equal(new Pixel(24, 140, 214).ToBgra(), Sample(edge));
             Assert.Equal(new Pixel(148, 173, 214).ToBgra(), Sample(3 * height / 4)); // $7FFF -> $6AB2
+        });
+
+    public sealed class LaunchCoverage : HUD
+    {
+        public override void Render(IRenderTarget target)
+        {
+            var engine = (BaseEngine)target;
+            float sx = (float)engine.StageSize.X / 256, sy = (float)engine.StageSize.Y / 224;
+            void Draw(int x, int y, int width, int height, Pixel color) =>
+                engine.FillRectangle(new XSharp.Math.Geometry.RectangleF(x * sx, y * sy, width * sx, height * sy), color);
+
+            // Controlled opaque operands, including one identical to the probe's clear color.
+            Draw(120, 127, 1, 2, WorldColor);
+            Draw(126, 127, 1, 2, new Pixel(0, 64, 240)); // $7900
+            Draw(120, 153, 17, 1, HudColor);
+        }
+    }
+
+    [HostTheory]
+    [InlineData("dx9")]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void LaunchWaterDistinguishesBackdropFromCoveredDots(string driver)
+        => CheckStage(driver, "X1", "01", PlayerProfile.X1Strict, (engine, probe) =>
+        {
+            // CP0. The Linux X1 layer controls recorded these operands on different
+            // advances (1199 and 1209). This probe isolates them in a single draw.
+            engine.Camera.SetOrigin((144, 415), false);
+            engine.Player.Origin = (144, 415);
+            probe.IsolateWorld();
+            BaseEngine.RunSingleFrame();
+            Assert.Equal(287, engine.WorldCameraLeftTop.Y.Floor());
+            int width = (int)engine.StageSize.X, height = (int)engine.StageSize.Y;
+            int[] pixels = probe.ReadStage();
+            int At(int x, int y) => pixels[((2 * y + 1) * height / 448) * width + (2 * x + 1) * width / 512];
+            int water = new Pixel(41, 90, 173).ToBgra(); // $5565, expanded from five bits.
+            int WaterDots()
+            {
+                int count = 0;
+                for (int y = 152; y < 160; y++)
+                for (int x = 0; x < 256; x++)
+                    if (At(x, y) == water) count++;
+                return count;
+            }
+
+            Assert.Equal(WorldColor.ToBgra(), At(126, 127));
+            Assert.Equal(water, At(126, 128));
+            Assert.Equal(2048, WaterDots());
+            engine.CallPrecacheAction<LaunchCoverage>();
+            var coverage = engine.Entities.Create<LaunchCoverage>(new { engine.Player.Origin }).Target;
+            coverage.Spawn();
+            BaseEngine.RunSingleFrame();
+            BaseEngine.RunSingleFrame();
+            pixels = probe.ReadStage();
+            Assert.Equal(WorldColor.ToBgra(), At(120, 127));
+            Assert.Equal(new Pixel(66, 148, 156).ToBgra(), At(120, 128));
+            Assert.Equal(water, At(121, 128));
+            Assert.Equal(new Pixel(0, 64, 240).ToBgra(), At(126, 127));
+            Assert.Equal(new Pixel(16, 74, 206).ToBgra(), At(126, 128)); // $6522
+            Assert.Equal(new Pixel(148, 173, 214).ToBgra(), At(128, 153)); // $6AB2
+            Assert.Equal(2031, WaterDots());
+
+            // Move the surface below the viewport. Neither wet pixels nor the
+            // previous backdrop should leak into the newly dry image.
+            engine.Camera.SetOrigin((144, 319), false);
+            BaseEngine.RunSingleFrame();
+            pixels = probe.ReadStage();
+            Assert.Equal(WorldColor.ToBgra(), At(121, 223));
+            Assert.Equal(HudColor.ToBgra(), At(128, 153));
         });
 
     [HostTheory]

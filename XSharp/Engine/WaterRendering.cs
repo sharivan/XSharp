@@ -148,7 +148,7 @@ public abstract partial class BaseEngine
         }
     }
 
-    private void RenderWaterColors(Palette palette)
+    private void RenderWaterColors(Palette palette, bool seedLaunchBackdrop = false)
     {
         // X1 stage 02 and the fortress use their own foreground/subscreen
         // blend controllers. Their collision cells do not install this BG3.
@@ -230,9 +230,12 @@ public abstract partial class BaseEngine
         var bounds = WaterPixels(new(left, left + columns, System.Math.Max(pageTop, top), top + rows),
             left, top, viewWidth, viewHeight, width, height);
         if (bounds.IsEmpty) return;
-        SetRenderTarget(0, snesPass.RenderTarget);
-        try { DrawWaterRegion(stageTexture, bounds, null); }
-        finally { SetRenderTarget(0, stageTexture.RenderTarget); }
+        if (!seedLaunchBackdrop)
+        {
+            SetRenderTarget(0, snesPass.RenderTarget);
+            try { DrawWaterRegion(stageTexture, bounds, null); }
+            finally { SetRenderTarget(0, stageTexture.RenderTarget); }
+        }
 
         body = FadingControl.Apply(body, FadingControl);
         for (; pageTop < top + rows; pageTop += period)
@@ -244,7 +247,17 @@ public abstract partial class BaseEngine
                 if (end <= start) continue;
                 var region = WaterPixels(band with { Top = start, Bottom = end },
                     left, top, viewWidth, viewHeight, width, height);
-                if (!region.IsEmpty)
+                if (region.IsEmpty) continue;
+                if (seedLaunchBackdrop)
+                {
+                    // X1 $17/$13: an empty subscreen leaves BG3 at full color.
+                    // Seed just the wet backdrop before the map and OBJ draws.
+                    // Half(BG3, BG3) is BG3, while every opaque texel replaces
+                    // this seed even if its RGB happens to equal CGRAM zero.
+                    FillRectangle(new XSharp.Math.Geometry.RectangleF(region.X, region.Y, region.Width, region.Height),
+                        new Color(body.R, body.G, body.B));
+                }
+                else
                     ComposeWaterPage(region, pageTop, patternLeft, top, viewWidth, viewHeight, width, height,
                         body, start < pageTop + 8 ? edge : default);
             }

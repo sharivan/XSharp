@@ -34,6 +34,32 @@ colors until the next palette load. Loading a saved palette does not
 repeat the setup. `X3WaterPaletteTests` checks both map palettes, later
 row replacements and reentry.
 
+### Launch Octopus backdrop
+
+In X1/01 the water plane wins the main screen. The subscreen contributes
+only where a tile or an object covers that pixel. A clear render target
+has no such contribution. The reference at `da44bd2a` uses layer
+controls and live color writes to distinguish these cases.
+
+| Subscreen | Visible BGR555 |
+| --- | --- |
+| Empty | `$5565` |
+| Opaque `$2800` | `$3CA2` |
+| Opaque `$7900` | `$6522` |
+| Opaque `$7FFF` | `$6AB2` |
+
+The renderer seeds the visible water rectangles with BG3 before drawing
+the other layers. Averaging a color with itself preserves it. Every
+opaque draw still contributes, even when its RGB equals the clear color.
+This reuses the existing five-bit operation without a CPU readback.
+
+`LaunchWaterDistinguishesBackdropFromCoveredDots` probes the boundary
+at rows 127 and 128 and an eight-row interval at 152 through 159. It
+uses 17 controlled opaque pixels to reproduce the coverage count of
+2,031 water-only dots out of 2,048. The probes combine operands from
+different reference updates. Their positions do not reconstruct a
+complete captured frame.
+
 ## Camera scroll
 
 At `$02:E3FD` in X2 and `$39:B8A9` in X3 the controller copies foreground camera X from `$1E5D` to `$00BD`. The native horizontal phase is `(screenX + cameraX) & 31`. The vertical offset uses camera Y minus the current surface. It controls which BG3 row is visible and leaves the physical waterline unchanged.

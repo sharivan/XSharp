@@ -3492,6 +3492,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (!RenderGigaColorWorld())
             {
+                if (CurrentStage == 1 && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+                    RenderWaterColors(null, seedLaunchBackdrop: true);
                 BeginHighwayLighting();
                 bool lower = drawDownLayer && GameplayLayerVisible("foreground");
                 bool actors = drawSprites && GameplayLayerVisible("actors");

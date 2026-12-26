@@ -19,10 +19,12 @@ public sealed class WaterColorSourceTests
 
     [Theory]
     [InlineData(0x20A5, 0x3905)]
+    [InlineData(0x7900, 0x6522)]
+    [InlineData(0x2800, 0x3CA2)] // Opaque dot with the backdrop's RGB, never a transparency key.
     [InlineData(0x7FFF, 0x6AB2)]
-    public void LaunchWaterHalfAddsTheTwoOpaqueSubscreenSamples(int source, int expected)
+    public void LaunchWaterHalfAddsOpaqueSubscreenSamples(int source, int expected)
     {
-        // X1 USA $82:F0A7. Conditional BGR555 projections for CGRAM $CF and $A1.
+        // X1 USA $82:F0A7. Half-add applies only to a populated subscreen.
         static Color Channels(int word) => new((word & 31) << 3, (word >> 5 & 31) << 3, (word >> 10 & 31) << 3);
         Assert.Equal(Channels(0x5565), BaseEngine.LaunchWaterColor);
         var water = new XSharp.Graphics.Snes.SnesWaterColor(BaseEngine.LaunchWaterColor);
