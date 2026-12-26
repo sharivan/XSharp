@@ -1,0 +1,294 @@
+{
+  "id": "x3-shared-04a09e",
+  "game": "X3",
+  "title": "Dialogue departure, upward integration and the transition byte",
+  "summary": "$04:A09E (headerless file offset $02209E). Stage 00 event 99 posts $B4 after the player task. The next player pass consumes the request as action $34. Its startup animation publishes a negative marker on t8. The action consumes it on t9, fixes the requested scroll limits and installs the upward speed. Motion starts on t10. The first position outside the wider window selects $18 and can set $1F36.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f527-19.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-service-04a89d.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "tools/parity/test_x1_bank03.py",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Read the current player action in byte mode after the request gate. D=$09D8, DBR=$06, M8/X8.",
+      "notes": {
+        "04823F": "Load an even byte offset. Admission at $04:822B has already cleared the substate.",
+        "048241": "The table is read in program bank $04. The selected routine returns here through RTS."
+      }
+    },
+    {
+      "at": "04A09E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Substate is an even byte offset into the adjacent table in program bank $04.",
+      "notes": {
+        "04A09E": "Use the player substate at +$03.",
+        "04A0A0": "Tail dispatch preserves the return address of the player action call."
+      }
+    },
+    {
+      "at": "04A0A9",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "First visit. Install selector $7F without advancing it again.",
+      "notes": {
+        "04A0AB": "Set substate two.",
+        "04A0AD": "With a normal player the equipment low bit selects group 0 or $18.",
+        "04A0B2": "The script initializer stores selector $7F at +$AD."
+      }
+    },
+    {
+      "at": "04A0B5",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Poll first, then run the clock once. A prior negative marker changes both the substate and script.",
+      "notes": {
+        "04A0B5": "LDA sets N from the old marker at +$0F.",
+        "04A0B7": "No negative marker yet. Advance once and return.",
+        "04A0BB": "Select movement for the following player visit.",
+        "04A0BD": "Set the late movement gate to four.",
+        "04A0BF": "Write four to the hurt gate as well.",
+        "04A0C3": "Request command $11 once. Only CPU order is tested.",
+        "04A0C7": "Widen A for velocity and scroll words. X remains a byte.",
+        "04A0CE": "Store +$0AA6. The integrator subtracts this value from Y in 1/256-pixel units.",
+        "04A0D3": "Both requested horizontal limits receive the current left edge.",
+        "04A0DC": "Both requested vertical limits receive the current top.",
+        "04A0E2": "Restore byte A.",
+        "04A0E6": "Initialize the travel script.",
+        "04A0E9": "On the transition visit this advances the new script once. No integration yet."
+      }
+    },
+    {
+      "at": "04A0ED",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Integrate before the screen check. Carry and the old flag bit have different roles.",
+      "notes": {
+        "04A0ED": "Subtract the signed upward velocity from the full 16.8 coordinate.",
+        "04A0F0": "The tested window is relative X in [−64,320) and Y in [−64,288), using integer words.",
+        "04A0F4": "Carry clear returns directly to the player dispatcher with action $34/04.",
+        "04A0F8": "Clear bit five. TRB sets Z if and only if that bit had been clear.",
+        "04A0FB": "The old set bit suppresses the transition-byte write.",
+        "04A0FF": "An old clear bit gives $FF.",
+        "04A102": "Both outside paths select action $18 and substate zero. Carry remains set through the return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substates zero, two and four.",
+      "refs": [
+        "04A09E",
+        "04A0AB",
+        "04A0BB"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Previous animation marker. Bit seven initiates the travel transition.",
+      "refs": [
+        "04A0B5"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 X and Y velocities at $09F2 and $09F4. Zero and +2726 in flight.",
+      "refs": [
+        "04A0C9",
+        "04A0CE",
+        "04A0ED"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Hurt gate at $0A08.",
+      "refs": [
+        "04A0BF"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Motion gate at $0A3C. The t9 and later scene passes skip $04:B597.",
+      "refs": [
+        "04A0BD"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Two requested horizontal limits copied from $1E5D.",
+      "refs": [
+        "04A0D0",
+        "04A0D3",
+        "04A0D6"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Vertical request copied from $1E60.",
+      "refs": [
+        "04A0D9",
+        "04A0DC"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "The second vertical request uses the same word.",
+      "refs": [
+        "04A0DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit five suppresses one transition-byte write and is consumed either way.",
+      "refs": [
+        "04A0F8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Receive $FF only if the previous bit five was clear.",
+      "refs": [
+        "04A0FF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04827F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A09E",
+      "use": "048241",
+      "meaning": "Pending $B4 with its high bit removed selects action $34."
+    },
+    {
+      "at": "04A0A3",
+      "width": 2,
+      "bank": "04",
+      "target": "04A0A9",
+      "use": "04A0A0",
+      "meaning": "Initialize the animation."
+    },
+    {
+      "at": "04A0A5",
+      "width": 2,
+      "bank": "04",
+      "target": "04A0B5",
+      "use": "04A0A0",
+      "meaning": "Poll its previous marker."
+    },
+    {
+      "at": "04A0A7",
+      "width": 2,
+      "bank": "04",
+      "target": "04A0ED",
+      "use": "04A0A0",
+      "meaning": "Integrate and check the new coordinates."
+    },
+    {
+      "at": "04A0AE",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "04A0AD",
+      "meaning": "Install the player group."
+    },
+    {
+      "at": "04A0B3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A0B2",
+      "meaning": "Install the startup script."
+    },
+    {
+      "at": "04A0C4",
+      "width": 3,
+      "target": "01802B",
+      "use": "04A0C3",
+      "meaning": "Issue the command."
+    },
+    {
+      "at": "04A0E7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A0E6",
+      "meaning": "Install the travel script."
+    },
+    {
+      "at": "04A0EA",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "04A0E9",
+      "meaning": "Advance the current script."
+    },
+    {
+      "at": "04A0EE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B867",
+      "use": "04A0ED",
+      "meaning": "Integrate once."
+    },
+    {
+      "at": "04A0F1",
+      "width": 3,
+      "target": "02D58A",
+      "use": "04A0F0",
+      "meaning": "Check the wider retention rectangle."
+    },
+    {
+      "at": "04A103",
+      "width": 2,
+      "bank": "04",
+      "target": "04A855",
+      "use": "04A102",
+      "meaning": "Enter action $18."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_player_requests.py supplies the positive dialogue return for stage 00 row 99 at $3C:D154, a waiting player at (6976,687+69/256), and camera (6912,512). At t0 the player has already run when $08:D77D calls $04:D2D6. At t1 $04:823A clears the request before action dispatch. For groups zero and $18, the eight startup visits select images 62, 63, 64, 65, 66, 61, 61 and 61. The flight script holds image 60. After 23 integrations Y is 442+91/256, terminal at t32.",
+    "Independent controls use one upward subpixel to isolate the integer boundaries. Relative Y=−64 plus zero fraction leaves the window on this integration, while fraction one stays inside. From Y=288 the opposite pair switches. With $1F5F=$A2 the outside path preserves a supplied $1F36=$5A. With $82 the same path writes $FF. Both leave $1F5F=$82.",
+    "The nine-byte velocity setup matches X1 $81:9205 and the full 29-byte velocity and camera block matches X2 $08:B5DB. The camera left operand is $1E4D on X1 and $1E5D on X2 and X3. Travel selectors are $47, $6F and $7D. The existing X1 bank03 and X2 shared queue tests also exercise the negative marker and first movement using their own initial positions.",
+    "The generic Player PRE_TELEPORTING completion applies Physics.TeleportSpeed upward. The default profile inherits Consts.TELEPORT_SPEED=8, equivalent to 2048 subpixels per visit compared with 2726 here. This is a parameter difference. Verify the actual stage handler, any scene-specific overrides and the first movement relative to its animation before assigning an engine timing discrepancy. Earlier dialogue rendering and room completion after $1F36 are outside these controls."
+  ]
+}

@@ -1,0 +1,460 @@
+{
+  "id": "x2-shared-07b89d",
+  "title": "Crystal Snail shell setup, mirrored dive alignment and all 32 launch vectors",
+  "game": "X2",
+  "summary": "Entry `$07:B89D` at file offset `$03B89D` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. Action $08 reasserts flight and dispatches the phase byte. Its offset zero selects $0A and meets the separate slow-time setup at $07:B89D. The existing ramp and hold in x2-service-07bdc6 eventually select phase six. Alignment compares a quantized predicted shell angle with the current player direction. A match sets phase eight and velocity, followed by one more rotation part. Movement starts on the subsequent body call.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-fa37-0b.md",
+    "docs/parity/native-code/x2/x2-shared-08dd85.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-shared-07c021.md",
+    "tools/parity/test_x2_bank07_snail_dive.py"
+  ],
+  "gaps": [
+    "dive_samples uses camera (5376,512), body (5584,681+76/256), HP 32, player (5400,687), left-facing rise and $09D6=$0001. The $1F55 reaction latch is eight through t1, zero thereafter. Clock starts at zero. Each test dispatches the body through $00:D211 with the original foreground. Cx4 command setup and completion polling run against a ready status. The output transfer is recorded without copying its device data. Player input, rendering and trail lifetimes are outside this fixture.",
+    "The 17-turn ascent ends at t48. Setup t49 enters phase ten. At t54 the marker selects phase two, t70 seeds the hold at 60, t130 selects aim with offset one, angle 284, part zero and rate $1818. From t131 the player is held at (5584,565), 48 pixels above. A left-facing zero index produces 32 without masking. The target is zero. The 192 visits through t322 see exactly headings 1..32. The part and angle return to their starting values without a match. This is a constrained stationary-target test. Its duration under actual player controls is unknown.",
+    "Move the player to (5554,565) before t323. At t356 heading 30 matches. The two multiplier inputs are 48 and 30, the budget is 14 and the signed 8.8 vector is (−390,+944). The test also aligns one independent direction per table row. A raw target 31 plus three wraps to two only when both the forced-rush latch and offset are zero. CrystalSnailControl.Dive uses the same unmasked mirror, offset bypass and doubled components. X2CrystalSnailControlTests.AlignedDiveAdvancesFourPixelsAndStillMovesOnTimeout covers the managed horizontal case."
+  ],
+  "blocks": [
+    {
+      "at": "07B5E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link dive to the established action dispatcher.",
+      "notes": {
+        "07B5E5": "Select the indexed combat word. Dive uses offset eight."
+      }
+    },
+    {
+      "at": "07B87E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enable flight before any local handler.",
+      "notes": {
+        "07B880": "Suppress extra floor reach for this sweep, including a transition to opening.",
+        "07B882": "Read the even phase.",
+        "07B884": "Dispatch through six bank-local words."
+      }
+    },
+    {
+      "at": "07B899",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start the dive marker program or enter at $B89D for the slow route.",
+      "notes": {
+        "07B89B": "Dive waits in offset ten. Slow time already selected two.",
+        "07B89D": "Choose the shell group.",
+        "07B89F": "Publish group $2F.",
+        "07B8A3": "Initialize its program one.",
+        "07B8A7": "Clear the local selector before the source request.",
+        "07B8A9": "Set the initial source base.",
+        "07B8AC": "Submit the list. The existing $07:B8B0 tail clears attempts and rate state and switches to $A49C."
+      }
+    },
+    {
+      "at": "07BE6F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stage the first source-list directory.",
+      "notes": {
+        "07BE6F": "Widen A while keeping byte indexes.",
+        "07BE71": "Bank $05 supplies the directory to the list reader.",
+        "07BE74": "Save a 16-bit base.",
+        "07BE76": "Restore byte A."
+      }
+    },
+    {
+      "at": "07B8C2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold for the negative marker and rotate on every visit.",
+      "notes": {
+        "07B8C2": "Read shell marker sign.",
+        "07B8C4": "Skip the phase store while clear.",
+        "07B8C8": "Next visit enters acceleration.",
+        "07B8CA": "Advance program one.",
+        "07B8CE": "Rotate one part even on the marker."
+      }
+    },
+    {
+      "at": "07B90B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Predict the shell heading and ask for the current player direction.",
+      "notes": {
+        "07B90B": "Widen A and clear carry.",
+        "07B90D": "Load the current angle.",
+        "07B90F": "Add the full rate word.",
+        "07B911": "Keep nine bits.",
+        "07B914": "Divide by sixteen with four logical shifts.",
+        "07B918": "Restore byte A.",
+        "07B91A": "Pending facing flows into V.",
+        "07B91C": "Right facing keeps the index.",
+        "07B91E": "Complement before negating.",
+        "07B922": "Add 32 without a final modulo operation.",
+        "07B924": "Save the predicted heading.",
+        "07B926": "Quantize the current target using the shared slope tests.",
+        "07B92A": "Stage the target before the existing optional shift by three."
+      }
+    },
+    {
+      "at": "07B94D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Act on the equality flag from $07:B94B.",
+      "notes": {
+        "07B94D": "Any mismatch still runs one rotation part at $07:B98D.",
+        "07B951": "Commit to phase eight.",
+        "07B953": "Widen A without widening X.",
+        "07B955": "Read the body integer X.",
+        "07B957": "Start the four-word distance input.",
+        "07B95C": "Publish the body Y.",
+        "07B95F": "Read player X.",
+        "07B962": "Publish player X.",
+        "07B965": "Read player Y.",
+        "07B968": "Publish player Y. The adjacent $07:B96B call and timer store belong to the $00:CC51 distance review."
+      }
+    },
+    {
+      "at": "07B977",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Install a doubled signed vector before the last rotation part.",
+      "notes": {
+        "07B977": "Load heading and its neighbor together.",
+        "07B979": "Discard the neighbor.",
+        "07B97C": "Form a byte displacement of four times the heading.",
+        "07B97E": "Use an eight-bit X index.",
+        "07B97F": "Read the signed horizontal component in bank six.",
+        "07B982": "Double it.",
+        "07B983": "Publish horizontal velocity.",
+        "07B985": "Read the signed upward component.",
+        "07B988": "Double it.",
+        "07B989": "Publish upward velocity.",
+        "07B98B": "Restore byte A.",
+        "07B98D": "Both matched and waiting visits execute the common rotation part."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase, including ten before the ramp.",
+      "refs": [
+        "07B882",
+        "07B89B",
+        "07B8C8",
+        "07B951"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body X.",
+      "refs": [
+        "07B955"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body Y.",
+      "refs": [
+        "07B95A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven advances the preparation phase.",
+      "refs": [
+        "07B8C2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Program group.",
+      "refs": [
+        "07B89F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Selector cleared before source setup.",
+      "refs": [
+        "07B8A7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity.",
+      "refs": [
+        "07B983"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity.",
+      "refs": [
+        "07B989"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Flight flag consumed by terrain.",
+      "refs": [
+        "07B880"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Bank-$05 relative directory base.",
+      "refs": [
+        "07BE74"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Predicted heading, including 32 on one mirrored direction.",
+      "refs": [
+        "07B924",
+        "07B977"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Bit six selects the unmirrored direction.",
+      "refs": [
+        "07B91A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Nine-bit shell angle.",
+      "refs": [
+        "07B90D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Full step word. $1818 contributes 24 modulo 512.",
+      "refs": [
+        "07B90F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Target heading before optional offset.",
+      "refs": [
+        "07B92A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "07B95F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "07B965"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B6AE",
+      "width": 2,
+      "bank": "07",
+      "target": "07B87E",
+      "use": "07B5E5",
+      "meaning": "Combat offset eight selects the rotating dive."
+    },
+    {
+      "at": "07B887",
+      "width": 2,
+      "bank": "07",
+      "target": "07B899",
+      "use": "07B884",
+      "meaning": "Dive offset $00."
+    },
+    {
+      "at": "07B889",
+      "width": 2,
+      "bank": "07",
+      "target": "07B8D1",
+      "use": "07B884",
+      "meaning": "Dive offset $02."
+    },
+    {
+      "at": "07B88B",
+      "width": 2,
+      "bank": "07",
+      "target": "07B8F2",
+      "use": "07B884",
+      "meaning": "Dive offset $04."
+    },
+    {
+      "at": "07B88D",
+      "width": 2,
+      "bank": "07",
+      "target": "07B90B",
+      "use": "07B884",
+      "meaning": "Dive offset $06."
+    },
+    {
+      "at": "07B88F",
+      "width": 2,
+      "bank": "07",
+      "target": "07B990",
+      "use": "07B884",
+      "meaning": "Dive offset $08."
+    },
+    {
+      "at": "07B891",
+      "width": 2,
+      "bank": "07",
+      "target": "07B8C2",
+      "use": "07B884",
+      "meaning": "Dive offset $0A."
+    },
+    {
+      "at": "07BE72",
+      "width": 2,
+      "bank": "05",
+      "target": "05A44B",
+      "use": "07BE71",
+      "meaning": "Initial source-list base in the bank used by the reader."
+    },
+    {
+      "at": "07B8A4",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B8A3",
+      "meaning": "Initialize its program one."
+    },
+    {
+      "at": "07B8AA",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE6F",
+      "use": "07B8A9",
+      "meaning": "Set the initial source base."
+    },
+    {
+      "at": "07B8AD",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "07B8AC",
+      "meaning": "Submit the list. The existing $07:B8B0 tail clears attempts and rate state and switches to $A49C."
+    },
+    {
+      "at": "07B8CB",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B8CA",
+      "meaning": "Advance program one."
+    },
+    {
+      "at": "07B8CF",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B8CE",
+      "meaning": "Rotate one part even on the marker."
+    },
+    {
+      "at": "07B927",
+      "width": 3,
+      "target": "08DD6A",
+      "use": "07B926",
+      "meaning": "Quantize the current target using the shared slope tests."
+    },
+    {
+      "at": "07B98E",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B98D",
+      "meaning": "Both matched and waiting visits execute the common rotation part."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06F324",
+      "uses": [
+        "07B97F",
+        "07B985"
+      ],
+      "stride": 4,
+      "count": 32,
+      "meaning": "Matched headings 0 through 31 each read a horizontal and an upward signed word. Direction 32 never matches the quantized target."
+    }
+  ]
+}

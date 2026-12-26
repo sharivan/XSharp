@@ -1,0 +1,428 @@
+{
+  "id": "x2-shared-04c7ce",
+  "title": "Flame Stag in checkpoint five, the two captures and the rebound",
+  "game": "X2",
+  "summary": "Entry `$04:C7CE` at file offset `$0247CE` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $38 body or its indicated companion. Follow action $0C through substeps $08..14 using the dispatch words bound in x2-shared-04c722. Substeps $06 and $0E and the shared lift, attachment and damage writers are in x2-service-08dc3c. A normal player update before the boss changes which contacts occur. The first capture ends while the boss is above the player. Falling into its path sets up a separate attachment, then a qualifying floor sample releases the player before the body lands.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0e.md",
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-shared-04c722.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "docs/bosses/review/flame-stag/Terrain.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/FlameStag.cs",
+    "XSharp.Tests/X2FlameStagTerrainTests.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs",
+    "XSharp.Tests/CapturedPlayerDamageTests.cs",
+    "tools/parity/test_x2_bank04_stag_carry.py"
+  ],
+  "gaps": [
+    "Use carry_samples(image). Start at the stage 12 hub with full HP, eight weapon words $DC00, variant three, default controls and CP1. The foreground, masks, queues, presentation hooks and camera task slices follow test_x2_crab_rematch.py. The fixture uses an explicit hub start. Keep neutral on hub visits 0..39, Left with B on 40..69, Left alone on 70..148. Type 0 $1548 captures (440,922) on t98 and sends selector five on t148. Leave controls neutral through the encounter. The pad, destination and gameplay use the ROM paths. The camera record at $06:AC63 supplies (1280,1024) and a player at (1328,1024). The type 3 marker #23 is at (1408,1176).",
+    "The first decision follows the forced wall jump. From the first $D2=4 pass in the new room count t0..538 inclusive. The body ends at (1392,1447), the player at (1318,1455), HP14. Set $09D6=8 just before the next decision to exercise the powered grab. This is the sole post-hub input other than buttons on the baseline. The test executes the RNG, wall checks, collision, requests and movement. A movie reaching the same draw and geometry remains unverified.",
+    "Reset the local visit index to n=-1 on that decision. Offset two starts at n0. The rush begins n39. Accepted contact on n52 costs two HP and is consumed on n53. The intermediate swing marker requests capture on n60. The hold lasts through n75 with zero at the end. n76 launches. The signed countdown check follows DEC so zero has to wrap. The player moves up seven pixels on n61..109, from 1448 to 1105, for exactly 49 stores. The common helper consumes its zero by requesting release on n110. n111 accepts fall. The capture and release visit numbers refer to writes and final states separately.",
+    "The comparison uses $1E78, which is 1024 on this checkpoint path. The body reaches Y=1047 at n108, below the numerical threshold 1048. A controlled Y=top+24 stays on the rise. RematchSlamReleasesThePlayerBeforeTheBodyLands uses 1264 as a supplied top and forces accepted contact during Apex. On the pad path Slam begins n119 with no attached player. The n130 overlap while falling enables attachment on n131. $08:DBAC requests capture again. The first lower probe is n132. The release and first shake occur n157 at (1322,1435). The body lands and requests the second shake n158 at Y=1447.",
+    "At n157 $0A7B receives $88 followed by $8E. The player still has action $16 and phase 1, HP7. The next player scan enters $0E, phase two, and initializes horizontal $FF76 and upward $0200. Armor mask four changes HP12 to eight and upward to $0100. The controls vary HP and armor only after n156. A lethal HP5 without armor or HP4 with it causes a third write $8C. The next stage pass uses state six and enters player action $0C. See x2-shared-08a726 for request acceptance and the per-visit player measurements.",
+    "The rebound starts n170. Zero upward speed on n182 still keeps the bounce. The negative result on n183 clears the speed and enters drop. The floor on n193 schedules the next decision without clearing the final speed. FlameStagControl uses matching hold, rise and reversal tests for ordinary velocities. FlameStag.ApplyCapture calls DamageCaptured followed by ReleaseCaptureIntoFall on the slam. That API selects a stationary fall for a living player. Compare the next hurt dispatch and the two velocity words before claiming player parity."
+  ],
+  "blocks": [
+    {
+      "at": "04C7CE",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the signed hold, then choose the carry direction.",
+      "notes": {
+        "04C7CE": "Test the decremented byte, including its sign.",
+        "04C7D0": "A nonnegative result still runs the lift helper.",
+        "04C7D4": "Select the upward carry for the next visit.",
+        "04C7D8": "Select the rise script.",
+        "04C7DC": "Widen A for speed and descriptor writes.",
+        "04C7E1": "Upward 12.5 pixels per visit.",
+        "04C7E3": "Bias left by 144/256.",
+        "04C7E6": "BIT word maps bit six of +$11 to V.",
+        "04C7E8": "V clear retains the left bias.",
+        "04C7EA": "Rightward bias with the same magnitude.",
+        "04C7ED": "Set horizontal speed.",
+        "04C7F2": "Select the wide carry contact descriptor at DBR:$D062.",
+        "04C7F8": "Request command $75.",
+        "04C7FC": "Run the seven-pixel player lift even on the launch visit.",
+        "04C7FF": "Advance the active script."
+      }
+    },
+    {
+      "at": "04C804",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate without acceleration and compare the corrected body to the room limit.",
+      "notes": {
+        "04C804": "Apply both signed fixed-point velocities.",
+        "04C808": "Correct position with the terrain descriptor first.",
+        "04C80E": "Read corrected integer body Y.",
+        "04C811": "Test 24 pixels above the center.",
+        "04C814": "Compare against camera top limit.",
+        "04C817": "A clear N, including equality, keeps the rise.",
+        "04C81C": "Reverse to four pixels per visit downward.",
+        "04C822": "Install downward acceleration 104/256.",
+        "04C826": "The next visit holds the apex.",
+        "04C82A": "Select the apex script.",
+        "04C82E": "Both paths restore M8.",
+        "04C830": "Run the player lift after the body change.",
+        "04C833": "Advance once."
+      }
+    },
+    {
+      "at": "04C838",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the body until the apex animation ends.",
+      "notes": {
+        "04C838": "Import the marker through N.",
+        "04C83A": "A nonnegative marker leaves the substate unchanged.",
+        "04C83E": "Activate the previously reviewed slam next visit.",
+        "04C840": "Lift or release the player before advancing.",
+        "04C843": "Process the current script."
+      }
+    },
+    {
+      "at": "04C8B7",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "At the end of the floor pose start the reverse bounce.",
+      "notes": {
+        "04C8B9": "Negative bit seven is required to leave this pose.",
+        "04C8BD": "Acceleration becomes 64/256.",
+        "04C8C4": "Launch upward at three pixels per visit.",
+        "04C8C6": "Positive horizontal speed when facing left.",
+        "04C8C9": "Word BIT imports the right-facing flag into V.",
+        "04C8CD": "Reverse to minus two pixels per visit when facing right.",
+        "04C8D0": "Commit horizontal speed.",
+        "04C8D6": "Select the rebound pose.",
+        "04C8DC": "The next step handles movement.",
+        "04C8DE": "Advance in either case."
+      }
+    },
+    {
+      "at": "04C8E3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Stop ascending on either side contact or the first negative upward speed.",
+      "notes": {
+        "04C8E3": "Apply gravity and motion.",
+        "04C8E7": "Correct position and update flags.",
+        "04C8ED": "Retain only the two side bits.",
+        "04C8EF": "A wall has priority over the velocity check.",
+        "04C8F3": "Test the signed upward word.",
+        "04C8F5": "Restore M8 without altering N.",
+        "04C8F7": "Zero still stays in the rebound.",
+        "04C8F9": "Clear both velocity bytes.",
+        "04C8FF": "Select the falling script.",
+        "04C905": "Set offset $14.",
+        "04C907": "Advance after the decision."
+      }
+    },
+    {
+      "at": "04C90C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Drop until the floor makes a fresh action possible.",
+      "notes": {
+        "04C90C": "Integrate with acceleration 64/256.",
+        "04C910": "Recompute the terrain flags.",
+        "04C918": "Retain this offset while floor bit two is absent.",
+        "04C91A": "Set the decision action.",
+        "04C91C": "Reset its substate without clearing the speed here.",
+        "04C91E": "Advance on the floor visit too."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action. $0C is the grab sequence and zero requests a new decision.",
+      "refs": [
+        "04C91A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offsets $08..14 cover hold, rise, apex, slam, landing, rebound and fall.",
+      "refs": [
+        "04C7D4",
+        "04C826",
+        "04C83E",
+        "04C8DC",
+        "04C905",
+        "04C91C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y after terrain resolution.",
+      "refs": [
+        "04C80E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script markers. A negative byte releases both pose waits.",
+      "refs": [
+        "04C838",
+        "04C8B7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Word BIT uses bit 14, the facing flag in +$11.",
+      "refs": [
+        "04C7E6",
+        "04C8C9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Carry and rebound have opposite signs.",
+      "refs": [
+        "04C7ED",
+        "04C8D0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity. Subtract it from the fixed-point vertical coordinate.",
+      "refs": [
+        "04C7E1",
+        "04C81C",
+        "04C8C4",
+        "04C8F3",
+        "04C8F9",
+        "04C8FB"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned downward acceleration for the next gravity step.",
+      "refs": [
+        "04C822",
+        "04C8BD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact and terrain descriptor base under DBR=$06.",
+      "refs": [
+        "04C7F2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bits zero and one. Floor is bit two.",
+      "refs": [
+        "04C8EB",
+        "04C914"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Hold counter starts at 15. A normal launch leaves $FF.",
+      "refs": [
+        "04C7CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Upper room limit. Test the word sign of body Y minus 24 minus this value.",
+      "refs": [
+        "04C814"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C7F0",
+      "width": 2,
+      "bank": "06",
+      "target": "06D062",
+      "use": "04C7EF",
+      "meaning": "Immediate descriptor pointer. The terrain descriptor follows at +5."
+    },
+    {
+      "at": "04C7D9",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C7D8",
+      "meaning": "Select the rise script."
+    },
+    {
+      "at": "04C7F9",
+      "width": 3,
+      "target": "00851E",
+      "use": "04C7F8",
+      "meaning": "Request command $75."
+    },
+    {
+      "at": "04C7FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04CB39",
+      "use": "04C7FC",
+      "meaning": "Run the seven-pixel player lift even on the launch visit."
+    },
+    {
+      "at": "04C800",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C7FF",
+      "meaning": "Advance the active script."
+    },
+    {
+      "at": "04C805",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "04C804",
+      "meaning": "Apply both signed fixed-point velocities."
+    },
+    {
+      "at": "04C809",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C808",
+      "meaning": "Correct position with the terrain descriptor first."
+    },
+    {
+      "at": "04C82B",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C82A",
+      "meaning": "Select the apex script."
+    },
+    {
+      "at": "04C831",
+      "width": 2,
+      "bank": "04",
+      "target": "04CB39",
+      "use": "04C830",
+      "meaning": "Run the player lift after the body change."
+    },
+    {
+      "at": "04C834",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C833",
+      "meaning": "Advance once."
+    },
+    {
+      "at": "04C841",
+      "width": 2,
+      "bank": "04",
+      "target": "04CB39",
+      "use": "04C840",
+      "meaning": "Lift or release the player before advancing."
+    },
+    {
+      "at": "04C844",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C843",
+      "meaning": "Process the current script."
+    },
+    {
+      "at": "04C8D7",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C8D6",
+      "meaning": "Select the rebound pose."
+    },
+    {
+      "at": "04C8DF",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C8DE",
+      "meaning": "Advance in either case."
+    },
+    {
+      "at": "04C8E4",
+      "width": 3,
+      "target": "00D98D",
+      "use": "04C8E3",
+      "meaning": "Apply gravity and motion."
+    },
+    {
+      "at": "04C8E8",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C8E7",
+      "meaning": "Correct position and update flags."
+    },
+    {
+      "at": "04C900",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C8FF",
+      "meaning": "Select the falling script."
+    },
+    {
+      "at": "04C908",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C907",
+      "meaning": "Advance after the decision."
+    },
+    {
+      "at": "04C90D",
+      "width": 3,
+      "target": "00D98D",
+      "use": "04C90C",
+      "meaning": "Integrate with acceleration 64/256."
+    },
+    {
+      "at": "04C911",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C910",
+      "meaning": "Recompute the terrain flags."
+    },
+    {
+      "at": "04C91F",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C91E",
+      "meaning": "Advance on the floor visit too."
+    }
+  ]
+}

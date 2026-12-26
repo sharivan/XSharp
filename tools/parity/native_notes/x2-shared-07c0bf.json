@@ -1,0 +1,734 @@
+{
+  "id": "x2-shared-07c0bf",
+  "title": "Bubble Crab through the hub pads, shared water and player handoff",
+  "game": "X2",
+  "summary": "Entry `$07:C0BF` at file offset `$03C0BF` in the unheadered image. X2 USA with DBR=$06, D=$0D18 for the body, M8/X8 on dispatch and binary arithmetic. The stage check bypasses the acquired-weapon gate for stage 12. The rematch uses its own checkpoint state. With standard movement through pads 1 and 4 the shared height is zero at both transfers, still zero when the new writer arms, and first published as 1263. Place the reader before the writer to reproduce the one-scan delay. The primary dispatch and allocations are in x2-pool-f653-1c. Only the two table readers are reused here to identify the remaining entry targets.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-shared-00d7e6.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-pool-f653-1c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-20.md",
+    "docs/parity/native-code/x2/x2-actor-25.md",
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-shared-07ca3d.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-crab-waterline/README.md",
+    "docs/parity/native-placements/x2.md",
+    "tools/parity/test_x2_water.py",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabWater.cs",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Bosses.X2/BubbleCrab.cs",
+    "tools/parity/test_x2_crab_rematch.py"
+  ],
+  "gaps": [
+    "The route case in test_x2_crab_rematch.py starts with the completed map, eight weapon words $DC00, $1FAE=3, HP capacity 16 and $1FD5=18. Forty $00:BC69 calls put the cursor at $3F. Two confirmation decisions at $00:BF72 latch $1EBF=$FF and resolve $1FAD=12. $00:972A starts checkpoint zero. The harness supplies confirmations, the task boundary, foreground from the stage layout, default controller masks, ready Cx4, presentation drains, audio command boundaries and wait scheduling. It records the three 16-bit $70:0006 requests without persistence. $00:FFD8 declares zero SRAM. The route is CPU evidence from a declared progression state. Cold boot, input timing against VBlank and video output are separate questions.",
+    "Restart t at zero on every first gameplay pass through $00:9785 with $D2=4. Feed $A8=0 through t39. From checkpoint zero (128,768) hold Right ($0100) from t40 through t394. Add B ($8000) from t45 except when t modulo 28 is 16. Marker #0 at $29:FD31 becomes pad $1518 at t254. Snap to (200,410) at t344, reach floor at t346, begin the second wait at t370 and request selector one at t394. Hold neutral during the transfer. $06:ABE7 supplies (512,768) and camera (384,768).",
+    "In the hub hold Left ($0200) from t40 through t239 and add B on t40..69, t72..98 and t165..172 inclusive. Before t63 the camera is (351,784) with markers 3 and 4 at $1818 and $1838. $2A:F185 produces $15A8 and $15D8. Marker #5 at $29:FD55 supplies selector four. $06:E69C=$04 blocks that destination when set in $1FD9. The same check at $2A:F04F and the nonzero $0A60 gate can still veto contact after creation. Bit zero alone passes both mask tests.",
+    "The hub pad copies (344,890) at t182. Floor contact at t191 fixes Y=895. The 24-step shake gives way to the second 24-step wait at t215. At t239 $2A:F0DB writes selector 4, $2A:F0E0 writes $1F36=$80 and $00:9932 writes $D2=$0E. The player has 16 HP. $00:9C3B clears 2767 words through $00:DA65, covering $09D8..1F75 and preserving $1FB4 and $1FD9. Pre-transfer controls with $1F40=1136 or 1392 reach the same zero. Supplying either only after this clear makes the writer hold 1264 without publishing. Neither input reached the initializer through these pads.",
+    "The checkpoint record at $06:AC44 yields $1F18=4, player (304,1088) and camera (256,1024). From Y=768 the camera advances 32 per scan. At scan four, Y=896, placement #6 at $29:FD5D installs the type 1 ID $20 reader (384,1152) at $1818. At scan five, Y=928, #7 at $29:FD64 installs the type 3 ID $1E body (384,1175) at $0D18. The ninth scan clamps the overshoot. $00:9CF1 runs the short slots before gameplay resumes with $09CC=123, reader +$14=626, $1F39=1 and $1F40=0.",
+    "Treat $09CC as an independent byte clock. In the CPU case the first checkpoint begins with zero and $07:C0BF and $07:C1A5 see 124 and 125. The separate Linux BSNES discovery run for linux-x2-rematch entered $00:979A with a prepared stage and began gameplay at 58. It reached 181 at the second transfer, then 182 at $07:C0BF (framecount 2286) and 183 at $07:C1A5 (2316). That offset leaves the relative pad visits and clock parity intact. The intervening emulator frames do not represent 30 active gameplay visits. The CPU regression assumes no emulator clock or input log.",
+    "From the destination t0 the body admits despite $1FBD=$DC. At t1 the body moves to (464,1088), allocates the barrier at $0D58, then the type 1 ID $1C variant four writer at $1838. $02:E389 still sees zero and keeps 626. $04:D924 initializes private Y=1264. At t2 the reader still keeps 626 and $04:DA2D publishes 1263. At t3 the reader adopts 1263 and stages BG3 VOFS=$FF11 before the writer publishes 1262. The staged VOFS through t2 was 8.",
+    "The floor resolves to Y=1199 on t25. The challenge begins t50. Shared Y reaches 1136 on t129, with the first hold on t130. The challenge marker on t166 starts 80 visits, fill begins t246 and HP rises on even visits t248..310. Each increment sets the high bit at $07:C26D. The HUD reasserts it at $00:D745 and consumes it at $00:D79B in the same gameplay visit. The extra full-health visit at t312 sets action zero, stores 272 in +$35 and calls the player release.",
+    "BubbleCrabControl.Start(rematch:true) implements the stage bypass and camera offset. The reviewed BubbleCrab.OnSpawn passes cleared and fractions without that rematch argument. Verify which host creates the encounter in stage 12 before attributing a runtime mismatch. BubbleCrabWater.Start exposes the private seed, while $1F40 stays zero until the next visit. BubbleCrab.OnThink advances only a preexisting water controller. The paired controller traces in native-crab-waterline isolate synthetic initial heights. These measurements identify the ordinary initial case and the reader order on this route."
+  ],
+  "blocks": [
+    {
+      "at": "07C0B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Anchor the previously unbound first entry word.",
+      "notes": {
+        "07C0B4": "Read the body introduction offset as an unscaled even byte.",
+        "07C0B6": "Use program bank $07 for the dispatch table."
+      }
+    },
+    {
+      "at": "07C0BF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Use the stage comparison before consulting the cleared-weapon flag.",
+      "notes": {
+        "07C0BF": "$08:E2DF returns the flags of CMP #$0C on $1FAD.",
+        "07C0C3": "Z set is the rematch, independent of progress bits.",
+        "07C0C5": "Memory BIT imports bit six into V.",
+        "07C0C8": "V clear admits the ordinary fight.",
+        "07C0CA": "Already cleared on another stage. Enter the separate completion path."
+      }
+    },
+    {
+      "at": "07C0CD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Lock the player and choose the stage-specific resource path.",
+      "notes": {
+        "07C0CF": "Clear bit one of the main-screen layer shadow.",
+        "07C0D4": "Next entry visit is the load poll at $C0FC.",
+        "07C0D6": "Request the scripted player lock through the live-player gate.",
+        "07C0DC": "Request command $5D.",
+        "07C0E0": "Read the gameplay latch by long address.",
+        "07C0E4": "Zero skips the additional command.",
+        "07C0E8": "Request command $27.",
+        "07C0EC": "Repeat the stage comparison after the calls.",
+        "07C0F0": "The rematch returns through $C0FB without changing $1F18.",
+        "07C0F4": "Select the ordinary encounter load.",
+        "07C0F7": "Pass control to the stage resource loader."
+      }
+    },
+    {
+      "at": "07C10D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Resume after the ready poll and common actor header.",
+      "notes": {
+        "07C10D": "Read the initialized attributes.",
+        "07C111": "Set bit four in the attribute byte.",
+        "07C115": "Save only bits one through three.",
+        "07C119": "Contact damage of three.",
+        "07C11B": "Zero health before filling.",
+        "07C11F": "Initial response value.",
+        "07C123": "Save vertical acceleration $60 in 1/256 pixel units.",
+        "07C125": "Clear the two local latches in descending order.",
+        "07C12B": "Set presentation group four. The intervening shared flag clears are in x2-actor-25."
+      }
+    },
+    {
+      "at": "07C13F",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Take the spawn origin from the camera page.",
+      "notes": {
+        "07C13F": "Clear the local state byte.",
+        "07C141": "REP clears M and carry, keeping X narrow.",
+        "07C146": "Mask both camera offset and high page bits.",
+        "07C149": "Add 208 with the preserved clear carry.",
+        "07C14C": "Replace integer X, retaining the fractional byte at +$04.",
+        "07C14E": "Clear the temporary vertical bias.",
+        "07C154": "Compare the byte stage in X with twelve.",
+        "07C156": "Other stages keep the zero bias.",
+        "07C15B": "Use 64 below the camera page for the rematch.",
+        "07C161": "Retain bits eight through twelve.",
+        "07C164": "Discard carry from CPX.",
+        "07C168": "Replace integer Y only.",
+        "07C16A": "Clear horizontal speed.",
+        "07C16C": "Clear vertical speed.",
+        "07C171": "Install DBR:$C644 for terrain.",
+        "07C173": "Transfer the body address with A wide.",
+        "07C174": "Publish the owner before allocating children.",
+        "07C17B": "Select the falling animation.",
+        "07C181": "Initialize the 20-visit landing gate before $C183 allocates the barrier."
+      }
+    },
+    {
+      "at": "07C1B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bind the five other introduction words to the existing call.",
+      "notes": {
+        "07C1B4": "Load the substate under introduction step four.",
+        "07C1B6": "Call a bank-local routine. The $C1B9 tail goes to $00:D859 for submission."
+      }
+    },
+    {
+      "at": "07C1C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer integration until the next body visit.",
+      "notes": {
+        "07C1CB": "Set substate two and return without advancing the animation."
+      }
+    },
+    {
+      "at": "07C1CE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Move and test contact before decreasing the timer.",
+      "notes": {
+        "07C1D0": "Copy acceleration to the velocity integrator input.",
+        "07C1D2": "Subtract the unsigned acceleration from the signed upward word and integrate.",
+        "07C1D6": "Resolve terrain and refresh the contact mask.",
+        "07C1DE": "A missing floor skips the transition even if already out of time.",
+        "07C1E2": "Positive time prevents landing this visit. A value of one still waits.",
+        "07C1E4": "Cancel both vertical speed bytes.",
+        "07C1EA": "Select animation seven.",
+        "07C1F0": "Switch to the landing marker wait.",
+        "07C1F2": "Decrease after the branch on both paths.",
+        "07C1F4": "Keep a nonnegative result.",
+        "07C1F6": "Restore zero on a normal underflow to $FF.",
+        "07C1F8": "Advance the current script on the transition visit as well."
+      }
+    },
+    {
+      "at": "07C1FD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing marker.",
+      "notes": {
+        "07C1FF": "A nonnegative pose flag stays in the wait.",
+        "07C203": "Move to the existing $C210 challenge routine.",
+        "07C207": "Select animation three.",
+        "07C20B": "Advance even when just selected."
+      }
+    },
+    {
+      "at": "07C249",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the delay initialized by the existing challenge routine.",
+      "notes": {
+        "07C249": "Decrease the 80-visit counter.",
+        "07C24B": "A nonzero result skips the fill setup.",
+        "07C24F": "Reload two on the last visit.",
+        "07C253": "Set offset ten.",
+        "07C255": "Advance once more, including on the last delay visit."
+      }
+    },
+    {
+      "at": "07C25A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Increment HP on every second visit.",
+      "notes": {
+        "07C25A": "Count down before reading HP.",
+        "07C25C": "Return without animation on the intervening visit.",
+        "07C260": "Reset the two-visit divider.",
+        "07C264": "Ignore the high status bit.",
+        "07C268": "Full before the increment releases control.",
+        "07C26B": "Set the high bit after incrementing.",
+        "07C26D": "Publish the updated health.",
+        "07C271": "Request one command $15 for this increment."
+      }
+    },
+    {
+      "at": "07C276",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release control and enter battle on the visit after the final fill interval.",
+      "notes": {
+        "07C278": "Publish main phase two.",
+        "07C27A": "Reset action and substate.",
+        "07C27E": "Restore the player request, clear the lock and remove the status bits.",
+        "07C284": "Select script zero.",
+        "07C28C": "Skip the command if gameplay is inactive.",
+        "07C290": "Request command $1A.",
+        "07C294": "REP clears M and carry.",
+        "07C299": "Add 16 to the complete current camera X.",
+        "07C29C": "Store the left limit in pixels.",
+        "07C29E": "Return wide. The $C1B9 submission tail handles accumulator size."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main phase, two at the start of combat.",
+      "refs": [
+        "07C278"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initial offset zero, then two for readiness and four for entry. Reset to zero as the first action.",
+      "refs": [
+        "07C0B4",
+        "07C0D4",
+        "07C27A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate within the introduction. Reset when changing to combat.",
+      "refs": [
+        "07C1B4",
+        "07C1CB",
+        "07C1F0",
+        "07C203",
+        "07C253",
+        "07C27C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body X in pixels. The event X is replaced before the drop.",
+      "refs": [
+        "07C14C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body Y in pixels, biased 64 on the rematch.",
+      "refs": [
+        "07C168"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven signals the end of the landing pose.",
+      "refs": [
+        "07C1FD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Header attributes with bit four set for the introduction.",
+      "refs": [
+        "07C10D",
+        "07C111"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation group.",
+      "refs": [
+        "07C12B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed.",
+      "refs": [
+        "07C16A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, cleared at both initialization and landing.",
+      "refs": [
+        "07C16C",
+        "07C1E4",
+        "07C1E6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Acceleration input for this motion call.",
+      "refs": [
+        "07C1D0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain descriptor pointer in bank six.",
+      "refs": [
+        "07C171"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage.",
+      "refs": [
+        "07C119"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits are HP. Fill writes the increment with bit seven set.",
+      "refs": [
+        "07C11B",
+        "07C262",
+        "07C26D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Initial hit response selector.",
+      "refs": [
+        "07C11F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact flags, bit two for floor.",
+      "refs": [
+        "07C1DA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Local byte reset after clearing shared flags. Its later purpose is open.",
+      "refs": [
+        "07C13F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Landing minimum, challenge delay and fill divider on successive substates.",
+      "refs": [
+        "07C181",
+        "07C1E0",
+        "07C1F2",
+        "07C1F6",
+        "07C249",
+        "07C24F",
+        "07C25A",
+        "07C260"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Combat left reference, camera X plus 16.",
+      "refs": [
+        "07C29C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Unsigned downward acceleration in 1/256 pixel units.",
+      "refs": [
+        "07C123",
+        "07C1CE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Adjacent state bytes cleared independently.",
+      "refs": [
+        "07C125",
+        "07C127"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1E body",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Saved attribute bits 1 through 3.",
+      "refs": [
+        "07C115"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary rematch Y bias.",
+      "refs": [
+        "07C14E",
+        "07C15B",
+        "07C165"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main-screen layer shadow. Entry clears bit one.",
+      "refs": [
+        "07C0CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X used for spawn and combat limit.",
+      "refs": [
+        "07C143",
+        "07C296"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y at the start of the drop.",
+      "refs": [
+        "07C15E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Stage loader selector preserved in the rematch.",
+      "refs": [
+        "07C0F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Body direct-page address.",
+      "refs": [
+        "07C174"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Enables the additional command on entry and on release.",
+      "refs": [
+        "07C0E0",
+        "07C288"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number. Twelve selects the rematch bias.",
+      "refs": [
+        "07C151"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBD",
+      "size": 1,
+      "meaning": "Weapon progress bit six checked only outside the rematch.",
+      "refs": [
+        "07C0C5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07C0B9",
+      "width": 2,
+      "bank": "07",
+      "target": "07C0BF",
+      "use": "07C0B6",
+      "meaning": "Introduction step zero. Stage and clear checks."
+    },
+    {
+      "at": "07C1BD",
+      "width": 2,
+      "bank": "07",
+      "target": "07C1C9",
+      "use": "07C1B6",
+      "meaning": "Introduction substate $00."
+    },
+    {
+      "at": "07C1BF",
+      "width": 2,
+      "bank": "07",
+      "target": "07C1CE",
+      "use": "07C1B6",
+      "meaning": "Introduction substate $02."
+    },
+    {
+      "at": "07C1C1",
+      "width": 2,
+      "bank": "07",
+      "target": "07C1FD",
+      "use": "07C1B6",
+      "meaning": "Introduction substate $04."
+    },
+    {
+      "at": "07C1C5",
+      "width": 2,
+      "bank": "07",
+      "target": "07C249",
+      "use": "07C1B6",
+      "meaning": "Introduction substate $08."
+    },
+    {
+      "at": "07C1C7",
+      "width": 2,
+      "bank": "07",
+      "target": "07C25A",
+      "use": "07C1B6",
+      "meaning": "Introduction substate $0A."
+    },
+    {
+      "at": "07C16F",
+      "width": 2,
+      "bank": "06",
+      "target": "06C644",
+      "use": "07C16E",
+      "meaning": "Immediate terrain pointer with DBR=$06."
+    },
+    {
+      "at": "07C0C0",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "07C0BF",
+      "meaning": "$08:E2DF returns the flags of CMP #$0C on $1FAD."
+    },
+    {
+      "at": "07C0CB",
+      "width": 2,
+      "bank": "07",
+      "target": "07CA51",
+      "use": "07C0CA",
+      "meaning": "Already cleared on another stage. Enter the separate completion path."
+    },
+    {
+      "at": "07C0D7",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "07C0D6",
+      "meaning": "Request the scripted player lock through the live-player gate."
+    },
+    {
+      "at": "07C0DD",
+      "width": 3,
+      "target": "00849D",
+      "use": "07C0DC",
+      "meaning": "Request command $5D."
+    },
+    {
+      "at": "07C0E9",
+      "width": 3,
+      "target": "008457",
+      "use": "07C0E8",
+      "meaning": "Request command $27."
+    },
+    {
+      "at": "07C0ED",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "07C0EC",
+      "meaning": "Repeat the stage comparison after the calls."
+    },
+    {
+      "at": "07C0F8",
+      "width": 3,
+      "target": "00AD18",
+      "use": "07C0F7",
+      "meaning": "Pass control to the stage resource loader."
+    },
+    {
+      "at": "07C17C",
+      "width": 3,
+      "target": "08C690",
+      "use": "07C17B",
+      "meaning": "Select the falling animation."
+    },
+    {
+      "at": "07C1D3",
+      "width": 3,
+      "target": "00D98D",
+      "use": "07C1D2",
+      "meaning": "Subtract the unsigned acceleration from the signed upward word and integrate."
+    },
+    {
+      "at": "07C1D7",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07C1D6",
+      "meaning": "Resolve terrain and refresh the contact mask."
+    },
+    {
+      "at": "07C1EB",
+      "width": 3,
+      "target": "08C690",
+      "use": "07C1EA",
+      "meaning": "Select animation seven."
+    },
+    {
+      "at": "07C1F9",
+      "width": 3,
+      "target": "08C673",
+      "use": "07C1F8",
+      "meaning": "Advance the current script on the transition visit as well."
+    },
+    {
+      "at": "07C208",
+      "width": 3,
+      "target": "08C690",
+      "use": "07C207",
+      "meaning": "Select animation three."
+    },
+    {
+      "at": "07C20C",
+      "width": 3,
+      "target": "08C673",
+      "use": "07C20B",
+      "meaning": "Advance even when just selected."
+    },
+    {
+      "at": "07C256",
+      "width": 3,
+      "target": "08C673",
+      "use": "07C255",
+      "meaning": "Advance once more, including on the last delay visit."
+    },
+    {
+      "at": "07C272",
+      "width": 3,
+      "target": "00851E",
+      "use": "07C271",
+      "meaning": "Request one command $15 for this increment."
+    },
+    {
+      "at": "07C27F",
+      "width": 3,
+      "target": "08DD02",
+      "use": "07C27E",
+      "meaning": "Restore the player request, clear the lock and remove the status bits."
+    },
+    {
+      "at": "07C285",
+      "width": 3,
+      "target": "08C690",
+      "use": "07C284",
+      "meaning": "Select script zero."
+    },
+    {
+      "at": "07C291",
+      "width": 3,
+      "target": "008457",
+      "use": "07C290",
+      "meaning": "Request command $1A."
+    }
+  ]
+}

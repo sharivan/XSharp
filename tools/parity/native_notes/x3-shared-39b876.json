@@ -1,0 +1,584 @@
+{
+  "id": "x3-shared-39b876",
+  "game": "X3",
+  "title": "Stage 04 drain release between two NMI publications",
+  "summary": "$39:B876 (headerless file offset $1CB876). The direct TM store at $39:B826 can occur after the previous NMI has already published the water masks. The release clears descriptor $08D1 without immediately changing $C4 or writing $420C. A subsequent ordinary transfer rebuilds the HDMA mask. Even the path that bypasses the transfer still writes TM and TS. The three player branches produce 31, 26 or 21 instruction visits from $39:B861 through the direct TM store, inclusive. Those counts do not determine the beam position.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-39b89f.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-07.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "docs/parity/native-code/x3/x3-service-7e2388.md",
+    "docs/parity/native-code/x3/x3-shared-0085c5.md",
+    "tools/parity/test_x3_water_math.py",
+    "docs/parity/native-hdma-tables/README.md",
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "XSharp/Engine/X3Water.cs"
+  ],
+  "blocks": [
+    {
+      "at": "39B861",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Use the last active #49 record from the room sequence, then control the final iteration. D=$1D18, DBR=$06, M8/X8.",
+      "notes": {
+        "39B863": "Increment the word at slot +4.",
+        "39B867": "Copy this word into absolute scratch. The unaligned slot D still matters for the direct-page instructions.",
+        "39B86A": "$05FE is the last value that builds a table. $05FF reaches release.",
+        "39B86F": "Carry survives SEP.",
+        "39B871": "Control at $05FE. Rebuild with no writes to the six release ports."
+      }
+    },
+    {
+      "at": "39B876",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The duration of the player helper is conditional. Every tested return clears the three locks.",
+      "notes": {
+        "39B876": "The JSL and RTL belong to the measured release interval.",
+        "39B87A": "First unconditional store after the player helper.",
+        "39B883": "Join the shared window release at $39:B81C."
+      }
+    },
+    {
+      "at": "04D1EF",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "The active player action is a byte. The substate at $09DB does not participate.",
+      "notes": {
+        "04D1F2": "A currently active wait action $1E proceeds. A pending request alone is insufficient.",
+        "04D1F6": "Four helper instructions in the $1C control. No player fields change here."
+      }
+    },
+    {
+      "at": "04D1F7",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Usual room exit. Fourteen helper instructions when action $1E is current and bit four is clear.",
+      "notes": {
+        "04D1FA": "BIT immediate sets Z from bit four. A stays intact.",
+        "04D1FC": "Take the shorter alternate branch if that bit is set.",
+        "04D200": "Queue the next action without rewriting $09DA.",
+        "04D205": "Remove bit seven and preserve the unrelated bits.",
+        "04D208": "Clear the control byte.",
+        "04D20D": "Also remove bit five. With $A3 in the control, the result is $03."
+      }
+    },
+    {
+      "at": "04D211",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Alternate exit. Nine helper instructions counting the shared prefix.",
+      "notes": {
+        "04D213": "Set bit six in $0A84. Preserve $0A7B, $0A7D and $0A46."
+      }
+    },
+    {
+      "at": "39B81C",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Observe the direct PPU writes through DBR $06. No further conditional branches precede these writes.",
+      "notes": {
+        "39B81E": "Clear bit seven of the common claim.",
+        "39B823": "Replace the TM shadow one instruction before the actual port write.",
+        "39B826": "First measured PPU write, $06:212C=$13. BG3 is no longer selected on main.",
+        "39B82C": "$06:212D=0 two instructions later.",
+        "39B82F": "Clear W34SEL.",
+        "39B835": "Clear CGWSEL.",
+        "39B83B": "Clear CGADSUB five instructions after the TS store.",
+        "39B841": "Clear TMW before invoking the descriptor helper.",
+        "39B847": "Only now remove the descriptor and physical-water bit.",
+        "39B84A": "Rearm the marker and free the event slot."
+      }
+    },
+    {
+      "at": "39B84F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Event status $41 selects the descriptor-clear path.",
+      "notes": {
+        "39B84F": "BIT direct reads status bit six into V.",
+        "39B853": "Offset zero in this case.",
+        "39B855": "Clear $08D1. Neither the already computed $C4 byte nor the HDMAEN register is touched.",
+        "39B85D": "Remove bit zero in $1F53. The physical query is now disabled."
+      }
+    },
+    {
+      "at": "088014",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Measure the NMI copied to $7E:2000. The entry prologue already set D=0 and DBR=$06 and selected byte registers.",
+      "notes": {
+        "088014": "Increment the interrupt counter once.",
+        "088017": "The test supplies $82 at RDNMI.",
+        "088021": "Force blank before testing the pending state.",
+        "088024": "Near call in WRAM to the display selector.",
+        "08802D": "An inhibited transfer also skips this secondary service.",
+        "08802F": "Empty request queue in the timing controls.",
+        "088034": "Set $09CE to $FF even if the previous pass was inhibited.",
+        "088037": "Clear $09D0.",
+        "08803A": "Auto-joy is ready immediately in this test. Busy polling would add work."
+      }
+    },
+    {
+      "at": "0882E0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Index the copied three-word table. The override also skips the restoration of $4200 here.",
+      "notes": {
+        "0882E5": "$09D5 nonzero preserves X=4.",
+        "0882EC": "Otherwise load $09D1 without multiplying it.",
+        "0882EF": "Test displacements zero, two and four."
+      }
+    },
+    {
+      "at": "0882F8",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Ordinary NMI. Hold or publish the pending scene.",
+      "notes": {
+        "088300": "Displacement zero sets the two timer low bytes. Displacement two skips this setup.",
+        "088309": "If either byte is nonzero skip transfers, color control, descriptor rebuild, mask write and table copy.",
+        "08830B": "OAM, pending CGRAM, mirror publication and the seven descriptor tests.",
+        "08830E": "Optional fills and VRAM queues. Ordering is observable even with no simulated hardware time.",
+        "088311": "Additional $0900 bytes if the $1F67 flag is set.",
+        "088316": "A selected #49 sets only channel seven. A fresh sweep after release emits zero here.",
+        "088326": "Exactly 80 byte visits when any channel is selected. MVN leaves DBR zero on this path.",
+        "08832D": "Even a held update writes brightness.",
+        "088330": "Both ordinary routes go on to issue TM and TS."
+      }
+    },
+    {
+      "at": "088332",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Alternate ordinary displacement.",
+      "notes": {
+        "088332": "One branch replaces the four-instruction timer setup."
+      }
+    },
+    {
+      "at": "088334",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The two unconditional screen masks on the ordinary routes.",
+      "notes": {
+        "088336": "Last active publication gives TM=$17. A later inhibited NMI can already give $13.",
+        "08833B": "The corresponding TS values are $13 and zero."
+      }
+    },
+    {
+      "at": "08833F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Displacement four is a distinct display path. Do not treat it as one more held update.",
+      "notes": {
+        "08833F": "Rebuild descriptors and issue the regular initial requests.",
+        "088347": "Replace the interrupt control value.",
+        "088351": "TM=$04. This path omits the ordinary $7E:2316 publication and $7E:233B TS store."
+      }
+    },
+    {
+      "at": "088056",
+      "m": 8,
+      "x": 16,
+      "count": 40,
+      "role": "OAM and the two optional palette loads. X and Y are word registers here.",
+      "notes": {
+        "088056": "$0220 bytes irrespective of how many actors supplied visible parts.",
+        "088061": "Word test. Even a nonzero $1F6B selects $7F:C040.",
+        "088073": "Issue the OAM transfer.",
+        "088079": "A nonzero full request wins if both palette flags are pending.",
+        "088093": "$0200 bytes from $00:0300.",
+        "088098": "Also consume the partial request.",
+        "0880B6": "$0060 bytes from $00:0420. The two single-request variants have the same instruction count.",
+        "0880BB": "Write zero to HDMAEN before rebuilding the descriptor mask."
+      }
+    },
+    {
+      "at": "088156",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Rebuild the HDMA mask only on the enabled path.",
+      "notes": {
+        "088158": "The old $C4 value is discarded at this point.",
+        "08815E": "Read descriptor offset zero first. The release changed only that leading byte.",
+        "088164": "Contribute a zero bit when inactive."
+      }
+    },
+    {
+      "at": "08818A",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Finish the per-descriptor roll and align the mask.",
+      "notes": {
+        "08818A": "An enabled descriptor contributes one.",
+        "08818B": "Roll in the carry from the current descriptor.",
+        "088197": "Seven descriptors, in descending hardware-channel order.",
+        "08819A": "Leave channel zero clear. $80 before release, zero on the first fresh rebuild afterwards."
+      }
+    },
+    {
+      "at": "00DC7B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "The held projectile branch starts at the first shot slot and only updates high-bit actors.",
+      "notes": {
+        "00DC85": "Skip an empty slot.",
+        "00DC87": "Status one is positive. In the controlled overlap this skips movement and contact.",
+        "00DC89": "A negative actor would still update."
+      }
+    },
+    {
+      "at": "00DC8E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "The already submitted shot follows this path with +$0E=$81.",
+      "notes": {
+        "00DC90": "A nonnegative visibility byte bypasses this extra submission.",
+        "00DC92": "Submit the held shot at X=4632 without calling the player response."
+      }
+    },
+    {
+      "at": "088409",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "At NMI an additional command can change CPU work independently of the DMA requests.",
+      "notes": {
+        "08840E": "Equal read and write offsets skip all command processing.",
+        "088413": "Read only a status value from the port in this controlled case.",
+        "08841A": "Keep the request pending on mismatch.",
+        "08841D": "A match advances the handshake. The empty, pending and consumed cases have different lengths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller D=$1D18",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Moving edge word. The control starts at $05FD and reaches the last table build. The next visit increments to $05FF and does not rebuild.",
+      "refs": [
+        "39B863",
+        "39B86A",
+        "39B86F"
+      ]
+    },
+    {
+      "base": "Controller D=$1D18",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Descriptor offset zero. Status bit six controls whether this byte is used at release.",
+      "refs": [
+        "39B84F",
+        "39B853",
+        "39B855"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Only the current low byte selects the wait branch. It remains unchanged during this helper.",
+      "refs": [
+        "04D1EF",
+        "04D1F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Bit four selects the short alternative for action $1E. The ordinary branch clears bits seven and five while retaining the rest.",
+      "refs": [
+        "04D1F7",
+        "04D1FA",
+        "04D205",
+        "04D20D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "The ordinary branch queues $80. The other two preserve the pending action.",
+      "refs": [
+        "04D200"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A84",
+      "size": 1,
+      "meaning": "The alternate wait branch sets bit six instead of issuing the ordinary release.",
+      "refs": [
+        "04D213"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 3,
+      "meaning": "Controller release clears all three bytes on every tested branch. The branch changes timing independently of this shared result.",
+      "refs": [
+        "39B87A",
+        "39B87D",
+        "39B880"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and sub masks $17/$13 on the final active transfer, then $13/$00. Both mirrors also have a direct gameplay writer.",
+      "refs": [
+        "088334",
+        "088339",
+        "39B823",
+        "39B829"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Color operand control $02 and math $7F at the preceding NMI. Each clears after its own direct PPU store.",
+      "refs": [
+        "39B835",
+        "39B838",
+        "39B83B",
+        "39B83E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 1,
+      "meaning": "Descriptor enable. Set for the previous NMI, zero on gameplay release. This differs from the already rolled mask.",
+      "refs": [
+        "08815E",
+        "39B855"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C4",
+      "size": 1,
+      "meaning": "Last reconstructed channel mask. $80 can survive both release and a held update. The next fresh ordinary rebuild writes zero.",
+      "refs": [
+        "088158",
+        "08818B",
+        "08819A",
+        "088314"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Together with $09D0, inhibits ordinary transfers and the secondary queue. Both conditions are tested before writing $FF here.",
+      "refs": [
+        "088303",
+        "088306",
+        "088027",
+        "088034"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Display displacement. The override at $09D5 forces four. The drain timing control uses displacement zero.",
+      "refs": [
+        "0882E2",
+        "0882EC",
+        "0882EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6A",
+      "size": 2,
+      "meaning": "OAM source selector word. Both send 544 bytes even with different pointer setup paths.",
+      "refs": [
+        "088061",
+        "088066",
+        "088073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Full and partial palette requests respectively. A full transfer consumes both flags. Different transfer sizes can execute the same number of instructions.",
+      "refs": [
+        "088079",
+        "088098",
+        "08809A",
+        "0880B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D3",
+      "size": 2,
+      "meaning": "Write and read offsets of the command ring. The damage control changes the write offset from zero to two. Only acknowledgement lets the reader consume the entry.",
+      "refs": [
+        "08840B",
+        "08840E"
+      ]
+    },
+    {
+      "base": "Projectile slot D=$1318",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submitted status $81 in the injected overlap. The restricted sweep resubmits the shot without testing player contact.",
+      "refs": [
+        "00DC8E",
+        "00DC92"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "39B872",
+      "width": 2,
+      "bank": "39",
+      "target": "39B89F",
+      "use": "39B871",
+      "meaning": "Rebuild one visit before release."
+    },
+    {
+      "at": "39B877",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "39B876",
+      "meaning": "Conditional player action helper."
+    },
+    {
+      "at": "39B848",
+      "width": 2,
+      "bank": "39",
+      "target": "39B84F",
+      "use": "39B847",
+      "meaning": "Descriptor and physical-water cleanup."
+    },
+    {
+      "at": "39B84B",
+      "width": 3,
+      "target": "02D917",
+      "use": "39B84A",
+      "meaning": "Rearm and retire."
+    },
+    {
+      "at": "088025",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22E0",
+      "use": "088024",
+      "meaning": "Copied selector at $7E:22E0."
+    },
+    {
+      "at": "088030",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2409",
+      "use": "08802F",
+      "meaning": "Secondary queue, empty in the isolated runs."
+    },
+    {
+      "at": "08803B",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E25DC",
+      "use": "08803A",
+      "meaning": "Auto-joy poll and input edges."
+    },
+    {
+      "at": "0882F2",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22F8",
+      "use": "0882EF",
+      "meaning": "Timer setup and ordinary test."
+    },
+    {
+      "at": "0882F4",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2332",
+      "use": "0882EF",
+      "meaning": "Skip initial timer programming."
+    },
+    {
+      "at": "0882F6",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E233F",
+      "use": "0882EF",
+      "meaning": "Separate display path."
+    },
+    {
+      "at": "08830C",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08830B",
+      "meaning": "Initial transfers and channel mask."
+    },
+    {
+      "at": "08830F",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "08830E",
+      "meaning": "Fills and queues before publication."
+    },
+    {
+      "at": "088312",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2388",
+      "use": "088311",
+      "meaning": "Conditional additional VRAM request."
+    },
+    {
+      "at": "00DC93",
+      "width": 3,
+      "target": "02D636",
+      "use": "00DC92",
+      "meaning": "Display eligibility for a suspended projectile."
+    }
+  ],
+  "gaps": [
+    "Regression. tools/parity/test_x3_drain_timing.py loads and configures the real stage $04 marker #49, then supplies the late door state from test_x3_water_math.py. It executes the final pre-release build at camera (4608,1280) and player (4635 + 24/256,1455). NMI begins at $7E:2000 and stops before RTI at $7E:2042, checking the register and stack restores. The control uses empty queues, immediately ready auto-joy, Right, $09D1=0 and $09D5=0. No emulator dump is needed.",
+    "The pre-release control takes 396 instruction visits, including 80 byte visits of MVN. An OAM upload requests 544 bytes. Repeating with $A1 or $A2 alone gives 407 visits each but 1056 or 640 requested bytes respectively. A nonzero $1F6B changes the OAM source to $7F:C040 and raises the base count to 398. A deliberately loaded case with all six fill bits, two $0500 entries, one $0600 entry and $1F67 nonzero reaches 549 visits and eleven launches. This stress case does not assert a naturally occurring combination.",
+    "After direct release the test forces a second NMI without first clearing the previous $09CE. That control reaches 85 instruction visits with no DMA. It still emits $212C/$212D=$13/$00. Granting a fresh NMI by clearing $09CE gives 300 visits, one OAM launch and no table copy. $09D0 alone also inhibits the ordinary transfer.",
+    "Timing limits. The player action $1E with bit four clear is the room path. The other player branches are controls with injected flags. The 31, 26 and 21 counts end on the same immediate TM write. TS follows two straight-line absolute stores later, and the final math operator clears five more stores after TS. Counts exclude hardware DMA, horizontal refresh, HDMA, bus timing, auto-joy delay and any work between interrupt return and reaching this actor. They cannot determine a universal last wet line.",
+    "XSharp. ReadBossDoorMaps returns 255 for the exact stage $04 item $11/$0A. BossDoor.OnEndClosing restores speed and runs a frame hold before ReleasePlayer. X3Water.Surface describes a separate physical threshold. Neither the hold count nor that height specifies when the direct PPU writes occur. Compare player release, descriptor lifetime, and the last visible pixels independently.",
+    "Contact and queue controls. Test a previously submitted projectile $0E/$02 at (4632,1455) with a ten-HP player. The held sweep at $00:DC7B does not move this positive slot. As a separate control clear the hold, take $00:DC59 and compare Y=1500 against Y=1455. The latter reaches $04:CD6A and changes raw HP to $86, queues a player response and advances the command write offset. Run NMI immediately after this controlled sweep. It takes 396 instruction visits without contact, 399 with contact and a mismatched acknowledgement, or 412 on a match. All three request 544 bytes. This does not place such a shot in the actual released room or predict later player and palette processing.",
+    "A separate queue-size control supplies the full palette flag plus three uploads of 512, 512 and 32 bytes with synthetic WRAM sources. The result is 474 instruction visits and 2112 requested bytes including OAM and CGRAM. No collision is required to submit those queues."
+  ]
+}

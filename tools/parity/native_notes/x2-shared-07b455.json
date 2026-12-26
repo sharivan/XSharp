@@ -1,0 +1,1058 @@
+{
+  "id": "x2-shared-07b455",
+  "title": "Crystal Snail from ordinary and pad seven admission through five rebounds and HP release",
+  "game": "X2",
+  "summary": "Entry `$07:B455` at file offset `$03B455` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. At $07:B455 A is 16 bits, X is 8 bits and the angle word has just been cleared in x2-service-07bdc6. The admission gate hands the display code a boss pointer, an entry descriptor and a temporary source table before selecting the shell. The ten-entry subphase table separates the 30-movement sweep delay from the later 30-visit pause. The first approach to zero upward speed selects the braking handoff before the last motion update. Subsequent rate changes use the global tick residue.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00d7e6.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "tools/parity/test_x2_bank07_snail_entry.py"
+  ],
+  "gaps": [
+    "Use pad_seven in test_x2_bank07_snail_entry.py to start at the hub checkpoint one after the common selector setup, with HP 16. Number the first $D2=4 gameplay call zero. Wait through t39, hold Right on t40..240 and add B on 40..69, 72..98 and 165..172. The actual pad at (680,890) captures at 183 and transfers at 240. Checkpoint seven carries the actor with the camera moving into the target area. The player arrives at (48,1056), camera (0,1024). The stage twelve rematch skips the bit-six test despite $1FBB=$DC. It also keeps the inherited resource selector seven and enters the same $00:AD18 task as ordinary stage six selector eight.",
+    "The task probe shares WRAM between two separately traced stacks initialized from $06:8067. It admits the gameplay callback before the loader on each poll. With immediate decode, explicit queue drains and no additional actor tasks, selector eight uses 15 polls. The hub path with player and HUD activity takes 16, including a request with queue lengths 32 and 72. Both select keys $2E, $87, $30 with attributes $29, $28, $2A. These waits describe CPU grants, independent of physical NMI and DMA duration.",
+    "Restart t0 at the first gameplay call in checkpoint seven. The low clock is 242. The task status is two at the boss check on t1..15. $07:B455 executes at t16, then t17 uses masked camera top 1024 to place the actor at (208,1024), 32 pixels above its placed Y. First movement t18, sweep t47, brake t77, alignment t294, full batch t355, impact commands on t371,399,423,443,459. Emergence starts at 489, roar 517, command $70 at 575, fill at 610. From t612..674 on even t, HP n is written as 128+n at $07:B527, repeated at $00:D745 and acknowledged as n at $00:D79B. Player request $80 follows at 676, with $09CC=150. On t677 the player request and mode have both cleared and the body enters combat at $07:B5DF. The CPU traverses the relocated wrapper, with a completed Cx4 status and the copy of returned device memory at $08:E39B omitted. Actual rotation pixels, resource completion latency and wall-clock synchronization remain open.",
+    "For the isolated entrance_samples control, make the room ready at t1. At initial clock zero in stage six, the five contacts are t386,414,438,458,474 as in BothRoomsKeepTheFiveReboundSpeedsAndChangeHeightOnEmergence. The incident speeds are −960, −835, −704, −579 and −448. The observed fractions are 188,144,144,76,76. The terrain helper keeps those fractions on the floor and the descriptor change moves integer Y from page offset 174 to 169. The request at 691 follows 32 HP increments and another two visits. At initial clock one on the isolated rematch, contacts and release are 30 visits earlier. The first rate adjustment occurs later but alignment is reached sooner. The isolated path omits the HUD and retains the HP sign bit.",
+    "A directed first-contact comparison gives corrected Y 683 plus 63/256 after the first rebound in stage six. Bypassing $00:D211 and supplying stale previous Y zero incorrectly repeats the floor correction at 686 plus 63/256. CrystalSnailTerrain.Resolve receives previous position explicitly. CrystalSnailControl handles Rematch and RoomBusy as independent inputs. CrystalSnail.OnThink supplies campaign completion and camera but leaves both inputs at default. A stage-twelve caller should reproduce the selector-seven bypass, the wait interval and the phase of $09CC before using a fixed intro duration."
+  ],
+  "blocks": [
+    {
+      "at": "07B3D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link the missing lifecycle word to the existing dispatch.",
+      "notes": {
+        "07B3D5": "Byte X comes from main state +$01. Only the offset-zero word is added to the dispatch receipts here."
+      }
+    },
+    {
+      "at": "07B3DE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch pre-combat action by even byte offset.",
+      "notes": {
+        "07B3DE": "Fetch +$02. The three choices are admission, resource wait and the intro handler.",
+        "07B3E0": "Jump within the current program bank."
+      }
+    },
+    {
+      "at": "07B3E9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the rematch before consulting the completion byte.",
+      "notes": {
+        "07B3E9": "Compare $1FAD with $0C in byte mode.",
+        "07B3ED": "Z set skips both the ordinary win test and the ordinary selector override.",
+        "07B3EF": "BIT copies bit six of the Crystal Hunter high byte to V.",
+        "07B3F2": "V clear admits the regular encounter.",
+        "07B3F4": "Signal room completion by incrementing the byte.",
+        "07B3F7": "Retire this actor without activating the encounter."
+      }
+    },
+    {
+      "at": "07B3FB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start the room and request the asynchronous loader.",
+      "notes": {
+        "07B3FB": "Ordinary selector eight.",
+        "07B3FD": "Only the ordinary route reaches this write. The rematch keeps its inherited selector.",
+        "07B400": "Both paths select the wait action.",
+        "07B404": "Request player lock through the common transition helper.",
+        "07B40A": "Submit command $5F before testing the optional channel.",
+        "07B40E": "Read the flag from bank zero explicitly.",
+        "07B412": "Skip only the optional request.",
+        "07B416": "Submit command $27.",
+        "07B41A": "Start the room resource task at $00:AD38 and return to the actor pass."
+      }
+    },
+    {
+      "at": "07B41E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Do not initialize the body until the loader releases its slot.",
+      "notes": {
+        "07B41E": "Read the low status byte at $0040 in the mirror.",
+        "07B421": "Any nonzero value returns immediately.",
+        "07B423": "Select the introduction and clear its subphase.",
+        "07B429": "Read the common actor header and initialize its resources.",
+        "07B42D": "Keep the actor in pre-combat state zero.",
+        "07B431": "Save the resource selector for emergence.",
+        "07B435": "Save attributes used to restore the presentation.",
+        "07B439": "Queue offset two. Continue into the header and angle setup at $07:B43B."
+      }
+    },
+    {
+      "at": "07B455",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the entry shell descriptor and active boss pointer.",
+      "notes": {
+        "07B455": "Load the offset of the short shell descriptor.",
+        "07B458": "Store both bytes with word A.",
+        "07B45A": "TDC returns the body record address.",
+        "07B45B": "Expose the boss slot to the HUD.",
+        "07B45E": "Restore byte A.",
+        "07B460": "Install the initial relative-list base at +$31 before returning."
+      }
+    },
+    {
+      "at": "07B463",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the caller on a busy or newly initialized slot.",
+      "notes": {
+        "07B463": "The next scan retries or dispatches intro subphase zero."
+      }
+    },
+    {
+      "at": "07B464",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Call one of ten phases, read the updated delay and submit.",
+      "notes": {
+        "07B464": "Load +$03 directly as a byte offset.",
+        "07B466": "Call the phase before the sweep.",
+        "07B469": "Test the current delay after the phase can decrement it.",
+        "07B46B": "Skip all terrain checks for a nonzero result.",
+        "07B46D": "Resolve terrain with the current descriptor and the saved previous coordinates.",
+        "07B471": "Return through the shared display bounds and queue selector."
+      }
+    },
+    {
+      "at": "07B489",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the rotating shell above the arena.",
+      "notes": {
+        "07B489": "Enter the drop phase.",
+        "07B48F": "Load 30 into the terrain gate.",
+        "07B493": "Select shell group $2F.",
+        "07B497": "Select pose two.",
+        "07B49B": "Clear the resource byte after saving it on the preceding turn.",
+        "07B49D": "Clear terrain flags.",
+        "07B49F": "Initialize the pose transfer state.",
+        "07B4A3": "Widen A and clear carry.",
+        "07B4A8": "Keep only horizontal page bits 8 through 12.",
+        "07B4AB": "Place the shell 208 pixels from the page boundary.",
+        "07B4B3": "Use the masked camera top instead of the event Y.",
+        "07B4B8": "Initial upward speed −2048 in 8.8 units.",
+        "07B4BD": "Braking acceleration 22.",
+        "07B4C2": "Angular step 42.",
+        "07B4C9": "Install the shell source at $05:A49C, then return to $07:B469."
+      }
+    },
+    {
+      "at": "07B4CC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one rotation part and detect braking before integrating.",
+      "notes": {
+        "07B4CC": "Issue one rotation part. Every third part advances the angle.",
+        "07B4CF": "Read the remaining delay.",
+        "07B4D1": "A zero count stays zero.",
+        "07B4D3": "Decrement before the sweep decision.",
+        "07B4D5": "Test only the signed speed high byte for zero.",
+        "07B4D7": "Either nonzero sign keeps the current phase.",
+        "07B4DB": "Arm the one-turn braking handoff.",
+        "07B4DD": "Permit this terrain pass even on an early stop.",
+        "07B4DF": "Add upward acceleration and integrate the updated velocity.",
+        "07B4E3": "Clamp the descending high byte only after integration."
+      }
+    },
+    {
+      "at": "07B4E6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the emergence terminal marker before advancing.",
+      "notes": {
+        "07B4E6": "Read the current animation flags.",
+        "07B4E8": "N clear continues the same program.",
+        "07B4EC": "Select roar.",
+        "07B4F0": "Install body animation two.",
+        "07B4F4": "Advance the selected program even on the transition."
+      }
+    },
+    {
+      "at": "07B4F9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test the roar cue separately from its terminal bit.",
+      "notes": {
+        "07B4F9": "BIT copies marker bit six to V.",
+        "07B4FB": "V clear suppresses the cue.",
+        "07B4FF": "Queue panned command $70.",
+        "07B503": "Reload the marker after the call.",
+        "07B505": "N clear retains roar.",
+        "07B509": "Select health fill.",
+        "07B50D": "Seed the first two-visit delay.",
+        "07B50F": "Advance even on the last roar visit."
+      }
+    },
+    {
+      "at": "07B514",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fill every two visits and test the already-full case first.",
+      "notes": {
+        "07B514": "Decrement the byte at +$33.",
+        "07B516": "Return on the intervening visit.",
+        "07B51A": "Reload two before either outcome.",
+        "07B51E": "Ignore the pending-display bit.",
+        "07B522": "Equality at 32 releases. There is no unsigned greater-than test here.",
+        "07B524": "Increase the masked count by one.",
+        "07B527": "Publish HP with bit seven set for the HUD.",
+        "07B52B": "Queue command $15 on every increment."
+      }
+    },
+    {
+      "at": "07B530",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter combat and release the player before the final queue pass.",
+      "notes": {
+        "07B532": "Main offset two selects combat on the following visit.",
+        "07B534": "Select idle.",
+        "07B536": "Clear the action phase.",
+        "07B538": "Clear both bytes of the slow timer.",
+        "07B53C": "Send player command $80.",
+        "07B544": "Omit the optional command when disabled.",
+        "07B548": "Submit $1A.",
+        "07B54C": "Shared return to the intro terrain gate."
+      }
+    },
+    {
+      "at": "07B54D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the retained 30 ticks after the last impact.",
+      "notes": {
+        "07B54D": "The count was seeded at $07:B5A7.",
+        "07B54F": "Return with no change before expiry.",
+        "07B553": "Phase four. Continue with the previously reviewed tail at $07:B555 which installs body animation eight."
+      }
+    },
+    {
+      "at": "07B558",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Pause return.",
+      "notes": {
+        "07B558": "The caller still runs the terrain and display passes."
+      }
+    },
+    {
+      "at": "07B559",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Slow the shell on the global eight-tick boundary.",
+      "notes": {
+        "07B559": "Read logic tick low.",
+        "07B55E": "A nonzero low-three-bit residue skips the rate adjustment only.",
+        "07B560": "Word A, clear carry for rate minus one.",
+        "07B564": "Add −1.",
+        "07B56A": "For this countdown retain rates down to 16. BPL tests subtraction sign.",
+        "07B56E": "The next attempted value of 15 selects alignment.",
+        "07B570": "Jump directly to angular rate eight.",
+        "07B573": "Save both bytes of the new rate.",
+        "07B577": "Rotate one part on every visit, including the transition."
+      }
+    },
+    {
+      "at": "07B57A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the angle window and publish a full batch.",
+      "notes": {
+        "07B57A": "Select word A and clear carry.",
+        "07B57E": "Bias the current nine-bit angle by four.",
+        "07B586": "Carry set for angles 12 and up. Process a single part and retry next time.",
+        "07B58A": "Enter the bouncing phase.",
+        "07B58E": "Budget five contacts.",
+        "07B592": "Reset both angle bytes.",
+        "07B594": "Zero the upward velocity.",
+        "07B598": "First of three consecutive passes.",
+        "07B59B": "Second pass. The initial cursor is preserved across the batch.",
+        "07B59E": "Last pass or the only pass. The batch decrements the angle once, yielding 504."
+      }
+    },
+    {
+      "at": "07B5A1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the slowdown without moving on this visit.",
+      "notes": {
+        "07B5A3": "Select subphase $0C.",
+        "07B5A7": "Set the later pause counter to 30.",
+        "07B5AB": "Change the vertical acceleration low byte to 64."
+      }
+    },
+    {
+      "at": "07B5AE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the preceding sweep and distinguish the last impact.",
+      "notes": {
+        "07B5AE": "Read last turn’s terrain flags.",
+        "07B5B2": "No floor bit means gravity only.",
+        "07B5B6": "Queue impact command $73 before counting it.",
+        "07B5BA": "Consume one of five contacts.",
+        "07B5BC": "The first four invert the incoming vertical speed.",
+        "07B5C0": "The fifth starts the pause, skipping both motion calls.",
+        "07B5C2": "Clear the flight flag. The common sweep still runs."
+      }
+    },
+    {
+      "at": "07B5C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Invert and damp on rebound, then apply acceleration and integrate.",
+      "notes": {
+        "07B5C5": "Clear carry and select word A.",
+        "07B5C9": "Start two’s complement.",
+        "07B5CC": "INC finishes the negation without setting carry.",
+        "07B5CD": "Subtract three in 8.8 units.",
+        "07B5D0": "Install the pre-gravity upward speed.",
+        "07B5D4": "Subtract the actor acceleration bytes and integrate both axes.",
+        "07B5D8": "Select offset eight in the transfer table.",
+        "07B5DA": "Append the associated transfer after motion."
+      }
+    },
+    {
+      "at": "07BD8E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Limit entry speed by its high byte after integration.",
+      "notes": {
+        "07BD8E": "High byte $FB corresponds to −5 with the original fractional bits.",
+        "07BD90": "Compare $FB with the stored high byte.",
+        "07BD92": "Skip on negative subtraction for the slower speeds in the measured range.",
+        "07BD94": "Replace only the high byte. The comparison has no signed overflow correction."
+      }
+    },
+    {
+      "at": "07BE6F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the early source base before the switch to shell rotation.",
+      "notes": {
+        "07BE6F": "The caller at $07:B460 restores byte A first.",
+        "07BE71": "Select the initial bank-$05 base used by the relative-list reader.",
+        "07BE74": "Write the word. At $07:B4C9 the shell path replaces it.",
+        "07BE76": "Restore byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle, zero through release and two thereafter.",
+      "refs": [
+        "07B42D",
+        "07B532"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even pre-combat action, cleared to idle on release.",
+      "refs": [
+        "07B3DE",
+        "07B402",
+        "07B425",
+        "07B534"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even presentation phase offset.",
+      "refs": [
+        "07B464",
+        "07B48B",
+        "07B4DB",
+        "07B4EC",
+        "07B509",
+        "07B553",
+        "07B56E",
+        "07B58A",
+        "07B5A3",
+        "07B5C0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X on the masked page. Subpixels are separate.",
+      "refs": [
+        "07B4AE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y at the masked camera top.",
+      "refs": [
+        "07B4B6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Slow timer starts at zero after presentation.",
+      "refs": [
+        "07B538",
+        "07B53A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Sign ends the program and bit six triggers the roar cue.",
+      "refs": [
+        "07B4E6",
+        "07B4F9",
+        "07B503"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Shell animation group $2F.",
+      "refs": [
+        "07B493"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Body resource selector, cleared for the shell.",
+      "refs": [
+        "07B42F",
+        "07B49B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 8.8 units. The high byte alone is clamped during descent.",
+      "refs": [
+        "07B4BB",
+        "07B4D5",
+        "07B594",
+        "07B5C7",
+        "07B5D0",
+        "07BD90",
+        "07BD94"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes in that order. Set to 22 and zero, then low becomes 64.",
+      "refs": [
+        "07B4C0",
+        "07B5AB"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer for the entry shell.",
+      "refs": [
+        "07B458"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP count with bit seven flagging an update.",
+      "refs": [
+        "07B51C",
+        "07B527"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior terrain flags, bit two indicates a floor.",
+      "refs": [
+        "07B49D",
+        "07B5AE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Flight mode cleared by the fifth contact.",
+      "refs": [
+        "07B5C2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Early resource table base, switched by shell preparation.",
+      "refs": [
+        "07BE74",
+        "07B4C9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Retained pause timer, later the two-turn fill delay.",
+      "refs": [
+        "07B5A7",
+        "07B54D",
+        "07B50D",
+        "07B514",
+        "07B51A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining contacts.",
+      "refs": [
+        "07B58E",
+        "07B5BA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "No-sweep countdown checked after the phase.",
+      "refs": [
+        "07B469",
+        "07B48F",
+        "07B4CF",
+        "07B4D3",
+        "07B4DD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Cached selector and attributes used for later restoration.",
+      "refs": [
+        "07B431",
+        "07B435"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Nine-bit rotation angle in a word.",
+      "refs": [
+        "07B57C",
+        "07B592"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Angular speed word.",
+      "refs": [
+        "07B4C5",
+        "07B562",
+        "07B573"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Room task status in the low WRAM mirror.",
+      "refs": [
+        "07B41E",
+        "07B421"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global frame low byte. Rate changes on multiples of eight.",
+      "refs": [
+        "07B559",
+        "07B55C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Regular fight selects eight. The rematch preserves the checkpoint selector.",
+      "refs": [
+        "07B3FD",
+        "07B41A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Boss HUD slot pointer.",
+      "refs": [
+        "07B45B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Room completion signal for a previously cleared ordinary stage.",
+      "refs": [
+        "07B3F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Optional command enable at admission and release.",
+      "refs": [
+        "07B40E",
+        "07B540"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB",
+      "size": 1,
+      "meaning": "Bit six suppresses only the ordinary introduction.",
+      "refs": [
+        "07B3EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera left before masking.",
+      "refs": [
+        "07B4A5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top before masking.",
+      "refs": [
+        "07B4B0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B3D8",
+      "width": 2,
+      "bank": "07",
+      "target": "07B3DE",
+      "use": "07B3D5",
+      "meaning": "Enter pre-combat at main offset $00."
+    },
+    {
+      "at": "07B3E3",
+      "width": 2,
+      "bank": "07",
+      "target": "07B3E9",
+      "use": "07B3E0",
+      "meaning": "Admission, resource wait, presentation by action offset $00."
+    },
+    {
+      "at": "07B3E5",
+      "width": 2,
+      "bank": "07",
+      "target": "07B41E",
+      "use": "07B3E0",
+      "meaning": "Admission, resource wait, presentation by action offset $02."
+    },
+    {
+      "at": "07B3E7",
+      "width": 2,
+      "bank": "07",
+      "target": "07B464",
+      "use": "07B3E0",
+      "meaning": "Admission, resource wait, presentation by action offset $04."
+    },
+    {
+      "at": "07B475",
+      "width": 2,
+      "bank": "07",
+      "target": "07B489",
+      "use": "07B466",
+      "meaning": "Intro phase offset $00."
+    },
+    {
+      "at": "07B477",
+      "width": 2,
+      "bank": "07",
+      "target": "07B4CC",
+      "use": "07B466",
+      "meaning": "Intro phase offset $02."
+    },
+    {
+      "at": "07B479",
+      "width": 2,
+      "bank": "07",
+      "target": "07B4E6",
+      "use": "07B466",
+      "meaning": "Intro phase offset $04."
+    },
+    {
+      "at": "07B47B",
+      "width": 2,
+      "bank": "07",
+      "target": "07B4F9",
+      "use": "07B466",
+      "meaning": "Intro phase offset $06."
+    },
+    {
+      "at": "07B47D",
+      "width": 2,
+      "bank": "07",
+      "target": "07B514",
+      "use": "07B466",
+      "meaning": "Intro phase offset $08."
+    },
+    {
+      "at": "07B47F",
+      "width": 2,
+      "bank": "07",
+      "target": "07B54D",
+      "use": "07B466",
+      "meaning": "Intro phase offset $0A."
+    },
+    {
+      "at": "07B481",
+      "width": 2,
+      "bank": "07",
+      "target": "07B559",
+      "use": "07B466",
+      "meaning": "Intro phase offset $0C."
+    },
+    {
+      "at": "07B483",
+      "width": 2,
+      "bank": "07",
+      "target": "07B57A",
+      "use": "07B466",
+      "meaning": "Intro phase offset $0E."
+    },
+    {
+      "at": "07B485",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5A1",
+      "use": "07B466",
+      "meaning": "Intro phase offset $10."
+    },
+    {
+      "at": "07B487",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5AE",
+      "use": "07B466",
+      "meaning": "Intro phase offset $12."
+    },
+    {
+      "at": "07B456",
+      "width": 2,
+      "bank": "06",
+      "target": "06C60A",
+      "use": "07B455",
+      "meaning": "Entry shell and terrain descriptor in DBR."
+    },
+    {
+      "at": "07BE72",
+      "width": 2,
+      "bank": "05",
+      "target": "05A44B",
+      "use": "07BE71",
+      "meaning": "Early relative-list base in the reader’s temporary bank."
+    },
+    {
+      "at": "07B3EA",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "07B3E9",
+      "meaning": "Compare $1FAD with $0C in byte mode."
+    },
+    {
+      "at": "07B3F8",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "07B3F7",
+      "meaning": "Retire this actor without activating the encounter."
+    },
+    {
+      "at": "07B405",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "07B404",
+      "meaning": "Request player lock through the common transition helper."
+    },
+    {
+      "at": "07B40B",
+      "width": 3,
+      "target": "00849D",
+      "use": "07B40A",
+      "meaning": "Submit command $5F before testing the optional channel."
+    },
+    {
+      "at": "07B417",
+      "width": 3,
+      "target": "008457",
+      "use": "07B416",
+      "meaning": "Submit command $27."
+    },
+    {
+      "at": "07B41B",
+      "width": 3,
+      "target": "00AD18",
+      "use": "07B41A",
+      "meaning": "Start the room resource task at $00:AD38 and return to the actor pass."
+    },
+    {
+      "at": "07B42A",
+      "width": 3,
+      "target": "00DA22",
+      "use": "07B429",
+      "meaning": "Read the common actor header and initialize its resources."
+    },
+    {
+      "at": "07B461",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE6F",
+      "use": "07B460",
+      "meaning": "Install the initial relative-list base at +$31 before returning."
+    },
+    {
+      "at": "07B46E",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07B46D",
+      "meaning": "Resolve terrain with the current descriptor and the saved previous coordinates."
+    },
+    {
+      "at": "07B472",
+      "width": 3,
+      "target": "00D859",
+      "use": "07B471",
+      "meaning": "Return through the shared display bounds and queue selector."
+    },
+    {
+      "at": "07B498",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B497",
+      "meaning": "Select pose two."
+    },
+    {
+      "at": "07B4A0",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "07B49F",
+      "meaning": "Initialize the pose transfer state."
+    },
+    {
+      "at": "07B4CA",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE79",
+      "use": "07B4C9",
+      "meaning": "Install the shell source at $05:A49C, then return to $07:B469."
+    },
+    {
+      "at": "07B4CD",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B4CC",
+      "meaning": "Issue one rotation part. Every third part advances the angle."
+    },
+    {
+      "at": "07B4E0",
+      "width": 3,
+      "target": "00D957",
+      "use": "07B4DF",
+      "meaning": "Add upward acceleration and integrate the updated velocity."
+    },
+    {
+      "at": "07B4E4",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD8E",
+      "use": "07B4E3",
+      "meaning": "Clamp the descending high byte only after integration."
+    },
+    {
+      "at": "07B4F1",
+      "width": 3,
+      "target": "08C690",
+      "use": "07B4F0",
+      "meaning": "Install body animation two."
+    },
+    {
+      "at": "07B4F5",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B4F4",
+      "meaning": "Advance the selected program even on the transition."
+    },
+    {
+      "at": "07B500",
+      "width": 3,
+      "target": "00851E",
+      "use": "07B4FF",
+      "meaning": "Queue panned command $70."
+    },
+    {
+      "at": "07B510",
+      "width": 3,
+      "target": "08C673",
+      "use": "07B50F",
+      "meaning": "Advance even on the last roar visit."
+    },
+    {
+      "at": "07B52C",
+      "width": 3,
+      "target": "00851E",
+      "use": "07B52B",
+      "meaning": "Queue command $15 on every increment."
+    },
+    {
+      "at": "07B53D",
+      "width": 3,
+      "target": "08DD02",
+      "use": "07B53C",
+      "meaning": "Send player command $80."
+    },
+    {
+      "at": "07B549",
+      "width": 3,
+      "target": "008457",
+      "use": "07B548",
+      "meaning": "Submit $1A."
+    },
+    {
+      "at": "07B578",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B577",
+      "meaning": "Rotate one part on every visit, including the transition."
+    },
+    {
+      "at": "07B599",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B598",
+      "meaning": "First of three consecutive passes."
+    },
+    {
+      "at": "07B59C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B59B",
+      "meaning": "Second pass. The initial cursor is preserved across the batch."
+    },
+    {
+      "at": "07B59F",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B59E",
+      "meaning": "Last pass or the only pass. The batch decrements the angle once, yielding 504."
+    },
+    {
+      "at": "07B5B7",
+      "width": 3,
+      "target": "00851E",
+      "use": "07B5B6",
+      "meaning": "Queue impact command $73 before counting it."
+    },
+    {
+      "at": "07B5D5",
+      "width": 3,
+      "target": "00D919",
+      "use": "07B5D4",
+      "meaning": "Subtract the actor acceleration bytes and integrate both axes."
+    },
+    {
+      "at": "07B5DB",
+      "width": 3,
+      "target": "08E303",
+      "use": "07B5DA",
+      "meaning": "Append the associated transfer after motion."
+    }
+  ]
+}

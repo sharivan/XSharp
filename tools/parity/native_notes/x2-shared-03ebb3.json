@@ -1,0 +1,165 @@
+{
+  "id": "x2-shared-03ebb3",
+  "title": "Crystal Snail ejection expiry, trail reuse and small-slot display visits",
+  "game": "X2",
+  "summary": "Entry `$03:EBB3` at file offset `$01EBB3` in the unheadered image. X2 USA. D selects a 32-byte slot from $1818..$1D17, DBR=$06, M8/X8. The ordinary type-one walker at $00:D008 runs after the boss. ID $10 consumes a four-byte row on its first visit. Subsequent action $0E visits decrement +$1F before animation and display. Zero releases the header via $00:DB5C. By contrast the already listed action $10 at $03:EBC3 checks the prior animation sign, then advances, moves and submits. This comparison connects both Crystal Snail constructors to the shared effect code without assigning their lifetimes to other users of ID $10.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-beetron.md",
+    "docs/parity/native-code/x2/x2-actor-66.md",
+    "docs/parity/native-code/x2/x2-actor-jelly-seeker.md",
+    "docs/parity/native-code/x2/x2-shared-03909e.md",
+    "docs/parity/native-code/x2/x2-shared-07c021.md",
+    "docs/parity/native-code/x2/x2-shared-08c375.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/review/crystal-snail/Projectiles.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "tools/parity/test_x2_bank07_snail_effects.py"
+  ],
+  "gaps": [
+    "ejection_samples starts the stage-six actor fixture at (5584,681+76/256), camera (5376,512), player (5547,687), HP 32 and an admitted pose-two Magnet Mine. Each unhooked pass starts at $00:CEAB and stops before $00:CF3C. Clock starts at one on the hit turn t0. $07:BF68 creates ID $10/$0F with action $0E and count 90 at t10. $00:CF39 dispatches that slot on the same turn. Initialization consumes the subtype and selects group $2E program ten. No $00:D859 submission is made for that effect on t10.",
+    "There are 89 submissions at t11..99. The negative marker at t97 does not end action $0E. At t100 the boss sets $1F56 for the physical shell before $03:EBB3 decrements the effect to zero and clears the first two words and +$0E word. A directed $1F29 hold at t10,11,13,16 makes $00:D02D skip the positive header each time. Only t16 can resubmit a previous image. The effect now expires t104 despite the same t100 launch.",
+    "rise_samples uses player (5400,687), $09D6=31, clock zero and a forced-rush latch of eight through t1, clear thereafter. The first trail allocation at t32 enters action $10 with subtype $10 and group $2E program nineteen. Its first visit initializes. Visits two through nine move and submit. The tenth clears the header at t41, preserving fractions 232 and 168. The next allocation at t42 returns to $1818 and replaces integer coordinates with (5584,637). With signed velocity (−99,−501 upward) the t43 submission has (5584+133/256,639+157/256). No fractions or allocation results are injected.",
+    "CrystalSnailShot.Allocate rounds the origin down. Starting from zero fractions would instead yield (5583+157/256,638+245/256) for that movement. OnThink marks the Eject role visible on calls 1..91 and Trail on 1..9, with removal requests on 92 and 10 respectively. Compare the pool-release callback and first visible draw independently. CPU submissions do not prove visible pixels or a one-to-one mapping between controller calls, creation frames and rendering."
+  ],
+  "blocks": [
+    {
+      "at": "03EACD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the descriptor index and its first field on the existing setup path.",
+      "notes": {
+        "03EACD": "The setup path has already consumed +$0B into A and cleared it.",
+        "03EACE": "Four bytes per row.",
+        "03EACF": "Y indexes the row.",
+        "03EAD0": "Read the resource key."
+      }
+    },
+    {
+      "at": "03EAF2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Tie the remaining row fields to the ejection and trail fixtures.",
+      "notes": {
+        "03EAF2": "Read the fourth byte first.",
+        "03EAF5": "Store the display routing value.",
+        "03EAF7": "Read the second byte.",
+        "03EAFA": "Save program group.",
+        "03EAFC": "Read the third byte as the initial selector. The existing $03:EAFF tail submits it to $08:C690."
+      }
+    },
+    {
+      "at": "03EB05",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link the ejection branch to the established dispatcher.",
+      "notes": {
+        "03EB05": "X is the even action byte loaded from +$02. Other ID $10 paths have independent lifetimes."
+      }
+    },
+    {
+      "at": "03EBB3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the ejection counter before testing for expiry.",
+      "notes": {
+        "03EBB3": "Decrement a byte. The creator writes 90.",
+        "03EBB5": "A nonzero remainder advances the script.",
+        "03EBB7": "Tail call header and display retirement without a final submit."
+      }
+    },
+    {
+      "at": "03EBBB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Keep animating until the counter expires.",
+      "notes": {
+        "03EBBB": "Advance the current script even if the marker sign is already set.",
+        "03EBBF": "Submit at the stored position without integrating velocity."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small ID $10 at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display routing byte zero for ejection or six for the trail.",
+      "refs": [
+        "03EAF5"
+      ]
+    },
+    {
+      "base": "Small ID $10 at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $2E for both effects.",
+      "refs": [
+        "03EAFA"
+      ]
+    },
+    {
+      "base": "Small ID $10 at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Remaining ejection countdown, decremented only after setup.",
+      "refs": [
+        "03EBB3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03EB16",
+      "width": 2,
+      "bank": "03",
+      "target": "03EBB3",
+      "use": "03EB05",
+      "meaning": "Action $0E uses the ejection countdown."
+    },
+    {
+      "at": "03EBB8",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EBB7",
+      "meaning": "Tail call header and display retirement without a final submit."
+    },
+    {
+      "at": "03EBBC",
+      "width": 3,
+      "target": "08C673",
+      "use": "03EBBB",
+      "meaning": "Advance the current script even if the marker sign is already set."
+    },
+    {
+      "at": "03EBC0",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EBBF",
+      "meaning": "Submit at the stored position without integrating velocity."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06E7EF",
+      "uses": [
+        "03EAD0",
+        "03EAF7",
+        "03EAFC",
+        "03EAF2"
+      ],
+      "firstIndex": 60,
+      "stride": 4,
+      "count": 2,
+      "meaning": "Subtypes $0F and $10 select the four fields at $06:E82B and $06:E82F, in resource, group, selector and routing order."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "id": "x1-shared-839387",
+  "game": "X1",
+  "title": "Normal Rolling Shield startup before the first opposing-slot test",
+  "summary": "X1 USA v1.0, $83:9387 at headerless file offset $019387. The ordinary $09 weapon enters this state from $83:9349 with +$02=0, D at its $40-byte slot, DBR=$86 and byte accumulator and indices. This closes the interval between initialization and movement in x1-rolling-shield. Count one weapon visit per age, with the slot initialized at age 0. At age 1 the helper selects sequence 0. The marker first becomes negative during age 3, already after that visit tested its sign. Age 4 schedules movement and advances the old sequence. Age 5 unlocks opposing contact through $83:93AE without translation. The first movement occurs at age 6.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-rolling-shield.md",
+    "docs/parity/native-code/x1/x1-bosspider.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0e.md",
+    "XSharp/Engine/Players/X1RollingShieldControl.cs",
+    "XSharp/Engine/Players/X1RollingShieldData.g.cs",
+    "XSharp/Engine/Entities/Weapons/X1RollingShieldWeapon.cs",
+    "XSharp.Tests/RollingShieldTests.cs",
+    "tools/parity/test_x1_bank83_weapons.py",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-dispatch/x3.md",
+    "tools/parity/test_x1_rolling_start.py"
+  ],
+  "blocks": [
+    {
+      "at": "839387",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First visit or existing startup. The table caller remains in x1-rolling-shield.",
+      "notes": {
+        "839387": "Read the one-byte initialization latch, setting N/Z.",
+        "839389": "Every nonzero latch reaches the marker test.",
+        "83938B": "Set +$03 to one. This is a latch, not an even offset into the next state table.",
+        "83938D": "Pass sequence zero to the common animation selector.",
+        "83938F": "Group $48 resolves through $AF:A0D8 to $AF:C289. Its first relative word selects $AF:C28D with duration two.",
+        "839393": "Return to $83:934C with +$30=2 still gating opposing slots."
+      }
+    },
+    {
+      "at": "839394",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the prior marker before advancing the active script.",
+      "notes": {
+        "839394": "Inspect the marker already published at +$0F.",
+        "839396": "Bit 7 clear includes all values $00..7F. Advance even when the low bits are nonzero.",
+        "839398": "Select movement state 2 on a negative marker.",
+        "83939A": "Write +$02 for the next pass.",
+        "83939C": "Select substate zero of the movement table. Its first visit will clear +$30 and select sequence 1.",
+        "83939E": "Both branches call the animation clock. The transition visit reduces the terminal entry at $AF:C290 from $FF to $FE.",
+        "8393A2": "Return with the ordinary caller still responsible for opposing checks, terrain, visibility and the state snapshot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "State offset zero here or two on the transition. No movement occurs during the write.",
+      "refs": [
+        "83939A"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Initialization latch in this state, reset for the movement substate.",
+      "refs": [
+        "839387",
+        "83938B",
+        "83939C"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior animation marker. The sign bit alone drives the transition.",
+      "refs": [
+        "839394"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Countdown updated through the sequence helpers. Ages 1 through 5 end at 2, 1, 255, 254 and 1.",
+      "refs": [
+        "83938F",
+        "83939E"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-local script cursor. The next action switches from startup to $AF:C295.",
+      "refs": [
+        "83938F",
+        "83939E"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $48 set by the initializer.",
+      "refs": [
+        "83938F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "839390",
+      "width": 3,
+      "target": "848F07",
+      "use": "83938F",
+      "meaning": "Select startup sequence zero and return to the weapon state."
+    },
+    {
+      "at": "83939F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83939E",
+      "meaning": "Advance the existing animation sequence after the sign test."
+    }
+  ],
+  "gaps": [
+    "Regression case. On the base stage 12 foreground, launch from pose zero at (128,39). With matching opposing boxes the earliest deletion occurs at age 5 when opponent +$28 is nonzero. A zero value retains it. In both directions the first displacement at age 6 is four pixels horizontally and 64 subpixels downward. The captured +$20 is $BF02 after the terrain pass. The opposing comparison used $BF0C earlier in the same visit.",
+    "X1RollingShieldControl.Begin selects sequence zero immediately. RollingShieldTests expects Active after three Step calls. X1RollingShieldWeapon skips its spawn frame and tests the earlier Active value before moving, putting first movement on its fourth eligible call. At equal age zero this is two visits ahead of the ROM for both contact and motion. Verify spawn-to-scheduler alignment before assigning a frame delta to a live run.",
+    "ID $09 in the corresponding directories enters ordinary Silk Shot at X2 $01:9181 and a Triad Thunder node at X3 $01:9A0B. The sequence and timing above apply to X1 only. Enemy damage and charged shield cancellation remain separate."
+  ]
+}

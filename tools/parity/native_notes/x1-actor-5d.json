@@ -22,7 +22,11 @@
     "docs/parity/native-code/x1/x1-actor-5f.md",
     "docs/parity/native-code/x1/x1-rangda-bangda.md",
     "docs/parity/native-code/x1/x1-actor-62.md",
-    "docs/parity/native-code/x1/x1-service-8196dc.md"
+    "docs/parity/native-code/x1/x1-service-8196dc.md",
+    "tools/parity/test_x1_strip_flash.py",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/native-code/x1/x1-actor-61.md",
+    "tools/parity/native_hdma_tables.py"
   ],
   "blocks": [
     {
@@ -563,9 +567,11 @@
       "role": "Set up the burst phase.",
       "notes": {
         "88ABF3": "Select the burst update.",
-        "88ABF7": "Load 255. A separate command precedes recentering."
+        "88ABF7": "Load 255 before publishing the transition request.",
+        "88ABF9": "Select parameter two for the CPU command ring.",
+        "88ABFB": "Supply its command byte. The next block issues the call."
       },
-      "count": 4
+      "count": 6
     },
     {
       "at": "88ABFD",
@@ -614,13 +620,13 @@
       "at": "88AC42",
       "m": 8,
       "x": 8,
-      "role": "Configure the window and start the flash timer.",
+      "role": "Configure indirect HDMA and start the flash timer.",
       "notes": {
         "88AC44": "Set the next step to six.",
         "88AC46": "Save the data bank before block moves change it.",
         "88AC52": "Move seven configuration bytes from $86:D526 to $00:0AA1. Block length is A plus one.",
         "88AC5E": "Move ten further bytes from $86:D52D to $00:0B22.",
-        "88AC61": "Clear the 224-byte window buffer with word registers.",
+        "88AC61": "Clear the 224-byte COLDATA buffer with word registers.",
         "88AC66": "Restore the previous data bank.",
         "88AC69": "Set the control byte to $3F.",
         "88AC6C": "Clear the first level byte.",
@@ -644,14 +650,15 @@
       "count": 10
     },
     {
-      "at": "88AC92",
+      "at": "88AC90",
       "m": 8,
       "x": 8,
       "role": "CPU command handoff.",
       "notes": {
+        "88AC90": "Only pre-decrement $B0 reaches this neutral-parameter request.",
         "88AC92": "Return to the same timer decrement. The pre-decrement comparison fires on t632."
       },
-      "count": 1
+      "count": 2
     },
     {
       "at": "88AC96",
@@ -660,12 +667,12 @@
       "role": "Switch to fading on expiry.",
       "notes": {
         "88AC96": "Decrement once regardless of clock parity.",
-        "88AC9A": "A nonzero post-decrement count selects one of the two window updates.",
+        "88AC9A": "A nonzero post-decrement count selects one of the two COLDATA updates.",
         "88AC9E": "Select fade step eight.",
         "88ACA2": "Set the first level byte to 31.",
         "88ACA5": "Set the second to 31.",
         "88ACA8": "Set the third to 31.",
-        "88ACAB": "Clear the first window-control byte."
+        "88ACAB": "Disable channel 7 by clearing its descriptor enable byte."
       },
       "count": 11
     },
@@ -833,7 +840,7 @@
       "at": "88AD92",
       "m": 8,
       "x": 8,
-      "role": "Shift the narrow window from the middle outward.",
+      "role": "Shift the narrow COLDATA band from the middle outward.",
       "notes": {
         "88AD9E": "Copy 112 bytes forward from $7F:D001 to $7F:D000.",
         "88ADAA": "Copy 111 bytes backward from $7F:D0DE to $7F:D0DF.",
@@ -860,7 +867,7 @@
       "at": "88ADFC",
       "m": 16,
       "x": 16,
-      "role": "Initialize the window buffer.",
+      "role": "Initialize the COLDATA buffer.",
       "notes": {
         "88ADFC": "Start at offset 222.",
         "88AE02": "Write a zero word at each even offset.",
@@ -1107,7 +1114,7 @@
       "base": "Room actor direct page",
       "offset": "+$3D",
       "size": 1,
-      "meaning": "Window intensity from 1 to 31. The window writers combine it with $E0.",
+      "meaning": "Fixed-color intensity from 1 to 31. OR with $E0 enables all three components.",
       "refs": [
         "88AC71",
         "88AC82",
@@ -1418,7 +1425,7 @@
       "base": "WRAM bank $7F",
       "offset": "$D000",
       "size": 224,
-      "meaning": "Window work area cleared in words. The two update routines move bytes in opposite directions before inserting the current encoded intensity.",
+      "meaning": "COLDATA work area cleared in words. The two update routines move bytes in opposite directions before inserting the current encoded intensity.",
       "refs": [
         "88AE02",
         "88AD9E",
@@ -1428,6 +1435,27 @@
         "88ADD1",
         "88ADDB",
         "88ADF7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AA1",
+      "size": 7,
+      "meaning": "First HDMA descriptor for channel 7. The initial byte enables it, then the remaining six bytes select $40, $32, $00:0AD2 and bank $7F.",
+      "refs": [
+        "88AC4C",
+        "88AC52",
+        "88ACAB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B22",
+      "size": 10,
+      "meaning": "Staged indirect runs copied to $0AD2 on ordinary publication. Pointers target $7F:D000, $7F:D070, $7F:D0E0.",
+      "refs": [
+        "88AC58",
+        "88AC5E"
       ]
     }
   ],
@@ -1830,7 +1858,7 @@
       "bank": "88",
       "target": "88AC42",
       "use": "88ABE2",
-      "meaning": "Initialize window at byte offset $04."
+      "meaning": "Initialize HDMA at byte offset $04."
     },
     {
       "at": "88ABEB",
@@ -1894,7 +1922,7 @@
       "bank": "88",
       "target": "88AD92",
       "use": "88AC73",
-      "meaning": "Initial narrow window update."
+      "meaning": "Initial single-byte central update."
     },
     {
       "at": "88AC93",
@@ -1974,6 +2002,27 @@
     "Choose draws a round count and can issue an attack in the same managed update. The native count and command are separate dispatches. When either eye has retired the native reduced command is written through both saved addresses, even if both eyes are gone. The managed code targets a surviving eye or skips to the nose. The right address is inactive at t136 but receives the reduced command. A test replacement also receives the write. The ordinary trace later reuses both slots for walls.",
     "MoveWalls requires capacity for two actors and waits for both. The native allocator can leave a partial pair and one shared completion write can release the wait. While in the nose phase, a negative nose flag resets the native room to eye selection. Managed code checks the active eyes after the nose stops being busy. Test alternate destruction orders and the managed wall scheduler against the one-wall result.",
     "The managed victory test checks the live HP sum. Native entry combines three flags and also checks masked player HP. RangdaRoom uses a local 255 countdown for 63 explosion attempts, with two explicit position draws in OnThink. The tested ROM alignment has 64 attempts and three draws before allocation. The managed fade has a fixed 62 visits. The native even-clock fade takes 61 or 62. Compare the full RNG stream and rendered result independently.",
-    "Controlled CPU visits from $80:D267 with DBR $86 and M8/X8. The fixture holds $1F19=1, drives the actors before the small slots, sets target HP to one at each launch and reserves small capacity with nonzero header words. The APU worker is observed by selector only. A single free effect slot reaches $84:A46D, where the probe stops. These times omit live weapon travel, player input, NMI and display delivery."
+    "Controlled CPU visits from $80:D267 with DBR $86 and M8/X8. The fixture holds $1F19=1, drives the actors before the small slots, sets target HP to one at each launch and reserves small capacity with nonzero header words. The APU worker is observed by selector only. A single free effect slot reaches $84:A46D, where the probe stops. These times omit live weapon travel, player input, NMI and display delivery.",
+    "The missing immediate operands at $88:ABF9 (file $042BF9) and $88:AC90 (file $042C90) are CPU control inputs. Offset zero at $88:ABE0 first publishes a pair with Y=2 through $80:887F, then recenters. Beginning with $0BA3=$1E writes $02F6 to $0B90 and wraps the cursor to zero. The later $80:88CD uses neutral Y instead. Its $21 command occurs only at the pre-decrement count $B0. That same update selects the wide helper using the post-decrement count $AF. Compare $B1, $B0 and $AF in test_x1_strip_flash.py.",
+    "Rangda starts the flash at t615 and the D-Rex child at t544. The independent flash probe enters with D=$0E68 or $0EA8, M8/X8, DBR=$86, clock $0B9C=t modulo 256, black initial fixed color, no other channels and $00C9=0. It follows Rangda through $88:ABE0 and D-Rex through $88:BC30/$BC6C, stopping at the latter’s pose submission. The native display producer at $80:83D9 publishes channel 7 through $4370..$4374 and $4377. The two block moves use the same 17 source bytes ($86:D526..D536, file $035526..035536) in both fights. $0B22 stages to $0AD2. The first two indirect runs use $7F:D000 and $7F:D070. The trailing one-byte run points to $7F:D0E0, which keeps a sentinel in this test. It is excluded from the 224-position profile.",
+    "The first buffer has a single $E1 update at index 112. A zero byte selects no COLDATA component, so with the tested starting color the first 112 transfer positions remain black and the last 112 hold level one. The predicted level concerns transfer ordinals. A physical scanline, final pixel color or actual HDMA start time is not inferred. $2131=$3F requests fixed-color addition in this fixture. Both clocks reach a nonzero level at all 224 positions 28 visits after setup. The maximum first reaches 31 at t674 for Rangda and t604 for D-Rex. Every position reaches 31 at t688 and t618. At t807 and t736 respectively the owner clears the channel descriptor and fills all three ordinary components with 31. D-Rex also increments $1F3F.",
+    "The two copies in $88:ADB9 overlap. Seed byte i with i. MVN first moves 8..116 to 0..108. MVP then moves 105..213 to 115..223 in reverse order. After filling indices 108..115 with the new level, indices 116..118 contain original 114..116. Index 119 resumes with original 109. At the clock-aligned first wide visit, t632 for Rangda and t561 for D-Rex, the predicted levels at indices 0, 112 and 223 are 0/10/1 versus 0/9/1. The maximum differs because only even clock ticks advance +$3D.",
+    "RangdaRoom checks the same pre-decrement value 176 but uses a single Fade level on each layout. That source path has neither the 224-position variation nor the copy overlap. Matching the maximum alone would not reproduce the regional effect. Live display timing, inherited PPU state, transfer 225 and final colors remain separate checks."
+  ],
+  "dataReads": [
+    {
+      "at": "86D526",
+      "use": "88AC52",
+      "count": 7,
+      "stride": 1,
+      "meaning": "One enabled channel descriptor, mode $40 for indirect HDMA to COLDATA, source $00:0AD2 and indirect data in bank $7F."
+    },
+    {
+      "at": "86D52D",
+      "use": "88AC5E",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Three indirect runs and a terminator. Two runs request 112 single bytes each. One further transfer reads from $7F:D0E0 outside the 224-byte update buffer."
+    }
   ]
 }

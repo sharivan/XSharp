@@ -1,0 +1,259 @@
+{
+  "id": "x3-shared-059948",
+  "game": "X3",
+  "title": "Kaiser Sigma resource grants, BG2 selection and combat gate",
+  "summary": "$05:9948 (headerless file offset $029948). Type three $5F can succeed $5E in the same slot. It has no independent stage placement. The two raw zero offsets at $05:9904 and $05:9937 choose words $05:9909 and $05:993C. D points at the body, DBR=$06, M=X=8. The first two workers reuse slot $10. Opening actions then wait for player position, a timer, a marker, a window, timer underflow, two palette ranges and HP, in that order. This note joins x3-pool-f527-38 and x3-shared-05979c at the missing execution intervals. No sprite renderer is required to distinguish the state gates.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/bosses/X3.md",
+    "docs/parity/native-placements/x3.md",
+    "docs/parity/native-code/x3/x3-shared-05979c.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "tools/parity/test_x3_sigma_defeat.py",
+    "docs/parity/native-code/x3/x3-pool-f527-38.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-2d.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-event-11.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-service-02e016.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "docs/parity/native-code/x3/x3-shared-0084bc.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/KaiserSigma.cs"
+  ],
+  "blocks": [
+    {
+      "at": "059948",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Submit one job and latch step one before returning.",
+      "notes": {
+        "05994A": "Any nonzero step bypasses this initializer.",
+        "059952": "Write just the low byte of the horizontal offset and clear the low byte of the vertical offset.",
+        "059958": "The odd step is a flag here. No pointer table consumes it.",
+        "05995A": "Preserve P and D. PEA and PLD select direct page zero.",
+        "059962": "Queue selector $DA before the scheduler runs $00:B51C.",
+        "059969": "Restore actor D, then restore P including the original byte widths."
+      }
+    },
+    {
+      "at": "05996B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Balanced return after PLP.",
+      "notes": {
+        "05996B": "Return to the ordinary type-three walker."
+      }
+    },
+    {
+      "at": "05996C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Time the gap before the second resource request.",
+      "notes": {
+        "05996E": "Test before decrement. Value one becomes zero and returns. This path does not inspect $0040."
+      }
+    },
+    {
+      "at": "059973",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Submit a separate slot-$10 job.",
+      "notes": {
+        "059975": "Action two, primary zero, step zero. Clear +$37 as well.",
+        "05997F": "The deferred job uses selector three.",
+        "059982": "The tail wrapper posts $00:B1FC and returns to the walker. The next visit waits at $05:9986 while $0040 is nonzero."
+      }
+    },
+    {
+      "at": "059A6C",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Action eight expiry at $05:9A5E, after the horizontal test and sixty decrements.",
+      "notes": {
+        "059A6E": "Immediate BG2SC write to $06:2108. Bits 7..2 choose word address $5800. Both size bits are zero.",
+        "059A73": "The offset low bytes now hold $4C and zero.",
+        "059A7D": "Issue command $41.",
+        "059A83": "Select animation $10. The next phase uses its +$0F sign marker."
+      }
+    },
+    {
+      "at": "059AC2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Step zero through the $05:9A9A table has already cleared one palette row and advanced to two.",
+      "notes": {
+        "059AC4": "Supply the $33 dialogue index to the plain window allocator.",
+        "059AC7": "The tested sequence uses $1838. Effect $38 is already at $1818. Return at $05:9ACB."
+      }
+    },
+    {
+      "at": "059B12",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Step eight at $05:9AA2 (file $029B12 for the handler).",
+      "notes": {
+        "059B12": "Decrement the byte before checking. Nonzero branches to RTS at $05:9B4C.",
+        "059B1C": "The bit 7 marker does not contribute to the count.",
+        "059B20": "Only the pre-increment value 32 exits.",
+        "059B25": "Count as a dirty HP byte just like $5E.",
+        "059B29": "One $15 cue request for each mutation."
+      }
+    },
+    {
+      "at": "059B2E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Enter the main phase. Control proceeds to $05:9B42 in x3-shared-0084bc.",
+      "notes": {
+        "059B30": "Primary two. Both subordinate bytes become zero.",
+        "059B36": "Clear +$3C and the shared progress byte.",
+        "059B3B": "Replace the two completion bits in $1F57 with $20. Also restore damage row $20 in +$28.",
+        "059B3F": "The continuation releases the player and offers request $2E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Primary, action, step. Odd step one is used only at initial entry.",
+      "refs": [
+        "059948",
+        "059958",
+        "059977",
+        "059979",
+        "059B30"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "HP with dirty bit, followed by the damage row.",
+      "refs": [
+        "059B1A",
+        "059B25",
+        "059B3D"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Time to post, then later the HP divider. The first counter tests before decrement, the last one after it.",
+      "refs": [
+        "05994E",
+        "05996C",
+        "059970",
+        "059B12",
+        "059B18"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$00F2",
+      "size": 1,
+      "meaning": "First job selector, set to $DA with D zero.",
+      "refs": [
+        "059962"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Second job selector, set to three after the delay.",
+      "refs": [
+        "05997F",
+        "059982"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$1EA2",
+      "size": 1,
+      "meaning": "Low offset byte changes from $80 to $4C.",
+      "refs": [
+        "059952",
+        "059A73"
+      ]
+    },
+    {
+      "base": "MMIO",
+      "offset": "$2108",
+      "size": 1,
+      "meaning": "BG2 map selection, direct write by the main actor code.",
+      "refs": [
+        "059A6E"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "The two palette completion bits are repurposed on entry to combat.",
+      "refs": [
+        "059B3F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "059966",
+      "width": 3,
+      "target": "00B4FF",
+      "use": "059965",
+      "meaning": "Post the first resource worker."
+    },
+    {
+      "at": "059983",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "059982",
+      "meaning": "Install the second resource worker after sixteen returns."
+    },
+    {
+      "at": "059A7E",
+      "width": 3,
+      "target": "01802B",
+      "use": "059A7D",
+      "meaning": "Command producer."
+    },
+    {
+      "at": "059A84",
+      "width": 3,
+      "target": "04B967",
+      "use": "059A83",
+      "meaning": "Initialize the marker sequence."
+    },
+    {
+      "at": "059AC8",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "059AC7",
+      "meaning": "Window allocator."
+    },
+    {
+      "at": "059B2A",
+      "width": 3,
+      "target": "01802B",
+      "use": "059B29",
+      "meaning": "HP cue producer."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_sigma_opening.py starts $5F directly without inherited color targets. With fixed camera (1792,2560) and player X=$0740, slot $10 runs $00:B51C over t0..1 (two grants) and $00:B1FC over t17..26 (ten). Actor visits t18..26 still observe activity two before the worker grant. At t27 the owner can proceed. At t28 three children $44 have subtypes 4, 0, 2 in ascending slots with +$3E=$0D18. The body is at (1972,2688).",
+    "The player-X gate passes at t29. The BG2SC store follows at t89. Window $33 is requested at t128. Mapped bit 7 and one grant per scan give 187 grants for slot $30 over t219..405. The owner observes completion at t456, loads 60, sees zero at t516 and reacts to $FF at t517. The first palette bit arrives at t520, the second at t760. Step eight begins at t761. HP increments t763..825. Combat begins t827. Command dispatch at $00:84BC is suppressed by $1FB2=1.",
+    "The colors and alignment of $09CB affect the wait. A separate control begins with two black ranges. Target red levels two and three at their first words yield $1F57=0,0,1,3 on clocks 8,16,24,32. An extra equal comparison is required for each bit. On clock 33 the owner consumes both bits. Actual predecessor colors, stalls and input may change the absolute count.",
+    "XSharp. KaiserSigma.cs is an empty Boss subclass. The baseline in docs/bosses/X3.md leaves the ID open. The tested transformation in test_x3_sigma_defeat.py establishes the $5E to $5F handoff and these separate tests establish its opening. They do not trace a continuous fight from stage entry or a live PPU update."
+  ]
+}

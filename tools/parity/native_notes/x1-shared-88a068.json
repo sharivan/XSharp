@@ -1,0 +1,484 @@
+{
+  "id": "x1-shared-88a068",
+  "game": "X1",
+  "title": "Spark Mandrill running punch, stationary fallback and impact gates",
+  "summary": "X1 USA v1.0, $88:A068 at headerless file offset $042068. Type 3 actor $31 enters combat action offset $04 through $88:9D78 and the $88:9E30 table word. The shared $88:A059 dispatch reaches the four substates here. The fifth, recovery at $88:A15E, and the outer post-action damage interrupts remain in x1-spark-mandrill. Execute in byte A and byte indices with D at the boss record ($0E68 in the tests), DBR=$86. The paired stage 06 probes use the real event 94 entrance and map, a fixed camera and player invulnerability. They follow the actor through the first choice request, independently of defeat.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/parity/native-code/x1/x1-shared-88a334.md",
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-actor-62.md",
+    "docs/parity/native-code/x1/x1-pool-f793-00.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs",
+    "XSharp.Bosses.X1/Controllers/MandrillContact.cs",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "tools/parity/test_x1_mandrill_rush.py"
+  ],
+  "blocks": [
+    {
+      "at": "88A05B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared jump instruction after loading +$03. Only the first four entries are additional here.",
+      "notes": {
+        "88A05B": "Indexed indirect JMP in PBR $88. Each handler returns through the existing action JSR."
+      }
+    },
+    {
+      "at": "88A068",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 0. Stop on the first raw material at least $34. The offsets are signed bytes.",
+      "notes": {
+        "88A068": "Resolve facing from the player integer X. Equality faces right.",
+        "88A06C": "Probe at the actor Y by clearing the vertical offset.",
+        "88A071": "Shift the facing bit into carry.",
+        "88A072": "LDA keeps C. Start with +34.",
+        "88A074": "Carry set uses the positive sign.",
+        "88A076": "Otherwise use -34.",
+        "88A078": "Write the first signed X offset.",
+        "88A07A": "Map sample through the ordinary actor adapter.",
+        "88A07E": "Unsigned full-byte comparison. Bit 7 alone also blocks.",
+        "88A080": "When blocked, jump directly to animation 16.",
+        "88A082": "Prepare +50.",
+        "88A084": "Recover the prior sign from +$29.",
+        "88A088": "Use -50 on the left.",
+        "88A08A": "Publish the second offset.",
+        "88A08C": "Read the next map cell, possibly the same as the final sample.",
+        "88A092": "Skip the last sample on carry set.",
+        "88A094": "Prepare +56.",
+        "88A096": "Reuse the second offset sign.",
+        "88A09A": "Use -56 on the left.",
+        "88A09C": "Keep the last tested signed offset.",
+        "88A09E": "Read the third material.",
+        "88A0A4": "A carry-clear result permits the moving route."
+      }
+    },
+    {
+      "at": "88A0A6",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Commit to a moving punch without translating on this visit.",
+      "notes": {
+        "88A0A8": "Start sequence $0A.",
+        "88A0AF": "Extract the facing bit again.",
+        "88A0B0": "Widen A only. Carry still selects the sign.",
+        "88A0B2": "Positive four pixels per movement step.",
+        "88A0B7": "Negative four pixels.",
+        "88A0BA": "Store both signed velocity bytes.",
+        "88A0BC": "Restore byte A before the substate store.",
+        "88A0C0": "Substate 2 starts on the next action visit."
+      }
+    },
+    {
+      "at": "88A0C3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Blocked route. The previous velocity word is retained but unused.",
+      "notes": {
+        "88A0C5": "Select stationary substate 4.",
+        "88A0C9": "Initialize sequence $10."
+      }
+    },
+    {
+      "at": "88A0CE",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 2. Advance first. A negative marker permits a four-pixel stride.",
+      "notes": {
+        "88A0CE": "Advance even on stationary windup visits.",
+        "88A0D2": "Test the resulting marker.",
+        "88A0D4": "Without the sign bit still run the fist test below.",
+        "88A0D6": "Add the velocity to the 24-bit horizontal coordinate.",
+        "88A0DA": "Use a word for the temporary terrain descriptor.",
+        "88A0DF": "Install $86:CFD1 before the terrain pass.",
+        "88A0E3": "Resolve terrain including side correction.",
+        "88A0E9": "Only low contact bits 0 and 1 indicate a wall.",
+        "88A0EB": "No wall skips the impact setup.",
+        "88A0EF": "Select impact sequence $0B.",
+        "88A0F5": "Enter impact substate 6.",
+        "88A0F9": "Load 30 visits.",
+        "88A0FB": "A still contains 30. Request horizontal shake and continue into the fist test."
+      }
+    },
+    {
+      "at": "88A0FF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Moving punch contact, before the outer body test.",
+      "notes": {
+        "88A104": "Replace the terrain descriptor with $86:CFD6.",
+        "88A108": "Submit the fist. The outer action caller will restore a pose-specific body descriptor."
+      }
+    },
+    {
+      "at": "88A10D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 4. Stationary punch uses any nonzero marker and omits the extra fist test.",
+      "notes": {
+        "88A10D": "Advance the stationary animation.",
+        "88A113": "A zero marker keeps waiting.",
+        "88A117": "A positive one is sufficient to enter impact.",
+        "88A11B": "Start the same 30-visit timer.",
+        "88A11D": "Request horizontal shake and return."
+      }
+    },
+    {
+      "at": "88A122",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 6. Check the fist and advance before consuming one impact visit.",
+      "notes": {
+        "88A124": "Use the temporary fist pointer again.",
+        "88A12B": "The last impact visit still tests contact.",
+        "88A12F": "Advance the current animation.",
+        "88A133": "Decrement the impact countdown.",
+        "88A135": "Only remaining visits may request stagger.",
+        "88A139": "Select the already-reviewed recovery substate 8.",
+        "88A13D": "Start sequence zero.",
+        "88A143": "Recover for 32 visits before the next choice."
+      }
+    },
+    {
+      "at": "88A146",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only non-final impact visits can request a 32-visit player state.",
+      "notes": {
+        "88A149": "Reject a nonzero $0C32.",
+        "88A14E": "Extract player side-contact bits.",
+        "88A150": "A vertical contact alone is insufficient.",
+        "88A155": "Reject $0C2F with its sign bit set.",
+        "88A159": "Write $20 to $0C2D and select player state $36, substate zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even action substate. Values 0, 2, 4, 6 and 8 select the five table words.",
+      "refs": [
+        "88A0C0",
+        "88A0C5",
+        "88A0F5",
+        "88A117",
+        "88A139"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Post-advance marker. Running checks sign. Stationary checks nonzero.",
+      "refs": [
+        "88A0D2",
+        "88A111"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6. Equality with the player selects positive X.",
+      "refs": [
+        "88A06E",
+        "88A0AC"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed subpixels, loaded only for the moving choice.",
+      "refs": [
+        "88A0BA",
+        "88A0D6"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset, overwritten by the outer body action before the weapon check.",
+      "refs": [
+        "88A0DF",
+        "88A104",
+        "88A127"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe offsets X and Y. Y is zero in all three admission probes.",
+      "refs": [
+        "88A06C",
+        "88A078",
+        "88A08A",
+        "88A09C"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits 0 and 1 identify side contact after the terrain sweep.",
+      "refs": [
+        "88A0E7"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Impact countdown 30 followed by 32 recovery visits.",
+      "refs": [
+        "88A0F9",
+        "88A11B",
+        "88A133",
+        "88A143"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C32",
+      "size": 1,
+      "meaning": "Player delay gate. A nonzero value prevents the state request.",
+      "refs": [
+        "88A146"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C06",
+      "size": 1,
+      "meaning": "Player contact byte. At least one of the two low bits must be set.",
+      "refs": [
+        "88A14B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C2F",
+      "size": 1,
+      "meaning": "Player status. Only the sign bit is tested here.",
+      "refs": [
+        "88A152"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C2D",
+      "size": 1,
+      "meaning": "Duration 32 sent through the state request, independently of the remaining impact countdown.",
+      "refs": [
+        "88A159"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88A05E",
+      "width": 2,
+      "bank": "88",
+      "target": "88A068",
+      "use": "88A05B",
+      "meaning": "Resolve facing and test the three forward samples."
+    },
+    {
+      "at": "88A060",
+      "width": 2,
+      "bank": "88",
+      "target": "88A0CE",
+      "use": "88A05B",
+      "meaning": "Moving punch windup and subsequent strides."
+    },
+    {
+      "at": "88A062",
+      "width": 2,
+      "bank": "88",
+      "target": "88A10D",
+      "use": "88A05B",
+      "meaning": "Stationary punch."
+    },
+    {
+      "at": "88A064",
+      "width": 2,
+      "bank": "88",
+      "target": "88A122",
+      "use": "88A05B",
+      "meaning": "Impact and possible player stagger."
+    },
+    {
+      "at": "88A069",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "88A068",
+      "meaning": "Resolve facing from the player integer X. Equality faces right."
+    },
+    {
+      "at": "88A07B",
+      "width": 3,
+      "target": "8490A0",
+      "use": "88A07A",
+      "meaning": "Map sample through the ordinary actor adapter."
+    },
+    {
+      "at": "88A08D",
+      "width": 3,
+      "target": "8490A0",
+      "use": "88A08C",
+      "meaning": "Read the next map cell, possibly the same as the final sample."
+    },
+    {
+      "at": "88A09F",
+      "width": 3,
+      "target": "8490A0",
+      "use": "88A09E",
+      "meaning": "Read the third material."
+    },
+    {
+      "at": "88A0A9",
+      "width": 3,
+      "target": "848F07",
+      "use": "88A0A8",
+      "meaning": "Start sequence $0A."
+    },
+    {
+      "at": "88A0CA",
+      "width": 3,
+      "target": "848F07",
+      "use": "88A0C9",
+      "meaning": "Initialize sequence $10."
+    },
+    {
+      "at": "88A0CF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A0CE",
+      "meaning": "Advance even on stationary windup visits."
+    },
+    {
+      "at": "88A0D7",
+      "width": 3,
+      "target": "82823E",
+      "use": "88A0D6",
+      "meaning": "Add the velocity to the 24-bit horizontal coordinate."
+    },
+    {
+      "at": "88A0E4",
+      "width": 3,
+      "target": "8491BE",
+      "use": "88A0E3",
+      "meaning": "Resolve terrain including side correction."
+    },
+    {
+      "at": "88A0F0",
+      "width": 3,
+      "target": "848F07",
+      "use": "88A0EF",
+      "meaning": "Select impact sequence $0B."
+    },
+    {
+      "at": "88A0FC",
+      "width": 3,
+      "target": "84A311",
+      "use": "88A0FB",
+      "meaning": "A still contains 30. Request horizontal shake and continue into the fist test."
+    },
+    {
+      "at": "88A109",
+      "width": 3,
+      "target": "849B03",
+      "use": "88A108",
+      "meaning": "Submit the fist. The outer action caller will restore a pose-specific body descriptor."
+    },
+    {
+      "at": "88A10E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A10D",
+      "meaning": "Advance the stationary animation."
+    },
+    {
+      "at": "88A11E",
+      "width": 3,
+      "target": "84A311",
+      "use": "88A11D",
+      "meaning": "Request horizontal shake and return."
+    },
+    {
+      "at": "88A12C",
+      "width": 3,
+      "target": "849B03",
+      "use": "88A12B",
+      "meaning": "The last impact visit still tests contact."
+    },
+    {
+      "at": "88A130",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A12F",
+      "meaning": "Advance the current animation."
+    },
+    {
+      "at": "88A13E",
+      "width": 3,
+      "target": "848F07",
+      "use": "88A13D",
+      "meaning": "Start sequence zero."
+    },
+    {
+      "at": "88A15A",
+      "width": 3,
+      "target": "84A008",
+      "use": "88A159",
+      "meaning": "Write $20 to $0C2D and select player state $36, substate zero."
+    },
+    {
+      "at": "88A0DD",
+      "width": 2,
+      "bank": "86",
+      "target": "86CFD1",
+      "use": "88A0DC",
+      "meaning": "Terrain center left offset -29, vertical offset -28, horizontal and vertical half extents 12 and 15. The X offset mirrors with facing."
+    },
+    {
+      "at": "88A102",
+      "width": 2,
+      "bank": "86",
+      "target": "86CFD6",
+      "use": "88A101",
+      "meaning": "Fist center left offset -24, vertical offset -4. Half extents 24 and 7. A right-facing test mirrors the center."
+    },
+    {
+      "at": "88A125",
+      "width": 2,
+      "bank": "86",
+      "target": "86CFD6",
+      "use": "88A124",
+      "meaning": "Fist center left offset -24, vertical offset -4. Half extents 24 and 7. A right-facing test mirrors the center."
+    }
+  ],
+  "gaps": [
+    "Regression case. Visit 430 at (7632,930) with player X=7576 accepts all three samples. The first movement is visit 434. Visit 469 ends at X=7488, then visit 470 attempts one more stride and resolves the side hit at the same X. Shake starts at 470, recovery at 500, and the next choice at 532. A tie at X=7632 faces the other way and fails the first probe. This version stays in place with impact at 460, recovery at 490 and choice at 522.",
+    "The isolated fist test with player descriptor $A552 and boss (128,128) accepts player X within 30 pixels of 104 or 152 depending on facing and Y within 21 of 125, both inclusive. Tests stop at the hit branch before damage. They do not establish every potential victim or the result of simultaneous body and weapon contacts.",
+    "SparkMandrillControl tests the same raw thresholds and distinguishes marker sign from nonzero. MandrillContact provides the same mirrored rectangles and the managed Intersects predicate includes both edges. The engine samples all three materials up front and additionally requires CanBeCapturedBy and TryCapture for stagger. No independent runtime result for occupied capture ownership or repeated player requests is inferred."
+  ]
+}

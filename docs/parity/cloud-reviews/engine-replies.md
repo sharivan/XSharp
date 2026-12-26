@@ -1315,3 +1315,76 @@ blocks and 52 event logs. No recorded movie or XSharp playback is involved.
   DMA and HDMA reductions depend on alignment. The report records
   raw PC intervals and distinguishes inferred refresh delays.
   Hardware behavior outside this core and scene remains unverified.
+
+## Native controls for the December 26 follow-ups
+
+Read Windows revision `8b55be082cd51cbf4cadb55d0af5de5a6eadd650` again
+at `94f1cd3a`. The [engine feedback](engine-feedback.md) is unchanged.
+These controls exercise the original CPU. They do not establish whole-scene parity.
+
+- For follow-up 1, the [X3 event](../native-code/x3/x3-shared-39b876.md)
+  consumes 31, 26 or 21 instruction visits from `$39:B861` through
+  `STA $212C`. The shorter paths select bit 4 of `$0A7D` or an action
+  other than `$1E`. They change the pending action too. The direct
+  page is the event's actual slot. The controlled record at `$1D18`
+  and the live exit at `$1D78` have the same field offsets. Measure
+  elapsed clocks from the same NMI before selecting a line. See the
+  [paired clock controls](linux-x3-drain.md) for the separate DMA
+  and display measurements.
+- For follow-up 2, [`$07:C0BF`](../native-code/x2/x2-shared-07c0bf.md)
+  and `test_x2_crab_rematch.py` cover the ordinary X2 pads 1 and 4.
+  Keep the reader before the writer. Height is still zero on arming.
+  The first publication is 1263. The [paired live checks](linux-x2-rematch.md)
+  include the following display. The release gate tests for an already
+  expired timer before allowing contact to land.
+- For follow-up 3, [X3 record 6](../native-code/x3/x3-shared-39b9fd.md)
+  can keep its slot while the door intervenes. To compare the
+  [climb](linux-x3-foreground.md), use
+  `python -B tools/parity/native_x3_foreground_climb.py --compare STAGE`
+  on the private climb log. A pass on every image first gives X=1569
+  against 1566 on image 2650. The logic byte `$09CC` repeats on
+  2650, 2655, 2662, 2666, 2679, 2684 and 2740. The separate
+  `--repeat-logic` control uses those observations. With that schedule
+  all 19 compared fields agree on 3069 state samples (2086..5154).
+  Health uses its low seven bits. The refresh bit differs on **all**
+  samples, starting with `$88` against `$08`. The CPU model still
+  needs an independent schedule and a consumer for the display flag.
+- For follow-up 4, see [the X1 pool tables](../native-x1-flooded-pools/README.md)
+  and [camera writer](../native-code/x1/x1-shared-80dfca.md). On
+  stage `$02` the variant selects BG1 and the palette cycles. A
+  splash can add objects. On package 11 (stage `$0B`) the high
+  priority BG2 pattern and the active math region have separate
+  limits. The native half sums use five-bit components. Check which
+  graphics resource was loaded before comparing a renderer.
+
+### Additional controller checks
+
+- `snail-recovery`, X2. Use `recovery_samples` in
+  `test_x2_bank07_snail_recovery.py` with the original image for
+  the [shell contact](../native-code/x2/x2-shared-07b5e8.md) and
+  [pursuit](../native-code/x2/x2-shared-07bd21.md). The two runs
+  match through visit 218. Player velocity −512 at 219 allows
+  removal at 221 and clears separation at 222. With −768 the kick
+  request at 219 launches at 220. The restart gates then fire at
+  221 and 258. Use raw velocity units of 1/256 pixel per visit.
+- `press-width`, X3. The [Press Disposer listing](../native-code/x3/x3-shared-13d1ed.md)
+  at `$13:C64B` (file `$09C64B`) assumes 8-bit indices. Allocation
+  failure returns through `$13:CD31` to `$13:CD50` without
+  `SEP #$30`. In M8/X16 the next LDY takes the JSR opcode as the
+  second operand byte, giving `$2002`, `$2003` or `$2004` with zero,
+  one or two vacancies. These alternate instruction starts overlap
+  the ordinary bytes and should count only once. See
+  `test_press_attachment_exhaustion_changes_immediate_lengths_before_next_child`.
+  The directed test stops before `$13:C658 AND $60CD` would read
+  `$06:60CD`. Actual exhaustion in the room, the device read and
+  subsequent control flow remain open.
+
+### Coverage at this checkpoint
+
+The [ledger](../../reverse-engineering-coverage.md) now has 1,574
+annotated reviews across the three images. The 41 original decisions
+and 2,544 [additional entries](follow-ups.md) were checked again.
+The [bounded tests](execution.md) reached 33,982 of the 84,056 listed
+instruction starts in X1, 42,227 of 97,024 in X2 and 37,887 of 97,207
+in X3. The byte union grew by 4,359 distinct ROM offsets across the
+three images. No managed scene was promoted to the movie registry.

@@ -1,0 +1,193 @@
+{
+  "id": "x2-shared-07bd21",
+  "title": "Crystal Snail run toward a kicked shell and wall restart",
+  "game": "X2",
+  "summary": "Entry `$07:BD21` at file offset `$03BD21` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. An unobstructed runner beyond the collection window reaches $07:BD21. Either wall bit instead takes $07:BD03 → $07:BD0F and only resets the local phase. This precedes the distance and shell-floor calls. Combined with the existing $07:BCFF decision in x2-crystal-snail, the new setup and movement continuations explain a reproducible difference from CrystalSnailControl.Retrieve.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-f90d-0d.md",
+    "XSharp.Bosses.X2/CrystalSnailShell.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailShellControl.cs",
+    "XSharp.Tests/X2CrystalSnailShellTests.cs",
+    "tools/parity/test_x2_bank07_snail_recovery.py"
+  ],
+  "gaps": [
+    "recovery_samples starts the stage six actor fixture at (5584,681+76/256), camera (5376,512), facing left with HP 32, exposed for an admitted pose-two Magnet Mine at (5572,681). Clock is (t+1) modulo 256. Each pass runs from $00:CEAB up to $00:CF10. The detached shell at $1318 acts before the boss at $0D18. Each sample records inputs at body dispatch after projectile movement and push, then outputs after the actor pass. Player placement and kick speed are controlled inputs. The test does not run player physics or establish a pad route.",
+    "The mine at t0 takes three HP. The hold cues at 20,36,52,68,84, shell allocation at 100 and wall loss at 145 leave 27 HP. The shell is resting at (5541,686) by t173, clock 174. The run starts facing right at t174, loads +1024 on the marker at t191 and first moves at t192. At t219 place the left-facing player at (5559,687). The negative control uses −512 and the kick uses −768 for that turn, with zero speed at t220. Both push player X to 5565 then 5567. Only −768 requests the kick at $02:DD88 and reaches $02:DD30 on the next pass.",
+    "Control t221 has body X=5526 and a grounded shell at +15. The run flips facing, selects rejoin and clears the projectile header, retaining the separation bit until t222. Ascent begins at t265. With the kick, t221 still tests proximity but the shell is airborne. Phase resets. At t222 the shell X of 5537 selects right. It crosses behind during the hold and reaches 5503 by t239 while the runner launches to the right using the saved facing.",
+    "At t257 the foreground corrects the body to (5597,681+52/256) and stores $05 at +$2B. On t258, clock three, shell (5465,644) airborne, $07:BD03 skips both $07:BFE4 and $07:C090. The first changed phase field is +$03, four to zero. The action stays $16, separated and facing right, with the shell still active. Facing changes at t259. The marker at t276 loads −1024. A directed matrix covers differences −17,−16,15,16, each wall and both floor states. Any side flag takes priority even with a near, grounded shell.",
+    "CrystalSnailControl.Retrieve, running step two, currently enters the Rejoin and RemoveShell arm for a true input.Wall. The CPU regression distinguishes an immediate phase reset from collection. Keep the ordinary no-wall window [−16,16) and its separate airborne reset. The managed actor also maintains a virtual shell under pool pressure. A separate synthetic full-pool control leaves $1F56=$1458 pointing to a slot of ID $0B. A near grounded test on that stale base clears only its first four bytes, preserving the ID and pointer. There is no demonstrated live saturation or alias here."
+  ],
+  "blocks": [
+    {
+      "at": "07BCC6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link setup words to the established running dispatcher.",
+      "notes": {
+        "07BCC6": "X is the even phase. The offset-four word and its wall decision are in x2-crystal-snail."
+      }
+    },
+    {
+      "at": "07BCCF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose facing before the windup.",
+      "notes": {
+        "07BCD1": "Select local phase two.",
+        "07BCD5": "Start animation seventeen.",
+        "07BCD9": "Tail call the absolute shell X comparison. It is not repeated at launch."
+      }
+    },
+    {
+      "at": "07BCDC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Use the stored facing on the terminal marker.",
+      "notes": {
+        "07BCDC": "Read the sign marker.",
+        "07BCDE": "A nonterminal visit advances only.",
+        "07BCE2": "Select phase four.",
+        "07BCE4": "Widen A.",
+        "07BCE6": "Assume four pixels right.",
+        "07BCE9": "Word BIT reads bit six of +$39 into V.",
+        "07BCEB": "A rightward launch retains the positive velocity.",
+        "07BCED": "Select four pixels left.",
+        "07BCF0": "Store the signed velocity.",
+        "07BCF2": "Restore byte A.",
+        "07BCF6": "Start animation eighteen.",
+        "07BCFA": "Advance immediately. The first movement is on the next visit."
+      }
+    },
+    {
+      "at": "07BD21",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move only after both side bits were clear and the window test failed.",
+      "notes": {
+        "07BD21": "Integrate the horizontal velocity once. Terrain in the shared tail feeds the next wall check."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even local phase.",
+      "refs": [
+        "07BCC6",
+        "07BCD1",
+        "07BCE2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker sign for the windup.",
+      "refs": [
+        "07BCDC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity ±1024 in 8.8 units.",
+      "refs": [
+        "07BCF0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Bit six tested via a word read at +$38.",
+      "refs": [
+        "07BCE9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07BCC9",
+      "width": 2,
+      "bank": "07",
+      "target": "07BCCF",
+      "use": "07BCC6",
+      "meaning": "Running pursuit offset $00."
+    },
+    {
+      "at": "07BCCB",
+      "width": 2,
+      "bank": "07",
+      "target": "07BCDC",
+      "use": "07BCC6",
+      "meaning": "Running pursuit offset $02."
+    },
+    {
+      "at": "07BCD6",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BCD5",
+      "meaning": "Start animation seventeen."
+    },
+    {
+      "at": "07BCDA",
+      "width": 2,
+      "bank": "07",
+      "target": "07BFCD",
+      "use": "07BCD9",
+      "meaning": "Tail call the absolute shell X comparison. It is not repeated at launch."
+    },
+    {
+      "at": "07BCF7",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BCF6",
+      "meaning": "Start animation eighteen."
+    },
+    {
+      "at": "07BCFB",
+      "width": 3,
+      "target": "08C673",
+      "use": "07BCFA",
+      "meaning": "Advance immediately. The first movement is on the next visit."
+    },
+    {
+      "at": "07BD22",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "07BD21",
+      "meaning": "Integrate the horizontal velocity once. Terrain in the shared tail feeds the next wall check."
+    }
+  ]
+}

@@ -3128,5 +3128,379 @@
       "X3 04:B3C1": "x3-shared-049c1e",
       "X3 04:B86C": "x3-shared-049c1e"
     }
+  },
+  {
+    "title": "Sting Chameleon flood condition and surface tiles",
+    "tests": "test_x1_flooded_pools",
+    "targets": {
+      "X1 80:DFCA": "x1-shared-80dfca"
+    }
+  },
+  {
+    "title": "Mud test and contact with the floor",
+    "tests": "test_x1_mud",
+    "targets": {
+      "X1 84:992C": "x1-shared-84992c"
+    }
+  },
+  {
+    "title": "Floor material and mud classifier",
+    "tests": "test_x2_mud",
+    "targets": {
+      "X2 08:D589": "x2-shared-08d589"
+    }
+  },
+  {
+    "title": "Rolling Shield startup and facing",
+    "tests": "test_x1_rolling_start",
+    "targets": {
+      "X1 83:9387": "x1-shared-839387"
+    }
+  },
+  {
+    "title": "Spark Mandrill dash, wall contact and recovery",
+    "tests": "test_x1_mandrill_rush",
+    "targets": {
+      "X1 88:A068": "x1-shared-88a068",
+      "X1 88:A0B2": "x1-shared-88a068",
+      "X1 88:A0BE": "x1-shared-88a068",
+      "X1 88:A0C3": "x1-shared-88a068"
+    }
+  },
+  {
+    "title": "Spark Mandrill admission and fixed color timing",
+    "tests": "test_x1_mandrill_admission",
+    "targets": {
+      "X1 88:9BEE": "x1-shared-889bee",
+      "X1 88:9C22": "x1-shared-889bee",
+      "X1 88:9C38": "x1-shared-889bee",
+      "X1 88:9C6F": "x1-shared-889bee",
+      "X1 88:9C84": "x1-shared-889bee",
+      "X1 88:9CB7": "x1-shared-889bee",
+      "X1 88:9CE5": "x1-shared-889bee",
+      "X1 88:9D05": "x1-shared-889bee"
+    }
+  },
+  {
+    "title": "Flooded pools through the live map upload queues",
+    "tests": "test_x1_pool_transfers",
+    "targets": {
+      "X1 80:B584": "x1-service-80b58d",
+      "X1 80:B58D": "x1-service-80b58d",
+      "X1 80:B88A": "x1-service-80b58d"
+    }
+  },
+  {
+    "title": "Missile and boss color windows through active channel updates",
+    "tests": "test_x1_strip_flash",
+    "targets": {
+      "X1 87:BD37": "x1-actor-missile",
+      "X1 87:BD5F": "x1-actor-missile",
+      "X1 88:ABF9": "x1-actor-5d",
+      "X1 88:AC90": "x1-actor-5d",
+      "X1 88:AC42": "x1-actor-5d",
+      "X1 88:AD92": "x1-actor-5d",
+      "X1 88:ADB9": "x1-actor-5d",
+      "X1 88:BC30": "x1-actor-61"
+    }
+  },
+  {
+    "title": "Sigma stage pad route and Bubble Crab rematch handoff",
+    "tests": "test_x2_crab_rematch",
+    "targets": {
+      "X2 07:C0BF": "x2-shared-07c0bf",
+      "X2 07:C10D": "x2-shared-07c0bf",
+      "X2 07:C13F": "x2-shared-07c0bf",
+      "X2 07:C1C9": "x2-shared-07c0bf",
+      "X2 07:C1CE": "x2-shared-07c0bf",
+      "X2 07:C1FD": "x2-shared-07c0bf",
+      "X2 07:C249": "x2-shared-07c0bf",
+      "X2 07:C25A": "x2-shared-07c0bf",
+      "X2 07:C276": "x2-shared-07c0bf"
+    }
+  },
+  {
+    "title": "Flame Stag throw and lethal grab contact",
+    "tests": "test_x2_bank04_stag_carry",
+    "targets": {
+      "X2 04:C7CE": "x2-shared-04c7ce",
+      "X2 04:C804": "x2-shared-04c7ce",
+      "X2 04:C838": "x2-shared-04c7ce",
+      "X2 04:C8B7": "x2-shared-04c7ce",
+      "X2 04:C8E3": "x2-shared-04c7ce",
+      "X2 04:C90C": "x2-shared-04c7ce",
+      "X2 08:A726": "x2-shared-08a726",
+      "X2 08:A731": "x2-shared-08a726"
+    }
+  },
+  {
+    "title": "Mecha Arm claw weapon results, reflection and published X",
+    "tests": "test_x2_bank07_mecha",
+    "targets": {
+      "X2 07:8CF9": "x2-shared-078cf9",
+      "X2 07:8D07": "x2-shared-078cf9"
+    }
+  },
+  {
+    "title": "Crystal Snail room loader, rebounds and release from pad seven",
+    "tests": "test_x2_bank07_snail_entry",
+    "targets": {
+      "X2 07:B455": "x2-shared-07b455",
+      "X2 07:B3DE": "x2-shared-07b455",
+      "X2 07:B3E9": "x2-shared-07b455",
+      "X2 07:B41E": "x2-shared-07b455",
+      "X2 07:B464": "x2-shared-07b455",
+      "X2 07:B489": "x2-shared-07b455",
+      "X2 07:B4CC": "x2-shared-07b455",
+      "X2 07:B4E6": "x2-shared-07b455",
+      "X2 07:B4F9": "x2-shared-07b455",
+      "X2 07:B514": "x2-shared-07b455",
+      "X2 07:B54D": "x2-shared-07b455",
+      "X2 07:B559": "x2-shared-07b455",
+      "X2 07:B57A": "x2-shared-07b455",
+      "X2 07:B5A1": "x2-shared-07b455",
+      "X2 07:B5AE": "x2-shared-07b455",
+      "X2 07:BD8E": "x2-shared-07b455",
+      "X2 07:BE6F": "x2-shared-07b455"
+    }
+  },
+  {
+    "title": "Foreground event admission and travel across the door",
+    "tests": "test_x3_foreground_band",
+    "targets": {
+      "X3 39:B9FD": "x3-shared-39b9fd",
+      "X3 00:9C51": "x3-shared-39b9fd",
+      "X3 00:DA23": "x3-shared-39b9fd",
+      "X3 00:DA2D": "x3-shared-39b9fd",
+      "X3 00:DB62": "x3-shared-39b9fd",
+      "X3 00:DB83": "x3-shared-39b9fd",
+      "X3 00:DE61": "x3-shared-39b9fd",
+      "X3 00:DF0B": "x3-shared-39b9fd",
+      "X3 00:DF1E": "x3-shared-39b9fd",
+      "X3 00:DF3F": "x3-shared-39b9fd",
+      "X3 00:F738": "x3-shared-39b9fd",
+      "X3 01:E109": "x3-shared-39b9fd",
+      "X3 02:D917": "x3-shared-39b9fd",
+      "X3 02:FEF1": "x3-shared-39b9fd",
+      "X3 03:8F85": "x3-shared-39b9fd",
+      "X3 04:BC02": "x3-shared-39b9fd",
+      "X3 04:BC58": "x3-shared-39b9fd",
+      "X3 39:B9D4": "x3-shared-39b9fd",
+      "X3 39:BA80": "x3-shared-39b9fd"
+    }
+  },
+  {
+    "title": "Drain release during NMI and DMA scheduling",
+    "tests": "test_x3_drain_timing",
+    "targets": {
+      "X3 04:D1EF": "x3-shared-39b876",
+      "X3 04:D1F7": "x3-shared-39b876",
+      "X3 04:D211": "x3-shared-39b876",
+      "X3 00:DC7B": "x3-shared-39b876",
+      "X3 00:DC8E": "x3-shared-39b876",
+      "X3 7E:2014": "x3-shared-39b876",
+      "X3 7E:2056": "x3-shared-39b876",
+      "X3 7E:2156": "x3-shared-39b876",
+      "X3 7E:218A": "x3-shared-39b876",
+      "X3 7E:22E0": "x3-shared-39b876",
+      "X3 7E:22F8": "x3-shared-39b876",
+      "X3 7E:2332": "x3-shared-39b876",
+      "X3 7E:2334": "x3-shared-39b876",
+      "X3 7E:233F": "x3-shared-39b876",
+      "X3 7E:2409": "x3-shared-39b876"
+    }
+  },
+  {
+    "title": "Victoroid shot contact after submission",
+    "tests": "test_x3_victoroid_shot",
+    "targets": {
+      "X3 04:FC91": "x3-shared-04fc91",
+      "X3 04:FD2F": "x3-shared-04fc91",
+      "X3 04:FD47": "x3-shared-04fc91",
+      "X3 04:FD4D": "x3-shared-04fc91",
+      "X3 04:FD54": "x3-shared-04fc91",
+      "X3 04:AFA6": "x3-air-dash",
+      "X3 04:AFBD": "x3-air-dash"
+    }
+  },
+  {
+    "title": "Foreground cleanup and boss door collision at the upper boundary",
+    "tests": "test_x3_foreground_climb",
+    "targets": {
+      "X3 00:D986": "x3-boss-door",
+      "X3 00:D9BE": "x3-boss-door",
+      "X3 00:D9C8": "x3-boss-door",
+      "X3 00:DAA0": "x3-boss-door",
+      "X3 00:DAF0": "x3-boss-door",
+      "X3 00:DB00": "x3-boss-door",
+      "X3 00:F50E": "x3-boss-door",
+      "X3 01:E037": "x3-boss-door",
+      "X3 01:E052": "x3-boss-door",
+      "X3 01:E065": "x3-boss-door",
+      "X3 01:E0A0": "x3-boss-door",
+      "X3 01:E0AE": "x3-boss-door",
+      "X3 01:E0E1": "x3-boss-door",
+      "X3 01:E3DD": "x3-boss-door",
+      "X3 02:D58A": "x3-boss-door",
+      "X3 02:D928": "x3-boss-door",
+      "X3 04:D0E8": "x3-boss-door",
+      "X3 04:D102": "x3-boss-door",
+      "X3 04:D10F": "x3-boss-door",
+      "X3 04:D128": "x3-boss-door"
+    }
+  },
+  {
+    "title": "Crystal Snail wall contact, ejection and waiting",
+    "tests": "test_x2_bank07_snail_contact",
+    "targets": {
+      "X2 07:B5E8": "x2-shared-07b5e8",
+      "X2 07:B610": "x2-shared-07b5e8",
+      "X2 07:B6C0": "x2-shared-07b5e8",
+      "X2 07:B7A2": "x2-shared-07b5e8",
+      "X2 07:B7D4": "x2-shared-07b5e8",
+      "X2 07:C007": "x2-shared-07b5e8",
+      "X2 07:BBA2": "x2-shared-07bba2",
+      "X2 07:BB5E": "x2-shared-07bba2",
+      "X2 07:BB6D": "x2-shared-07bba2",
+      "X2 07:BBDD": "x2-shared-07bba2",
+      "X2 07:BBFA": "x2-shared-07bba2",
+      "X2 07:BF68": "x2-shared-07bba2"
+    }
+  },
+  {
+    "title": "Crystal Snail recovery after ejection, kicks and a wall",
+    "tests": "test_x2_bank07_snail_recovery",
+    "targets": {
+      "X2 07:BCBF": "x2-shared-07bcbf",
+      "X2 07:BC13": "x2-shared-07bcbf",
+      "X2 07:BC5B": "x2-shared-07bcbf",
+      "X2 07:BC6E": "x2-shared-07bcbf",
+      "X2 07:BEAA": "x2-shared-07bcbf",
+      "X2 07:BFCD": "x2-shared-07bcbf",
+      "X2 07:BD21": "x2-shared-07bd21",
+      "X2 07:BCCF": "x2-shared-07bd21",
+      "X2 07:BCDC": "x2-shared-07bd21"
+    }
+  },
+  {
+    "title": "Armor and barrier requests, capsule exits and retention",
+    "tests": "test_x3_player_requests",
+    "targets": {
+      "X3 03:A267": "x3-shared-04a009",
+      "X3 04:A009": "x3-shared-04a009",
+      "X3 04:A09E": "x3-shared-04a09e",
+      "X3 04:A0A9": "x3-shared-04a09e",
+      "X3 04:A0B5": "x3-shared-04a09e",
+      "X3 04:A0ED": "x3-shared-04a09e",
+      "X3 04:A106": "x3-shared-04a106",
+      "X3 04:A111": "x3-shared-04a106",
+      "X3 04:A118": "x3-shared-04a106",
+      "X3 04:D217": "x3-shared-04a106",
+      "X3 13:C261": "x3-shared-04a106",
+      "X3 13:C3BE": "x3-shared-04a106",
+      "X3 04:87F6": "x3-shared-13c3fb",
+      "X3 13:C3CF": "x3-shared-13c3fb",
+      "X3 13:C3FB": "x3-shared-13c3fb",
+      "X3 13:C431": "x3-shared-13c3fb",
+      "X3 13:C5DA": "x3-shared-13c3fb",
+      "X3 13:C5E9": "x3-shared-13c3fb",
+      "X3 13:C5F3": "x3-shared-13c3fb"
+    }
+  },
+  {
+    "title": "Fortress 69 terminal hit, scatter and camera release",
+    "tests": "test_x1_fortress_69",
+    "targets": {
+      "X1 88:DC97": "x1-shared-88dc97",
+      "X1 88:E0F3": "x1-shared-88dc97",
+      "X1 88:E106": "x1-shared-88dc97",
+      "X1 88:E140": "x1-shared-88dc97",
+      "X1 88:E159": "x1-shared-88dc97",
+      "X1 88:E195": "x1-shared-88dc97",
+      "X1 88:E1D1": "x1-shared-88dc97",
+      "X1 88:E217": "x1-shared-88dc97",
+      "X1 88:E22E": "x1-shared-88dc97",
+      "X1 88:E24B": "x1-shared-88dc97",
+      "X1 88:E272": "x1-shared-88dc97",
+      "X1 88:E2B5": "x1-shared-88dc97"
+    }
+  },
+  {
+    "title": "Fortress 69 dash, forward contact and dust",
+    "tests": "test_x1_fortress_dash",
+    "targets": {
+      "X1 88:DF83": "x1-shared-88df83",
+      "X1 88:DF8F": "x1-shared-88df83",
+      "X1 88:DFD0": "x1-shared-88df83",
+      "X1 88:E019": "x1-shared-88df83",
+      "X1 88:E337": "x1-shared-88df83"
+    }
+  },
+  {
+    "title": "Crystal Snail target, dive and hold",
+    "tests": "test_x2_bank07_snail_dive",
+    "targets": {
+      "X2 00:CC51": "x2-shared-00cc51",
+      "X2 07:B96B": "x2-shared-00cc51",
+      "X2 07:B89D": "x2-shared-07b89d",
+      "X2 07:B87E": "x2-shared-07b89d",
+      "X2 07:B899": "x2-shared-07b89d",
+      "X2 07:B8C2": "x2-shared-07b89d",
+      "X2 07:B90B": "x2-shared-07b89d",
+      "X2 07:B94D": "x2-shared-07b89d",
+      "X2 07:B977": "x2-shared-07b89d",
+      "X2 07:B990": "x2-shared-07b990",
+      "X2 07:B9D7": "x2-shared-07b990",
+      "X2 07:B9E2": "x2-shared-07b990",
+      "X2 07:B9F2": "x2-shared-07b990",
+      "X2 07:BA1B": "x2-shared-07b990",
+      "X2 07:BA1E": "x2-shared-07b990",
+      "X2 07:BA28": "x2-shared-07b990"
+    }
+  },
+  {
+    "title": "Crystal Snail ejection and trail reuse",
+    "tests": "test_x2_bank07_snail_effects",
+    "targets": {
+      "X2 03:EBB3": "x2-shared-03ebb3",
+      "X2 03:EBBB": "x2-shared-03ebb3"
+    }
+  },
+  {
+    "title": "Sigma bodies, deferred resource grants and the opening color request",
+    "tests": "test_x3_sigma_opening",
+    "targets": {
+      "X3 05:93D1": "x3-shared-0593d1",
+      "X3 05:93DC": "x3-shared-0593d1",
+      "X3 05:9403": "x3-shared-0593d1",
+      "X3 05:9409": "x3-shared-0593d1",
+      "X3 05:9419": "x3-shared-0593d1",
+      "X3 05:943D": "x3-shared-0593d1",
+      "X3 05:944C": "x3-shared-0593d1",
+      "X3 05:9465": "x3-shared-0593d1",
+      "X3 05:947C": "x3-shared-0593d1",
+      "X3 05:9498": "x3-shared-0593d1",
+      "X3 05:94A7": "x3-shared-0593d1",
+      "X3 05:94AE": "x3-shared-0593d1",
+      "X3 05:94C5": "x3-shared-0593d1",
+      "X3 05:94D3": "x3-shared-0593d1",
+      "X3 05:94E5": "x3-shared-0593d1",
+      "X3 05:9501": "x3-shared-0593d1",
+      "X3 05:9619": "x3-shared-0593d1",
+      "X3 05:9682": "x3-shared-0593d1",
+      "X3 05:9948": "x3-shared-059948",
+      "X3 05:996B": "x3-shared-059948",
+      "X3 05:996C": "x3-shared-059948",
+      "X3 05:9973": "x3-shared-059948",
+      "X3 05:9A6C": "x3-shared-059948",
+      "X3 05:9AC2": "x3-shared-059948",
+      "X3 05:9B12": "x3-shared-059948",
+      "X3 05:9B2E": "x3-shared-059948",
+      "X3 05:A00B": "x3-shared-05a00b",
+      "X3 05:A02C": "x3-shared-05a00b",
+      "X3 05:A28B": "x3-shared-05a00b",
+      "X3 05:A291": "x3-shared-05a00b",
+      "X3 05:A2A5": "x3-shared-05a00b"
+    }
   }
 ]

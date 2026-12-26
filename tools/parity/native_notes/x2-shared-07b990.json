@@ -1,0 +1,345 @@
+{
+  "id": "x2-shared-07b990",
+  "title": "Crystal Snail last dive movement, retry masks and opening alignment",
+  "game": "X2",
+  "summary": "Entry `$07:B990` at file offset `$03B990` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. Any nonzero previous terrain byte ends the flight attempt without touching its movement budget. Otherwise the budget decrements first. The first stop consults a health-indexed mask. A second stop always selects opening. Every branch still integrates and submits the transfer selector and trail check on this visit. The opening action aligns the angle before restoring the exposed descriptor.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-fa37-0b.md",
+    "docs/parity/native-code/x2/x2-shared-07be9b.md",
+    "docs/parity/native-code/x2/x2-shared-07c021.md",
+    "tools/parity/test_x2_bank07_snail_dive.py"
+  ],
+  "gaps": [
+    "dive_samples with vertical=False starts the stage-six body facing left at (5584,681+76/256), HP 32 and $09D6=$001F. The controlled player stays at (5400,687), $1F55 eight through t1, then clear. The rise selects 47 visits at t31. The foreground corrects Y to 550 at t64. At t176 the current player vector (−184,+137 down) selects heading 21 and velocity (−850,−568 upward) with budget 57. At t229 the wall leaves X=5410,Y=667, terrain two and budget four. The t230 dispatch selects opening with budget still four and moves to Y=670 before the next turn clears vertical speed. The t231 setup loads rate 32. The actor opens at t246 with angle four, lands with command nine at t279 and resumes idle at t292.",
+    "The vertical-target control instead times out without terrain at t370 after the last of 14 moves. A direct zero-budget test decrements to 255 and continues. At the first stop, HP 1..7, 8..15, 16..23, 24..31 and 32 select masks 15,7,3,1,0. Even HP 32 consumes one draw. A nonzero masked result returns to spin acceleration with word rate 24. Attempt two goes directly to opening without any draw or pending rate rewrite.",
+    "The directed opening test observes the program requests at $08:C690 with that call intercepted. For angles 480..511 or 0..31 it receives eight first. With no floor, nine follows immediately. Angles 32 and 479 instead chain to another rotation. The integrated traces execute actual program code. CrystalSnailControl.Dive matches the tested masks, final movement and side-contact budget. Its Open branch selects the eventual program directly. The observable effect of the intermediate native program request remains open."
+  ],
+  "blocks": [
+    {
+      "at": "07B5E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link the established dispatcher to the open action.",
+      "notes": {
+        "07B5E5": "Select the indexed combat word. Opening uses offset ten."
+      }
+    },
+    {
+      "at": "07B990",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Stop or repeat, then move and submit the shell transfer.",
+      "notes": {
+        "07B990": "Read the entire previous collision byte.",
+        "07B992": "Any bit skips the countdown.",
+        "07B994": "Subtract one with byte wrap.",
+        "07B996": "A nonzero remainder continues the dive.",
+        "07B998": "Count this completed attempt.",
+        "07B99C": "Compare against two.",
+        "07B99E": "A second stop goes directly to opening.",
+        "07B9A2": "Prepare another ramp.",
+        "07B9A4": "Widen A.",
+        "07B9A9": "Set the full rate word to $0018, clearing its high counter.",
+        "07B9AB": "Restore byte A.",
+        "07B9AD": "Read current HP.",
+        "07B9AF": "Remove bits six and seven.",
+        "07B9B1": "Divide by eight in three shifts.",
+        "07B9B4": "Use the resulting byte index.",
+        "07B9B5": "Load the reviewed HP mask.",
+        "07B9B8": "Preserve it across the draw.",
+        "07B9BB": "Advance the native generator even when the mask is zero.",
+        "07B9BF": "Mask the random byte.",
+        "07B9C2": "Nonzero keeps phase two.",
+        "07B9C6": "Otherwise select opening.",
+        "07B9C8": "Clear the local phase.",
+        "07B9CA": "Integrate both incident velocities even on a stop.",
+        "07B9CE": "Select transfer eight.",
+        "07B9D0": "Submit the records before the existing trail tail jump."
+      }
+    },
+    {
+      "at": "07B9D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the open action.",
+      "notes": {
+        "07B9D7": "Use the even local phase.",
+        "07B9D9": "Three bank-local words."
+      }
+    },
+    {
+      "at": "07B9E2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare angle alignment without moving.",
+      "notes": {
+        "07B9E4": "Select phase two.",
+        "07B9E6": "Widen A.",
+        "07B9EB": "Set rate 32 and clear its high byte.",
+        "07B9ED": "Stop only the vertical component.",
+        "07B9EF": "Restore byte A."
+      }
+    },
+    {
+      "at": "07B9F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the opening window around zero.",
+      "notes": {
+        "07B9F2": "Widen A and clear carry.",
+        "07B9F4": "Read the current angle.",
+        "07B9F6": "Bias by 32.",
+        "07B9F9": "Wrap to nine bits.",
+        "07B9FC": "Accept shifted values below 64.",
+        "07B9FF": "Restore byte A without changing carry.",
+        "07BA01": "Outside the window, keep rotating. Inside, the existing $07:BA03 path clears shelter."
+      }
+    },
+    {
+      "at": "07BA1B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unaligned rotation pass.",
+      "notes": {
+        "07BA1B": "Tail call one rotation part."
+      }
+    },
+    {
+      "at": "07BA1E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the opening program.",
+      "notes": {
+        "07BA1E": "Check bit seven.",
+        "07BA20": "A nonterminal visit skips the prior facing and landing work at $07:BA22."
+      }
+    },
+    {
+      "at": "07BA28",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the opening program.",
+      "notes": {
+        "07BA28": "Advance once before returning."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action. Ten begins opening.",
+      "refs": [
+        "07B9C6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase for retry or opening.",
+      "refs": [
+        "07B9A2",
+        "07B9C8",
+        "07B9D7",
+        "07B9E4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Attempt counter, incremented when a dive stops.",
+      "refs": [
+        "07B998",
+        "07B99A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven ends the opening wait.",
+      "refs": [
+        "07BA1E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity, cleared during setup.",
+      "refs": [
+        "07B9ED"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health used for the retry mask.",
+      "refs": [
+        "07B9AD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Entire previous collision byte.",
+      "refs": [
+        "07B990"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Movement budget. Zero before the decrement gives 255.",
+      "refs": [
+        "07B994"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Nine-bit shell angle.",
+      "refs": [
+        "07B9F4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Rotation rate including the overlaid shot counter.",
+      "refs": [
+        "07B9A9",
+        "07B9EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Mask preserved over the draw.",
+      "refs": [
+        "07B9B8",
+        "07B9BF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B6B0",
+      "width": 2,
+      "bank": "07",
+      "target": "07B9D7",
+      "use": "07B5E5",
+      "meaning": "Combat offset ten opens the shell."
+    },
+    {
+      "at": "07B9DC",
+      "width": 2,
+      "bank": "07",
+      "target": "07B9E2",
+      "use": "07B9D9",
+      "meaning": "Opening offset $00."
+    },
+    {
+      "at": "07B9DE",
+      "width": 2,
+      "bank": "07",
+      "target": "07B9F2",
+      "use": "07B9D9",
+      "meaning": "Opening offset $02."
+    },
+    {
+      "at": "07B9E0",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA1E",
+      "use": "07B9D9",
+      "meaning": "Opening offset $04."
+    },
+    {
+      "at": "07B9BC",
+      "width": 3,
+      "target": "08CB42",
+      "use": "07B9BB",
+      "meaning": "Advance the native generator even when the mask is zero."
+    },
+    {
+      "at": "07B9CB",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "07B9CA",
+      "meaning": "Integrate both incident velocities even on a stop."
+    },
+    {
+      "at": "07B9D1",
+      "width": 3,
+      "target": "08E303",
+      "use": "07B9D0",
+      "meaning": "Submit the records before the existing trail tail jump."
+    },
+    {
+      "at": "07BA1C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07BA1B",
+      "meaning": "Tail call one rotation part."
+    },
+    {
+      "at": "07BA29",
+      "width": 3,
+      "target": "08C673",
+      "use": "07BA28",
+      "meaning": "Advance once before returning."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C62F",
+      "use": "07B9B5",
+      "count": 5,
+      "stride": 1,
+      "meaning": "One mask per eight HP through the live maximum of 32. No assertion about neighboring bytes."
+    }
+  ]
+}

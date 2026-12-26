@@ -9,9 +9,10 @@ See the [Linux playback receipts](linux-movies.json) and [paired movie checks](e
 See the [full recording checks](engine-replies.md#full-length-linux-recordings-december-26) and [WRAM and trace hashes](linux-wram.json) for the sixteen compatible recordings.
 See the [X2 water comparison](engine-replies.md#x2-stage-03-water-in-the-recorded-scene) and its [layer controls](linux-x2-water.json) for the HUD and world-sprite colors.
 See the [two transfers to Bubble Crab](linux-x2-rematch.md) for the rematch latch, reader delay and the first image with the settled water line.
-Use the [X1 water and light controls](linux-x1-light.md) to separate a wet player pixel from a sprite protected against fixed-color subtraction.
+Use the [original X1 water and light controls](linux-x1-light.md#scope-correction) only within their mixed-stage limits.
 Compare [X3 stage 01 after the second door and after a life](linux-x3-checkpoint.md) for the palette, checkpoint and visible layer timing.
 For X3, the [stage 04 layer probes](linux-x3-water.md) trace the first interior line, the drain and the last TM write.
+Compare [the last water column](linux-x3-drain.md) across six input routes, actor and DMA controls, and the two distinct phases within dot 128.
 Inspect [the separate X3 foreground event](linux-x3-foreground.md) for the four controlled bounds, the visible OBJ samples and delayed door cleanup.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
@@ -25,6 +26,7 @@ in [execution.json](execution.json) to locate tested paths without a listing.
 The rows below preserve the original classifications for reproducible comparisons.
 
 See [X1 water and powered sections](../native-x1-stage-composition/README.md) for layer masks, color operands and ordered window samples.
+See [the flooded pools](../native-x1-flooded-pools/README.md) for the Chameleon surface selector and the distinct fortress BG2 transfer.
 Check [X1 checkpoint admission](../native-camera-preload/README.md) for the order of the initial 44 scans and the two splitter records at the vertical edges.
 The [post-Sigma scene scroll](../native-x1-scene-scroll/README.md) separates the text worker settings from the caller's clock.
 For the [X1 stage 01 columns](../native-x1-stage01-columns/README.md), compare the eight map words and the 32-pixel offset before checking the linked children.

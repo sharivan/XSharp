@@ -1,0 +1,238 @@
+{
+  "id": "x2-shared-00cc51",
+  "title": "Crystal Snail dive distance, scaled squares and strict trial bound",
+  "game": "X2",
+  "summary": "Entry `$00:CC51` at file offset `$004C51` in the unheadered image. X2 USA. The aligned dive at $07:B96B enters with D at the type 3 ID $1D slot, DBR=$06, M16/X8 and four absolute low-WRAM words, body X,Y then player X,Y. The routine saves P and D, uses D=0 for the actual calculation, then returns the distance in $00 with the original P and D restored. Its caller divides that word by four and takes only the low byte as the movement budget. The returned A is not the distance on every path.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-shared-08dd85.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "tools/parity/test_x2_bank07_snail_dive.py"
+  ],
+  "gaps": [
+    "For room-scale inputs take absolute differences, sort them major first and shift both right until the major fits in a byte. Two pairs of writes to $4202 and $4203 request the squares. The fixture responds to the two specific $4216 reads with those unsigned products and verifies port order. The code includes four NOPs before each REP. No cycle-level device timing is modeled.",
+    "The loop tries each successive square by adding twice the current candidate plus one. It stops when the trial meets or exceeds the sum, then backs off one. The major is the minimum result before rescaling. A 3,4 displacement gives 4, the diagonal 3,3 gives 4 and 80,0 gives 80. The stage-six visit with −184,+137 yields 229 before the caller loads 57. Tests also cover swapped axes, signs and two rounds of scaling.",
+    "CrystalSnailControl.Distance agrees with the in-room controls. It masks the sum to sixteen bits but uses a wider trial. At synthetic 200,160 the sum wraps to 64 and both retain 200. At synthetic 255,0 the first native trial wraps to zero, continues and returns 361 versus 255 in the managed expression, implying a timer of 90 versus 63. These large cases establish arithmetic behavior only. Their reachability in the encounter and termination for arbitrary word inputs remain unproved."
+  ],
+  "blocks": [
+    {
+      "at": "07B96B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Invoke the routine and narrow the result to a movement budget.",
+      "notes": {
+        "07B96B": "Call with four low-WRAM words already staged and D still at the body.",
+        "07B96F": "Reload the distance independently of the returned A.",
+        "07B972": "Divide by four using two logical shifts.",
+        "07B974": "X is one byte.",
+        "07B975": "Publish the low byte of the quotient."
+      }
+    },
+    {
+      "at": "00CC51",
+      "count": 33,
+      "m": 16,
+      "x": 8,
+      "role": "Normalize two signed coordinate differences and record common shifts.",
+      "notes": {
+        "00CC51": "Save caller P including M16/X8.",
+        "00CC52": "Save the actor direct page.",
+        "00CC53": "Use word A and indexes.",
+        "00CC58": "Set D to zero.",
+        "00CC59": "Read body X.",
+        "00CC5C": "Subtract player X with carry set.",
+        "00CC5E": "A nonnegative difference is ready.",
+        "00CC60": "Negate the negative word.",
+        "00CC64": "Record the magnitude.",
+        "00CC66": "Keep another copy for the axis exchange.",
+        "00CC68": "Read body Y.",
+        "00CC6B": "Subtract player Y.",
+        "00CC6D": "Keep a nonnegative value.",
+        "00CC6F": "Negate a negative difference.",
+        "00CC73": "Save its magnitude.",
+        "00CC75": "Compare Y magnitude with X.",
+        "00CC77": "Skip the swap when the subtraction is negative for room coordinates.",
+        "00CC79": "Place the larger Y magnitude first.",
+        "00CC7D": "Place the old X magnitude second.",
+        "00CC7F": "Initialize the shift count.",
+        "00CC84": "Any upper-byte bit requires another paired shift.",
+        "00CC87": "Both operands now fit the multiplier.",
+        "00CC89": "Shift the minor distance.",
+        "00CC8B": "Shift the major distance.",
+        "00CC8C": "Count discarded bits.",
+        "00CC8D": "Repeat the width test."
+      }
+    },
+    {
+      "at": "00CC8F",
+      "count": 44,
+      "m": 16,
+      "x": 16,
+      "role": "Square each byte through the multiplier and advance while the trial is strictly smaller.",
+      "notes": {
+        "00CC8F": "Store the scaled major.",
+        "00CC91": "Save the shift count.",
+        "00CC93": "Switch to byte A for the ports.",
+        "00CC97": "Write the major as multiplicand.",
+        "00CC9A": "Trigger the major square.",
+        "00CC9D": "Start four delay NOPs.",
+        "00CCA3": "Read the 16-bit product.",
+        "00CCA6": "Preserve the major square.",
+        "00CCAA": "Load the scaled minor byte.",
+        "00CCAC": "Write the second multiplicand.",
+        "00CCAF": "Trigger the minor square.",
+        "00CCB2": "Begin the second equal delay.",
+        "00CCB8": "Read the minor square.",
+        "00CCBC": "Add the major square, dropping any carry at the next CLC.",
+        "00CCBE": "Save the low word as the comparison threshold.",
+        "00CCC0": "Begin with the major square.",
+        "00CCC2": "Clear carry on every trial.",
+        "00CCC3": "Add the candidate twice.",
+        "00CCC5": "This second addition includes carry from the first.",
+        "00CCC7": "Finish the trial by adding one.",
+        "00CCC8": "Increment the candidate before the comparison.",
+        "00CCCA": "Unsigned trial versus the low word of the sum.",
+        "00CCCC": "Only a strictly smaller trial repeats.",
+        "00CCCE": "Undo the final increment even on equality.",
+        "00CCD0": "Read the saved shift count into X.",
+        "00CCD2": "With no shift, leave the result in memory and the rejected trial in A.",
+        "00CCD4": "Reload the accepted distance.",
+        "00CCD6": "Multiply by two once per discarded bit.",
+        "00CCD8": "Repeat until X is zero.",
+        "00CCDA": "Publish the scaled result.",
+        "00CCDC": "Restore D.",
+        "00CCDD": "Restore the original flags and widths."
+      }
+    },
+    {
+      "at": "00CCDE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return with the caller widths restored.",
+      "notes": {
+        "00CCDE": "The caller reloads $0000 explicitly."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Dive movement count, decremented before each unobstructed move.",
+      "refs": [
+        "07B975"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Body X, major, trial candidate and output word.",
+      "refs": [
+        "00CC59",
+        "00CC64",
+        "00CC79",
+        "00CC8F",
+        "00CCC3",
+        "00CCC5",
+        "00CCC8",
+        "00CCCE",
+        "00CCDA"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Body Y, minor and shifted multiplicand.",
+      "refs": [
+        "00CC68",
+        "00CC73",
+        "00CC7D",
+        "00CC89",
+        "00CCAA"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Player X, absolute delta X and major square.",
+      "refs": [
+        "00CC5C",
+        "00CC66",
+        "00CC75",
+        "00CCA6",
+        "00CCBC",
+        "00CCC0"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Player Y and low word of the sum of the two squares.",
+      "refs": [
+        "00CC6B",
+        "00CCBE",
+        "00CCCA"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Number of common right shifts.",
+      "refs": [
+        "00CC91",
+        "00CCD0"
+      ]
+    },
+    {
+      "base": "CPU registers",
+      "offset": "$4202",
+      "size": 1,
+      "meaning": "Unsigned multiplicand.",
+      "refs": [
+        "00CC97",
+        "00CCAC"
+      ]
+    },
+    {
+      "base": "CPU registers",
+      "offset": "$4203",
+      "size": 1,
+      "meaning": "Unsigned multiplier and trigger.",
+      "refs": [
+        "00CC9A",
+        "00CCAF"
+      ]
+    },
+    {
+      "base": "CPU registers",
+      "offset": "$4216",
+      "size": 2,
+      "meaning": "16-bit product.",
+      "refs": [
+        "00CCA3",
+        "00CCB8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B96C",
+      "width": 3,
+      "target": "00CC51",
+      "use": "07B96B",
+      "meaning": "Call with four low-WRAM words already staged and D still at the body."
+    }
+  ]
+}

@@ -1,0 +1,688 @@
+{
+  "id": "x3-shared-39b9fd",
+  "game": "X3",
+  "title": "Toxic Seahorse foreground overlap from marker admission to the upper door",
+  "summary": "$39:B9FD (headerless file offset $1CB9FD). Stage $04 record #6 at $3C:DCBF (file $1E5CBF) can outlive its source column. Its parameter $80 selects the foreground path. Admission, the next eligible visit, and actual display publication are distinct. The CP0 route first installs the slot at t334. The t335 visit writes TM/TS/CGWSEL/CGADSUB=$13/$10/$02/$4B and the ensuing visits make no further writes to those four shadows through t934. A separate door fixture holds those values 187 visits beyond X=2032. This extends the handler and water-controller reviews with the real admission path, delayed release and color samples. Counts below use gameplay visits, not master cycles.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-event-07.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-shared-39b89f.md",
+    "docs/parity/native-code/x3/x3-shared-009b44.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-map-animation.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-shared-0085c5.md",
+    "docs/parity/native-code/x1/x1-event-04.md",
+    "docs/parity/native-sprite-assemblies/README.md",
+    "tools/parity/test_native_event_handlers.py",
+    "tools/parity/test_x3_water_math.py",
+    "XSharp/Engine/Entities/Logical/ForegroundBlend.cs",
+    "XSharp/Engine/Entities/Triggers/ForegroundBlendTrigger.cs",
+    "XSharp/Engine/SnesColorComposition.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Tests/ForegroundBlendTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "009C51",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Use the gameplay caller with D=0 and DBR=$06. Number visits from zero at $00:9C40 after READY.",
+      "notes": {
+        "009C51": "Run all eligible passes first. At t334 no #6 slot exists yet.",
+        "009C54": "Only now scan movement. The new record cannot be dispatched by the sweep that just returned."
+      }
+    },
+    {
+      "at": "00DE61",
+      "m": 16,
+      "x": 16,
+      "count": 17,
+      "role": "Rightward camera movement in the map scan. D=0 and both register widths are 16 bits.",
+      "notes": {
+        "00DE61": "Old camera X, rounded down to a 32-pixel boundary.",
+        "00DE6E": "896 to 897 stays in column 28, even if a slot just became available.",
+        "00DE74": "895 to 896 visits 896 + 256 = 1152 in column 36. The CP0 input instead reaches 897, still in the same column.",
+        "00DE7D": "Top is camera Y minus 32.",
+        "00DE82": "Height 288. A marker at Y=1920 fits with camera Y from 1665 to 1952 inclusive.",
+        "00DE87": "$7E:F848 points to $FA1B. The three rows have the same Y and links $FA1B, $FA20, $FA25."
+      }
+    },
+    {
+      "at": "00DF0B",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Reach the first in-range row with DBR=$7E and Y=1.",
+      "notes": {
+        "00DF0B": "Read the cached ordinate at compact offset +1.",
+        "00DF12": "Carry clear admits this unsigned difference. The following rows are also tested in order."
+      }
+    },
+    {
+      "at": "00DF1E",
+      "m": 16,
+      "x": 16,
+      "count": 18,
+      "role": "For each matching row, select the pool using the low nibble of the original header.",
+      "notes": {
+        "00DF23": "Any nonzero compact marker blocks the allocation.",
+        "00DF27": "Row #6 points to $DCBF in bank $3C.",
+        "00DF31": "Switch DBR to the ROM bank with a low WRAM mirror.",
+        "00DF3B": "Family 2 sets X=4. The allocator checks an entire leading word and returns with M8/X16."
+      }
+    },
+    {
+      "at": "00DF3F",
+      "m": 8,
+      "x": 16,
+      "count": 32,
+      "role": "Allocate #5 before #6 and #7. Only the success path sets the compact byte and enables dispatch.",
+      "notes": {
+        "00DF3F": "Z clear means no free slot. Continue to the next row without a claim.",
+        "00DF4A": "Claim $7E:FA20 before filling $1D28.",
+        "00DF5F": "Offset +$0A becomes $08.",
+        "00DF65": "The controlling $80 comes from source offset 4.",
+        "00DF70": "Remove high position flags.",
+        "00DF75": "Increment to one. This value is positive and fails the restricted pass.",
+        "00DF7C": "Save the compact link at $1D34. This is a short WRAM pointer."
+      }
+    },
+    {
+      "at": "00DA23",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select one of two event passes after the item and effect updates.",
+      "notes": {
+        "00DA23": "Read the current gate, including any door store during this same visit.",
+        "00DA28": "Nonzero selects the high-bit-only scan. #6 cannot recheck the player's position."
+      }
+    },
+    {
+      "at": "00DA2D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "The ordinary sweep accepts #6.",
+      "notes": {
+        "00DA2D": "A zero gate lets the live slot run before the next movement scan."
+      }
+    },
+    {
+      "at": "00DB62",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "The ordinary sweep visits slots in $10-byte increments and installs each address as D.",
+      "notes": {
+        "00DB62": "D=$1D28 for #6 in this run. DBR remains $06.",
+        "00DB67": "The low active byte is one.",
+        "00DB6D": "$08 doubles to $10 and selects $00:F6DF."
+      }
+    },
+    {
+      "at": "00DB83",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "The door hold uses the same slots and widths.",
+      "notes": {
+        "00DB86": "Load the active byte only, ignoring the negative parameter at +$0B.",
+        "00DB88": "N=0 skips #6, including after X has reached $07F0."
+      }
+    },
+    {
+      "at": "00F738",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Preserve the local return while dispatching to bank $39.",
+      "notes": {
+        "00F738": "After RTL, RTS returns to the scheduler."
+      }
+    },
+    {
+      "at": "39B6C4",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Distinguish the two stage $04 markers by the parameter sign.",
+      "notes": {
+        "39B6C6": "Parameter zero takes the separate window path used by #49.",
+        "39B6C8": "#6 reaches the band directly. No rectangle, HDMA claim or physical-water test."
+      }
+    },
+    {
+      "at": "39B9D4",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch an unscaled local state byte.",
+      "notes": {
+        "39B9D4": "Use a byte displacement of zero, two or four in bank $39."
+      }
+    },
+    {
+      "at": "39B9DF",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Initial ordinary visit, t335. X=1026 + 185/256, Y=1919 and camera (898,1792).",
+      "notes": {
+        "39B9E2": "An out-of-range initial visit writes the inactive masks and retires immediately.",
+        "39B9E6": "TM=$13 enables BG1, BG2 and OBJ on main, dropping the baseline BG3 bit.",
+        "39B9EB": "TS=$10 enables only OBJ on sub.",
+        "39B9F0": "CGWSEL=$02 selects sub as the second operand.",
+        "39B9F5": "CGADSUB=$4B selects half-add on BG1, BG2 and unavailable BG4. A main OBJ winner is not a selected first operand.",
+        "39B9FA": "Advance to state two once."
+      }
+    },
+    {
+      "at": "39B9FD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Recurring visit. The in-range path never reapplies the masks.",
+      "notes": {
+        "39B9FD": "Recheck the player only when this slot actually runs.",
+        "39BA00": "Either exterior edge goes directly to release.",
+        "39BA02": "M8/X8, D unchanged, X=2, carry clear. The earlier compare set N/Z."
+      }
+    },
+    {
+      "at": "39BA03",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Leave the band by replacing the shadows and rearming the source.",
+      "notes": {
+        "39BA05": "TM stays $13. Do not restore the $17 seen before entry.",
+        "39BA08": "Drop the sub-screen OBJ selection.",
+        "39BA0B": "Clear both color control mirrors in order.",
+        "39BA11": "Transfer to the linked retirement path. The outer call still expects RTL."
+      }
+    },
+    {
+      "at": "39BA6D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "The actual horizontal interval uses unsigned integer X only.",
+      "notes": {
+        "39BA6F": "Ignore the fraction at $09DC, camera, marker and player Y.",
+        "39BA75": "X below 1024 fails.",
+        "39BA7A": "X at least 2032 fails.",
+        "39BA7E": "Carry clear means inside the half-open range."
+      }
+    },
+    {
+      "at": "39BA80",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Outside. Restore M8 before returning carry set.",
+      "notes": {
+        "39BA80": "Incoming A is still 16-bit. X and Y keep their byte widths."
+      }
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "The linked exit rearms the source before freeing the record.",
+      "notes": {
+        "02D91B": "Use 16-bit X to follow $FA20.",
+        "02D924": "Set the compact marker back to zero in DBR $7E.",
+        "02D92A": "Clear +0..3 and +$0E..0F. +$0A..0D still read $8008 and $FA20 on return.",
+        "02D932": "M8/X16. DBR restored. No automatic admission occurs if player X immediately reenters the interval."
+      }
+    },
+    {
+      "at": "01E109",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Separate upper-door fixture. D=$1518, item #34, ID $11, parameter $09.",
+      "notes": {
+        "01E109": "At t24 the player reaches X=2021 + 112/256. This path also sets up action $18.",
+        "01E11A": "The ensuing type-2 sweep sees $1F2A=1 on this very visit."
+      }
+    },
+    {
+      "at": "01E217",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "At t327, end the 303 restricted passes. The item executes before the event gate.",
+      "notes": {
+        "01E21F": "Reinstall the closed panel at the saved anchor.",
+        "01E22C": "Parameter $09 uses the ordinary wait release. Parameter $0A at the later water door takes this branch instead.",
+        "01E22E": "The pending player action becomes $80 in this case.",
+        "01E241": "The next gate now reads zero. X=2074 + 232/256, Y=687. This same visit retires #6."
+      }
+    },
+    {
+      "at": "02FEF1",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "A different actor selects the cycling colors behind the player. Track the family 1 program $02 at D=$1858.",
+      "notes": {
+        "02FEF4": "Test HP bits 0..6 only. Eight on this passage after an earlier hit.",
+        "02FEFB": "The scene inhibit bit would also hold the color update.",
+        "02FF07": "Parameter two gives X=$10, independent of #6.",
+        "02FF0B": "$06:DBF1..DBF8 select X in [1024,2432) and Y in [256,2304).",
+        "02FF22": "Return M8/X8 with carry set on the overlap route."
+      }
+    },
+    {
+      "at": "04BC2D",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Load the colors once on program admission.",
+      "notes": {
+        "04BC31": "DBR=$05 reads the program header. The final PLB later restores $06.",
+        "04BC39": "The selector at D+$0B indexes a word. $05:8004 supplies $83AB.",
+        "04BC42": "Start at byte offset $E2 from $0300.",
+        "04BC4F": "Fifteen words update colors $71..7F. Color zero of this row is outside the write."
+      }
+    },
+    {
+      "at": "04BC02",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Recurring palette clock while #6 stays active.",
+      "notes": {
+        "04BC08": "Hold the timer if the scene has disabled palette updates.",
+        "04BC0A": "At t919 and t920 the ending counts are two and one respectively.",
+        "04BC16": "The expiration at t921 advances $83B9 to $83BC.",
+        "04BC20": "A positive duration selects the next source without reading a relative jump."
+      }
+    },
+    {
+      "at": "04BC58",
+      "m": 16,
+      "x": 8,
+      "count": 30,
+      "role": "The sample uses two consecutive instructions in the palette program. This copy is independent of the four color-math mirrors.",
+      "notes": {
+        "04BC58": "The recurring route enters M16/X8. First admission can instead arrive M16/X16. SEP normalizes both.",
+        "04BC5C": "Reload six visits.",
+        "04BC62": "$05:83BA selects $CD18. The following $05:83BD selects $CD38.",
+        "04BC6A": "Source bank $0C.",
+        "04BC7D": "D=0 for the global long pointer.",
+        "04BC80": "The player reaches the overlap with colors $71..73=$1D8B,$1DAC,$19CE. The next phase starts with $1D69,$1D8B,$1DAC.",
+        "04BC8F": "Request publication once after copying. This operation does not change the live color-math mode."
+      }
+    },
+    {
+      "at": "038F85",
+      "m": 8,
+      "x": 16,
+      "count": 46,
+      "role": "Player record on a fork with X=$09D8 and count zero. This packs the actor without a hardware response.",
+      "notes": {
+        "038F89": "Attribute $62 splits into $40 here and $22 at offset four.",
+        "038F9C": "The t919 record contains X=1668. The t920 record already contains X=1670.",
+        "038FB1": "Group zero selects $0D:8231.",
+        "038FC1": "Read the pose byte, not the animation marker at +$0F.",
+        "038FCB": "t919 uses pose $0C. t920 uses pose $16. Read each long pointer in overlapping words.",
+        "038FD7": "The two submitted assembly addresses are $0D:BAA2 and $0D:BBD4.",
+        "038FE1": "Return M8/X16. Display acceptance requires the Cx4 and subsequent transfer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Foreground X. The rightward crossing is quantized into 32-pixel columns before adding the screen width for admission.",
+      "refs": [
+        "00DE66",
+        "00DE70"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y determines which rows of column 36 can enter. Once #6 is live, a change of Y alone does not end it.",
+      "refs": [
+        "00DE79",
+        "00DE7D",
+        "00DF10"
+      ]
+    },
+    {
+      "base": "Bank $7E compact row #6 at $FA20",
+      "offset": "+$00",
+      "size": 5,
+      "meaning": "Claim flag, Y=$0780, source=$DCBF. The adjacent rows #5 and #7 select $00/$01 and $00/$00. With only one slot free, #5 consumes it and both later rows remain unclaimed.",
+      "refs": [
+        "00DF0B",
+        "00DF23",
+        "00DF27",
+        "00DF4A",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Event slot D=$1D28",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active byte one qualifies for the ordinary pass only. The local byte at +1 runs 0 to 2 to free, with state 4 also pointing directly to release.",
+      "refs": [
+        "00DF75",
+        "00DB67",
+        "00DB88",
+        "39B9D4",
+        "39B9FA",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Event slot D=$1D28",
+      "offset": "+$0A",
+      "size": 4,
+      "meaning": "Selector $08, parameter $80, and short link $FA20. The link is eligible again after release but must be scanned again.",
+      "refs": [
+        "00DF5F",
+        "00DF65",
+        "00DF7C",
+        "39B6C4",
+        "02D91B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Per-pass dispatch restriction. Door item #34 writes one at t24 and zero at t327 in the upper fixture.",
+      "refs": [
+        "01E11A",
+        "00DA23",
+        "01E241"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned X in pixels. Tests at 1023 + 255/256 and 2032 leave the band. The upper fixture crosses at t140 during the hold and persists until t327.",
+      "refs": [
+        "39BA6F",
+        "39BA72",
+        "39BA77"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "TM, TS. Initially $17/$00 in the isolated preparation, live $13/$10, after exit $13/$00.",
+      "refs": [
+        "39B9E6",
+        "39B9EB",
+        "39BA05",
+        "39BA08"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "CGWSEL, CGADSUB. $02/$4B enables the selected half-add with a real sub-screen operand. Zero on exit.",
+      "refs": [
+        "39B9F0",
+        "39B9F5",
+        "39BA0B",
+        "39BA0E"
+      ]
+    },
+    {
+      "base": "Palette actor D=$1858",
+      "offset": "+$13",
+      "size": 3,
+      "meaning": "Remaining delay followed by a short cursor in bank $05. No changes to the event state when the palette advances.",
+      "refs": [
+        "04BC0A",
+        "04BC19",
+        "04BC5C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$03E2",
+      "size": 30,
+      "meaning": "Program $02 writes fifteen words. In the t919 sample colors $76 and $78 are $0905 and $1947. OBJ colors $97 and $99 at $042E and $0432 are $7E00 and $40C4, outside this update.",
+      "refs": [
+        "04BC42",
+        "04BC4F",
+        "04BC80"
+      ]
+    },
+    {
+      "base": "Player record D=$09D8",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "The group and masked pose choose the rendering assembly independently of marker $89. For the measured shift use the earlier record, not the newer pose.",
+      "refs": [
+        "038FA5",
+        "038FBF",
+        "038FC1"
+      ]
+    },
+    {
+      "base": "Cx4 output request at $06:6220",
+      "offset": "+$00",
+      "size": 10,
+      "meaning": "At old count zero, world X and Y, low attribute bits, tile offset, reflection bits, then three pointer bytes. Other actor overlap and actual OAM order require a separate capture.",
+      "refs": [
+        "038F89",
+        "038F90",
+        "038F95",
+        "038F9C",
+        "038FA1",
+        "038FD7",
+        "038FDC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009C52",
+      "width": 2,
+      "bank": "00",
+      "target": "00D957",
+      "use": "009C51",
+      "meaning": "Gameplay pass, including dispatch."
+    },
+    {
+      "at": "009C55",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE3A",
+      "use": "009C54",
+      "meaning": "Movement scan, after dispatch."
+    },
+    {
+      "at": "00DE88",
+      "width": 2,
+      "bank": "00",
+      "target": "00DED3",
+      "use": "00DE87",
+      "meaning": "Column reader with D=0 and word registers."
+    },
+    {
+      "at": "00DF3C",
+      "width": 3,
+      "target": "02D832",
+      "use": "00DF3B",
+      "meaning": "Pool allocation with X=4."
+    },
+    {
+      "at": "00DA29",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB7E",
+      "use": "00DA28",
+      "meaning": "Restricted sweep."
+    },
+    {
+      "at": "00DA2E",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB5D",
+      "use": "00DA2D",
+      "meaning": "Ordinary sweep."
+    },
+    {
+      "at": "00F6DF",
+      "width": 2,
+      "bank": "00",
+      "target": "00F738",
+      "use": "00DB6D",
+      "meaning": "Family 2, selector eight."
+    },
+    {
+      "at": "00F739",
+      "width": 3,
+      "target": "39B6C4",
+      "use": "00F738",
+      "meaning": "Read the parameter sign in bank $39."
+    },
+    {
+      "at": "39B6C9",
+      "width": 2,
+      "bank": "39",
+      "target": "39B9D4",
+      "use": "39B6C8",
+      "meaning": "Branch to the horizontal band."
+    },
+    {
+      "at": "39B9D9",
+      "width": 2,
+      "bank": "39",
+      "target": "39B9DF",
+      "use": "39B9D6",
+      "meaning": "Initial visit."
+    },
+    {
+      "at": "39B9DB",
+      "width": 2,
+      "bank": "39",
+      "target": "39B9FD",
+      "use": "39B9D6",
+      "meaning": "Recheck on an eligible pass."
+    },
+    {
+      "at": "39B9DD",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA03",
+      "use": "39B9D6",
+      "meaning": "Release directly if state four is supplied."
+    },
+    {
+      "at": "39B9E0",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA6D",
+      "use": "39B9DF",
+      "meaning": "Initial integer-X test."
+    },
+    {
+      "at": "39B9FE",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA6D",
+      "use": "39B9FD",
+      "meaning": "Repeat the same test with no new setup."
+    },
+    {
+      "at": "39BA12",
+      "width": 3,
+      "target": "02D917",
+      "use": "39BA11",
+      "meaning": "Clear the marker and free the slot."
+    },
+    {
+      "at": "01E220",
+      "width": 2,
+      "bank": "01",
+      "target": "01E269",
+      "use": "01E21F",
+      "meaning": "Restore closed foreground."
+    },
+    {
+      "at": "01E22F",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "01E22E",
+      "meaning": "Ordinary player release for the earlier door."
+    },
+    {
+      "at": "058004",
+      "width": 2,
+      "bank": "05",
+      "target": "0583AB",
+      "use": "04BC39",
+      "meaning": "Program $02, reached from family 1 marker #8."
+    },
+    {
+      "at": "0583BA",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CCD18",
+      "use": "04BC62",
+      "meaning": "Colors active at t919."
+    },
+    {
+      "at": "0583BD",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CCD38",
+      "use": "04BC62",
+      "meaning": "Colors selected on expiration at t921."
+    },
+    {
+      "at": "0D8000",
+      "width": 3,
+      "target": "0D8231",
+      "use": "038FB1",
+      "meaning": "Player group zero."
+    },
+    {
+      "at": "0D8255",
+      "width": 3,
+      "target": "0DBAA2",
+      "use": "038FCB",
+      "meaning": "Selector $0C at t919."
+    },
+    {
+      "at": "0D8273",
+      "width": 3,
+      "target": "0DBBD4",
+      "use": "038FCB",
+      "meaning": "Selector $16 at t920."
+    }
+  ],
+  "gaps": [
+    "Regression. Run tools/parity/test_x3_foreground_band.py. The CP0 fixture sets the controller map, waits through READY, copies the interrupt code and initializes the PPU shadows. It supplies free output queues, one visit counter and a completed object worker per pass. There is no interrupt between gameplay visits. Hold Right except for Left at t453..525. Hold Dash from t82,135,217,281 and Jump from t85,137,219,283 through t114,168,248,308 respectively. Pulse Shot every eight visits from t600.",
+    "Lower approach. After the earlier hit the player has eight HP. At t334 the player is at (1025 + 65/256,1919) and camera (897,1792). The screen is still unmodified. At t335 the four shadows change once. By t916 the player is at (1664 + 41/256,2191) and the camera at (1536,2048). Neither a local Y interval nor standing at the original marker is required to keep the effect.",
+    "Overlap projection. Starting from the t919 CPU record and palette, use BG1 world (1536+u,2048+v+1) with resource $10 and the player submission with source $2D:A4A0. X faces right. X parts five and nine use the reflected local X and unshifted screen Y. Opaque sub pixels give RGB5 floor((main+sub)/2) per channel. At screen (131,137), $7EB9, index $76 plus OBJ $99 gives $0905 and $40C4 yielding $24E4. At (135,131), $7EA9, $72 plus $99 yields $2D28. At (138,130), $7EA8, $78 plus $97 yields $49A3. At (128,142), $7EB9, $71 has no player contribution and stays $1D8B with zero fixed color. Without color math, the first three high BG1 samples alone would be $0905, $1DAC and $1947.",
+    "Timing limit. The t920 game step has already advanced to pose $16 and requests $2D:CD00. The t921 step updates the palette. The isolated CPU calculation uses t919, with no Cx4 execution, PPU or competing OBJ. Use an independent capture for actual winning pixels and the relation between gameplay and video. Do not infer that a later frame has the same inputs.",
+    "Upper control. Start again, admit #6 at camera (896,1792), then skip the climb. Admit #34/#35 at (1760,512) and supply player (1991,623), camera (1792,512), full HP and Right. Door #34 starts restricting the ordinary pass at t24. X crosses 2031 + 220/256 to 2032 + 80/256 at t140. The effect is still active through t326. The release path runs after the door clears the gate at t327. These visit numbers are local to the prepared doorway.",
+    "Cross-title control. X1 stage 02 uses separate ID $04 crossings. Its $81:FA66 also selects $13/$10/$02/$4B. $81:FA7D restores $17 on main, where this X3 marker leaves $13. No common X2 gate is established by this comparison.",
+    "XSharp. ForegroundBlend.Composite implements the five-bit channel average and transparent-object bypass. BaseEngine selects DrawBlendedLayers(false,false,true) when the active ForegroundBlend has BlendUpperBackground=false and both actors and upper foreground are enabled. ForegroundBlendTrigger responds to crossings. In this checkout X3/04 retains native #6 but lacks a corresponding foreground blend entity in entities/entities.json. Compare later engine changes against both the missed allocation and door hold. A pure horizontal range check would lose the admission delay and change early during the restricted sweep."
+  ]
+}
