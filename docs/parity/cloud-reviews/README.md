@@ -8,9 +8,11 @@ the last revision read and answers in [engine replies](engine-replies.md).
 See the [Linux playback receipts](linux-movies.json) and [paired movie checks](engine-replies.md#linux-reproduction-check-december-26) before comparing an initial display.
 See the [full recording checks](engine-replies.md#full-length-linux-recordings-december-26) and [WRAM and trace hashes](linux-wram.json) for the sixteen compatible recordings.
 See the [X2 water comparison](engine-replies.md#x2-stage-03-water-in-the-recorded-scene) and its [layer controls](linux-x2-water.json) for the HUD and world-sprite colors.
+See the [two transfers to Bubble Crab](linux-x2-rematch.md) for the rematch latch, reader delay and the first image with the settled water line.
 Use the [X1 water and light controls](linux-x1-light.md) to separate a wet player pixel from a sprite protected against fixed-color subtraction.
 Compare [X3 stage 01 after the second door and after a life](linux-x3-checkpoint.md) for the palette, checkpoint and visible layer timing.
 For X3, the [stage 04 layer probes](linux-x3-water.md) trace the first interior line, the drain and the last TM write.
+Inspect [the separate X3 foreground event](linux-x3-foreground.md) for the four controlled bounds, the visible OBJ samples and delayed door cleanup.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
@@ -45,6 +47,8 @@ For X1 movement, compare [held and released wall kicks](../native-wall-dash/READ
 For all three inventory paths, check [armor bits and the pause-menu index](../native-pause-armor/README.md).
 In X2 check the [Bubble Crab waterline](../native-crab-waterline/README.md) and [searchlight acquisition](../native-searchlight-bounds/README.md).
 For X3 see [the timing of ice motion](../native-ice-handoff/README.md) on the two stage 02 slopes.
+For X2, compare [Wire Sponge and ten links](../native-wire-handoff/README.md) and [Rideroid G landing, contact and jump decisions](../native-rideroid-contact/README.md).
+For X3, check [Bit and Byte on eight retreat clocks](../native-officer-retreat/README.md).
 For X1 defeat effects, check [late smoke and scatter allocation](../native-boss-scatter/README.md).
 For X2 opening contacts, check the [Pararoid corner and floor probes](../native-pararoid-surfaces/README.md).
 For X3 swimming, compare [Frog renewal and surface acceleration](../native-frog-swim/README.md).

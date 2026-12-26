@@ -1,0 +1,623 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp.Bosses.X3/Controllers/BitControl.cs": "7aca4ad6ae6f2665c24193f5f5c41469d3c68733f9083f5bb611a7ac5aba124e",
+    "XSharp.Bosses.X3/Controllers/ByteControl.cs": "08cb8a32e18190fe6f9863e6875f10eda4b4645e7abc70e217dcee14681b52f6",
+    "tools/parity/test_x3_officer_defeat.py": "b518d864c4c876ebaf0a27d74f1201a47b4a2be8bed6c0d803b97a8017eb53d3",
+    "tools/parity/native_officer_retreat.py": "c93325a0f556db6d24a391deac2daf37d897e0adf22737a3be151ce4e5cf3009",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "officer-175": {
+      "Bit": [
+        {
+          "nativeUpper": 46,
+          "nativeRelease": 78,
+          "nativeY": -70,
+          "controllerExit": 46,
+          "controllerY": -70,
+          "firstY": null,
+          "firstMotion": null,
+          "sharedVisits": 47,
+          "controllerAtUpper": -70
+        },
+        {
+          "nativeUpper": 45,
+          "nativeRelease": 77,
+          "nativeY": -69,
+          "controllerExit": 46,
+          "controllerY": -70,
+          "firstY": [
+            1,
+            150,
+            153
+          ],
+          "firstMotion": [
+            1,
+            150,
+            153
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 372
+        },
+        {
+          "nativeUpper": 44,
+          "nativeRelease": 76,
+          "nativeY": -69,
+          "controllerExit": 46,
+          "controllerY": -70,
+          "firstY": [
+            7,
+            157,
+            156
+          ],
+          "firstMotion": [
+            7,
+            157,
+            156
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": -38
+        },
+        {
+          "nativeUpper": 43,
+          "nativeRelease": 75,
+          "nativeY": -68,
+          "controllerExit": 46,
+          "controllerY": -70,
+          "firstY": [
+            1,
+            150,
+            153
+          ],
+          "firstMotion": [
+            1,
+            150,
+            153
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 340
+        },
+        {
+          "nativeUpper": 42,
+          "nativeRelease": 74,
+          "nativeY": -68,
+          "controllerExit": 46,
+          "controllerY": -70,
+          "firstY": [
+            5,
+            156,
+            155
+          ],
+          "firstMotion": [
+            5,
+            156,
+            155
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": -6
+        },
+        {
+          "nativeUpper": 41,
+          "nativeRelease": 73,
+          "nativeY": -67,
+          "controllerExit": 46,
+          "controllerY": -70,
+          "firstY": [
+            1,
+            150,
+            153
+          ],
+          "firstMotion": [
+            1,
+            150,
+            153
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 308
+        },
+        {
+          "nativeUpper": 40,
+          "nativeRelease": 72,
+          "nativeY": -67,
+          "controllerExit": 46,
+          "controllerY": -70,
+          "firstY": [
+            3,
+            155,
+            154
+          ],
+          "firstMotion": [
+            3,
+            155,
+            154
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 26
+        },
+        {
+          "nativeUpper": 39,
+          "nativeRelease": 71,
+          "nativeY": -66,
+          "controllerExit": 46,
+          "controllerY": -70,
+          "firstY": [
+            1,
+            150,
+            153
+          ],
+          "firstMotion": [
+            1,
+            150,
+            153
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 276
+        }
+      ],
+      "Byte": [
+        {
+          "nativeUpper": 44,
+          "nativeRelease": 76,
+          "nativeY": -54,
+          "controllerExit": 46,
+          "controllerY": -86,
+          "firstY": [
+            45,
+            -54,
+            356
+          ],
+          "firstMotion": [
+            45,
+            -54,
+            356
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": -54
+        },
+        {
+          "nativeUpper": 43,
+          "nativeRelease": 75,
+          "nativeY": -53,
+          "controllerExit": 46,
+          "controllerY": -86,
+          "firstY": [
+            1,
+            134,
+            137
+          ],
+          "firstMotion": [
+            1,
+            134,
+            137
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 324
+        },
+        {
+          "nativeUpper": 42,
+          "nativeRelease": 74,
+          "nativeY": -53,
+          "controllerExit": 46,
+          "controllerY": -86,
+          "firstY": [
+            7,
+            141,
+            140
+          ],
+          "firstMotion": [
+            7,
+            141,
+            140
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": -22
+        },
+        {
+          "nativeUpper": 41,
+          "nativeRelease": 73,
+          "nativeY": -52,
+          "controllerExit": 46,
+          "controllerY": -86,
+          "firstY": [
+            1,
+            134,
+            137
+          ],
+          "firstMotion": [
+            1,
+            134,
+            137
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 292
+        },
+        {
+          "nativeUpper": 40,
+          "nativeRelease": 72,
+          "nativeY": -52,
+          "controllerExit": 46,
+          "controllerY": -86,
+          "firstY": [
+            5,
+            140,
+            139
+          ],
+          "firstMotion": [
+            5,
+            140,
+            139
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 10
+        },
+        {
+          "nativeUpper": 39,
+          "nativeRelease": 71,
+          "nativeY": -51,
+          "controllerExit": 46,
+          "controllerY": -86,
+          "firstY": [
+            1,
+            134,
+            137
+          ],
+          "firstMotion": [
+            1,
+            134,
+            137
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 260
+        },
+        {
+          "nativeUpper": 38,
+          "nativeRelease": 70,
+          "nativeY": -51,
+          "controllerExit": 46,
+          "controllerY": -86,
+          "firstY": [
+            3,
+            139,
+            138
+          ],
+          "firstMotion": [
+            3,
+            139,
+            138
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 26
+        },
+        {
+          "nativeUpper": 37,
+          "nativeRelease": 69,
+          "nativeY": -50,
+          "controllerExit": 46,
+          "controllerY": -86,
+          "firstY": [
+            1,
+            134,
+            137
+          ],
+          "firstMotion": [
+            1,
+            134,
+            137
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 244
+        }
+      ]
+    },
+    "officer-176": {
+      "Bit": [
+        {
+          "nativeUpper": 46,
+          "nativeRelease": 78,
+          "nativeY": -70,
+          "controllerExit": 46,
+          "controllerY": -69,
+          "firstY": [
+            0,
+            151,
+            152
+          ],
+          "firstMotion": null,
+          "sharedVisits": 47,
+          "controllerAtUpper": -69
+        },
+        {
+          "nativeUpper": 45,
+          "nativeRelease": 77,
+          "nativeY": -69,
+          "controllerExit": 46,
+          "controllerY": -69,
+          "firstY": [
+            0,
+            151,
+            152
+          ],
+          "firstMotion": [
+            1,
+            150,
+            153
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 373
+        },
+        {
+          "nativeUpper": 44,
+          "nativeRelease": 76,
+          "nativeY": -69,
+          "controllerExit": 46,
+          "controllerY": -69,
+          "firstY": [
+            0,
+            151,
+            152
+          ],
+          "firstMotion": [
+            7,
+            157,
+            156
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": -37
+        },
+        {
+          "nativeUpper": 43,
+          "nativeRelease": 75,
+          "nativeY": -68,
+          "controllerExit": 46,
+          "controllerY": -69,
+          "firstY": [
+            0,
+            151,
+            152
+          ],
+          "firstMotion": [
+            1,
+            150,
+            153
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 341
+        },
+        {
+          "nativeUpper": 42,
+          "nativeRelease": 74,
+          "nativeY": -68,
+          "controllerExit": 46,
+          "controllerY": -69,
+          "firstY": [
+            0,
+            151,
+            152
+          ],
+          "firstMotion": [
+            5,
+            156,
+            155
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": -5
+        },
+        {
+          "nativeUpper": 41,
+          "nativeRelease": 73,
+          "nativeY": -67,
+          "controllerExit": 46,
+          "controllerY": -69,
+          "firstY": [
+            0,
+            151,
+            152
+          ],
+          "firstMotion": [
+            1,
+            150,
+            153
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 309
+        },
+        {
+          "nativeUpper": 40,
+          "nativeRelease": 72,
+          "nativeY": -67,
+          "controllerExit": 46,
+          "controllerY": -69,
+          "firstY": [
+            0,
+            151,
+            152
+          ],
+          "firstMotion": [
+            3,
+            155,
+            154
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 27
+        },
+        {
+          "nativeUpper": 39,
+          "nativeRelease": 71,
+          "nativeY": -66,
+          "controllerExit": 46,
+          "controllerY": -69,
+          "firstY": [
+            0,
+            151,
+            152
+          ],
+          "firstMotion": [
+            1,
+            150,
+            153
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 277
+        }
+      ],
+      "Byte": [
+        {
+          "nativeUpper": 44,
+          "nativeRelease": 76,
+          "nativeY": -54,
+          "controllerExit": 46,
+          "controllerY": -85,
+          "firstY": [
+            0,
+            135,
+            136
+          ],
+          "firstMotion": [
+            45,
+            -54,
+            356
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": -53
+        },
+        {
+          "nativeUpper": 43,
+          "nativeRelease": 75,
+          "nativeY": -53,
+          "controllerExit": 46,
+          "controllerY": -85,
+          "firstY": [
+            0,
+            135,
+            136
+          ],
+          "firstMotion": [
+            1,
+            134,
+            137
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 325
+        },
+        {
+          "nativeUpper": 42,
+          "nativeRelease": 74,
+          "nativeY": -53,
+          "controllerExit": 46,
+          "controllerY": -85,
+          "firstY": [
+            0,
+            135,
+            136
+          ],
+          "firstMotion": [
+            7,
+            141,
+            140
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": -21
+        },
+        {
+          "nativeUpper": 41,
+          "nativeRelease": 73,
+          "nativeY": -52,
+          "controllerExit": 46,
+          "controllerY": -85,
+          "firstY": [
+            0,
+            135,
+            136
+          ],
+          "firstMotion": [
+            1,
+            134,
+            137
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 293
+        },
+        {
+          "nativeUpper": 40,
+          "nativeRelease": 72,
+          "nativeY": -52,
+          "controllerExit": 46,
+          "controllerY": -85,
+          "firstY": [
+            0,
+            135,
+            136
+          ],
+          "firstMotion": [
+            5,
+            140,
+            139
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 11
+        },
+        {
+          "nativeUpper": 39,
+          "nativeRelease": 71,
+          "nativeY": -51,
+          "controllerExit": 46,
+          "controllerY": -85,
+          "firstY": [
+            0,
+            135,
+            136
+          ],
+          "firstMotion": [
+            1,
+            134,
+            137
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 261
+        },
+        {
+          "nativeUpper": 38,
+          "nativeRelease": 70,
+          "nativeY": -51,
+          "controllerExit": 46,
+          "controllerY": -85,
+          "firstY": [
+            0,
+            135,
+            136
+          ],
+          "firstMotion": [
+            3,
+            139,
+            138
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 27
+        },
+        {
+          "nativeUpper": 37,
+          "nativeRelease": 69,
+          "nativeY": -50,
+          "controllerExit": 46,
+          "controllerY": -85,
+          "firstY": [
+            0,
+            135,
+            136
+          ],
+          "firstMotion": [
+            1,
+            134,
+            137
+          ],
+          "sharedVisits": 47,
+          "controllerAtUpper": 245
+        }
+      ]
+    }
+  }
+}
