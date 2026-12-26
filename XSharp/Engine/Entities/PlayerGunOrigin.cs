@@ -43,6 +43,10 @@ public partial class Player
     {
         gun = default;
         if (!Engine.PlayerProfile.UsesLegacyVisualProjection) return false;
+        // The X3 arm routine can own the gun while the movement controller
+        // still reports FALL. $01:8BA0 samples the arm image on every tick.
+        if (nativeArmFiring is { Active: true, Game: OriginalGame.X3 } arm)
+            return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, arm.Image, direction == Direction.RIGHT, out gun);
         if ((X3ContactShot?.Image ?? X3WalkOrDashGunImage) is byte pose)
             return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, pose, direction == Direction.RIGHT, out gun);
         if (ArmorAirDashUsesDashPose) return false;

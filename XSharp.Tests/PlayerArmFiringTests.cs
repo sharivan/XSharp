@@ -175,6 +175,74 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(jump ? 46 : 12, compared);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AirborneStoredShotKeepsReadingTheArmRowWhileMovementIsFalling(bool right)
+    {
+        var player = PrepareEquippedX3Arms();
+        player.ClearFloorContact();
+        player.Fall();
+        player.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        var control = new X3ArmFiringControl();
+        control.Begin(true, true);
+        int samples = 0;
+        for (int tick = 0; control.Active && tick < 60; tick++, control.Step(false, false, false))
+        {
+            if (control.Image != 0x62)
+                continue;
+            player.RestoreNativeArmFiring(control.Snapshot);
+            // Catfish climb 215. The $62 arm cell places the gun 24 pixels
+            // ahead and three above X, independently of the usual fall pose.
+            player.Origin = new Vector(847.25 + samples, 1591.75 - samples);
+            Assert.True(player.TryGetMotionGunOrigin(player.Direction, out Vector gun));
+            Assert.Equal(new Vector(847 + samples + (right ? 24 : -24), 1588 - samples), gun);
+            samples++;
+        }
+        Assert.True(samples >= 3);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2, false, false)]
+    [InlineData(OriginalGame.X2, false, true)]
+    [InlineData(OriginalGame.X2, true, false)]
+    [InlineData(OriginalGame.X2, true, true)]
+    [InlineData(OriginalGame.X3, false, false)]
+    [InlineData(OriginalGame.X3, false, true)]
+    [InlineData(OriginalGame.X3, true, false)]
+    [InlineData(OriginalGame.X3, true, true)]
+    public void WallSlideRequestRetainsOnlyTheLastArmImageForOneTick(OriginalGame game, bool left, bool second)
+    {
+        var player = PrepareEquippedX3Arms(game == OriginalGame.X2 ? "x2" : "x3");
+        player.ApplyConsolePhysics(game == OriginalGame.X2 ? PlayerPhysicsProfile.MegaManX2 : PlayerPhysicsProfile.MegaManX3);
+        engine.EquipArmor(ArmorParts.Arms, new(game));
+        for (int y = 208; y <= 320; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 192 : 240, y), CollisionData.SOLID);
+        player.ClearFloorContact();
+        player.Fall();
+        player.Origin = (left ? 214 : 233, 250);
+        player.Direction = player.ResolvedWallContact = left ? Direction.LEFT : Direction.RIGHT;
+        Keys toward = left ? Keys.LEFT : Keys.RIGHT;
+        SnesArmFiringControl control = game == OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
+        control.Begin(second, true);
+        for (int tick = 0; tick < 30 && !control.Emitted; tick++)
+            control.Step(false, false, false);
+        Assert.True(control.Emitted);
+        player.RestoreNativeArmFiring(control.Snapshot);
+        player.PushKeys(toward);
+        player.Tick(toward);
+        Assert.True(player.WallSliding);
+        Assert.False(player.NativeArmFiringState.Active);
+        Assert.True(player.TryGetNativeArmorPose(out var pose));
+        Assert.Equal(new NativeArmorPose(game, false, control.Image), pose);
+        player.Tick(toward);
+        Assert.False(player.TryGetNativeArmorPose(out _));
+        // No displacement on the request, hence no fresh horizontal
+        // contact. The first wall update selects $27 and requests fall.
+        Assert.True(player.Falling);
+        Assert.True(player.MovementRequestPresentation is { Image: 0x27 });
+    }
+
     private Probe PrepareEquippedX3Arms(string profile = "x3")
     {
         PrepareX2Boots(profile);

@@ -94,14 +94,18 @@ public partial class Player
             Direction side = Keys.HasLeft() ? Direction.LEFT : Keys.HasRight() ? Direction.RIGHT : Direction.NONE;
             if ((PreviousHorizontalContact & side) != 0 && GetWallJumpDir() == side)
             {
+                byte wallRequestImage = NativeArmFiring.Image;
                 if (!NativeArmFiring.Emitted)
-                    EmitNativeArmShot(NativeArmFiring.Second, NativeArmFiring.Image);
+                    EmitNativeArmShot(NativeArmFiring.Second, wallRequestImage);
                 NativeArmFiring.Cancel();
                 NativeArmFallRemainder = false;
                 nativeArmMotionPrepared = true;
                 nativeArmMotion = Vector.NULL_VECTOR;
                 wallSlideFrameCounter = 0;
                 SetState(PlayerState.WALL_SLIDE, side, 0);
+                // $08:C664 / $04:B900 only request $12/00. The slide
+                // script replaces the outgoing arm cell on the next tick.
+                x1RequestImage = wallRequestImage;
                 PlaySound("X Land");
                 return;
             }

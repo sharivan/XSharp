@@ -77,7 +77,7 @@ internal static class HeldChargeMovieSmoke
         {
             0xA4D1 => 283, // Moth, through the first eight fragments and the following task hold
             0xCEC3 => 115, // Catfish, wall contact and air dash up to the damage request
-            0xCEBD => 196, // Catfish, airborne arm shot, recovery, dash jump and next ascent
+            0xCEBD => 230, // Catfish, both airborne shots through the next two wall contacts
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
         };
         if (start.Game == OriginalGame.X2)
@@ -109,30 +109,50 @@ internal static class HeldChargeMovieSmoke
             throw new InvalidDataException($"Missing weapon slot for {weapon.Index} at {frame}.");
         }
 
-        void CheckArmOrbs(Weapon[] active)
+        void CheckArmShots(Weapon[] active)
         {
-            int count = frame < 107 ? 0 : 4;
-            Check(active.Length == count && sample[0xA0D] == count && sample[0xA55] == count,
+            int count = sample[0xA0D];
+            Check(active.Length == count && sample[0xA55] == count,
                 "arm count", $"{active.Length} vs {count}");
             var seen = new HashSet<int>();
             foreach (var weapon in active)
             {
+                int address = ShotAddress(weapon);
+                Check(seen.Add(address) && sample[address] == 1, "arm occupancy", $"{address:X4}");
+                var origin = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(address + 5), sample[address + 4]),
+                    FixedSingle.FromPixelsAndSubPixels(Word(address + 8), sample[address + 7]));
+                var speed = new Vector(FixedSingle.FromSubpixels((short)Word(address + 26)),
+                    FixedSingle.FromSubpixels(-(short)Word(address + 28)));
+                Check(weapon.Origin == origin, "arm position", $"{address:X4} {weapon.Origin} vs {origin}");
+                if (weapon is NativeX3Buster buster)
+                {
+                    var shot = buster.OriginalState;
+                    Check(address == 0x10D8 && shot.Id == 3 && sample[address + 10] == shot.Id &&
+                        shot.Routine == sample[address + 1] && shot.State == sample[address + 2] &&
+                        shot.Substate == sample[address + 3] && shot.CanDamage == (sample[address + 0x30] == 0),
+                        "second arm state", $"{address:X4} {shot}");
+                    // The firing pass still reads the gun. The reused slot retains the
+                    // carrier's velocity until flight and its pattern until initialization.
+                    if (sample[address + 2] == 2 && sample[address + 3] == 1)
+                        Check(buster.Velocity == speed, "second arm speed", $"{buster.Velocity} vs {speed}");
+                    if ((sample[address + 14] & 128) != 0)
+                        Check(shot.HitboxAddress == Word(address + 0x20) && shot.AnimationScript == Word(address + 0x14) &&
+                            shot.AnimationRemaining == sample[address + 0x13] && shot.AnimationFlags == sample[address + 15] &&
+                            shot.AnimationFrame == (sample[address + 0x17] & 127), "second arm pose", $"{shot}");
+                    else
+                        Check(shot.AnimationScript == 0, "second arm reservation", $"{shot}");
+                    continue;
+                }
                 if (weapon is not X3ArmOrbWeapon orb)
                 {
                     Check(false, "arm actor", weapon.GetType().Name);
                     continue;
                 }
-                int address = ShotAddress(orb);
                 var state = orb.OriginalState;
                 int variant = state.Variant;
-                Check(seen.Add(address) && address == 0x10D8 + (variant == 0 ? 0 : 4 - variant) * 64 &&
-                    sample[address] == 1 && sample[address + 10] == 0x1D && sample[address + 11] == variant,
+                Check(address == 0x10D8 + (variant == 0 ? 0 : 4 - variant) * 64 &&
+                    sample[address + 10] == 0x1D && sample[address + 11] == variant,
                     "arm slot", $"{address:X4} variant {variant}");
-                var origin = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(address + 5), sample[address + 4]),
-                    FixedSingle.FromPixelsAndSubPixels(Word(address + 8), sample[address + 7]));
-                var speed = new Vector(FixedSingle.FromSubpixels((short)Word(address + 26)),
-                    FixedSingle.FromSubpixels(-(short)Word(address + 28)));
-                Check(orb.Origin == origin, "arm position", $"{address:X4} {orb.Origin} vs {origin}");
                 Check(orb.Velocity == speed, "arm speed", $"{address:X4} {orb.Velocity} vs {speed}");
                 Check(state.Routine == sample[address + 1] && state.State == sample[address + 2] &&
                     state.Substate == sample[address + 3] && state.RenderClass == sample[address + 0x12] &&
@@ -236,15 +256,18 @@ internal static class HeldChargeMovieSmoke
                     $"{x.PaletteName} color {c}: {bgr:X4} vs {Word(0x420 + c * 2):X4}");
             }
             var active = engine.Entities.OfType<Weapon>().Where(w => w.Alive && !w.MarkedToRemove).ToArray();
-            if (start.Game == OriginalGame.X3 && released)
+            if (start.Game == OriginalGame.X3)
             {
                 var firing = (SnesArmFiringControl.State)Arm.GetValue(x)!;
-                if (sample[0x9DA] == 0x4E)
-                    Check(firing is { Active: true, Air: true, Second: false } && firing.Script == Word(0x9EC) &&
-                        firing.Emitted == (sample[0xA66] == 0), "arm script", $"{firing}");
+                if (sample[0x9DA] is 0x4E or 0x50)
+                {
+                    bool second = sample[0x9DA] == 0x50;
+                    Check(firing is { Active: true, Air: true } && firing.Second == second && firing.Script == Word(0x9EC) &&
+                        firing.Emitted == (sample[second ? 0xA67 : 0xA66] == 0), "arm script", $"{firing}");
+                }
                 else
                     Check(!firing.Active, "arm recovery", $"{firing}");
-                CheckArmOrbs(active);
+                CheckArmShots(active);
             }
             else
                 Check(x.Shooting == released && (active.Length != 0) == released && (sample[0xA55] != 0) == released,
@@ -276,10 +299,12 @@ internal static class HeldChargeMovieSmoke
                 4 => x.WalkingOnly,
                 6 => x.State is PlayerState.JUMP or PlayerState.GOING_UP,
                 8 => x.Falling,
-                0x12 => x.WallSliding && ((sample[0x9DB] == 0) == x.MovementRequestPresentation.HasValue),
+                0x12 => x.WallSliding && ((sample[0x9DB] == 0) == (Wall.GetValue(x) == null)),
                 0x14 => x.Dashing,
                 0x20 => x.PostDashing,
                 0x4E => x.Falling && sample[0x9DB] == 2 && ((SnesArmFiringControl.State)Arm.GetValue(x)!).Active,
+                0x50 => x.Falling && ((SnesArmFiringControl.State)Arm.GetValue(x)!) is { Active: true, Second: true } shot &&
+                    sample[0x9DB] == (shot.PendingSelector == 0 ? 2 : 0),
                 0x54 => x.AirDashing,
                 0x56 => x.RecoveringAirDash,
                 _ => false

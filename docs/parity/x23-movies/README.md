@@ -67,7 +67,7 @@ composited pixels, all entities or complete movies.
 | --- | --- | --- |
 | Moth Stage (reaching the capsule) | 0–282 | Three task holds, three magnetic-field releases, weapon changes, charged Spin Wheel and all eight fragments |
 | Catfish Stage (heart tank) | 0–114 | Wall contact, release, air dash and steering before damage |
-| Catfish Stage (climbing to body armor) | 0–195 | Airborne arm shot, all four slots, first lethal contact and next jump |
+| Catfish Stage (climbing to body armor) | 0–229 | Both airborne arm shots, dash, jump, slot reuse, lethal contacts at 172 and 222 and wall requests |
 
 ### Weapon allocation after a saved start
 
@@ -166,6 +166,61 @@ this sequence at samples 120–122. The falling loop takes four ticks.
 08:98BC  TRB $87
 08:98BE  LDA #$4F
 08:98C0  JSR $C65A        ; $2F:A530, four ticks, image $1B
+~~~
+
+### X3 second shot during ascent
+
+In Catfish (climbing to body armor), the carrier retires at 196. Three
+satellites remain active. X requests the second shot at 205 ($50/00),
+retaining image $56. At 206 the script enters $CDB4 with image $5F.
+Slot $10D8 is reused for weapon $03 at 214. Its fractional X remains
+$A0. Only after initialization should the script and hitbox be compared.
+The launch animation follows the gun before independent flight starts.
+The previous occupant's speed bytes are still present during this interval.
+
+At 215, X is at integer position (847,1591). With $0A8E clear, both
+$61 and $62 index $3A in the image table at $39:9000. The signed pair
+at $39:9064 + $3A is ($FD,$E8). Facing right therefore puts the shot
+at (871.625,1588). The ordinary falling row would give (872.625,1585).
+
+~~~asm
+01:8BD5  LDA $09EF       ; image owned by the current player script
+01:8BD8  AND #$007F
+01:8BDB  TAY
+01:8BDC  LDA [$10],Y     ; image to offset-pair index, zero rejects
+01:8BE7  LDA [$14],Y     ; signed vertical displacement
+01:8BFB  ADC $09E0       ; after sign extension, unless Y is locked
+01:8BFE  STA $0008,X     ; integer Y only
+01:8C01  INY
+01:8C02  LDA [$14],Y     ; signed horizontal displacement
+01:8C0F  BIT $0010,X     ; bit 6 selects negation
+01:8C19  ADC $09DD
+01:8C1C  STA $0005,X     ; integer X only
+~~~
+
+The hit on enemy $16 at 222 changes the second shot to routine $06.
+At 223 X switches from $50/02 to $12/00 but keeps image $62 for this
+update. At 224 the slide selects $27 and requests a fall. X requests
+another slide at 226, this time retaining the ordinary air image $19.
+The last two satellites retire at 227. The next jump at 230 is outside
+this comparison.
+
+Both airborne arm controllers check the previous wall contact before
+advancing their animation. X2 jumps from $08:AEA0 and $08:AFF2 to
+$08:BA57. X3 jumps from $04:9998 and $04:9AED to $04:A78D. The
+corresponding transition leaves the script and image untouched.
+
+~~~asm
+08:BA5F  LDA #$12        ; X2 wall slide
+08:BA61  JMP $C664
+08:C664  STA $02         ; player action
+08:C666  STZ $03         ; entry pending
+08:C668  RTS
+04:A795  LDA #$12        ; X3 wall slide
+04:A797  JMP $B900
+04:B900  STA $02
+04:B902  STZ $03
+04:B904  RTS
 ~~~
 
 ### X3 common impact against successive receivers

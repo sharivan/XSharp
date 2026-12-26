@@ -89,7 +89,8 @@ public partial class Player
             pose = new(nativeArmFiring.Game, false, nativeArmFiring.Image);
             return true;
         }
-        if (PreservingNativeArmFall && x1RequestImage is byte outgoing && HasNativeArmUpgrade)
+        if (x1RequestImage is byte outgoing && HasNativeArmUpgrade &&
+            (PreservingNativeArmFall || WallSliding && wallSlideFrameCounter == 0 && RequestPose(outgoing) == null))
         {
             pose = new(NativeChargeGame, false, outgoing);
             return true;
