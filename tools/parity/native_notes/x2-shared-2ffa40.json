@@ -1,0 +1,195 @@
+{
+  "id": "x2-shared-2ffa40",
+  "title": "Stage 05/7 role six, 61-visit shake cadence",
+  "game": "X2",
+  "summary": "Entry `$2F:FA40` at file offset `$17FA40` in the unheadered image. $00:A2E1 requests type $6B role six at the same phase boundary as roles two and twelve. The $2F:F887 dispatch enters this table with D on the owner, DBR=$06 and byte registers. The active mode distinguishes a zero first-call flag from a nonzero wait. On issuance the long tail to $08:DFB2 receives A=60, X from the strength byte and Y=1. It stores A at $1E8A, X at $1E93, Y at $1E8F and $1E91, clears $1E95 and sets mask two at $1E88. The timer consumes 60 later visits before rearming. The next visit issues again.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-00a6ed.md",
+    "docs/parity/native-code/x2/x2-shared-00a702.md",
+    "docs/parity/native-code/x2/x2-shared-2ff991.md",
+    "docs/parity/native-code/x2/x2-shared-2ffb34.md",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x2_bank00_services.py",
+    "tools/parity/test_x2_late_successors.py"
+  ],
+  "gaps": [
+    "In the scene probe, role six at $0D98 initializes on 59. It posts on 60,121,182,243,304,365,426,487 with X=1,2,3,4,4,4,4,4. Equality at four holds that value. The scene closes on 517. The sign check precedes the decrement, leaving 31 in the slot's timer while the outer mode becomes four. A further admitted dispatch reaches the common release.",
+    "Negative $1F54 at initialization still permits the first request on the next visit. The wait then consumes the signal without decrementing 60. The test isolates these writes from the role-zero 126-visit polling cycle. XSharp has other camera-shake producers. No equivalent type $6B scene controller is established here. Verify the camera displacement and overlap of simultaneous requests separately."
+  ],
+  "blocks": [
+    {
+      "at": "2FFA40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three modes",
+      "notes": {
+        "2FFA40": "Read the current mode.",
+        "2FFA42": "Jump through init, active and common cleanup words."
+      }
+    },
+    {
+      "at": "2FFA4B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the strength selector",
+      "notes": {
+        "2FFA4B": "Load one.",
+        "2FFA4D": "Start at strength one.",
+        "2FFA4F": "Prepare mode two.",
+        "2FFA51": "Advance the actor mode.",
+        "2FFA53": "Return long."
+      }
+    },
+    {
+      "at": "2FFA54",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Send the request before any sign check",
+      "notes": {
+        "2FFA54": "Test whether a wait is already in progress.",
+        "2FFA56": "Nonzero selects the timer path.",
+        "2FFA58": "Mark the request issued.",
+        "2FFA5A": "Load 60.",
+        "2FFA5C": "Save it as the local timer and keep A for the request.",
+        "2FFA5E": "Load the current X argument.",
+        "2FFA60": "Use Y=1.",
+        "2FFA62": "Tail-call the camera service, which returns to the dispatcher."
+      }
+    },
+    {
+      "at": "2FFA66",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Poll for exit or advance the strength",
+      "notes": {
+        "2FFA66": "Read the shared exit byte.",
+        "2FFA69": "A negative exits before modifying the countdown.",
+        "2FFA6B": "Decrement the remaining wait.",
+        "2FFA6D": "Nonzero retains the active request.",
+        "2FFA6F": "Read current strength.",
+        "2FFA71": "Compare to four.",
+        "2FFA73": "Only equality suppresses the increment.",
+        "2FFA75": "Add one.",
+        "2FFA76": "Store the new strength.",
+        "2FFA78": "Clear the start flag for the next visit.",
+        "2FFA7A": "Return."
+      }
+    },
+    {
+      "at": "2FFA7B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select release without another decrement",
+      "notes": {
+        "2FFA7B": "Load cleanup offset four.",
+        "2FFA7D": "Change mode.",
+        "2FFA7F": "Leave the timer and start flag unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode offsets zero, two, four.",
+      "refs": [
+        "2FFA40",
+        "2FFA51",
+        "2FFA7D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nonzero while the timer is active.",
+      "refs": [
+        "2FFA54",
+        "2FFA58",
+        "2FFA78"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Sixty-count local wait.",
+      "refs": [
+        "2FFA5C",
+        "2FFA6B"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Request strength from one through four under normal progression.",
+      "refs": [
+        "2FFA4D",
+        "2FFA5E",
+        "2FFA6F",
+        "2FFA76"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Negative exits only on the wait path.",
+      "refs": [
+        "2FFA66"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E93",
+      "size": 1,
+      "meaning": "Camera X argument written by $08:DFB2.",
+      "refs": [
+        "2FFA62"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FFA45",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFA4B",
+      "use": "2FFA42",
+      "meaning": "Initialize strength"
+    },
+    {
+      "at": "2FFA47",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFA54",
+      "use": "2FFA42",
+      "meaning": "Start or wait"
+    },
+    {
+      "at": "2FFA49",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF98D",
+      "use": "2FFA42",
+      "meaning": "Common retirement"
+    },
+    {
+      "at": "2FFA63",
+      "width": 3,
+      "target": "08DFB2",
+      "use": "2FFA62",
+      "meaning": "Tail-call the camera service, which returns to the dispatcher."
+    }
+  ]
+}

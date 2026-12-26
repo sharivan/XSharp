@@ -172,6 +172,10 @@ class Probe:
         except KeyError as ex:
             raise ValueError(f"Uninitialised instruction byte at {asm.label(ex.args[0])}") from ex
 
+    def _call_stack(self):
+        """Keep one strict return stack unless a test interleaves CPU contexts."""
+        return []
+
     def run(self, start, *, stop=(), hooks=None, limit=1000):
         """Stop before a named boundary or at the outer RTS/RTL, without popping it.
 
@@ -191,7 +195,7 @@ class Probe:
         if self._cached_image is not image or not cacheable:
             self._instructions.clear()
             self._cached_image = image if cacheable else None
-        calls = []
+        calls = self._call_stack()
         initial_s = self.s
         while self.pc not in stop:
             if len(self.trace) >= limit:

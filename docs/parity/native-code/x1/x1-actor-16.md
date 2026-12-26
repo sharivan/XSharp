@@ -1,6 +1,6 @@
 # X1 — Hover Platform travel limits, rider contact and Turn Cannon linkage
 
-X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The $16 common actor resolves through $80:F91F and $80:FA35 to $87:9794. BaseEngine.AddObjectEvent binds this selector to HoverPlatform. Subtype bit 7 initializes left travel and enables a directional 48-pixel test from a saved integer X. Bit 0 requests a linked $17 Turn Cannon. All nine packaged placements request the cannon, but an exhausted common pool leaves an unmounted platform. A mounted turn changes facing and reverses immediately. An unmounted turn already writes the opposite speed and waits 64 controller visits before the next translation. REP #$21 at $87:991A clears carry, so the child Y subtraction of $0010 actually positions it 17 pixels above the platform. The nine type 3 tuples below use (stage hex, stream index decimal, ID hex, subtype hex, X, Y) with decimal pixel positions. ($07, 33, $16, $01, 1342, 892), ($07, 38, $16, $01, 1382, 323), ($07, 39, $16, $81, 1388, 545), ($07, 47, $16, $01, 1446, 255), ($07, 48, $16, $81, 1448, 435), ($07, 49, $16, $01, 1462, 749), ($0A, 41, $16, $01, 3384, 744), ($0A, 43, $16, $01, 3416, 824), ($0A, 44, $16, $01, 3400, 1056). Stage $0A is package 10.xlevel.
+X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The $16 common actor resolves through $80:F91F and $80:FA35 to $87:9794. BaseEngine.AddObjectEvent binds this selector to HoverPlatform. Subtype bit 7 initializes left travel and enables a directional 48-pixel test from a saved integer X. Bit 0 requests a linked $17 Turn Cannon. All nine packaged placements request the cannon, but an exhausted common pool leaves an unmounted platform. A mounted turn changes facing and reverses immediately. An unmounted turn already writes the opposite speed and waits 64 controller visits before the next translation. REP #$21 at $87:991A clears carry, so the child Y subtraction of $0010 actually positions it 17 pixels above the platform. The nine type 3 tuples below use (stage hex, stream index decimal, ID hex, subtype hex, X, Y) with decimal pixel positions. ($07, 33, $16, $01, 1342, 892), ($07, 38, $16, $01, 1382, 323), ($07, 39, $16, $81, 1388, 545), ($07, 47, $16, $01, 1446, 255), ($07, 48, $16, $81, 1448, 435), ($07, 49, $16, $01, 1462, 749), ($0A, 41, $16, $01, 3384, 744), ($0A, 43, $16, $01, 3416, 824), ($0A, 44, $16, $01, 3400, 1056). Stage $0A is package 10.xlevel. In a controlled pass through $80:D546, the dispatch to $87:9794 (file $039794) receives D=$0E68, M8/X8, DBR $86. For every one of the nine markers, an empty pool accepts the child in $0EA8. Its constructor preserves injected fractional bytes while copying only parent integer X and integer Y minus 17. At stage $07 marker 39 the child already enters its 48-count state on the parent's creation pass. The platform starts at X=1388, reverses at X=1340 on call 33 and moves to X=1367 before the cannon first asserts pause on call 51. It remains there through 119 when the child clears pause. The next pause starts at X=1427 on 159. Video timing is outside these controlled calls. The first 191 cannon records including the parent pause match the corresponding stored intro-stage fixture even though the test uses the actual platform marker.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -35,6 +35,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Turn Cannon slot at X | +$33 | 2 | Reciprocal pointer back to the platform record for pause and removal notifications. | `87:9929`, `87:992A` |
 | ROM data bank $86 | $CA3F | 4 | Regular overlap box. Center offsets are zero and radii are 16 by 11 pixels. World probes can use additional bytes beyond this overlap prefix. | `87:97DE`, `87:9820`, `87:98DD` |
 | ROM data bank $86 | $CA49 | 4 | Second overlap box. Center offsets are zero and radii are 24 by 11 pixels. | `87:9813`, `87:98D0` |
+| ROM data bank $86 | $CA44 | 5 | Terrain fields at base $CA3F plus five. The controlled movement reads signed X/Y offsets zero, horizontal extent 16, vertical extent four and the final zero probe byte. | `87:97DE`, `87:9805`, `87:9820` |
 
 ## Pointers
 
@@ -61,6 +62,11 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `87:98CB` | `77 AB 84` | encoded | `84:AB77` | `87:98CA` | Process rider support during the turn. |
 | `87:98D8` | `4C AB 84` | encoded | `84:AB4C` | `87:98D7` | Test the wider descriptor during the turn. |
 | `87:98EE` | `21 83 82` | encoded | `82:8321` | `87:98ED` | Search the shared fifteen-slot common actor pool. |
+| `87:97DF` | `3F CA` | `86` | `86:CA3F` | `87:97E1` | Regular terrain and rider base at initialization. |
+| `87:9814` | `49 CA` | `86` | `86:CA49` | `87:9816` | Use the wider rider contact during travel. |
+| `87:9821` | `3F CA` | `86` | `86:CA3F` | `87:9823` | Restore the regular descriptor before processing the child. |
+| `87:98D1` | `49 CA` | `86` | `86:CA49` | `87:98D3` | Use the wider rider contact during the 64-visit wait. |
+| `87:98DE` | `3F CA` | `86` | `86:CA3F` | `87:98E0` | Restore the regular descriptor at the end of a wait visit. |
 
 ## Annotated 65C816 instructions
 
@@ -412,10 +418,12 @@ Outside the padded range, clear any linked child before releasing the parent.
 - `XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel`
 - `docs/parity/native-code/x1/x1-water-surface.md`
 - `docs/parity/native-code/x1/x1-wall-contact.md`
+- `tools/parity/test_x1_platform_tables.py`
+- `tools/parity/native_x1_platform_tables.py`
 
 ## Open questions
 
-- Static coverage only. Packaged rows establish placements, not slot availability, execution order relative to the child, or a whole-scene replay. The 64-visit wait is reachable in the code without a mount. No surveyed placement clears bit 0.
-- The native-motion branch of HoverPlatform.DoPhysics uses blocked or absolute distance from ProximitySpawnOrigin.X for left-starting platforms. The ROM computes a directional difference after movement. A negative difference bypasses even the wall test when moving back toward the anchor. A blocking tile on that side could therefore produce a different turn. No occurrence at these placements was established.
-- DoPhysics also returns early when pausedAtDispatch is set. In the ROM a nonzero +$36 skips translation and world collision but still processes rider contact, the child link and reversal checks, including any retained contact bits. Managed contact handling outside DoPhysics and frame-by-frame effects have not been compared.
-- The descriptor interpretation assumes DBR $86. The pinned image contains the stated four-byte contact records under that bank. Actor dispatch and state table words instead resolve in PBR $80 and $87 respectively. No live DBR or display trace was captured.
+- Pool control. Occupy the 14 slots after $0E68 only on admission. The mount allocation fails and remains absent after freeing the next slot. Stage $07 marker 39 reaches X=1340 on call 33, stores +384/256 horizontal speed and waits through 97. Both rider services run on all 64 stationary visits. Call 98 reaches X=1341.5.
+- Synthetic wall controls. With subtype $81 and +$36 nonzero, leave the current direction's wall bit set. At signed progress -1 the branch bypasses the wall. At zero it reverses. With a clear bit it reverses at 48 but not 47. Both directions were tested. HoverPlatform.DoPhysics checks a block or absolute distance from ProximitySpawnOrigin.X and returns early for pausedAtDispatch. A natural stale contact or a blocking tile on the return side has not been established.
+- The dispatcher snapshots +$22 and +$24 before the controller runs. In the paused control this replaces a stale injected X difference of two, so $84:AB77 consumes the old support flag without transporting the player. A negative +$35 clears child words at +$00, +$02, +$0E on that visit. The next unmounted call clears the stale pause and resumes motion. The flag was injected without requiring a natural killing hit.
+- The ordinary and secondary overlap services read $86:CA3F..CA42 and $86:CA49..CA4C. The terrain service reads $86:CA44..CA48. No reader was observed for $86:CA43. The test loads metadata for set eight in stage $07 and set four in stage $0A and does not reproduce the intervening resource transfers or every camera crossing. The entire 29-byte platform, cannon and shot descriptor area has no exact copy in the reviewed X2 and X3 images.

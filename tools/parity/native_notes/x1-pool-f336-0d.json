@@ -2,12 +2,14 @@
   "id": "x1-pool-f336-0d",
   "game": "X1",
   "title": "Stage 02 camera-relative spawner and subtype-zero enemy admission",
-  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 0 ID $0D occurs twice in stage 02, records 20 and 32 at $85:8856 and $85:88B4. Their coordinates are (1472,616) and (3104,616). Initialization checks for another active spawner, then the first attempt occurs on update 30 including admission. The current camera determines X. Each attempt excludes the previous high nibble before checking terrain and searching the separate enemy pool. Generated type 3 ID $18 uses subtype zero and a second X and proximity filter. The adjacent placed subtype-one records at Y 608 use a different path.",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 0 ID $0D occurs twice in stage 02, records 20 and 32 at $85:8856 and $85:88B4. Their coordinates are (1472,616) and (3104,616). Initialization checks for another active spawner, then the first attempt occurs on update 30 including admission. The current camera determines X. Each attempt excludes the previous high nibble before checking terrain and searching the separate enemy pool. Generated type 3 ID $18 uses subtype zero and a second X and proximity filter. The adjacent placed subtype-one records at Y 608 use a different path. A controlled camera step loads each pair from the original stage 02 stream. Both visits enter $83:EF35 (file $01EF35) with D=$1628, M8/X8 and DBR $86, before the placed scanner in $0E68. The actor record is claimed first but runs second. An empty pool and seed $1234 yield excluded high nibble $60 and timer 29 after the first visit. The first attempt on call 30 stores zero as its new exclusion, then the common actor pass initializes the new $0EA8 record immediately. With player X held 256 pixels from the left on visit two and later, for column 46 and camera X=1536 after admission the rock stays at (1672,616). For column 97 and X=2848 the first probe at (2984,616) climbs four 16-pixel steps to Y=552. Keeping the centered player at X=2976 on the second path instead reaches the proximity gate and releases the candidate on that same call. In the first path the next attempt on 60 selects $F0, placing the second rock at X=1656. The original foreground ultimately receives the two adjacent solid cells detailed in x1-actor-18.",
   "sources": [
     "docs/parity/native-code/x1/x1-drop-motion.md",
     "docs/parity/native-code/x1/x1-event-02.md",
     "ROMExporter/MegaEDX/MMXCoreLoader.cs",
-    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel"
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
+    "tools/parity/test_x1_cave.py",
+    "tools/parity/native_x1_cave.py"
   ],
   "blocks": [
     {
@@ -896,6 +898,7 @@
   ],
   "gaps": [
     "The raw package preserves the two records. The inspected type 0 exporter switch does not have a matching X1 $0D case, and the two nearby exported original_object entities are subtype-one enemies. Other host admission paths and runtime coverage remain unconfirmed.",
-    "The name of the generated hazard, the full meaning of $1F3F, stage marker ownership, concurrent slot ordering and later enemy modes remain unresolved. No emulator or builds were run."
+    "Regression case. Admit indices 19 and 20 at left 1216, run one sweep, then force the next crossing at left 2848 with the first pair still active. The scanner admits 31 and 32 into $0EA8 and $1658. The two duplicate searches release the new item first, then the new scanner. The previous $1628 and $0E68 stay active. This does not establish natural traversal timing.",
+    "Both controllers survive horizontal camera X in [1088,3232). Only the item requires top at least 320 and releases on nonzero $1F3F. The story source of that flag remains unresolved. The test loads set 2 object metadata, holds the player and camera after entry and omits any live display transfer."
   ]
 }

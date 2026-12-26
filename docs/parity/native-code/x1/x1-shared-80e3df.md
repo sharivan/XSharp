@@ -1,6 +1,6 @@
 # X1 — Attract demonstration, input run lengths and restoration at end
 
-X1 USA v1.0, $80:E3DF at headerless file offset $0063DF. The title countdown copies one fixed demonstration. Its first 8192 source bytes occupy $8C:E000..FFFF and the last MVN byte comes from the low WRAM mirror after X wraps. The interpreter reads 909 control pairs with a total duration of 8975 visits after initialization, including the visit that restores the original random state and clears input. This measures uninterrupted interpreter calls, independent of rendering and player simulation.
+X1 USA v1.0, $80:E3DF at headerless file offset $0063DF. The title countdown copies one fixed demonstration. Its first 8192 source bytes occupy $8C:E000..FFFF and the last MVN byte comes from the low WRAM mirror after X wraps. The interpreter reads 909 control pairs with a total duration of 8975 visits after initialization, including the visit that restores the original random state and clears input. This measures uninterrupted interpreter calls, independent of rendering and player simulation. The first-demo control links the title branch at $80:901C (file $00101C), the reset at $80:9074, stage 03 initialization and the first actual reader call at $80:E2D2. A filled $7F:8400..8403 stays below the copy. Reset clears only the reader state there. Count and saved seed survive until setup. On the controlled entry the previous clock 97 is incremented by the phase-two caller, then replaced by 18. The saved RNG $52EF is replaced by the header word $660D. The explicit draw and player initialization advance it twice to $96D5 before the first device boundary.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -16,8 +16,8 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Low WRAM | $1F7A | 1 | Stage. | `80:9065`, `80:E3EF` |
 | Low WRAM | $1F81 | 1 | Checkpoint. | `80:908E`, `80:E3F6` |
 | WRAM $7F:8400 | +$00 | 1 | Playback phase. | `80:9086`, `80:E3C7`, `80:E3DF`, `80:E477` |
-| WRAM $7F:8400 | +$01 | 1 | Duration. | `80:E3FF`, `80:E450`, `80:E456`, `80:E468` |
-| WRAM $7F:8400 | +$02 | 2 | Random state to restore. | `80:E42E`, `80:E47A`, `80:E481` |
+| WRAM $7F:8400 | +$01 | 1 | Duration. A pre-copy $55 survives stage reset. The first read replaces it with 19. | `80:E3FF`, `80:E450`, `80:E456`, `80:E468` |
+| WRAM $7F:8400 | +$02 | 2 | Random state to restore. The launch keeps $5555 intact through the preload in this control. Setup saves $52EF here before loading $660D. | `80:E42E`, `80:E47A`, `80:E481` |
 | WRAM $7F:8400 | +$06 | 2 | Initial random word $660D. | `80:9038`, `80:E431` |
 | WRAM $7F:8400 | +$08 | 2 | Even byte cursor. | `80:E438`, `80:E45B`, `80:E460`, `80:E48A` |
 | WRAM $7F:8400 | +$0A | 3 | Tick 18, stage three, checkpoint zero. | `80:E3E5`, `80:E3EC`, `80:E3F3` |
@@ -424,9 +424,14 @@ Phase four, also entered by BRA with X16 on the end visit.
 - `XSharp/Engine/Demos/DemoController.cs`
 - `XSharp/Engine/Demos/DemoFrame.cs`
 - `tools/parity/test_x1_bank80_returns.py`
+- `tools/parity/test_x1_attract_edges.py`
+- `tools/parity/native_attract_inputs.py`
+- `docs/parity/native-code/x1/x1-shared-809126.md`
+- `docs/parity/native-code/x1/x1-shared-819fd7.md`
 
 ## Open questions
 
 - Regression case. Run with both retained counter values. Test the extra byte after the source bank wraps. Check the first duration of 19 normally, then force each remaining duration to one immediately before expiry and compare every pair boundary with the source. A separate uninterrupted interpreter run took 8976 calls including initialization and termination. Synthetic cases check zero duration, the first-word override, the exact $1BFE stop and the two $7F absolute clears.
 - DemoSession.TryResolveInput advances a flat input index per accepted host tick and enters Completed on the last input. DemoController has separate state restoration. A native attract adapter needs the header, first-visit override, old-mask edge and RNG restoration to reproduce these boundaries. Checking only DemoFrame.Input would miss changes in the random state.
-- The tests replace fading and resource work and do not run gameplay between interpreter calls. Start, death, pauses and scene changes can shorten or interrupt a real demonstration. The adjacent alternative copy path is skipped by this branch. Other titles require independent source and duration checks.
+- The original reader test isolates calls. The additional entrance_trace in test_x1_attract_edges.py stubs the prior fade, graphics uploads and concurrent job completion, leaving the actual stage index, dispatch and foreground scans intact. The controlled $55 fill, decimal clock 97 and RNG 21231 match the pre-read sample. Changing them to $A9, 255 and $1234 leaves the recorded clock and first two draws identical. The CPU probe stops before $81:8246. Start, death, pauses and scene changes can shorten or interrupt a demonstration. The adjacent alternative copy path is skipped. See native_attract_inputs.py for independent X2/X3 directories and duration checks.
+- Regression case. In the first Snes9x sample the post-copy title state is visible at frame 8577, reset at 8604, the armed phase at 8667 and the first end-of-frame input at 8668. Use state, cursor and counter to align runs. These sample frames include waits and need not be adjacent CPU visits. The post-player input edges are a separate observation point from the reader, as detailed in x1-shared-819fd7.

@@ -1,0 +1,408 @@
+{
+  "id": "x3-shared-03ac7c",
+  "game": "X3",
+  "title": "Intro handoff to Zero, ordered player requests and a deferred load",
+  "summary": "$03:AC7C (headerless file offset $01AC7C). Mode two at D=$0CC8 continues the stage 00 actor $62 sequence after its ceiling request. At $03:AC57 the fixed slot changes character, directly sets capacity and HP to 28 and sends two player requests in order on the ordinary path. The later player pass already sees the second request. A saved route then spans the loader, a separate map request, 60 visits of delay and a floor gate. Measured resource yields explain 17 extra scheduler grants in one no-input run.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-1c.md",
+    "docs/parity/native-code/x3/x3-actor-20.md",
+    "docs/parity/native-code/x3/x3-shared-049c31.md",
+    "docs/parity/native-code/x3/x3-shared-048e49.md",
+    "docs/parity/native-code/x3/x3-shared-04c8e4.md",
+    "docs/parity/native-code/x3/x3-actor-carry-arm.md",
+    "docs/parity/native-code/x3/x3-actor-01.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-resource-worker.md",
+    "docs/parity/native-code/x3/x3-event-03.md",
+    "XSharp/Engine/PlayerHealth.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "tools/parity/test_x3_maoh_exit.py"
+  ],
+  "blocks": [
+    {
+      "at": "03AA02",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the existing mode-two dispatch to resolve the final five words.",
+      "notes": {
+        "03AA02": "D=$0CC8, DBR=$06 in the game pass. M and X are eight bits.",
+        "03AA04": "Even byte offsets in PB=$03. State $16 in x3-actor-20 decrements 158 times before $18."
+      }
+    },
+    {
+      "at": "03AC57",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Offset $18. Advance and prepare the character resources.",
+      "notes": {
+        "03AC57": "Advance early. The $04:D169 alternate can still overwrite +2.",
+        "03AC5D": "Request the list selected by Y=$5C.",
+        "03AC63": "Call the second loader with Y=$D0.",
+        "03AC69": "Seed 60 now. The loader gate below preserves it.",
+        "03AC6B": "Clear this global before the player pass.",
+        "03AC6E": "Restore the player byte cleared at $03:AA41 by incrementing it.",
+        "03AC71": "Pair the contact increment at $03:AA8C. The next three instructions already appear in x3-shared-049c31. They set $0A8E=2 and TSB $1FFF with bit 1."
+      }
+    },
+    {
+      "at": "03AC7C",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Reset the player and hand control to two independent request helpers.",
+      "notes": {
+        "03AC7E": "Write action four immediately. The later player visit changes this action again in the same pass.",
+        "03AC81": "Clear the secondary byte independently.",
+        "03AC86": "Replace capacity with 28 regardless of previous capacity or inventory.",
+        "03AC89": "Fill current HP even if previously injured.",
+        "03AC8C": "Clear the earlier scene byte.",
+        "03AC8F": "M16, indexes stay eight bits.",
+        "03AC94": "X=4464. Integer word only, leaving $09DC unchanged.",
+        "03AC9A": "Y=1504. Fraction $09DF survives. In this room $04:B58A later raises the numerical Y to 1520.",
+        "03ACA0": "Player pointer word $B40E. The use bank must come from the reader.",
+        "03ACA7": "Clear only floor bit 2. TRB sets Z from the old masked value, which is not tested here.",
+        "03ACAA": "Select the character palette through the existing long bridge.",
+        "03ACAE": "For $0CD3 bit 6 clear, request $80 at $0A7B. With the bit set, write owner step $02 instead. Both paths decrement $1F4F.",
+        "03ACB2": "Tail transfer. The fresh HP passes the nonzero gate. With $0A7D bit 4 clear, write $9E over the request. If set, OR $20 into $0A7D instead."
+      }
+    },
+    {
+      "at": "03ACB6",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Offset $1A. Save the route and enqueue the loader.",
+      "notes": {
+        "03ACB9": "The former effect divider now holds the route byte.",
+        "03ACBD": "Select $0F without changing the stage.",
+        "03ACC0": "$00:B1DC posts $00:B1FC in slot $10. No resource bytes have been consumed on return.",
+        "03ACC4": "Advance even before the first load grant.",
+        "03ACC8": "Return to the fixed-slot caller."
+      }
+    },
+    {
+      "at": "03ACC9",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Offset $1C. Poll the first task only.",
+      "notes": {
+        "03ACC9": "Absolute WRAM $0040, independent of D.",
+        "03ACCC": "Any nonzero status returns without consuming the delay.",
+        "03ACCE": "Select offset $1E, a second use of the shared countdown at $03:ABD1.",
+        "03ACD4": "Set the companion route byte.",
+        "03ACD7": "Post $00:B5CC in slot $20. No analogous $0050 poll in the following substates."
+      }
+    },
+    {
+      "at": "03ACDC",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Offset $20. Only after the full countdown, require floor bit 2.",
+      "notes": {
+        "03ACDF": "Immediate BIT changes Z from the masked player byte.",
+        "03ACE1": "If clear, keep both counters and the saved route. The state remains $20.",
+        "03ACE3": "Two independent byte decrements. No saturation and no forced zero.",
+        "03ACE9": "Read this owner’s saved route.",
+        "03ACEE": "The companion byte resets to zero, regardless of its previous value.",
+        "03ACF1": "Player release helper checks the current action and flag bit again.",
+        "03ACF5": "Only the low active byte is cleared. The mode byte survives in the tested pass.",
+        "03ACF7": "Long return, including the floor-wait branch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Offsets $18, $1A, $1C, $1E and $20. The alternate at $04:D188 can write $02 instead.",
+      "refs": [
+        "03AA02",
+        "03AC57",
+        "03ACC4",
+        "03ACCE",
+        "03ACAE"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Seeded to 60 at the handoff, consumed only in $1E.",
+      "refs": [
+        "03AC69"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$43",
+      "size": 1,
+      "meaning": "Saved $1F18 from offset $1A until the floor release.",
+      "refs": [
+        "03ACB9",
+        "03ACE9"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Byte clear at retirement.",
+      "refs": [
+        "03ACF5"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Immediate player action and substate. $04/$00 becomes $1E/$02 after player dispatch.",
+      "refs": [
+        "03AC7E",
+        "03AC81"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X above retained fraction +$04.",
+      "refs": [
+        "03AC94"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y above retained fraction +$07.",
+      "refs": [
+        "03AC9A"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Increment after the earlier hide operation.",
+      "refs": [
+        "03AC6E"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Installed player pointer word.",
+      "refs": [
+        "03ACA0"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current HP. A literal 28 independent of prior injury.",
+      "refs": [
+        "03AC89"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Clear bit 2 at entry and require it at release.",
+      "refs": [
+        "03ACA7",
+        "03ACDC"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$7C",
+      "size": 1,
+      "meaning": "Counter paired with the earlier collision increment.",
+      "refs": [
+        "03AC71"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$0040",
+      "size": 1,
+      "meaning": "Slot $10 status. Zero admits the map request.",
+      "refs": [
+        "03ACC9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F18",
+      "size": 2,
+      "meaning": "Save low route, force $0F, later set high companion to one. Restore low and clear high on release.",
+      "refs": [
+        "03ACB6",
+        "03ACBD",
+        "03ACD4",
+        "03ACEB",
+        "03ACEE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F1D",
+      "size": 1,
+      "meaning": "Cleared before the requests.",
+      "refs": [
+        "03AC6B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F22",
+      "size": 1,
+      "meaning": "Earlier scene value cleared together with the two HP writes.",
+      "refs": [
+        "03AC8C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F45",
+      "size": 1,
+      "meaning": "Hold count decremented at release.",
+      "refs": [
+        "03ACE3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F4F",
+      "size": 1,
+      "meaning": "Release decrement after a previous one inside $04:D169.",
+      "refs": [
+        "03ACAE",
+        "03ACE6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1FD2",
+      "size": 1,
+      "meaning": "Max HP set directly without the ordinary Heart Tank path.",
+      "refs": [
+        "03AC86"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AA1F",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC57",
+      "use": "03AA04",
+      "meaning": "Character and health change."
+    },
+    {
+      "at": "03AA21",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACB6",
+      "use": "03AA04",
+      "meaning": "Queue the resource request."
+    },
+    {
+      "at": "03AA23",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACC9",
+      "use": "03AA04",
+      "meaning": "Wait then post the map job."
+    },
+    {
+      "at": "03AA25",
+      "width": 2,
+      "bank": "03",
+      "target": "03ABD1",
+      "use": "03AA04",
+      "meaning": "Shared decrement at offset $1E."
+    },
+    {
+      "at": "03AA27",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACDC",
+      "use": "03AA04",
+      "meaning": "Release on the floor."
+    },
+    {
+      "at": "03AC5E",
+      "width": 3,
+      "target": "00872F",
+      "use": "03AC5D",
+      "meaning": "First list."
+    },
+    {
+      "at": "03AC64",
+      "width": 3,
+      "target": "01805B",
+      "use": "03AC63",
+      "meaning": "Second list."
+    },
+    {
+      "at": "03ACAB",
+      "width": 3,
+      "target": "048E49",
+      "use": "03ACAA",
+      "meaning": "Palette bridge."
+    },
+    {
+      "at": "03ACAF",
+      "width": 3,
+      "target": "04D169",
+      "use": "03ACAE",
+      "meaning": "Initial player request."
+    },
+    {
+      "at": "03ACB3",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "03ACB2",
+      "meaning": "Second request, long tail."
+    },
+    {
+      "at": "03ACC1",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "03ACC0",
+      "meaning": "Object loader."
+    },
+    {
+      "at": "03ACD8",
+      "width": 3,
+      "target": "00B5A5",
+      "use": "03ACD7",
+      "meaning": "Map task."
+    },
+    {
+      "at": "03ACF2",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "03ACF1",
+      "meaning": "Release if still in the expected action."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_intro_identity isolates both request guards, four nonzero loader statuses, the 60-visit delay and a blocked floor release. Separately, handoff_start supplies the post-ceiling state at (4415,1711), fractions $05/$C2, speed ($0178,0), gravity zero and the actual $3F:E5C8 foreground patch. Leaving the ceiling intact changes the next Y from 1521 to 1527 with immediate floor contact.",
+    "For stage 00 route $0F, $08:8623 resolves via $08:8665 to $08:8879, one record for resource $81. $06:F9B7 supplies the address $27:8799 and size $1960. Both runs make 392 calls at $00:B762 and 1175 at $00:B7DD. A continuously available reader needs three grants. Replaying 17 supplied $8189 high-bit samples needs 20, with 17 remaining lengths from 6130 down to 10. The $10 and $60 tasks yield with separate stack, status, indexes and checked return destinations. The supplied observations index CPU polls and do not predict interrupt cycles.",
+    "Handoff-relative tick zero is the actor pass containing $03:AC7C. In the replay the loader runs at 1 through 20 and the map task at 21 through 28. The first floor bit arrives at 42, ground substate at 43, offset $20 at 81 and owner release at 82. Compare post-grant task statuses to the next $00:8BE1 entry. The no-input BSNESv115+ observation used frame 16242 as origin. Poll indices and initial player fields are supplied test inputs. Other scene and inventory fields remain synthetic.",
+    "The optional --complete path instead starts at placement 37 with zero fraction and an uninterrupted reader. It reaches handoff at 1666, release at 1731 and stops at $00:84BC after the parent command tail. Tick differences between the two fixtures alone do not establish a natural session duration.",
+    "XSharp. PlayerMaxHealthOverride preserves HP for an injured live player. That general override alone would leave an injured 13 HP unchanged where the native script fills 28. Verify the dedicated character handoff, the two writes to $0A7B and route restoration separately. No X1 or X2 character-switch equivalence is assumed."
+  ]
+}

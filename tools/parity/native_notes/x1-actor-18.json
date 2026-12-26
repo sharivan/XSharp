@@ -2,7 +2,7 @@
   "id": "x1-actor-18",
   "game": "X1",
   "title": "Cave weapon scanner and falling rocks",
-  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 selector $18 has two stage 02 placements at $85:884F and $85:88AD, matching native indices 19 and 31 at (1472,608) and (3104,608). Both carry subtype one. The surviving controller probes a three-by-three grid for each eligible player weapon and replaces collision class $34 with foreground map $0226. Separate type zero records $0D at $85:8856 and $85:88B4, indices 20 and 32 at the same X and Y 616, correspond to a 48-byte producer that explicitly spawns regular $18 with subtype zero. Those actors search upward, fall and bounce, then either settle into map $0227 or break on contact. An actor $34 overlap is a Crag Man check, separate from the collision-class comparison. The package retains both regular entries as original_object records.",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 selector $18 has two stage 02 placements at $85:884F and $85:88AD, matching native indices 19 and 31 at (1472,608) and (3104,608). Both carry subtype one. The surviving controller probes a three-by-three grid for each eligible player weapon and replaces collision class $34 with foreground map $0226. Separate type zero records $0D at $85:8856 and $85:88B4, indices 20 and 32 at the same X and Y 616, correspond to a 48-byte producer that explicitly spawns regular $18 with subtype zero. Those actors search upward, fall and bounce, then either settle into map $0227 or break on contact. An actor $34 overlap is a Crag Man check, separate from the collision-class comparison. The package retains both regular entries as original_object records. At $83:BBD2 (file $01BBD2) D addresses a common actor, M8/X8, DBR $86. A camera step admits the actual stage 02 scanner and generator together. With seed $1234, camera X=1216 on visit one then 1536, top 512 and player held at (1792,630) from visit two, the generator runs before this handler. Its first falling rock enters $0EA8 at (1672,616) on visit 30, changes to phase four on 46, bounces on 69 with up-positive speed 496/256 and settles at Y=728 on 82. The test keeps the intervening map writes and reuses $0EA8 on 90. A second rock in $0EE8 settles immediately left of the first on 112. The first edit replaces map $0287 at $7E:63B0 with $0227. The second replaces $0286 at $7E:63AE with $0227. Collision class changes from zero to $34. Each edit queues two eight-byte updates. The screen destinations are VRAM words $5350/$5370 for the right cell and $534E/$536E for the left.",
   "sources": [
     "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
     "ROMExporter/MegaEDX/MMXCoreLoader.cs",
@@ -12,7 +12,10 @@
     "XSharp.Enemies.X1/Roster.cs",
     "docs/parity/native-code/x1/x1-actor-crag-man.md",
     "docs/parity/native-code/x1/x1-event-1d.md",
-    "docs/levels/x1-chameleon-arena.md"
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave.py",
+    "tools/parity/native_x1_cave.py",
+    "XSharp.Enemies.X1/Enemies/Functional/CragMan.cs"
   ],
   "blocks": [
     {
@@ -887,6 +890,17 @@
         "83EF35",
         "83EF38"
       ]
+    },
+    {
+      "base": "WRAM, controlled stage 02 foreground",
+      "offset": "$7E:63AE",
+      "size": 4,
+      "meaning": "Adjacent little-endian map index words at (1656,728) and (1672,728). A successful contact replaces the selected word before the next probe.",
+      "refs": [
+        "83BD00",
+        "83BE81",
+        "83BEB4"
+      ]
     }
   ],
   "pointers": [
@@ -1225,12 +1239,51 @@
       "meaning": "Regular allocation for the falling subtype.",
       "width": 3,
       "bank": "82"
+    },
+    {
+      "at": "83BC1B",
+      "width": 2,
+      "bank": "86",
+      "target": "86CAA6",
+      "use": "83BC1D",
+      "meaning": "Eight-pixel extents for the moving scanner center."
+    },
+    {
+      "at": "83BC39",
+      "width": 2,
+      "bank": "86",
+      "target": "86CA9C",
+      "use": "83BC3B",
+      "meaning": "Generated rock contact and terrain descriptor base."
     }
   ],
   "gaps": [
-    "The reviewed LevelEntityLoader forwards these unqualified original_object entries to BaseEngine.AddObjectEvent. Its X1 switch has no $18 case, and the reviewed optional roster did not identify an $18 definition. The packaged records alone do not demonstrate a running controller. No runtime module trace was taken.",
-    "The two producer records and dispatch link are static evidence. Their exact streaming order, survival of simultaneous duplicate admissions, and gameplay timing relative to the RT-55J room completion flag were not replayed.",
-    "The shared collision helper supplies a contact point. A nine-call scan need not produce nine edits. Exact hit counts depend on live weapon descriptors, overlap geometry and the updated map. The vertical search has no local iteration cap. No specific search length is assumed.",
-    "Absolute descriptor and fragment reads rely on the startup data bank $86. The shared map refresh, terrain responses and post-contact weapon phase six are referenced through their interfaces. No graphical or frame parity claim is made."
+    "The reviewed LevelEntityLoader forwards these unqualified original_object entries to BaseEngine.AddObjectEvent. Its X1 switch has no $18 case, and the reviewed optional roster did not identify an $18 definition. The packaged records alone do not demonstrate a running controller. No runtime module trace was taken. CragMan.RequestFallingRock creates a rock for the separate $34 actor. Do not use that call alone as evidence for the $18/01 weapon scanner or type zero generator.",
+    "Regression case. From the state after 112, introduce one ID zero player shot, descriptor $BE1D, at Y=728. At X=1663 or 1665 the scanner sees two overlapping grid positions and edits the right then left cell. Both become $0226 with class zero. Each individual edit sets phase six, overwrites projectile +$33/+35 and emits a separate burst of four children. The final impact X is 1663 or 1662 respectively. At exactly X=1664 the contact still overlaps twice but only the right cell changes, leaving the left solid. The next candidate observes the first write.",
+    "A second control fires at (1672,728) on visit 83. Four ID $2B effects are initialized on the same pass after the edit. The per-burst probes stop before that effect sweep, preserving original subtypes four through seven. With zero through eight free slots the allocator abandons each remaining suffix at the first failure. Neither the map changes nor the last weapon contact is rolled back. No renderer, later projectile phase, live player input or full encounter was measured.",
+    "The CPU reads $86:CA9C..CA9F, $86:CAA1..CAA4 and $86:CAA6..CAA9. The two other bytes in this interval lack a vertical-path witness. The regeneration test checks all 80 indexed bytes using four explicit RNG seeds on the first settlement. The 14-byte descriptor area and the three complete fragment arrays have no literal copies in the reviewed X2 or X3 images."
+  ],
+  "dataReads": [
+    {
+      "at": "86CAAA",
+      "count": 16,
+      "stride": 2,
+      "meaning": "Horizontal signed velocities. Double the current selector before reading the word.",
+      "use": "83BEFE"
+    },
+    {
+      "at": "86CACA",
+      "count": 16,
+      "stride": 2,
+      "meaning": "Up-positive signed velocities with the same doubled selector.",
+      "use": "83BF04"
+    },
+    {
+      "at": "86CAEA",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Undoubled subtype index. Four rows of four entries, visited from column three to zero.",
+      "use": "83BEE6"
+    }
   ]
 }

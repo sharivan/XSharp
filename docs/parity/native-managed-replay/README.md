@@ -58,13 +58,22 @@ For the X2 capsule, the [private replay measurements](../native-hologram-window/
 
 ## X3 weapon contacts and Heart Tank timing
 
-Three .NET tests produced 22 outputs on each of the [historical](equipment-historical.json) and [later](equipment-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+The .NET tests produced 22 outputs on each of the [historical](equipment-historical.json) and [later](equipment-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
 
 | Study | Outputs | Changed |
 | --- | ---: | ---: |
 | [Parasitic Bomb search and return](../native-bomb-seek/README.md) | 9 | 0 |
 | [Tornado Fang attachment and release](../native-fang-ricochet/README.md) | 8 | 0 |
 | [Heart Tank capacity and release](../native-x3-heart-timing/README.md) | 5 | 0 |
+
+## X1 projectile removal and X2 armor release
+
+The .NET tests produced 10 outputs on each of the [historical](motion-historical.json) and [later](motion-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X1 Turn Cannon projectile lifetime](../native-turn-cannon-flight/README.md) | 6 | 0 |
+| [X2 Pararoid S-38 armor release](../native-chassis-detach/README.md) | 4 | 0 |
 
 ## Changes since the historical observations
 
@@ -140,6 +149,7 @@ python -B tools/parity/native_managed_replay.py --check $d/secondary-historical.
 python -B tools/parity/native_managed_replay.py --check $d/switch-historical.json
 python -B tools/parity/native_managed_replay.py --check $d/scene-historical.json
 python -B tools/parity/native_managed_replay.py --check $d/equipment-historical.json
+python -B tools/parity/native_managed_replay.py --check $d/motion-historical.json
 # In the second worktree
 python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json
 python -B tools/parity/native_managed_replay.py --check $d/contact-current.json
@@ -147,6 +157,7 @@ python -B tools/parity/native_managed_replay.py --check $d/secondary-current.jso
 python -B tools/parity/native_managed_replay.py --check $d/switch-current.json
 python -B tools/parity/native_managed_replay.py --check $d/scene-current.json
 python -B tools/parity/native_managed_replay.py --check $d/equipment-current.json
+python -B tools/parity/native_managed_replay.py --check $d/motion-current.json
 ```
 
 The stored reference selects the original set of families even if new ones have been added. To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names instead of the checks. Review any change before adopting it. Without `--check` a difference from the historical observations returns a nonzero exit code after saving the files. For a small experiment use `--family surface_jump` without the CPU report. Run `python -B tools/parity/native_managed_profiles.py` to validate the tables or add `--write` to regenerate the guide from the receipts.

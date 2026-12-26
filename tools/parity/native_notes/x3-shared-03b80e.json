@@ -1,0 +1,616 @@
+{
+  "id": "x3-shared-03b80e",
+  "game": "X3",
+  "title": "Actor $64 alternate contact, tracking and the clear-bit checkpoint route",
+  "summary": "$03:B80E (headerless file offset $01B80E). The branch selected at $03:B5F9 (file $01B5F9) tests two animation ends before moving into the partner. Its eighth moving visit in the staged comparison is exactly on the horizontal collision boundary. Contact clears bit one at $1F53, and the later dialogue clears bit zero. The fixed owner then requires bit zero clear to start 240 visits. This polarity differs from the ordinary wait at $03:B6D1.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-30.md",
+    "docs/parity/native-code/x3/x3-actor-64.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-03afba.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "tools/parity/test_x1_contact_comparator.py",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03B53D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reuse the owner dispatch to verify alternate offsets $1A through $2A.",
+      "notes": {
+        "03B53D": "Owner D=$0CC8, M8/X8 and DBR=$06. Use the actual byte offset.",
+        "03B53F": "The fixed owner mode is $12. The final word at offset $2C already belongs to x3-additional-checkpoints-00."
+      }
+    },
+    {
+      "at": "03B5F9",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Bit 6 set at offset four selects family $BA and jumps to $1A.",
+      "notes": {
+        "03B5FB": "Direct write rather than the ordinary two-byte increment.",
+        "03B5FD": "Read the dynamic tile value for index $D9.",
+        "03B607": "Force bit six in the second cache value.",
+        "03B60D": "Store four in the display record.",
+        "03B611": "Two byte writes install the contact descriptor $B54D, read under DBR=$06.",
+        "03B619": "Separate animation family from the ordinary path.",
+        "03B61D": "Select animation zero.",
+        "03B621": "Submit without a same-visit movement step."
+      }
+    },
+    {
+      "at": "03B76D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Offset $1A. Drop to terrain without advancing the animation.",
+      "notes": {
+        "03B76D": "Apply the shared downward limit.",
+        "03B770": "Gravity and movement follow the clamp.",
+        "03B774": "Resolve the new contact.",
+        "03B77C": "Only bit 2 advances the action. Both paths submit directly."
+      }
+    },
+    {
+      "at": "03B786",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Offset $1C. Inspect the previous marker, then advance the animation.",
+      "notes": {
+        "03B788": "BPL holds before the marker becomes negative.",
+        "03B790": "A negative old marker selects animation one.",
+        "03B799": "Set +376/256 on X.",
+        "03B79E": "Set +1363/256 upward. No integration in this state.",
+        "03B7A2": "Tick even immediately after selection."
+      }
+    },
+    {
+      "at": "03B7AA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Offset $1E. A second negative marker admits motion on the following visit.",
+      "notes": {
+        "03B7AC": "Nonnegative holds the state.",
+        "03B7B2": "Both outcomes tick."
+      }
+    },
+    {
+      "at": "03B7BA",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Offset $20. Integrate before comparing the peer.",
+      "notes": {
+        "03B7BA": "Move before any contact test. There is no terrain call in this substate.",
+        "03B7C0": "Read the 16-bit body address written by $3F:EE0C.",
+        "03B7C2": "Use the owner and peer +$20 descriptors with X16. C=1 includes a touching edge.",
+        "03B7C6": "Restore byte indexes without changing carry.",
+        "03B7C8": "A miss keeps moving. No animation update on the miss path.",
+        "03B7D0": "Clear only bit one. The body can see this in the same game pass at $3F:EE3C.",
+        "03B7D3": "Clear all four speed bytes. Position fractions and acceleration survive.",
+        "03B7DD": "Select animation three on contact.",
+        "03B7E1": "Submit without a gravity or terrain call after contact."
+      }
+    },
+    {
+      "at": "03B7E5",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Offset $22. Renew the terrain test while falling.",
+      "notes": {
+        "03B7E5": "Integrate using the retained acceleration.",
+        "03B7E9": "Resolve contact with the foreground.",
+        "03B7F1": "A set floor bit advances to $24. No marker consumed."
+      }
+    },
+    {
+      "at": "03B7FB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Offset $24. A negative marker posts the alternate window.",
+      "notes": {
+        "03B7FD": "A nonnegative marker skips the request directly to $B80E.",
+        "03B7FF": "Advance to $26. The next four instructions at $B803..$B80B in x3-shared-03afba request message one and clear $1F53 bit zero."
+      }
+    },
+    {
+      "at": "03B80E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Tick on either outcome of the marker test.",
+      "notes": {
+        "03B80E": "Also reached through the successful request path.",
+        "03B812": "Tail to visibility and return."
+      }
+    },
+    {
+      "at": "03B816",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Offset $26 while the window remains active.",
+      "notes": {
+        "03B819": "If the sign clears, skip the animation tests entirely.",
+        "03B81E": "A nonzero mouth byte falls through the marker check.",
+        "03B825": "With $1F51=0, signal three allows a tick even for marker zero.",
+        "03B829": "Otherwise suppress the tick for a zero marker only.",
+        "03B82B": "Animation tick.",
+        "03B82F": "Always submit."
+      }
+    },
+    {
+      "at": "03B833",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "On window close, advance without polling the signal until the next visit.",
+      "notes": {
+        "03B833": "Select offset $28.",
+        "03B837": "No animation tick here."
+      }
+    },
+    {
+      "at": "03B83B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Offset $28. Bit zero must remain clear.",
+      "notes": {
+        "03B840": "Hold on one. The ordinary departure instead waits for one.",
+        "03B848": "240 on transition to $2A. Do not decrement yet."
+      }
+    },
+    {
+      "at": "03B84E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Offset $2A, countdown then unconditional player request.",
+      "notes": {
+        "03B84E": "Decrement as a byte and test Z. Entry zero would wrap.",
+        "03B852": "Select $2C, which calls the display routine once more before $B867.",
+        "03B858": "OR in bit five before the player request.",
+        "03B85B": "Request $B4 without the ordinary $66/$08 guard.",
+        "03B85F": "Leave via the display routine on every visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset in the mode $12 table.",
+      "refs": [
+        "03B53D",
+        "03B5FB",
+        "03B77E",
+        "03B78A",
+        "03B7AE",
+        "03B7CA",
+        "03B7F3",
+        "03B7FF",
+        "03B833",
+        "03B842",
+        "03B852"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Peer address, $0D18 in these tests.",
+      "refs": [
+        "03B7C0"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Signed marker on the two starts and before dialogue. Zero has a separate role during dialogue.",
+      "refs": [
+        "03B786",
+        "03B7AA",
+        "03B7FB",
+        "03B827"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Palette cache value OR $40.",
+      "refs": [
+        "03B603",
+        "03B609"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Alternate display family $BA.",
+      "refs": [
+        "03B619"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Tile cache value.",
+      "refs": [
+        "03B5FD",
+        "03B601"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 velocity pair. Zero all four bytes together only on contact.",
+      "refs": [
+        "03B799",
+        "03B79E",
+        "03B7D3",
+        "03B7D5",
+        "03B7D7",
+        "03B7D9"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Local descriptor $06:B54D. Signed center (0,-6), half-extents (8,30).",
+      "refs": [
+        "03B611",
+        "03B615",
+        "03B7C2"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Test floor bit two on both descents.",
+      "refs": [
+        "03B778",
+        "03B7ED"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "240-visit terminal delay.",
+      "refs": [
+        "03B848",
+        "03B84E"
+      ]
+    },
+    {
+      "base": "Body at X",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body descriptor $06:CF0D. Center (0,0), half-extents (11,12).",
+      "refs": [
+        "03B7C2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F3F",
+      "size": 1,
+      "meaning": "Negative while the window is active.",
+      "refs": [
+        "03B816"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F50",
+      "size": 2,
+      "meaning": "Visibility signal and mouth byte.",
+      "refs": [
+        "03B81B",
+        "03B820"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F53",
+      "size": 1,
+      "meaning": "Clear bit one on contact. Gate the final wait on bit zero clear.",
+      "refs": [
+        "03B7D0",
+        "03B83B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "+$1F5F",
+      "size": 1,
+      "meaning": "Bit five set at timer expiry.",
+      "refs": [
+        "03B858"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03B55C",
+      "width": 2,
+      "bank": "03",
+      "target": "03B76D",
+      "use": "03B53F",
+      "meaning": "Drop."
+    },
+    {
+      "at": "03B55E",
+      "width": 2,
+      "bank": "03",
+      "target": "03B786",
+      "use": "03B53F",
+      "meaning": "First animation."
+    },
+    {
+      "at": "03B560",
+      "width": 2,
+      "bank": "03",
+      "target": "03B7AA",
+      "use": "03B53F",
+      "meaning": "Second animation."
+    },
+    {
+      "at": "03B562",
+      "width": 2,
+      "bank": "03",
+      "target": "03B7BA",
+      "use": "03B53F",
+      "meaning": "Peer collision."
+    },
+    {
+      "at": "03B564",
+      "width": 2,
+      "bank": "03",
+      "target": "03B7E5",
+      "use": "03B53F",
+      "meaning": "Second landing."
+    },
+    {
+      "at": "03B566",
+      "width": 2,
+      "bank": "03",
+      "target": "03B7FB",
+      "use": "03B53F",
+      "meaning": "Window entry."
+    },
+    {
+      "at": "03B568",
+      "width": 2,
+      "bank": "03",
+      "target": "03B816",
+      "use": "03B53F",
+      "meaning": "Window active."
+    },
+    {
+      "at": "03B56A",
+      "width": 2,
+      "bank": "03",
+      "target": "03B83B",
+      "use": "03B53F",
+      "meaning": "Wait for clear."
+    },
+    {
+      "at": "03B56C",
+      "width": 2,
+      "bank": "03",
+      "target": "03B84E",
+      "use": "03B53F",
+      "meaning": "Final timer."
+    },
+    {
+      "at": "03B622",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B621",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B783",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B782",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B7A7",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B7A6",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B7B7",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B7B6",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B7E2",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B7E1",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B7F8",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B7F7",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B813",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B812",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B830",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B82F",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B838",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B837",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B84B",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B84A",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B860",
+      "width": 3,
+      "target": "02D636",
+      "use": "03B85F",
+      "meaning": "Submit and return."
+    },
+    {
+      "at": "03B7A3",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03B7A2",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "03B7B3",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03B7B2",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "03B80F",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03B80E",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "03B82C",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03B82B",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "03B61E",
+      "width": 3,
+      "target": "04B967",
+      "use": "03B61D",
+      "meaning": "First selection."
+    },
+    {
+      "at": "03B76E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAF6",
+      "use": "03B76D",
+      "meaning": "Vertical limit."
+    },
+    {
+      "at": "03B771",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03B770",
+      "meaning": "Move."
+    },
+    {
+      "at": "03B775",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "03B774",
+      "meaning": "Floor."
+    },
+    {
+      "at": "03B791",
+      "width": 3,
+      "target": "04B967",
+      "use": "03B790",
+      "meaning": "Launch preparation."
+    },
+    {
+      "at": "03B7BB",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03B7BA",
+      "meaning": "Approach."
+    },
+    {
+      "at": "03B7C3",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "03B7C2",
+      "meaning": "Body contact."
+    },
+    {
+      "at": "03B7DE",
+      "width": 3,
+      "target": "04B967",
+      "use": "03B7DD",
+      "meaning": "Contact animation."
+    },
+    {
+      "at": "03B7E6",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03B7E5",
+      "meaning": "Fall."
+    },
+    {
+      "at": "03B7EA",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "03B7E9",
+      "meaning": "Second floor."
+    },
+    {
+      "at": "03B85C",
+      "width": 3,
+      "target": "04D2D6",
+      "use": "03B85B",
+      "meaning": "Player action request."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_final_intervention supplies the pre-publication body timer and branches at $1FB2 bit 6. The alternate jump begins moving at tick 157, after markers at 128 and 156. At 163 the centers differ by 20 pixels horizontally. At 164 the owner reaches (2683,1653), the peer is still (2702,1651) and the centers differ by 19 and 4. This is inclusive contact. The body starts its tracking state in the same pass but copies the owner on a later visit.",
+    "The second landing occurs at 180, the window-one request at 223. A separate closed-window control holds bit zero high, then clears it on tick three. It issues $B4 at 243 and reaches $B867 at 244. These last two are control ticks, not the actual window duration.",
+    "Optional --complete changes only $1FB2 bit 6 immediately before the fork at 1344. The player and body approach is shared with x3-shared-03b6c8. Contact on 1508 precedes the window request at 1567. Its 676 grants run from 1666 through 2341. The fixed owner advances on 2376, sets 240 on 2377 and requests $B4 on 2617. The player consumes that request in the same pass and reaches $34/$02. The probe stops before the common checkpoint dispatcher on 2618. This controlled fork does not establish the earlier history of the route bit.",
+    "Cross-title scope. test_x1_contact_comparator checks X1 $84:9C0E, X2 $08:D865 and X3 $04:CC5C with synthetic rectangles. Only X3 adds the vertical center mirrors for bit seven. Here the two ROM descriptor centers and X3 control flow are checked directly.",
+    "XSharp. A stage event 19 import and a generic body collider alone do not prove this sequence. Preserve the peer pointer, the comparison after motion, the alternating use of bit zero and the independent $B4 path. Compare the display step with the separately reviewed checkpoint controller. No rendered or interactive parity is assumed."
+  ]
+}

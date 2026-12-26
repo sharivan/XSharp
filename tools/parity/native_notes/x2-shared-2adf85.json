@@ -1,0 +1,383 @@
+{
+  "id": "x2-shared-2adf85",
+  "title": "Neo Sigma entry effect, room setup and player positioning",
+  "game": "X2",
+  "summary": "Entry `$2A:DF85` at file offset `$155F85` in the unheadered image. Stage 05 event 50 at $29:E71A places type 3 ID $67 at (3712,2048). The first $2A:DF44 visit requests player command $9E and loader selector $0F. When $0040 clears, $DF57 calls $00:DA22, keeps the actor in mode zero and selects action two. That reaches this six-word subtable with D at the actor, DBR=$06 and byte registers. The offsets are already scaled. Each handler returns long. $DFC8 widens A temporarily for camera and actor coordinates. $DF96 also tolerates the allocator returning with X16 by restoring both widths on either path.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-30.md",
+    "docs/parity/native-code/x2/x2-shared-08b634.md",
+    "docs/parity/native-code/x2/x2-actor-4f.md",
+    "tools/parity/test_x2_bank29_reunion.py",
+    "tools/parity/native_map_programs.py",
+    "tools/parity/test_x2_bank2a_neo.py"
+  ],
+  "gaps": [
+    "The test launches the original event with variant four, a grounded player at (3712,3488), camera (3584,3328), stage map and player pose supplied. Count from the first scan containing the actor. The loader is acknowledged after visit one. On visit three $00:DA97 reserves $1818 for $33/$3B at (3712,3328). Whether or not a small slot is free, $E6D8 copies the first two 32-byte bands and selects substep two. The full-slot test reserves all 40 headers by nonzero high bytes.",
+    "On visit four $0A03 bit two permits the map change. Both vertical words become 3328. Integer actor X,Y become 3776,3487. Selector ten at $2A:A800 writes 28 bytes to the original stage foreground, checked against the decoded map program. The first 30 visits only decrement +$34. Ground must still be set on the next visit, 35, to queue $BA. The player reaches $09DB=8 on 92, before this owner's check, with X=3632 and fraction 176. A second 30-count delay reaches zero on 122 and immediately starts a 15-count period.",
+    "The five $E6DC calls on 137,152,167,182,197 use offsets $00,$20,$40,$60,$80. The first repeats the initial bands. Only the fifth advances action two to four. This probe fixes camera, pose setup, loader and queue acknowledgements. Live entry, rendering and actual loader duration remain open. The engine's NeoSigma class is empty. Keep both ground tests and their different zero-count behavior when adding a controller."
+  ],
+  "blocks": [
+    {
+      "at": "2ADF85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one of six mode-zero positioning steps",
+      "notes": {
+        "2ADF85": "Load the substep as an even byte offset.",
+        "2ADF87": "Jump through words at $2A:DF8A with the outer long return intact."
+      }
+    },
+    {
+      "at": "2ADF96",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a free small-effect slot",
+      "notes": {
+        "2ADF96": "Search the forty 32-byte slots. Return A8, X16 and Z set on success."
+      }
+    },
+    {
+      "at": "2ADF9A",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a free small effect and start both palettes",
+      "notes": {
+        "2ADF9A": "Z clear skips the writes, still with a wide index.",
+        "2ADF9C": "Claim the free header.",
+        "2ADF9F": "Select small type $33.",
+        "2ADFA1": "Store the selector.",
+        "2ADFA4": "Choose parameter $3B.",
+        "2ADFA6": "Store the parameter.",
+        "2ADFA9": "Use word A for the spawn point.",
+        "2ADFAB": "Load X=3712.",
+        "2ADFAE": "Write the child integer X.",
+        "2ADFB1": "Load Y=3328.",
+        "2ADFB4": "Write the child integer Y.",
+        "2ADFB7": "Restore both byte widths. A is 16 bits after the stores and eight bits on exhaustion. X is still 16 bits on either path.",
+        "2ADFB9": "Copy the initial bands using offset zero.",
+        "2ADFBC": "Choose the first support wait.",
+        "2ADFBE": "Install substep two.",
+        "2ADFC0": "Return without retrying on failure."
+      }
+    },
+    {
+      "at": "2ADFC1",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the first grounded visit and stage change",
+      "notes": {
+        "2ADFC1": "Read player contact bits.",
+        "2ADFC4": "Test bit two.",
+        "2ADFC6": "Return until supported.",
+        "2ADFC8": "Widen A only.",
+        "2ADFCA": "Prepare Y=3328.",
+        "2ADFCD": "Set the first vertical room word.",
+        "2ADFD0": "Set the second to the same value.",
+        "2ADFD3": "Choose X=3776.",
+        "2ADFD6": "Replace owner integer X.",
+        "2ADFD8": "Choose Y=3487.",
+        "2ADFDB": "Replace owner integer Y.",
+        "2ADFDD": "Resume byte A.",
+        "2ADFDF": "Select stage program ten.",
+        "2ADFE1": "Run the map worker with zeroed anchors.",
+        "2ADFE5": "Prepare 30.",
+        "2ADFE7": "Store the first delay.",
+        "2ADFE9": "Select substep four.",
+        "2ADFEB": "Advance the state.",
+        "2ADFED": "End this visit."
+      }
+    },
+    {
+      "at": "2ADFEE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the entire first wait before checking support",
+      "notes": {
+        "2ADFEE": "Test the delay before decrement.",
+        "2ADFF0": "Only an entry value of zero reaches the next check.",
+        "2ADFF2": "Subtract one in A.",
+        "2ADFF3": "Store it even if now zero.",
+        "2ADFF5": "Always return after the subtraction."
+      }
+    },
+    {
+      "at": "2ADFF6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the walk on renewed support",
+      "notes": {
+        "2ADFF6": "Read the player contact bits again.",
+        "2ADFF9": "Test ground.",
+        "2ADFFB": "Leave the delay at zero on a miss.",
+        "2ADFFD": "Use the direct $BA entry, past the optional guard.",
+        "2AE001": "Select the player wait.",
+        "2AE003": "Write substep six.",
+        "2AE005": "Return without inspecting the player step yet."
+      }
+    },
+    {
+      "at": "2AE006",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for an exact player step",
+      "notes": {
+        "2AE006": "Read the player's current step.",
+        "2AE009": "Compare with eight.",
+        "2AE00B": "Unequal values leave this substep unchanged.",
+        "2AE00D": "Prepare 30.",
+        "2AE00F": "Store the next delay.",
+        "2AE011": "Load substep eight.",
+        "2AE013": "Commit it.",
+        "2AE015": "Return long."
+      }
+    },
+    {
+      "at": "2AE016",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Restart the timer immediately at zero",
+      "notes": {
+        "2AE016": "Consume one count before checking for expiry.",
+        "2AE018": "Return while nonzero.",
+        "2AE01A": "Prepare a period of 15.",
+        "2AE01C": "Reload the counter.",
+        "2AE01E": "Start at palette offset zero.",
+        "2AE020": "Select the last positioning substep.",
+        "2AE022": "Store offset ten.",
+        "2AE024": "Return."
+      }
+    },
+    {
+      "at": "2AE025",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Step through five paired transfers",
+      "notes": {
+        "2AE025": "Consume one count.",
+        "2AE027": "Return unless it reaches zero.",
+        "2AE029": "Load the next period.",
+        "2AE02B": "Reset to 15 before the transfer.",
+        "2AE02D": "Copy both bands at the current offset.",
+        "2AE030": "Recover that offset from the actor.",
+        "2AE032": "Start a separate addition.",
+        "2AE033": "Advance by one 32-byte band.",
+        "2AE035": "Commit the new offset.",
+        "2AE037": "Test for the end after five bands.",
+        "2AE039": "Continue cycling until equality.",
+        "2AE03B": "Select the appearance phase.",
+        "2AE03D": "Store action four.",
+        "2AE03F": "Reset the secondary selector.",
+        "2AE041": "Return before processing the new action."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Main action advances from two to four.",
+      "refs": [
+        "2AE03D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Positioning substep, even byte offset.",
+      "refs": [
+        "2ADF85",
+        "2ADFBE",
+        "2ADFEB",
+        "2AE003",
+        "2AE013",
+        "2AE022",
+        "2AE03F"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Relocated actor integer X.",
+      "refs": [
+        "2ADFD6"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Relocated actor integer Y.",
+      "refs": [
+        "2ADFDB"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown with distinct pre- and post-decrement checks.",
+      "refs": [
+        "2ADFE7",
+        "2ADFEE",
+        "2ADFF3",
+        "2AE00F",
+        "2AE016",
+        "2AE01C",
+        "2AE025",
+        "2AE02B"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Palette byte offset, incremented after use.",
+      "refs": [
+        "2AE01E",
+        "2AE030",
+        "2AE035"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player support bit.",
+      "refs": [
+        "2ADFC1",
+        "2ADFF6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DB",
+      "size": 1,
+      "meaning": "Player step from the forced walk.",
+      "refs": [
+        "2AE006"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "First vertical room bound.",
+      "refs": [
+        "2ADFCD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Second vertical room bound.",
+      "refs": [
+        "2ADFD0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2ADF8A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADF96",
+      "use": "2ADF87",
+      "meaning": "Small effect"
+    },
+    {
+      "at": "2ADF8C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADFC1",
+      "use": "2ADF87",
+      "meaning": "Room setup"
+    },
+    {
+      "at": "2ADF8E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADFEE",
+      "use": "2ADF87",
+      "meaning": "Wait for second support"
+    },
+    {
+      "at": "2ADF90",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE006",
+      "use": "2ADF87",
+      "meaning": "Wait for the player"
+    },
+    {
+      "at": "2ADF92",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE016",
+      "use": "2ADF87",
+      "meaning": "Start palette cadence"
+    },
+    {
+      "at": "2ADF94",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE025",
+      "use": "2ADF87",
+      "meaning": "Advance palette offsets"
+    },
+    {
+      "at": "2ADF97",
+      "width": 3,
+      "target": "00DA97",
+      "use": "2ADF96",
+      "meaning": "Search the forty 32-byte slots. Return A8, X16 and Z set on success."
+    },
+    {
+      "at": "2ADFBA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6D8",
+      "use": "2ADFB9",
+      "meaning": "Copy the initial bands using offset zero."
+    },
+    {
+      "at": "2ADFE2",
+      "width": 3,
+      "target": "2AA800",
+      "use": "2ADFE1",
+      "meaning": "Run the map worker with zeroed anchors."
+    },
+    {
+      "at": "2ADFFE",
+      "width": 3,
+      "target": "08DD27",
+      "use": "2ADFFD",
+      "meaning": "Use the direct $BA entry, past the optional guard."
+    },
+    {
+      "at": "2AE02E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6DC",
+      "use": "2AE02D",
+      "meaning": "Copy both bands at the current offset."
+    }
+  ]
+}

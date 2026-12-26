@@ -18,11 +18,15 @@ OWNED = dict(state=0x7F8400, counter=0x7F8401, logic=0x09CC, stage=0x1FAE, cp=0x
 PAIRS = dict(cursor=0x7F8408, oldSeed=0x7F8402, buttons=0x0A0E, before=0x0A10, rise=0x0A12, seed=0x09D6)
 
 
-def check_reader(states, image):
-    """Keep one CPU through the entire input stream. The level owns the intervening random calls."""
+def check_reader(states, image, *, game="X3"):
+    """Carry the native reader across every observed pair of calls on X2 or X3."""
     import native_attract_inputs as native
-    report = native.catalogue("X3", image)
-    p = native.PROFILES["X3"]
+    require(game in ("X2", "X3"), "Expected a bus with execution callbacks")
+    report = native.catalogue(game, image)
+    p = native.PROFILES[game]
+    owned = dict(OWNED, logic=p.clock, stage=p.stage, cp=p.checkpoint)
+    resume = "008F9A" if game == "X2" else "008D63"
+    entry = f"{p.entry:06X}"
     cpu = native.load(image, report, 0)
     count = 0
     fields = 0
@@ -32,11 +36,11 @@ def check_reader(states, image):
     first = None
     for row in states:
         site = row["site"]
-        if site == "0588B2":
+        if site == entry:
             require(waiting is None and row["gate"] == 0, "Nested or blocked input read")
             if not count:
                 first = row
-                for k, address in OWNED.items():
+                for k, address in owned.items():
                     cpu.put(address, row[k])
                 for k, address in PAIRS.items():
                     cpu.put(address, row[k], 2)
@@ -48,7 +52,7 @@ def check_reader(states, image):
             count += 1
             require(row["reads"] == count and row["phase"] == 4, "Unexpected input phase or call count")
             waiting = row
-        elif site == "008D63":
+        elif site == resume:
             require(waiting is not None and row["visit"] == waiting["visit"] and
                     row["reads"] == count and row["frame"] == waiting["frame"], "Unpaired input return")
             cpu.run(p.entry, limit=300)
@@ -57,7 +61,7 @@ def check_reader(states, image):
         else:
             require(waiting is None, "Unexpected event inside the input call")
             continue
-        for group, read in ((OWNED, cpu.byte), (PAIRS, cpu.word)):
+        for group, read in ((owned, cpu.byte), (PAIRS, cpu.word)):
             for k, address in group.items():
                 require(read(address) == row[k],
                         f"Reader mismatch at frame {row['frame']}, call {count}, {site}, {k}")
@@ -68,8 +72,7 @@ def check_reader(states, image):
     return dict(calls=count, terminalCursor=cpu.word(0x7F8408), terminalCounter=cpu.byte(0x7F8401),
                 cursorChanges=pairs, seedChanges=seed_changes, recovery=first["seed"],
                 # All entry fields on the first call and each subsequent entry seed were supplied.
-                verified=fields-len(OWNED)-len(PAIRS)-(count-1))
-
+                verified=fields-len(owned)-len(PAIRS)-(count-1))
 
 
 def historical_prefix(member, folder):

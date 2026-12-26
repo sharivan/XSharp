@@ -131,6 +131,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `08:D9DD` | `49 85 00` | encoded | `00:8549` | `08:D9DC` | Request the selected cue. |
 | `29:C994` | `77 E1` | `06` | `06:E177` | `29:C993` | Immediate descriptor address stored at +$20, read with the normal data bank $06. |
 | `2F:A129` | `9E BC 2F` | encoded | `2F:BC9E` | `08:C6A5` | Family $63 pointer from the word read plus the bank byte at $08:C6AD. |
+| `2A:CFDE` | `1C DB 00` | encoded | `00:DB1C` | `2A:CFDD` | The conditional creator uses the usual $1318..$1517 pool. |
 
 ## Annotated 65C816 instructions
 
@@ -671,6 +672,17 @@ Common successful allocator return.
 00:DB01   8  16   RTL
 ```
 
+### 2A:CFDA
+
+Conditional entry of a second projectile creator. Representative byte widths.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:CFDA   8   8   PHP               ; Save the supplied native status. No ordinary entry path is confirmed.
+2A:CFDB   8   8   SEP #$20          ; Choose a byte accumulator independently of incoming M.
+2A:CFDD   8   8   JSL $00DB1C       ; Call the eight-header allocator. On return A8, X16 and Z indicates success.
+```
+
 ### 2A:CFE1
 
 Additional candidate code after the $2A:CFDD allocator call.
@@ -690,6 +702,15 @@ Additional candidate code after the $2A:CFDD allocator call.
 2A:CFFA   8  16   STA $0008,X       ; Likewise Y. No direction store appears.
 2A:CFFD   8  16   SEP #$20
 2A:CFFF   8  16   PLP               ; Restore unknown original status. An inbound call to this sequence was not established.
+```
+
+### 2A:D000
+
+Return after the restored P. The opcode has the same length for all four width combinations.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:D000   8   8   RTS               ; RTS with P restored by the preceding PLP. A caller would need a near return on the stack.
 ```
 
 ### 29:920F
@@ -1980,6 +2001,7 @@ Equipment reduction.
 - `XSharp.Bosses.X2/Controllers/X2FlatTerrain.cs`
 - `XSharp.Bosses.X2/Controllers/MorphMothTerrain.cs`
 - `EnemyExtractor/Cpu65816.cs`
+- `tools/parity/test_x2_late_successors.py`
 
 ## Open questions
 
@@ -1989,3 +2011,5 @@ Equipment reduction.
 - Stationary presentation does not cull. During flight the relative lifetime intervals are [-64,320) and [-64,288). Presentation uses [-32,288) and [-16,240). The ordinary dispatcher clears only bit seven before the contact test, leaving the low bit from prior presentation. Contact can therefore see the previous visibility even though the center just moved.
 - The host X2ActorDispatcher uses the same eight-slot geometry. X2ActorCulling matches both unsigned windows. X2FlatTerrain models the flat correction formulas for controlled inputs. Material $37 also shifts horizontal position and repeats the wall service in the ROM. That extra behavior is outside this flat comparison. The reviewed X2 modules did not establish a matching $24 implementation and the boss inventory identifies the parent as missing.
 - The three terrain directories each have 64 indexed words. Representative flat handlers and the $37 exception are shown. Other material handlers, exact Cx4 output, external slot reuse, alternate contact consequences and actual encounter timing remain untested. HunterBaseStudio describes reusable controller data separately from live equivalence.
+- The alternate entry at $2A:CFDA (file $154FDA) completes the earlier listing through the RTS at $2A:D000 (file $155000). The preceding $2A:CFD9 is another RTS. No bank-local literal $CFDA or matching bank-local relative transfer, and no long $2A:CFDA or $AA:CFDA literal was found in the reviewed image. A dynamic address or another interpretation of the bytes remains possible. An explicit low-level invocation only establishes the conditional behavior.
+- The control supplies all four combinations of native accumulator and index widths, two arithmetic flag masks and both allocation results. A free second slot at $1358 with stale $AA upper position bytes receives ID $24 and subtype zero. From owner integer positions $1234 and $4567 the candidate writes $AA34 and $AA67 into that slot. A full pool produces no slot writes. Both paths restore P and stack depth. With an eight-bit caller index the successful slot address in X truncates to $58 on status restoration. The dispatcher in XSharp provides a comparable pool size. Do not implement these stale-byte effects as the ordinary Magna Quartz projectile without a confirmed incoming edge.

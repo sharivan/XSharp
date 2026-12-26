@@ -1,6 +1,6 @@
 # X1 — Cave weapon scanner and falling rocks
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 selector $18 has two stage 02 placements at $85:884F and $85:88AD, matching native indices 19 and 31 at (1472,608) and (3104,608). Both carry subtype one. The surviving controller probes a three-by-three grid for each eligible player weapon and replaces collision class $34 with foreground map $0226. Separate type zero records $0D at $85:8856 and $85:88B4, indices 20 and 32 at the same X and Y 616, correspond to a 48-byte producer that explicitly spawns regular $18 with subtype zero. Those actors search upward, fall and bounce, then either settle into map $0227 or break on contact. An actor $34 overlap is a Crag Man check, separate from the collision-class comparison. The package retains both regular entries as original_object records.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 selector $18 has two stage 02 placements at $85:884F and $85:88AD, matching native indices 19 and 31 at (1472,608) and (3104,608). Both carry subtype one. The surviving controller probes a three-by-three grid for each eligible player weapon and replaces collision class $34 with foreground map $0226. Separate type zero records $0D at $85:8856 and $85:88B4, indices 20 and 32 at the same X and Y 616, correspond to a 48-byte producer that explicitly spawns regular $18 with subtype zero. Those actors search upward, fall and bounce, then either settle into map $0227 or break on contact. An actor $34 overlap is a Crag Man check, separate from the collision-class comparison. The package retains both regular entries as original_object records. At $83:BBD2 (file $01BBD2) D addresses a common actor, M8/X8, DBR $86. A camera step admits the actual stage 02 scanner and generator together. With seed $1234, camera X=1216 on visit one then 1536, top 512 and player held at (1792,630) from visit two, the generator runs before this handler. Its first falling rock enters $0EA8 at (1672,616) on visit 30, changes to phase four on 46, bounces on 69 with up-positive speed 496/256 and settles at Y=728 on 82. The test keeps the intervening map writes and reuses $0EA8 on 90. A second rock in $0EE8 settles immediately left of the first on 112. The first edit replaces map $0287 at $7E:63B0 with $0227. The second replaces $0286 at $7E:63AE with $0227. Collision class changes from zero to $34. Each edit queues two eight-byte updates. The screen destinations are VRAM words $5350/$5370 for the right cell and $534E/$536E for the left.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -33,6 +33,7 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Producer type $0D in the 48-byte pool | +$1A | 1 | Countdown initialized and reloaded with 30. The initial visit decrements it to 29 after the uniqueness test. | `83:EF7B`, `83:EFAE`, `83:EFB4` |
 | Producer type $0D in the 48-byte pool | +$0B | 1 | Prior masked high nibble. A repeated offset is rejected before attempting terrain or allocation. | `83:EF77`, `83:EFBC`, `83:EFC0` |
 | Low WRAM mirror | $1F3F | 1 | Nonzero disables the producer. The scanner uses its independent camera lifetime test. | `83:EF35`, `83:EF38` |
+| WRAM, controlled stage 02 foreground | $7E:63AE | 4 | Adjacent little-endian map index words at (1656,728) and (1672,728). A successful contact replaces the selected word before the next probe. | `83:BD00`, `83:BE81`, `83:BEB4` |
 
 ## Pointers
 
@@ -80,6 +81,18 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `83:EF69` | `6D EF` | `83` | `83:EF6D` | `83:EF5E` | Initial producer phase. |
 | `83:EF6B` | `AE EF` | `83` | `83:EFAE` | `83:EF5E` | Timed producer phase. |
 | `83:EFD1` | `21 83 82` | encoded | `82:8321` | `83:EFD0` | Regular allocation for the falling subtype. |
+| `83:BC1B` | `A6 CA` | `86` | `86:CAA6` | `83:BC1D` | Eight-pixel extents for the moving scanner center. |
+| `83:BC39` | `9C CA` | `86` | `86:CA9C` | `83:BC3B` | Generated rock contact and terrain descriptor base. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:CAAA` | `034AAA` | `83:BEFE` | 16 | 2 | 2 | 32 | Horizontal signed velocities. Double the current selector before reading the word. |
+| `86:CACA` | `034ACA` | `83:BF04` | 16 | 2 | 2 | 32 | Up-positive signed velocities with the same doubled selector. |
+| `86:CAEA` | `034AEA` | `83:BEE6` | 16 | 1 | 1 | 16 | Undoubled subtype index. Four rows of four entries, visited from column three to zero. |
 
 ## Annotated 65C816 instructions
 
@@ -881,10 +894,13 @@ End this producer visit.
 - `docs/parity/native-code/x1/x1-actor-crag-man.md`
 - `docs/parity/native-code/x1/x1-event-1d.md`
 - `docs/levels/x1-chameleon-arena.md`
+- `tools/parity/test_x1_cave.py`
+- `tools/parity/native_x1_cave.py`
+- `XSharp.Enemies.X1/Enemies/Functional/CragMan.cs`
 
 ## Open questions
 
-- The reviewed LevelEntityLoader forwards these unqualified original_object entries to BaseEngine.AddObjectEvent. Its X1 switch has no $18 case, and the reviewed optional roster did not identify an $18 definition. The packaged records alone do not demonstrate a running controller. No runtime module trace was taken.
-- The two producer records and dispatch link are static evidence. Their exact streaming order, survival of simultaneous duplicate admissions, and gameplay timing relative to the RT-55J room completion flag were not replayed.
-- The shared collision helper supplies a contact point. A nine-call scan need not produce nine edits. Exact hit counts depend on live weapon descriptors, overlap geometry and the updated map. The vertical search has no local iteration cap. No specific search length is assumed.
-- Absolute descriptor and fragment reads rely on the startup data bank $86. The shared map refresh, terrain responses and post-contact weapon phase six are referenced through their interfaces. No graphical or frame parity claim is made.
+- The reviewed LevelEntityLoader forwards these unqualified original_object entries to BaseEngine.AddObjectEvent. Its X1 switch has no $18 case, and the reviewed optional roster did not identify an $18 definition. The packaged records alone do not demonstrate a running controller. No runtime module trace was taken. CragMan.RequestFallingRock creates a rock for the separate $34 actor. Do not use that call alone as evidence for the $18/01 weapon scanner or type zero generator.
+- Regression case. From the state after 112, introduce one ID zero player shot, descriptor $BE1D, at Y=728. At X=1663 or 1665 the scanner sees two overlapping grid positions and edits the right then left cell. Both become $0226 with class zero. Each individual edit sets phase six, overwrites projectile +$33/+35 and emits a separate burst of four children. The final impact X is 1663 or 1662 respectively. At exactly X=1664 the contact still overlaps twice but only the right cell changes, leaving the left solid. The next candidate observes the first write.
+- A second control fires at (1672,728) on visit 83. Four ID $2B effects are initialized on the same pass after the edit. The per-burst probes stop before that effect sweep, preserving original subtypes four through seven. With zero through eight free slots the allocator abandons each remaining suffix at the first failure. Neither the map changes nor the last weapon contact is rolled back. No renderer, later projectile phase, live player input or full encounter was measured.
+- The CPU reads $86:CA9C..CA9F, $86:CAA1..CAA4 and $86:CAA6..CAA9. The two other bytes in this interval lack a vertical-path witness. The regeneration test checks all 80 indexed bytes using four explicit RNG seeds on the first settlement. The 14-byte descriptor area and the three complete fragment arrays have no literal copies in the reviewed X2 or X3 images.

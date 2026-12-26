@@ -2,7 +2,7 @@
   "id": "x1-shared-8090c3",
   "game": "X1",
   "title": "Stage-entry vertical sweep through equality and one overshoot",
-  "summary": "X1 USA v1.0, $80:90C3 at headerless file offset $0010C3. The setup path stores target Y and temporarily writes target minus 256. Subsequent visits to $80:90DB (file $0010DB) add 32 before the signed-result test. Equality still scans a row. A ninth step overshoots, restores the target and schedules the next phase without another scan. Under unchanged X and no external writes, the eight preceding scans request ten columns each.",
+  "summary": "X1 USA v1.0, $80:90C3 at headerless file offset $0010C3. The setup path stores target Y and temporarily writes target minus 256. Subsequent visits to $80:90DB (file $0010DB) add 32 before the signed-result test. Equality still scans a row. A ninth step overshoots, restores the target and schedules the next phase without another scan. Under unchanged X and no external writes, the eight preceding scans request ten columns each. In the first recorded stage 03 demonstration the level loader yields Y=256. With D=0, DBR=$86, byte A and indexes at $80:90A7, the preload temporarily holds 0 and $FFE0 in the current and previous Y words, keeping the target in $D7. The eight requests reach 32, 64, 96, 128, 160, 192, 224 and 256. The ninth increment exceeds the target. Both words are set to 256, phase becomes two and $80:89BD publishes the $89C9 task at $70.",
   "sources": [
     "docs/parity/native-code/x1/x1-checkpoint-loader.md",
     "docs/parity/native-code/x1/x1-proximity.md",
@@ -11,7 +11,13 @@
     "XSharp/Engine/Levels/CameraEventScanner.cs",
     "XSharp/Engine/Entities/CameraEventSpawner.cs",
     "tools/parity/native_notes/x1-shared-809e36.json",
-    "tools/parity/test_x1_bank80_successors.py"
+    "tools/parity/test_x1_bank80_successors.py",
+    "tools/parity/test_x1_attract_edges.py",
+    "tools/parity/native_attract_inputs.py",
+    "docs/parity/native-code/x1/x1-shared-80e3df.md",
+    "docs/parity/native-code/x1/x1-shared-809126.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-80c8db.md"
   ],
   "blocks": [
     {
@@ -137,7 +143,7 @@
       "base": "Low WRAM",
       "offset": "$0070",
       "size": 4,
-      "meaning": "Registration record.",
+      "meaning": "Registration record. The request starts at $0101. The first scheduler pass changes it to $0202. The next countdown step gives $0102.",
       "refs": [
         "8089BF",
         "8089C6"
@@ -296,6 +302,7 @@
   "gaps": [
     "Regression case. Seed matching foreground X and previous X, including wraparound Y targets zero and $7FF0. For steps one through eight capture row tops target +16, +48, ..., +240, with ten X positions each. Step nine must restore both Y words, set $3B to two and publish $89C9 without calling the scan.",
     "CameraEventScanner.Step uses the same ten-column arithmetic for downward motion. Its uninitialized branch constructs a single 288-pixel band per column starting at Y minus 32. At final Y the standalone initial band spans [-32,256) relative to the target, whereas these eight native rows span [16,272). CameraEventSpawner.Scan supplies camera positions and RestartScan resets the scanner. Check which path feeds initial candidates before assuming identical admission timing.",
-    "The probes supply final loader output and intercept the individual column lookup to measure requests. Actual occupancy, column filtering, background transfer and changes by other tasks remain separate. A difference between requests and host initial bands does not by itself prove missing actors or an X2/X3 discrepancy."
+    "The synthetic coordinate tests supply loader output and intercept the lookup. The separate test_x1_attract_edges.py uses the checked foreground, first-wait job completion and unmodified column probes. Graphics data transfer and asynchronous progress are outside the isolated loader. A difference between requests and host initial bands does not prove missing actors or an X2/X3 discrepancy.",
+    "Regression case. light_trace advances the scheduled $70 slot with X=$40, stack base $023F from $86:806F and $B3=$80. The carry from CMP #$0F is set on the first add, so the first level is two. Each level from two through fifteen spans two visits. Visit 29 releases the worker at fifteen. These match frames 8667..8695 of the first Snes9x sample. The helper checks the two saved RTS continuations before resuming the interrupted pieces. No other worker or physical transfer runs in that probe."
   ]
 }

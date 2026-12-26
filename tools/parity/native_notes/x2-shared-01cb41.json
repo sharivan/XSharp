@@ -16,7 +16,8 @@
     "docs/parity/native-code/x2/x2-service-08b79a.md",
     "docs/parity/native-code/x2/x2-shared-08df21.md",
     "docs/parity/native-code/x2/x2-shared-08dd15.md",
-    "tools/parity/test_x2_bank01_pickups.py"
+    "tools/parity/test_x2_bank01_pickups.py",
+    "tools/parity/test_x2_late_effects.py"
   ],
   "gaps": [
     "The regression executes $00:D211 using D=$0D18. The player descriptor $06:E647 is an explicit test input with dy=−16 and half extents (8,8). At (7808,4892) the nose produces +$2C=1 but leaves +$34 clear. At (7784,4995) the pad sets both. Removing contact after the latch still launches after 120 visits, but the player stays at Y=4995 when the first ascending visit changes the rocket to 4991+240/256. With contact, the rider stays three integer pixels below the origin through 511 flight visits.",
@@ -24,9 +25,31 @@
     "The damage control presents an ID $02 candidate using $06:B5EA at (7808,4932). One initial HP leads to a negative receiver result, restores $7F and leaves the platform active. At $7F HP the same shot leaves $F5, including its high marker bit, without the restore. These are isolated receiver inputs. Normal stage weapon availability, global frame scheduling, hardware presentation and any corresponding X1/X3 sequence remain unmeasured.",
     "The launch request at $08:DD43 (file $045D43) runs after $01:CBB7 but before velocity setup. At $00:CE73 the ordinary player pass precedes the enemy pass, so the player sees the request on the following visit. It replaces action $1E with $40 and starts at substep zero, independent of any stale step byte at $0A7E. See x2-player-states, x2-shared-08df21 and x2-service-08b79a for the player dispatcher, stock reset and two timers.",
     "rocket_player_samples admits only this actor, uses stage 7 foreground, camera limits $1E66=$1E68=7680 and $1E6C=4864, and sets the player to (7784,4995) with descriptor $E647 and 16 HP at boarding. Then 331 complete calls of $00:CE73 run with zero player input words, initially empty weapon slots and cleared display and command counts between calls. Visit 120 queues $C0. Visit 121 enters action $40 substep two with timer 10. Visit 131 installs substep four and timer 200. Visits 132 through 330 call $08:B79A without any shot edge, 199 calls. Visit 331 clears $1F45 and $1F4F and returns to action $1E.",
-    "At $08:B7EA this controlled run admits 91 slots. The first four groups of three start at visits 132, 162, 192 and 222. From 252 to 330 the fixture admits one each visit. $00:CE8F clears $1F1E for each pass. The first shot reaches the weapon pass as ID zero and initializes at (7800,4987) on 132. Weapon retirement depends on camera and terrain, so the count is specific to this controlled setup. OverdriveRocketControl.Advance publishes Launch and the host sets static invincibility and input lock at boarding. OverdriveRocket.OnThink has no equivalent consumption of Launch for the two timers and automatic weapon requests. Confirm these in full gameplay with camera events, other actors and player controls."
+    "At $08:B7EA this controlled run admits 91 slots. The first four groups of three start at visits 132, 162, 192 and 222. From 252 to 330 the fixture admits one each visit. $00:CE8F clears $1F1E for each pass. The first shot reaches the weapon pass as ID zero and initializes at (7800,4987) on 132. Weapon retirement depends on camera and terrain, so the count is specific to this controlled setup. OverdriveRocketControl.Advance publishes Launch and the host sets static invincibility and input lock at boarding. OverdriveRocket.OnThink has no equivalent consumption of Launch for the two timers and automatic weapon requests. Confirm these in full gameplay with camera events, other actors and player controls.",
+    "The bridge at $00:FD90 (file $007D90) and its $80 mirror both reach 01:CA9A. The two-pass test confirms the preceding slot snapshot, both return domains, unchanged D and restored stack depth. From D=$0D18, camera (7680,4864) and player (7784,4972), the first pair at +$22 and +$24 preserves the placement (7424,5040), while +$05 and +$08 become (7808,4992). Both pairs read (7808,4992) after the second visit. This checks which previous position a host collision update must compare with the current one. Neither bridge performs a collision test itself."
   ],
   "blocks": [
+    {
+      "at": "00D225",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "PBR-relative directory at the end of the slot pass.",
+      "notes": {
+        "00D225": "Use the doubled ID in byte X. Offset $7C picks the Overdrive Rocket entry through $FB8E."
+      }
+    },
+    {
+      "at": "00FD90",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank bridge, M8/X8, DBR=$06 and D at the dispatched slot.",
+      "notes": {
+        "00FD90": "Call the bank-one Overdrive Rocket action dispatcher without changing D.",
+        "00FD94": "The long return has restored the original program bank. Return near to the slot walker. The two bridge instructions do not restore caller flags."
+      }
+    },
     {
       "at": "01CA9A",
       "count": 2,
@@ -431,6 +454,21 @@
     }
   ],
   "pointers": [
+    {
+      "at": "00FC0A",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD90",
+      "use": "00D225",
+      "meaning": "Table word for ID $3E at twice the ID from $FB8E."
+    },
+    {
+      "at": "00FD91",
+      "width": 3,
+      "target": "01CA9A",
+      "use": "00FD90",
+      "meaning": "Fixed long address for both the low-bank and high-bank bridge."
+    },
     {
       "at": "01CA9F",
       "width": 2,

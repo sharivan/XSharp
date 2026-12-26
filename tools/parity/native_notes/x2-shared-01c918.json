@@ -1,0 +1,197 @@
+{
+  "id": "x2-shared-01c918",
+  "title": "Pararoid body reacquires its own hitbox and saved HP on action $0E",
+  "game": "X2",
+  "summary": "Entry `$01:C918` at file offset `$00C918` in the unheadered image. X2 USA. The ID $12 action dispatcher uses byte index $0E at $01:C477, one enemy pass after the chassis reaches $04:89BC in the ordinary ascending slot order. D=$0D18, DBR=$06, M8/X8, decimal clear. The body installs contact descriptor $06:C320, copies the saved byte $7F:CDB7 into +$27, restores damage and response fields and selects animation $18. It commits action four and clears the substep, the linked-controller phase and the byte at +$33. RTS returns with A.low=4, byte indexes, N=Z=0 and the current D. The outer caller still ticks the selected animation on this visit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-048516.md",
+    "docs/parity/native-code/x2/x2-shared-048607.md",
+    "docs/parity/native-code/x2/x2-shared-01c8b7.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank04_pararoid.py",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk.csv",
+    "tests/XSharp.LevelSmoke/PararoidS38Smoke.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Free.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
+    "tools/parity/test_x2_pararoid_release.py"
+  ],
+  "gaps": [
+    "In the controlled first-room regression the armor reaches zero while the body retains 36 HP. The supplied saved byte is also 36. The listing establishes the source of the copy. No test in this module varies the saved byte independently. The call preceding the chassis request still uses the attached body path. The next scan observes the $0E request, executes $01:C918 exactly once and leaves +$02=4. In the wait scenario the chassis posts $0E on visit 131. On 132 the body still has integer Y=426. The earlier slot no longer follows the chassis when it moves through Y=427 on that visit.",
+    "Seeds 301, 305 and 308 are supplied before the choice at logic tick 190. The armor receives the same ID $02 weapon-pool contact on the following pass. For the three lethal cases the first free body visit is 253, 269 or 132. PararoidS38.DetachArmor clears invincibility and starts a separate free controller. In the native-chassis-detach study this managed handoff always follows 225 updates. The study isolates the armor timer and compares handoff timing. It does not establish the rest of the free controller trajectory or a full room replay."
+  ],
+  "blocks": [
+    {
+      "at": "01C475",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body dispatch and common animation tick.",
+      "notes": {
+        "01C475": "Load the action byte with byte indexes.",
+        "01C477": "Use it directly as a word-table displacement.",
+        "01C47A": "Advance the selected animation after the action handler returns.",
+        "01C47E": "Return to the surrounding body routine."
+      }
+    },
+    {
+      "at": "01C918",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0E, reached on the next enemy scan in the fixture.",
+      "notes": {
+        "01C918": "Select word A while retaining byte indexes.",
+        "01C91A": "Load the offset of the detached contact descriptor.",
+        "01C91D": "Publish $C320 with the caller's DBR=$06.",
+        "01C91F": "Select byte A.",
+        "01C921": "Read the saved body HP directly from bank $7F.",
+        "01C925": "Restore that byte without comparing it to the armor HP.",
+        "01C927": "Load two.",
+        "01C929": "Set the body contact damage.",
+        "01C92B": "Reload two.",
+        "01C92D": "Select the body's weapon-response row.",
+        "01C92F": "Load the detached selector $18.",
+        "01C931": "Bind its initial animation record.",
+        "01C935": "Choose draw group zero.",
+        "01C937": "Publish the group.",
+        "01C939": "Select the next body action.",
+        "01C93B": "Store four. It is not dispatched recursively.",
+        "01C93D": "Clear the new substep.",
+        "01C93F": "Clear the attached-controller phase.",
+        "01C941": "Reset the byte incremented while the linked chassis reports bit zero.",
+        "01C943": "Return to $01:C47A for the common animation tick."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset $0E on entry, four on return.",
+      "refs": [
+        "01C475",
+        "01C93B"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep reset for the next action.",
+      "refs": [
+        "01C93D"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display group zero.",
+      "refs": [
+        "01C937"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near address of the collision record in bank $06.",
+      "refs": [
+        "01C91D"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage restored to two.",
+      "refs": [
+        "01C929"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Restored HP byte at the body, distinct from the armor's HP.",
+      "refs": [
+        "01C925"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon-response row two.",
+      "refs": [
+        "01C92D"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Pending hit counter cleared after the handoff.",
+      "refs": [
+        "01C941"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Attached phase cleared again on the receiving side.",
+      "refs": [
+        "01C93F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDB7",
+      "size": 1,
+      "meaning": "Source of the saved body HP.",
+      "refs": [
+        "01C921"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C48D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C918",
+      "use": "01C477",
+      "meaning": "Action offset $0E, body release handler."
+    },
+    {
+      "at": "01C91B",
+      "width": 2,
+      "bank": "06",
+      "target": "06C320",
+      "use": "01C91A",
+      "meaning": "The immediate descriptor offset is used under DBR=$06."
+    },
+    {
+      "at": "01C47B",
+      "width": 3,
+      "target": "08C673",
+      "use": "01C47A",
+      "meaning": "Advance the selected animation after the action handler returns."
+    },
+    {
+      "at": "01C932",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C931",
+      "meaning": "Bind its initial animation record."
+    }
+  ]
+}

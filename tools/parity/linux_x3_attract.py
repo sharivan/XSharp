@@ -1,4 +1,4 @@
-"""Check X3 stage 00 checkpoint 1 from power-on in a pair of private BSNESv115+ runs."""
+"""Check X3 stage 00 checkpoint 1. Share the private power-on window checks across games."""
 import argparse
 import csv
 from dataclasses import dataclass
@@ -38,6 +38,15 @@ class Window:
     anchor: int = 0x0089EC
     dispatch: int = 0x008BE1
     reader: int = 0x0588B2
+    game: str = "X3"
+    arm_at: int | None = None
+
+    @property
+    def domains(self):
+        # BizHawk 2.11 exposes only the two RAM domains in this list on Snes9x.
+        if self.game == "X1":
+            return {k: DOMAINS[k] for k in ("WRAM", "VRAM")}
+        return DOMAINS
 
     @property
     def columns(self):
@@ -142,36 +151,44 @@ client.exit()
 def render(folder, mode, window=ENTRY):
     folder = private(folder)
     require(mode in MODES and not any(c in str(folder) for c in ("\n", "\r", "]]", "@")), "Unsafe run path")
+    require(window.game in ("X2", "X3"), "This template requires execution callbacks")
     if window.stop is not None:
-        stop = (f"   end\n   if address==0x{window.stop:06X} and reads>0 and last==0 then\n"
+        gate = "" if window.stop == window.anchor else " and reads>0"
+        stop = (f"   end\n   if address==0x{window.stop:06X}{gate} and last==0 then\n"
                 f"    last=emu.framecount()+1+{window.post}")
     else:
         stop = f"    if reads==1 then last=emu.framecount()+1+{window.post} end"
     values = dict(ROOT=str(folder), STEP="true" if mode == "paused" else "false",
-                  SHA=audit.REVISIONS["X3"].upper(), BYTE=",".join(map(str, window.bytes.values())),
+                  SHA=audit.REVISIONS[window.game].upper(), BYTE=",".join(map(str, window.bytes.values())),
                   WORD=",".join(map(str, window.words.values())), SIZE=",".join(map(str, DOMAINS.values())),
                   DOMAINS=",".join(map(json.dumps, DOMAINS)), LABELS=",".join(DOMAINS),
                   HEADER=",".join(window.columns), SITES=",".join(map(str, window.sites)),
                   STOP=stop, LIMIT=str(window.limit), ANCHOR=f"{window.anchor:06X}",
                   DISPATCH=f"{window.dispatch:06X}", READER=f"{window.reader:06X}")
     code = LUA
+    if window.game == "X2":
+        code = code.replace("X3 entry ", "X2 title ").replace('0x1FAE,"WRAM"', '0x1FAD,"WRAM"')
+    if window.arm_at is not None:
+        require(1 <= window.arm_at <= window.limit, "Observer starts beyond the run")
+        arm = "i==1" if window.arm_at == 1 else f"i>={window.arm_at}"
+        code = code.replace('memory.read_u8(0x39,"WRAM")==4 then', arm+" then")
     for k, v in values.items():
         code = code.replace("@"+k+"@", v)
     return code
 
 
-def capture(base, emulator, rom, cx4, timeout=660, *, window=ENTRY):
+def capture(base, emulator, rom, cx4, timeout=660, *, window=ENTRY, script=render):
     require(sys.platform == "linux" and emulator.name == "EmuHawk.exe" and emulator.is_file() and timeout > 0,
             "Expected the Linux release of BizHawk 2.11")
-    check_inputs("X3", rom, cx4)
+    check_inputs(window.game, rom, cx4)
     base = private(base)
     base.mkdir(mode=0o700, parents=True, exist_ok=False)
     for mode in MODES:
         folder = base/mode
         # Cold start. The Lua observer controls when it pauses after each advance.
-        audit.capture(folder, emulator, None, rom, cx4, "X3", "normal", timeout,
-                      script_text=render(folder, mode, window), x11_shm=window == ENTRY)
-        print(mode, audit.playback_checks(folder, mode, "X3"), file=sys.stderr, flush=True)
+        audit.capture(folder, emulator, None, rom, cx4, window.game, "normal", timeout,
+                      script_text=script(folder, mode, window), x11_shm=window == ENTRY)
+        print(mode, audit.playback_checks(folder, mode, window.game), file=sys.stderr, flush=True)
 
 
 DEST = audit.ROOT/"docs/parity/native-attract-inputs"
@@ -224,7 +241,12 @@ def read_states(path, window=ENTRY):
                     "Out of range WRAM field")
             result.append(item)
     require(result and result[-1]["site"] == "end" and reads, "Missing end of observation")
-    if window.stop is not None:
+    if window.arm_at is not None:
+        require(result[0]["frame"] >= window.arm_at, "Sample before the observer started")
+    if window.stop == window.anchor:
+        require(window.anchor == window.dispatch and result[0]["frame"] == window.arm_at and
+                result[-1]["frame"] == window.arm_at+window.post, "Wrong fixed observation window")
+    elif window.stop is not None:
         stops = [r for r in result if r["site"] == f"{window.stop:06X}"]
         require(len(stops) == 1 and stops[0]["reads"] == reads and
                 result[-1]["frame"] == stops[0]["frame"]+window.post, "Missing exit or follow-through")
@@ -233,23 +255,24 @@ def read_states(path, window=ENTRY):
     return result
 
 
-def read_pair_member(folder, mode, window=ENTRY):
+def read_pair_member(folder, mode, window=ENTRY, *, script=render, decode=read_states):
     from PIL import Image
     folder = private(folder)
-    check_inputs("X3", folder/"source.sfc", folder/"emulator/Firmware/SNES_cx4.rom")
+    domains = window.domains
+    check_inputs(window.game, folder/"source.sfc", folder/"emulator/Firmware/SNES_cx4.rom")
     require(not (folder/"recording.bk2").exists() and
-            (folder/"read.lua").read_text(encoding="utf-8") == render(folder, mode, window), "Changed capture")
-    warnings = audit.playback_checks(folder, mode, "X3")
-    state = read_states(folder/"states.csv", window)
+            (folder/"read.lua").read_text(encoding="utf-8") == script(folder, mode, window), "Changed capture")
+    warnings = audit.playback_checks(folder, mode, window.game)
+    state = decode(folder/"states.csv", window)
     frames = [r["frame"] for r in state if r["site"] == "end"]
     with (folder/"domains.csv").open(encoding="ascii", newline="") as source:
         rows = csv.reader(source)
-        require(next(rows, None) == ["frame", *DOMAINS], "Wrong memory domains")
+        require(next(rows, None) == ["frame", *domains], "Wrong memory domains")
         memory = list(rows)
     require(len(memory) == len(frames), "Missing memory rows")
     visual = []
     for frame, row in zip(frames, memory, strict=True):
-        require(len(row) == len(DOMAINS)+1 and row[0] == str(frame) and
+        require(len(row) == len(domains)+1 and row[0] == str(frame) and
                 all(audit.SHA256.fullmatch(v) for v in row[1:]), f"Wrong memory row for {frame}")
         path = folder/f"native-{frame}.png"
         with Image.open(path) as im:
@@ -257,10 +280,28 @@ def read_pair_member(folder, mode, window=ENTRY):
                     f"Wrong shape on frame {frame}")
             visual.append((im.size, digest(path), sha256(im.convert("RGBA").tobytes()).hexdigest()))
     emulator = folder/"emulator"
-    return dict(coreFileSha256=digest(emulator/"dll"/"bsnes.wbx.zst"),
+    module = audit.MODULES[audit.CORES[window.game]]
+    return dict(coreFileSha256=digest(emulator/"dll"/(module+".zst")),
                 emuHawkSha256=digest(emulator/"EmuHawk.exe"), warnings=warnings, frames=frames, states=state,
                 memory=memory, visual=visual,
                 hashes={k: digest(folder/k) for k in ("states.csv", "domains.csv", "progress.csv")})
+
+
+def common_frames(first, second):
+    """Compare like WRAM addresses. A column label can denote different addresses in two windows."""
+    (a, left), (b, right) = first, second
+    left_names = {(addr, size): k for size, material in enumerate((a.bytes, a.words), 1)
+                  for k, addr in material.items()}
+    pairs = [(left_names[addr, size], k) for size, material in enumerate((b.bytes, b.words), 1)
+             for k, addr in material.items() if (addr, size) in left_names]
+    shared = sorted(left.keys() & right.keys())
+    require(pairs and shared, "No comparable samples")
+    for frame in shared:
+        x, y = left[frame], right[frame]
+        require(x[1:] == y[1:], f"Different memory or image at {frame}")
+        for u, v in pairs:
+            require(x[0][u] == y[0][v], f"Different {u} at {frame}")
+    return dict(first=shared[0], last=shared[-1], frames=len(shared), fields=len(pairs)*len(shared))
 
 
 def changes(ends, field):
@@ -303,20 +344,21 @@ def check_path(states, image):
                              ("phase", "state", "loader", "light", "level", "ready", "top", "previous")})
 
 
-def verify_window(base, window, check):
-    a, b = (read_pair_member(base/mode, mode, window) for mode in MODES)
+def verify_window(base, window, check, *, script=render, decode=read_states):
+    a, b = (read_pair_member(base/mode, mode, window, script=script, decode=decode) for mode in MODES)
     for k in ("coreFileSha256", "emuHawkSha256", "frames", "states"):
         require(a[k] == b[k], f"Different {k}")
     for i, frame in enumerate(a["frames"]):
-        for k, j in enumerate(DOMAINS, 1):
+        for k, j in enumerate(window.domains, 1):
             require(a["memory"][i][k] == b["memory"][i][k], f"Different {j} at frame {frame}")
         for k, name in enumerate(("dimensions", "PNG", "pixels")):
             require(a["visual"][i][k] == b["visual"][i][k], f"Different {name} at frame {frame}")
     require(a["hashes"] == b["hashes"], "Different pre-roll, states or memory logs")
     timeline = check(a, (base/MODES[0]/"source.sfc").read_bytes(), base/MODES[0])
-    return dict(romSha1=audit.REVISIONS["X3"], cx4Sha1=audit.CX4, core=audit.CORES["X3"],
+    return dict(romSha1=audit.REVISIONS[window.game], cx4Sha1=None if window.game == "X1" else audit.CX4,
+                core=audit.CORES[window.game],
                 coreFileSha256=a["coreFileSha256"], emuHawkSha256=a["emuHawkSha256"],
-                modes=list(MODES), domains=[f"{k}:{n}" for k, n in DOMAINS.items()],
+                modes=list(MODES), domains=[f"{k}:{n}" for k, n in window.domains.items()],
                 frames=len(a["frames"]), callbacks=len(a["states"])-len(a["frames"]), **timeline,
                 hashes=a["hashes"], pngListSha256=sha256("".join(v[1] for v in a["visual"]).encode()).hexdigest(),
                 rgbaListSha256=sha256("".join(v[2] for v in a["visual"]).encode()).hexdigest(),
@@ -408,10 +450,10 @@ The input files, captures and logs remain private.
 """
 
 
-def reproduction(data, script, variable):
+def reproduction(data, script, variable, game="X3"):
     bad = [x["x11BadMatch"] for x in data["warnings"].values()]
     water = [x["waterboxHashMismatch"] for x in data["warnings"].values()]
-    return f"""## Repeat with the project X3 revision
+    return f"""## Repeat with the project {game} revision
 
 Two private BizHawk 2.11 Linux processes started the cartridge on
 BSNESv115+ with CX4, Lua 5.4, muted audio, a 100% throttled clock and
@@ -430,16 +472,15 @@ capture to regenerate the public report. For the optional regression,
 set `{variable}` to this directory.
 
 ```sh
-p=tools/parity/linux_x3_attract_{script}.py
-python -B "$p" --capture --output "$PRIVATE" --emulator "$EMU" --rom "$XSHARP_TEST_ROM_X3" --cx4 "$CX4"
+p=tools/parity/linux_{game.lower()}_attract{("_"+script) if script else ""}.py
+python -B "$p" --capture --output "$PRIVATE" --emulator "$EMU" --rom "$XSHARP_TEST_ROM_{game}" --cx4 "$CX4"
 python -B "$p" --output "$PRIVATE"
 ```
 
 Keep all ROMs, firmware, states, inputs, images and raw logs private."""
 
 
-
-def run_cli(description, name, timeout, window, check, description_for):
+def run_cli(description, name, timeout, window, check, description_for, *, script=render):
     cli = argparse.ArgumentParser(description=description)
     cli.add_argument("--output", type=Path, required=True, help="Private directory outside Git")
     cli.add_argument("--capture", action="store_true")
@@ -449,9 +490,9 @@ def run_cli(description, name, timeout, window, check, description_for):
         cli.add_argument("--"+param, type=Path)
     args = cli.parse_args()
     if args.capture:
-        if not (args.emulator and args.rom and args.cx4):
-            cli.error("Provide --emulator, --rom and --cx4")
-        capture(args.output, args.emulator, args.rom, args.cx4, args.timeout, window=window)
+        if not (args.emulator and args.rom and (window.game == "X1" or args.cx4)):
+            cli.error("Provide --emulator and --rom. X2 and X3 also require --cx4")
+        capture(args.output, args.emulator, args.rom, args.cx4, args.timeout, window=window, script=script)
     data = check(private(args.output))
     for ext, text in ((".md", description_for(data)), (".json", json.dumps(data, indent=2)+"\n")):
         path = DEST/(name+ext)

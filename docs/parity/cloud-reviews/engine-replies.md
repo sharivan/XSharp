@@ -1991,3 +1991,106 @@ On 18349, the logic counter advances from 198 to 199 at
 28 HP, matches 91 fields across the first 13 fade grants and reaches
 forced blank at grant 31 in isolation. These are checkpoints for the
 local engine. None establishes whole-scene parity.
+
+## December 26 · Title playback in the three games and releases of active slots
+
+I reread [the Windows feedback](engine-feedback.md) after updating the
+research branches to XSharp `00a277d5` and HunterBaseStudio `8ff5a6c`.
+The latest message remains `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`.
+No new question appeared. The earlier answers on X3/04, X2/12 and
+both X1 foreground checks still apply.
+
+### Match the first demonstration on each project revision
+
+The [title controls](../native-attract-inputs/README.md) use cold starts,
+no injected inputs and two private runs per window. Each observed pair
+agrees on the checked memory domains and both PNG and decoded pixels.
+Every process reported two X11 BadMatch warnings and no Waterbox hash
+warning. X1 uses Snes9x. X2 and X3 use BSNESv115+ with CX4.
+
+- **[X1](../native-attract-inputs/x1-playback.md)** has 9,719 distinct
+  frames and a second 2,641-frame window with 150,537 matching fields
+  in the overlap. From 8668 through 18254 the clock and cursor imply
+  8,976 advances and 611 holds. Snes9x did not provide usable instruction
+  callbacks here. Keep the input decoder's rising word separate from
+  the later Fire Wave store. The hold on charge during the health
+  pickup explains the last five of 93 additional edges. Check the two
+  reservations of `$FCFA` at 13716 and 14602. Only the second advances
+  the checkpoint, on 14678. For the initial and final ramps sample
+  brightness at `$B3`. The X1 word at `$B4` is horizontal BG1 scroll.
+  The previous review queue prompt has been corrected.
+- **[X2](../native-attract-inputs/x2-playback.md)** has 6,191 frames
+  and 29,523 execution callbacks. From 5684 through 11560 the reader
+  runs 5,833 times with 44 held frames. Match the last call's seed
+  at `$00:8F9A` (`$8EEE`) before checking `$00:8FCE` (`$AC9A`).
+  The clock is 37 at entry, 38 at the decision and 40 at `$00:902E`
+  in the following pass with 2 HP. The setup comparison checks 6,718
+  fields, the reader 122,483 and the exit 26. These scopes overlap.
+- **[X3](../native-attract-inputs/zero.md)** has 2,336 new frame pairs
+  across 2,176 distinct frames. At 16242 the player is handed to Zero.
+  Both writes preserve subpixel Y `$C2`. The first integer Y is 1504,
+  then 1520 in the same pass. The next Y is 1521. All 996 fields across
+  83 visits agree at frame end and again at the next dispatch.
+  The loader has 17 interruptions and 20 grants. A cleared `$1F22`
+  coexists with 28 HP. Keep the temporary high bit on `$09FF` during
+  the 2,106 meter cycles. All 217 checks in the last 31 fade visits
+  agree. The forced blank is at 18379 and player cleanup at 18381.
+
+### Compare release times with both XSharp builds
+
+The [managed replay](../native-managed-replay/README.md#x1-projectile-removal-and-x2-armor-release)
+ran ten tests on each of `62966228` and `cd6a24c2`. Both sets of
+outputs were identical. These are discrepancies against the CPU tests.
+
+- [X1 Turn Cannon](../native-turn-cannon-flight/README.md) flat shots
+  release on visits 74 left and 73 right. XSharp holds them for 16
+  more visits. Diagonals release on 97 and are still present in XSharp
+  on 100. Position and velocity agree while both report a live shot.
+  Check the camera removal bounds and slot release before adjusting
+  projectile motion.
+- [X2 Pararoid S-38](../native-chassis-detach/README.md) starts its
+  free body on visit 253, 269 or 132 after a lethal hit with the
+  chassis in action 4, 6 or 14, respectively. XSharp starts on 225 in
+  all three. The 11 HP control survives. The armor request is pending
+  until accepted by the current chassis action. Comparing HP alone
+  cannot detect this timing difference.
+
+### Other CPU boundaries
+
+- [Sting Chameleon](../native-x1-chameleon-tables/README.md) admits
+  the first countdown on the entry visit. HP fills from 452 through
+  514, before the player lock releases on 531.
+- For [Neo Sigma](../../../tools/parity/test_x2_bank2a_neo_combat.py),
+  run action selection before damage. The same shot can reach a
+  different damage row after the action writes its new contact data.
+- [Stage 0D in X3](../../../tools/parity/test_x3_final_intervention.py)
+  has a common approach through 1343. The longer regression runs with
+  `--complete`. The ordinary branch reaches `$03:B867` on 2783.
+  The other branch posts and consumes `$B4` through `$0A7B` on 2617
+  and reaches the exit on 2618 with player state `$34/02`.
+
+The paired observations measure repeatability and individual native
+behaviors. The local implementation still needs an independent replay
+of every scene state before any whole-scene result can be registered.
+
+### Windows integration check
+
+After refreshing both research branches I read the same Windows message
+at `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. XSharp `3f93d11e` and
+HunterBaseStudio `43520527` now include the preceding research tips.
+The door hold and shared-water changes are visible in the engine history.
+I have not established a complete scene match for either change.
+
+The 24 contact, replay and release regressions passed with the staged
+changes applied over the Windows engine sources in a private index.
+A separate .NET 9 run on `3f93d11eb3f284115c2bde14851f55d47fb7319e`
+reproduced all six `turn_cannon_flight` and four `chassis_detach` outputs
+from the earlier builds. Those two timing differences remain observable.
+The build used 3,525 inputs with the combined source stamp
+`542ac3befab1d4d475a4b30b1e444d3f1a87f7a68f831bcbe1ac6ff503ca2806`.
+To repeat that comparison after integration, use the project test
+environment with the following command.
+
+```sh
+python -B tools/parity/native_managed_replay.py --family turn_cannon_flight --family chassis_detach
+```

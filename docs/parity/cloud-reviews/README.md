@@ -66,6 +66,13 @@ The [X3 Heart Tank timing](../native-x3-heart-timing/README.md) separates the tw
 The [X2 Hunter rotation](../native-code/x2/x2-hunter-rotation.md) now tests the short branch through the live map path.
 The [Sigma Virus controls](../native-code/x2/x2-shared-2adbd3.md) trace the CPU reads after the CX4 request.
 The [X3 opening](../native-attract-inputs/intro.md) and [natural exit](../native-attract-inputs/exit.md) cover the cold title scene on BSNESv115+.
+
+The [Sting Chameleon controls](../native-x1-chameleon-tables/README.md) check body, tongue and projectile records.
+The [Hover Platform and Turn Cannon tables](../native-x1-platform-tables/README.md) feed [the six flight comparisons](../native-turn-cannon-flight/README.md).
+The [Neo Sigma defeat](../native-code/x2/x2-shared-2adf85.md) links to the [attack choices](../native-code/x2/x2-shared-2ae3d7.md).
+The [X3 opening actor](../native-code/x3/x3-shared-03aae9.md) controls the [handoff to Zero](../native-code/x3/x3-shared-03ac7c.md).
+The [X2 chassis comparison](../native-chassis-detach/README.md) follows four armor releases through the first step of the detached body.
+The [two routes at the final intervention](../native-code/x3/x3-shared-03b6c8.md) lead to [different player states](../native-code/x3/x3-shared-03b80e.md).
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

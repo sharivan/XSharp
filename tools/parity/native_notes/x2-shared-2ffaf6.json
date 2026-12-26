@@ -1,0 +1,154 @@
+{
+  "id": "x2-shared-2ffaf6",
+  "title": "Stage 03/5 role ten, eight short palette updates independent of the exit signal",
+  "game": "X2",
+  "summary": "Entry `$2F:FAF6` at file offset `$17FAF6` in the unheadered image. The second $00:A6C6 call at $A495 passes role $0A after role eight. D is the actor and DBR=$06. The first visit shares the $FA8B setup. On subsequent active visits this separate handler consumes the one-byte timer without polling $1F54. On expiry the source is $05:FEB8 + 16 times the low frame byte. $FDB1 receives M16, X8, X=$50 and Y=$0E, returning with M8 and X8. Eight descending word transfers touch $0342..$0351 inclusive. The first call marks the palette dirty before the caller increments the frame. Frame eight selects the common cleanup mode.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-00a409.md",
+    "docs/parity/native-code/x2/x2-shared-2ffb34.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "tools/parity/test_x2_banks15_29.py",
+    "tools/parity/test_x2_late_successors.py"
+  ],
+  "gaps": [
+    "Count from initialization after the two successful requests. With $1F54=$FF throughout, role eight releases on visit three. Role ten transfers on visits 2,81,160,239,318,397,476,555. Its mode becomes four immediately after the eighth transfer and the actor is cleared on the following dispatch. The test checks the ordered destination addresses, unmodified sentinels at $0340 and $0352, and the exact 16 bytes against private ROM reads. It saves no palette data.",
+    "This schedule assumes uninterrupted admissions at a fixed phase. The final controller and the active camera path in XSharp would need independent lifetimes for the two roles. Verify how long the real scene continues dispatching each actor and which transfers reach CGRAM before the next scene."
+  ],
+  "blocks": [
+    {
+      "at": "2FFAF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the shared initializer or a separate active handler",
+      "notes": {
+        "2FFAF6": "Read the mode.",
+        "2FFAF8": "Jump through the local mode words."
+      }
+    },
+    {
+      "at": "2FFB01",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Form the 16-byte-stride long source and copy eight words",
+      "notes": {
+        "2FFB01": "Consume one timer count.",
+        "2FFB03": "Nonzero returns without checking the scene signal.",
+        "2FFB05": "Load 79.",
+        "2FFB07": "Reset the delay.",
+        "2FFB09": "Select bank five.",
+        "2FFB0B": "Store pointer bank.",
+        "2FFB0E": "Widen A only.",
+        "2FFB10": "Fetch the frame and its neighbor together.",
+        "2FFB12": "Keep the low byte.",
+        "2FFB15": "Multiply by two.",
+        "2FFB16": "Multiply by four.",
+        "2FFB17": "Multiply by eight.",
+        "2FFB18": "Multiply by sixteen.",
+        "2FFB19": "Clear carry.",
+        "2FFB1A": "Add the base offset.",
+        "2FFB1D": "Complete the long source address.",
+        "2FFB20": "Select the highest destination word at $0350.",
+        "2FFB22": "Select the highest source word at offset fourteen.",
+        "2FFB24": "Copy eight words and return with A8."
+      }
+    },
+    {
+      "at": "2FFB27",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the post-transfer frame using byte A",
+      "notes": {
+        "2FFB27": "Increment after publishing the current band.",
+        "2FFB29": "Read the new frame.",
+        "2FFB2B": "Test for eight.",
+        "2FFB2D": "Keep active until equality.",
+        "2FFB2F": "Select cleanup.",
+        "2FFB31": "Set mode four for the following dispatch.",
+        "2FFB33": "Return long."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode, changed to four at frame eight.",
+      "refs": [
+        "2FFAF6",
+        "2FFB31"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Timer, 79 after each transfer.",
+      "refs": [
+        "2FFB01",
+        "2FFB07"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Current frame, then number of bands submitted.",
+      "refs": [
+        "2FFB10",
+        "2FFB27",
+        "2FFB29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Absolute long pointer to the selected bank-five band.",
+      "refs": [
+        "2FFB0B",
+        "2FFB1D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FFAFB",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFA8B",
+      "use": "2FFAF8",
+      "meaning": "Shared one-count initialization"
+    },
+    {
+      "at": "2FFAFD",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFB01",
+      "use": "2FFAF8",
+      "meaning": "Eight short bands"
+    },
+    {
+      "at": "2FFAFF",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF98D",
+      "use": "2FFAF8",
+      "meaning": "Common cleanup"
+    },
+    {
+      "at": "2FFB25",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFDB1",
+      "use": "2FFB24",
+      "meaning": "Copy eight words and return with A8."
+    }
+  ]
+}
